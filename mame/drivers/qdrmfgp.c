@@ -32,7 +32,6 @@ static UINT8* sndram;
 static UINT16* workram;
 static UINT16 control;
 static INT32 qdrmfgp_pal;
-static INT32 gp2_irq_control;
 
 static READ16_HANDLER(i_port1_r)
 {
@@ -97,6 +96,14 @@ static WRITE16_HANDLER(gp2_control_w)
 
 	COMBINE_DATA(&control);
 	qdrmfgp_pal = 0;
+
+	/* the interrupts stay active until the game disables them */
+	if (!(control & 0x0004))
+		cpunum_set_input_line(0, 3, CLEAR_LINE);
+	if (!(control & 0x0008))
+		cpunum_set_input_line(0, 4, CLEAR_LINE);
+	if (!(control & 0x0010))
+		cpunum_set_input_line(0, 5, CLEAR_LINE);
 
 	if (control & 0x0100) {
 		int vol = generic_nvram16[0x8] & 0xff;
@@ -219,27 +226,6 @@ static WRITE16_HANDLER(ide_alt_w)
 		ide_controller16_0_w(IDE_ALT_OFFSET, data, 0xff00);
 }
 
-static READ16_HANDLER(gp2_ide_std_r)
-{
-	if (offset & 0x01) {
-		if (offset == 0x07) {
-			switch (activecpu_get_previouspc()) {
-			case 0xdb4c :
-				if ((workram[0x5fa4 / 2] - activecpu_get_reg(M68K_D0)) <= 0x10)
-					gp2_irq_control = 1;
-				break;
-			case 0xdec2 :
-				gp2_irq_control = 1;
-			default :
-				break;
-			}
-		}
-		return ide_controller16_0_r(IDE_STD_OFFSET + offset / 2, 0x00ff) >> 8;
-	} else {
-		return ide_controller16_0_r(IDE_STD_OFFSET + offset / 2, 0x0000);
-	}
-}
-
 static INTERRUPT_GEN(qdrmfgp_interrupt)
 {
 	switch (cpu_getiloops()) {
@@ -269,28 +255,20 @@ static void ide_interrupt(int state)
 static void gp2_timer_callback(int dummy)
 {
 	if (control & 0x0004)
-		cpunum_set_input_line(0, 3, HOLD_LINE);
+		cpunum_set_input_line(0, 3, ASSERT_LINE);
 }
 
 static INTERRUPT_GEN(qdrmfgp2_interrupt)
 {
 	/* trigger V-blank interrupt */
 	if (control & 0x0008)
-		cpunum_set_input_line(0, 4, HOLD_LINE);
+		cpunum_set_input_line(0, 4, ASSERT_LINE);
 }
 
 static void gp2_ide_interrupt(int state)
 {
-	if (control & 0x0010) {
-		if (state != CLEAR_LINE) {
-			if (gp2_irq_control)
-				gp2_irq_control = 0;
-			else
-				cpunum_set_input_line(0, 5, HOLD_LINE);
-		} else {
-			cpunum_set_input_line(0, 5, CLEAR_LINE);
-		}
-	}
+	if ((control & 0x0010) && state != CLEAR_LINE)
+		cpunum_set_input_line(0, 5, ASSERT_LINE);
 }
 
 static ADDRESS_MAP_START(readmem, ADDRESS_SPACE_PROGRAM, 16)
@@ -341,7 +319,7 @@ static ADDRESS_MAP_START(gp2_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x880000, 0x881fff) AM_READ(gp2_vram_r) /* vram */
 	AM_RANGE(0x89f000, 0x8a0fff) AM_READ(gp2_vram_mirror_r) /* vram (mirror) */
 	AM_RANGE(0x900000, 0x901fff) AM_READ(v_rom_r) /* gfxrom through */
-	AM_RANGE(0xa00000, 0xa0000f) AM_READ(gp2_ide_std_r) /* IDE control regs */
+	AM_RANGE(0xa00000, 0xa0000f) AM_READ(ide_std_r) /* IDE control regs */
 	AM_RANGE(0xa4000c, 0xa4000f) AM_READ(ide_alt_r) /* IDE status control reg */
 	AM_RANGE(0xc00000, 0xcbffff) AM_READ(sndram_r) /* sound ram */
 ADDRESS_MAP_END
@@ -557,7 +535,6 @@ static MACHINE_START(qdrmfgp)
 {
 	state_save_register_global(control);
 	state_save_register_global(qdrmfgp_pal);
-	state_save_register_global(gp2_irq_control);
 
 	state_save_register_global_ptr(sndram);
 	state_save_register_memory("sndram", 0, "data", memory_region(REGION_SOUND1) + 0x100000, 1, 0x360000);
@@ -571,7 +548,6 @@ static MACHINE_RESET(qdrmfgp)
 	sndram = memory_region(REGION_SOUND1) + 0x100000;
 
 	/* reset the IDE controller */
-	gp2_irq_control = 0;
 	ide_controller_reset(0);
 }
 
@@ -583,7 +559,6 @@ static MACHINE_RESET(qdrmfgp2)
 	timer_pulse(TIME_IN_HZ(18432000 / 76800), 0, gp2_timer_callback);
 
 	/* reset the IDE controller */
-	gp2_irq_control = 0;
 	ide_controller_reset(0);
 }
 
@@ -699,5 +674,5 @@ static DRIVER_INIT(qdrmfgp2)
 
 /* year  rom       clone     machine   inputs    init */
 GAME(1994, qdrmfgp, 0, qdrmfgp, qdrmfgp, qdrmfgp, ROT0, "Konami", "Quiz Do Re Mi Fa Grand Prix (Japan)", GAME_SUPPORTS_SAVE)
-GAME(1995, qdrmfgp2, 0, qdrmfgp2, qdrmfgp2, qdrmfgp2, ROT0, "Konami", "Quiz Do Re Mi Fa Grand Prix 2 - Shin-Kyoku Nyuukadayo (Japan)", 0)
+GAME(1995, qdrmfgp2, 0, qdrmfgp2, qdrmfgp2, qdrmfgp2, ROT0, "Konami", "Quiz Do Re Mi Fa Grand Prix 2 - Shin-Kyoku Nyuukadayo (Japan)", GAME_SUPPORTS_SAVE)
 
