@@ -1596,7 +1596,7 @@ ROM_START(cadanglr) /* version 5-B-0 */
 ROM_END
 
 ROM_START(cfishing)
-	DECOCASS_COMMON_ROMS
+	DECOCASS_COMMON_ROMS_A
 
 	ROM_REGION(0x01000, REGION_USER1, 0) /* dongle data */
 	ROM_LOAD("dp-1250-a-0.dgl", 0x0000, 0x1000, CRC(92a3b387) SHA1(e17a155d02e9ed806590b23a845dc7806b6720b1))
@@ -1931,7 +1931,7 @@ GAMEB(1982, ctornado, decocass, decocass, ctornado, ctornado, decocass, ROT270, 
 GAMEB(1982, cmissnx, decocass, decocass, cmissnx, cmissnx, decocass, ROT270, "Data East Corporation", "Mission-X (DECO Cassette) (US)", GAME_SUPPORTS_SAVE)
 GAMEOB(1982, cptennis, protenn, decocass, decocass, cptennis, cptennis, decocass, ROT270, "Data East Corporation", "Pro Tennis (DECO Cassette) (US)", GAME_SUPPORTS_SAVE) /* Cassette edition of Pro Tennis */
 GAMEB(1982, cadanglr, decocass, decocass, cppicf, cfishing, decocass, ROT270, "Data East Corporation", "Angler Dangler (DECO Cassette) (US)", GAME_SUPPORTS_SAVE)
-GAMEB(1982, cfishing, cadanglr, decocass, cppicf, cfishing, decocass, ROT270, "Data East Corporation", "Fishing (DECO Cassette) (Japan)", 0)
+GAMEB(1982, cfishing, cadanglr, decocass, cppicf, cfishing, decocass, ROT270, "Data East Corporation", "Fishing (DECO Cassette) (Japan)", GAME_SUPPORTS_SAVE)
 GAMEOB(1983, cbtime, btime, decocass, decocass, cbtime, cbtime, decocass, ROT270, "Data East Corporation", "Burger Time (DECO Cassette) (US)", GAME_SUPPORTS_SAVE) /* Cassette edition of Burger Time */
 GAMEOB(1982, cburnrub, brubber, decocass, decocass, cburnrub, cburnrub, decocass, ROT270, "Data East Corporation", "Burnin' Rubber (DECO Cassette) (US) (set 1)", GAME_SUPPORTS_SAVE) /* Cassette edition of Burnin' Rubber */
 GAMEOB(1982, cburnrub2, brubber, cburnrub, decocass, cburnrub, cburnrub, decocass, ROT270, "Data East Corporation", "Burnin' Rubber (DECO Cassette) (US) (set 2)", GAME_SUPPORTS_SAVE) /* Flatten cassette revision under the dedicated-board parent */
