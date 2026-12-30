@@ -95,7 +95,7 @@
 /*
  * Differences from MAME:
  *
- * - Sharpshooter 1.7 starts with the guns already calibrated.
+ * - Sharpshooter 1.9 and 1.7 start with the guns already calibrated.
  */
 
 #include "driver.h"
@@ -123,7 +123,8 @@ static UINT32 loop_count;
 
 static offs_t speedup_pc;
 
-static int eeprom_calibrated; /* if the default EEPROM is the one of Sharpshooter 1.7 */
+/* bytes of the default EEPROM that depend on the version, 0 to start with an empty one */
+static const UINT8* eeprom_version;
 
 static void irq5_gen(int param)
 {
@@ -231,11 +232,12 @@ struct EEPROM_interface eeprom_interface_policetr =
 };
 
 /*
- * EEPROM of Sharpshooter 1.7 as saved by the game after the setup of the guns, with both
- * the guns calibrated on the crosshair. Without it the game does not start until the setup
- * is completed, hitting the target at least 8 times out of 10 with each gun.
+ * EEPROM of Sharpshooter as saved by the game after the setup of the guns, with both the guns
+ * calibrated on the crosshair. Without it the version 1.7 does not start until the setup is
+ * completed, hitting the target at least 8 times out of 10 with each gun, and the version 1.9
+ * warns that the guns are not calibrated, and the shots land 15 pixels left and 8 above.
  */
-static const UINT8 sshoot17_eeprom[0x80] = {
+static const UINT8 sshooter_eeprom[0x80] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x14, 0x00, 0x01, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x55, 0x55,
 	0x00, 0x02, 0x00, 0x01, 0x00, 0x03, 0x00, 0x02, 0xff, 0xad, 0xff, 0xe9, 0xff, 0xad, 0xff, 0xe9,
 	0x00, 0x00, 0x00, 0x00, 0x23, 0x28, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -246,17 +248,20 @@ static const UINT8 sshoot17_eeprom[0x80] = {
 	0xff, 0xff, 0xff, 0xff, 0x19, 0x92, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff
 };
 
-static void sshoot17_eeprom_default(void)
+/* byte 0x0b, and signature at the end, without it the game clears the EEPROM */
+static const UINT8 sshooter_version[5] = { 0x0a, 0x0a, 0xbb, 0xab, 0xff };
+static const UINT8 sshoot17_version[5] = { 0x03, 0x0d, 0xcf, 0xff, 0xab };
+
+static void sshooter_eeprom_default(void)
 {
-	/* signature of the version */
-	static const UINT8 signature[4] = { 0x0d, 0xcf, 0xff, 0xab };
 	UINT8 data[0x200];
 
 	memset(data, 0, sizeof(data));
-	memcpy(data, sshoot17_eeprom, sizeof(sshoot17_eeprom));
+	memcpy(data, sshooter_eeprom, sizeof(sshooter_eeprom));
+	data[0x0b] = eeprom_version[0];
 	memset(data + 0x10c, 0xff, 0x54);
 	memset(data + 0x1f0, 0xff, 0x0c);
-	memcpy(data + 0x1fc, signature, sizeof(signature));
+	memcpy(data + 0x1fc, eeprom_version + 1, 4);
 	EEPROM_set_data(data, sizeof(data));
 }
 
@@ -266,8 +271,8 @@ static NVRAM_HANDLER(policetr)
 		EEPROM_save(file, "eeprom");
 	else {
 		EEPROM_init(&eeprom_interface_policetr);
-		if (eeprom_calibrated)
-			sshoot17_eeprom_default();
+		if (eeprom_version)
+			sshooter_eeprom_default();
 		EEPROM_load(file, "eeprom");
 	}
 }
@@ -716,13 +721,14 @@ static DRIVER_INIT(sshooter)
 {
 	speedup_data = memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0x00018fd8, 0x00018fdb, 0, 0, speedup_w);
 	speedup_pc = 0x1fc03440;
+	eeprom_version = sshooter_version;
 }
 
 static DRIVER_INIT(sshoot17)
 {
 	speedup_data = memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0x00018fd8, 0x00018fdb, 0, 0, speedup_w);
 	speedup_pc = 0x1fc03470;
-	eeprom_calibrated = 1;
+	eeprom_version = sshoot17_version;
 }
 
 static DRIVER_INIT(sshoot12)
