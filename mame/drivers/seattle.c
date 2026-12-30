@@ -184,6 +184,7 @@
  * pedals, because here the pedals are on the triggers of the gamepad.
  * The force feedback of the Vapor TRX prototype moves the control in the opposite direction, to
  * pass the startup test, instead of stopping with CONTROL NOT RESPONDING.
+ * The start buttons of Vapor TRX work like the view ones, because the game starts with them.
  */
 
 #include "driver.h"
@@ -1847,6 +1848,17 @@ INPUT_PORTS_START(calspeed)
 	PORT_BIT(0x8, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_PLAYER(1) PORT_NAME("4th Gear")
 INPUT_PORTS_END
 
+/**
+ * View buttons of Vapor TRX, active low.
+ *
+ * The cabinet has no start buttons, and the game starts with the view ones.
+ * The start buttons are accepted as an alternative to them.
+ */
+static UINT32 vaportrx_view_r(void* param)
+{
+	return (readinputportbytag("VIEW") & (FPTR)param) == 0;
+}
+
 INPUT_PORTS_START(vaportrx)
 	PORT_INCLUDE(seattle_common)
 
@@ -1865,9 +1877,9 @@ INPUT_PORTS_START(vaportrx)
 	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1) PORT_NAME("Left Thumb")
 	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1) PORT_NAME("Right Thumb")
 	PORT_BIT(0x0180, IP_ACTIVE_LOW, IPT_UNUSED)
-	PORT_BIT(0x0200, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_PLAYER(1) PORT_NAME("Left View")
+	PORT_BIT(0x0200, IP_ACTIVE_HIGH, IPT_SPECIAL) PORT_CUSTOM(vaportrx_view_r, 0x03) /* Left View */
 	PORT_BIT(0x0400, IP_ACTIVE_LOW, IPT_UNUSED)
-	PORT_BIT(0x0800, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_PLAYER(1) PORT_NAME("Right View")
+	PORT_BIT(0x0800, IP_ACTIVE_HIGH, IPT_SPECIAL) PORT_CUSTOM(vaportrx_view_r, 0x0c) /* Right View */
 	PORT_BIT(0xf000, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_MODIFY("P34")
@@ -1896,6 +1908,12 @@ INPUT_PORTS_START(vaportrx)
 
 	PORT_START
 	PORT_BIT(0xff, 0x80, IPT_SPECIAL)
+
+	PORT_START_TAG("VIEW") /* fake, see vaportrx_view_r() */
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON5) PORT_PLAYER(1) PORT_NAME("Left View")
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_START1)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_BUTTON6) PORT_PLAYER(1) PORT_NAME("Right View")
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_START2)
 INPUT_PORTS_END
 
 INPUT_PORTS_START(biofreak)
