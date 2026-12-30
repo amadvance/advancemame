@@ -1034,25 +1034,40 @@ static void pvr_strip_limit(const receiveddata* data, const strip* s)
  * Get the biggest inverse depth that must be linear, or 0 if all the
  * polygons are parallel to the screen. The vertices next to the camera are
  * excluded if they are too far from the others for the depth precision.
+ *
+ * The polygons almost parallel to the screen are also excluded if they are far
+ * from the others, because for them the logarithm is as good as a linear depth.
+ * The life bars of NeoGeo Battle Coliseum have an inverse depth from 11.001 to
+ * 11.002, and including them leaves no precision for the layers of the
+ * background, that are at 0.0012 with a distance of only 0.00000001.
  */
 static float pvr_depth_range(const receiveddata* data)
 {
 	unsigned count[256] = { 0 };
+	unsigned sloped[256] = { 0 };
 	unsigned total = 0, sum = 0;
 	int i, low, high;
 
 	for (i = 0; i < data->strips_size; ++i) {
 		const strip* s = &data->strips[i];
-		int vertex;
+		float nearest, farthest;
+		int vertex, slope;
 
 		if (pvr_strip_is_flat(data, s))
 			continue;
+		nearest = farthest = data->verts[s->svert].w;
+		for (vertex = s->svert + 1; vertex <= s->evert; ++vertex) {
+			nearest = MAX(nearest, data->verts[vertex].w);
+			farthest = MIN(farthest, data->verts[vertex].w);
+		}
+		slope = !(nearest - farthest <= nearest * (1.0f / 1024));
 		for (vertex = s->svert; vertex <= s->evert; ++vertex) {
 			UINT32 bits;
 			memcpy(&bits, &data->verts[vertex].w, sizeof(bits));
 			if (bits >= 0x80000000 || bits < 0x00800000)
 				continue;
 			++count[bits >> 23];
+			sloped[bits >> 23] |= slope;
 			++total;
 		}
 	}
@@ -1063,9 +1078,10 @@ static float pvr_depth_range(const receiveddata* data)
 		if (sum > total / 50)
 			break;
 	}
-	for (high = 255; high > low; --high)
-		if (count[high])
-			break;
+	high = low;
+	for (i = low + 1; i < 255; ++i)
+		if (sloped[i] || (count[i] && i - high <= 2))
+			high = i;
 	high = MIN(high, low + 14);
 	return ldexp(1, MAX(-30, MIN(30, high - 126)));
 }
