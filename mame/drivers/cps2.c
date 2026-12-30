@@ -601,6 +601,8 @@
  * The six buttons of the fighting games have the types of the panels with two
  * rows of three buttons, to keep the two rows on the gamepad.
  * Mighty! Pang and Jyangokushi use fewer buttons, and have the common ones.
+ * The network adapter of the Super Street Fighter II tournament sets is not
+ * emulated, and it's always reported as missing. They run as a single cabinet.
  */
 
 #include "driver.h"
@@ -779,11 +781,8 @@ READ16_HANDLER(cps2_qsound_volume_r)
 	/* Extra adapter memory (0x660000-0x663fff) available when bit 14 = 0 */
 	/* Network adapter (ssf2tb) present when bit 15 = 0 */
 	/* Only game known to use both these so far is SSF2TB */
-
-	if (strcmp(Machine->gamedrv->name, "ssf2tb") == 0)
-		return 0x2021;
-	else
-		return 0xe021;
+	/* the link is not emulated, and with the adapter present the game waits forever for the other cabinets */
+	return 0xe021;
 }
 
 static UINT8 CPS2_Read8(offs_t address)
@@ -11086,7 +11085,7 @@ GAME(1993, ssf2j, ssf2, cps2, ssf2, cps2, ROT0, "Capcom", "Super Street Fighter 
 GAME(1993, ssf2jr1, ssf2, cps2, ssf2, cps2, ROT0, "Capcom", "Super Street Fighter II: The New Challengers (Japan 930911)", GAME_SUPPORTS_SAVE)
 GAME(1993, ssf2jr2, ssf2, cps2, ssf2, cps2, ROT0, "Capcom", "Super Street Fighter II: The New Challengers (Japan 930910)", GAME_SUPPORTS_SAVE)
 GAME(1993, ssf2h, ssf2, cps2, ssf2, cps2, ROT0, "Capcom", "Super Street Fighter II: The New Challengers (Hispanic 930911)", GAME_SUPPORTS_SAVE)
-GAME(1993, ssf2tb, ssf2, cps2, ssf2, cps2, ROT0, "Capcom", "Super Street Fighter II: The Tournament Battle (World 931119)", 0)
+GAME(1993, ssf2tb, ssf2, cps2, ssf2, cps2, ROT0, "Capcom", "Super Street Fighter II: The Tournament Battle (World 931119)", GAME_SUPPORTS_SAVE)
 GAME(1993, ssf2tbr1, ssf2, cps2, ssf2, cps2, ROT0, "Capcom", "Super Street Fighter II: The Tournament Battle (World 930911)", GAME_SUPPORTS_SAVE)
 GAME(1993, ssf2tbu, ssf2, cps2, ssf2, cps2, ROT0, "Capcom", "Super Street Fighter II: The Tournament Battle (USA 930911)", GAME_SUPPORTS_SAVE)
 GAME(1993, ssf2tbj, ssf2, cps2, ssf2, cps2, ROT0, "Capcom", "Super Street Fighter II: The Tournament Battle (Japan 931005)", GAME_SUPPORTS_SAVE)
