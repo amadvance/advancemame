@@ -139,6 +139,13 @@
  * VBlank duration: 1/VSYNC * (16/256) = 1017.6 us
  */
 
+/*
+ * Differences from MAME:
+ *
+ * - The vertical axis of the joystick of Cobra Command is inverted, because
+ *   with the MAME definition the movement is upside down.
+ */
+
 #include "driver.h"
 #include "machine/laserdsc.h"
 #include "sound/custom.h"
@@ -1066,8 +1073,8 @@ INPUT_PORTS_START(cobram3)
 	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START_TAG("IN4")
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_8WAY
-	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_8WAY
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_8WAY
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_8WAY
 	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_8WAY
 	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_8WAY
 	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN)
