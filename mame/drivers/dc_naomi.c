@@ -1195,6 +1195,8 @@
  * MAME doesn't map, and the test and service buttons also on the JVS board,
  * because its test menus read only them. The same for the Shootout Pool games,
  * that have a trackball to aim, a roller to push the cue and a stick to move its tip.
+ * The Mushiking games have only the three buttons of each player, and the sensor of
+ * the card dispenser instead of the start button, that MAME doesn't distinguish.
  * The wheel of the first Club Kart, clubkrt and its clones, is reversed,
  * because otherwise the kart steers in the opposite direction.
  * The medal of the hopper boards is on the first coin, instead of the JVS
@@ -3333,6 +3335,36 @@ static INPUT_PORTS_START(shootpl)
 
 	PORT_START_TAG("HOPPER")
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_COIN1) PORT_NAME("Medal")
+INPUT_PORTS_END
+
+/**
+ * Mushiking, from its input test. As in Kick '4' Cash the test and service
+ * buttons are on the JVS board.
+ */
+static INPUT_PORTS_START(mushiking)
+	PORT_INCLUDE(naomi_mie)
+
+	PORT_START_TAG("TILT")
+	PORT_SERVICE_NO_TOGGLE(0x80, IP_ACTIVE_HIGH)
+	PORT_BIT(0x7f, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("P1")
+	/*
+	 * Not a button, but the sensor of the card dispenser. After the coin the
+	 * game stops with the error of a jammed card until it's activated.
+	 */
+	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_START1) PORT_NAME("Take Card")
+	PORT_BIT(0x4000, IP_ACTIVE_HIGH, IPT_SERVICE1)
+	PORT_BIT(0x0200, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Hit / Rock")
+	PORT_BIT(0x0100, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Pinch / Scissors")
+	PORT_BIT(0x0080, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("Throw / Paper")
+	PORT_BIT(0x3c7f, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("P2")
+	PORT_BIT(0x0200, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(2) PORT_NAME("Hit / Rock")
+	PORT_BIT(0x0100, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(2) PORT_NAME("Pinch / Scissors")
+	PORT_BIT(0x0080, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_PLAYER(2) PORT_NAME("Throw / Paper")
+	PORT_BIT(0xfc7f, IP_ACTIVE_HIGH, IPT_UNUSED)
 INPUT_PORTS_END
 
 /* Namco guns in screen pixels */
@@ -9608,29 +9640,29 @@ GAMEB(2001, drbyocwt, derbyocw, naomi, naomi, naomi, drbyocwt, ROT0, "Sega", "De
 GAMEB(2005, derbyocw, naomi, naomi, naomi, naomi, derbyocw, ROT0, "Sega", "Derby Owners Club World Edition EX (Rev D)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2002, shootopl, naomi, naomi, naomi, shootopl, shootopl, ROT0, "Sega", "Shootout Pool", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2003, shootpl, naomi, naomi, naomi, shootpl, shootpl, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2003, mushi2k3, naomi, naomi, naomi, naomi, mushi2k3, ROT0, "Sega", "Mushiking The King Of Beetles 2003 Second (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2003, mushi2k3, naomi, naomi, naomi, mushiking, mushi2k3, ROT0, "Sega", "Mushiking The King Of Beetles 2003 Second (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2004, shootplm, naomi, naomi, naomi, shootpl, shootplm, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Build: 23 Jan 2004 */
 GAMEB(2004, shootplmp, shootplm, naomi, naomi, shootpl, shootplmp, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Build: 15 Dec 2003 */
 GAMEB(2004, kick4csh, naomi, naomi, naomi, kick4csh, kick4csh, ROT0, "Sega", "Kick '4' Cash (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2004, mushike, naomi, naomi, naomi, naomi, mushike, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.003-, World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* not for Japan */
-GAMEB(2004, mushikeo, mushike, naomi, naomi, naomi, mushikeo, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.002-, World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* not for Japan */
-GAMEB(2004, mushikep, mushike, naomi, naomi, naomi, mushikep, ROT0, "Sega", "Mushiking The King Of Beetle (MUSHIUSA '04 1ST, Prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2004, mushi2k4, naomi, naomi, naomi, naomi, mushi2k4, ROT0, "Sega", "Mushiking The King Of Beetles 2004 Second (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2004, mushikk, mushike, naomi, naomi, naomi, mushikk, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.000-, Korea)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2004, mushikc, mushike, naomi, naomi, naomi, mushikc, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.000-, China)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2005, mushi2k5, naomi, naomi, naomi, naomi, mushi2k5, ROT0, "Sega", "Mushiking The King Of Beetles 2005 First (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2005, mushi2eo, mushik2e, naomi, naomi, naomi, mushi2eo, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking II / III / III+ (Ver. 1.001) (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K5 versions. */
-GAMEB(2005, mushik2e, naomi, naomi, naomi, naomi, mushik2e, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking II / III / III+ (Ver. 2.001) (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K5 versions. */
+GAMEB(2004, mushike, naomi, naomi, naomi, mushiking, mushike, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.003-, World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* not for Japan */
+GAMEB(2004, mushikeo, mushike, naomi, naomi, mushiking, mushikeo, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.002-, World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* not for Japan */
+GAMEB(2004, mushikep, mushike, naomi, naomi, mushiking, mushikep, ROT0, "Sega", "Mushiking The King Of Beetle (MUSHIUSA '04 1ST, Prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2004, mushi2k4, naomi, naomi, naomi, mushiking, mushi2k4, ROT0, "Sega", "Mushiking The King Of Beetles 2004 Second (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2004, mushikk, mushike, naomi, naomi, mushiking, mushikk, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.000-, Korea)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2004, mushikc, mushike, naomi, naomi, mushiking, mushikc, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.000-, China)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2005, mushi2k5, naomi, naomi, naomi, mushiking, mushi2k5, ROT0, "Sega", "Mushiking The King Of Beetles 2005 First (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2005, mushi2eo, mushik2e, naomi, naomi, mushiking, mushi2eo, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking II / III / III+ (Ver. 1.001) (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K5 versions. */
+GAMEB(2005, mushik2e, naomi, naomi, naomi, mushiking, mushik2e, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking II / III / III+ (Ver. 2.001) (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K5 versions. */
 GAMEB(2006, zunou, naomi, naomi, naomi_gun, naomi_touch, zunou, ROT0, "Sega", "Touch De Zunou (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2006, mushi2k61, naomi, naomi, naomi, naomi, mushi2k61, ROT0, "Sega", "Mushiking The King Of Beetles 2006 First (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2005, mushik2k, mushik2e, naomi, naomi, naomi, mushik2k, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking II / III / III+ (Ver. 1.000-) (Korea)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2006, mushi2k61, naomi, naomi, naomi, mushiking, mushi2k61, ROT0, "Sega", "Mushiking The King Of Beetles 2006 First (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2005, mushik2k, mushik2e, naomi, naomi, mushiking, mushik2k, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking II / III / III+ (Ver. 1.000-) (Korea)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2007, manicpnc, naomi, naomi, naomi_gun, naomi_touch, manicpnc, ROT0, "Sega", "Manic Panic Ghosts! (USA, Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2007, pokasuka, manicpnc, naomi, naomi_gun, naomi_touch, pokasuka, ROT0, "Sega", "Pokasuka Ghost! (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2006, mushi2k62, naomi, naomi, naomi, naomi, mushi2k62, ROT0, "Sega", "Mushiking The King Of Beetles 2006 Second (Japan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(2006, mushi2k62, naomi, naomi, naomi, mushiking, mushi2k62, ROT0, "Sega", "Mushiking The King Of Beetles 2006 Second (Japan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
 GAMEB(2007, asndynmt, naomi, naomi, naomi, naomi, asndynmt, ROT0, "Sega", "Asian Dynamite / Dynamite Deka EX", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2007, asndynmto, asndynmt, naomi, naomi, naomi, asndynmto, ROT0, "Sega", "Asian Dynamite / Dynamite Deka EX (older)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* no revision stickers, presumably older revision but might be release for Asian market */
-GAMEB(2007, mushik4e, naomi, naomi, naomi, naomi, mushik4e, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions. */
-GAMEB(2007, mushik4t, mushik4e, naomi, naomi, naomi, mushik4t, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (Taiwan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions. */
+GAMEB(2007, mushik4e, naomi, naomi, naomi, mushiking, mushik4e, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions. */
+GAMEB(2007, mushik4t, mushik4e, naomi, naomi, mushiking, mushik4t, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (Taiwan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions. */
 GAMEB(2001, dygolfp, dygolf, naomigd, naomi, dygolf, dygolfp, ROT0, "Sega", "Virtua Golf / Dynamic Golf (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2003, puyofevp, puyofev, naomigd, naomi_42, naomi, puyofevp, ROT0, "Sega", "Puyo Puyo Fever (prototype ver 0.01)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2001, vathletep, vathlete, naomigd, naomi, naomi_4p, vathletep, ROT0, "Sega", "Virtua Athletics / Virtua Athlete (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
