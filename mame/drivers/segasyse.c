@@ -180,7 +180,6 @@ static WRITE8_HANDLER(segae_port_be_bf_w);
 
 VIDEO_START(segae);
 VIDEO_UPDATE(segae);
-VIDEO_UPDATE(megrescu);
 
 unsigned char segae_vdp_ctrl_r(UINT8 chip);
 unsigned char segae_vdp_data_r(UINT8 chip);
@@ -1080,7 +1079,7 @@ static MACHINE_DRIVER_START(megrescu)
 	MDRV_PALETTE_LENGTH(64)
 
 	MDRV_VIDEO_START(segae)
-	MDRV_VIDEO_UPDATE(megrescu)
+	MDRV_VIDEO_UPDATE(segae)
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
