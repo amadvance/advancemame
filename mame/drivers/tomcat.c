@@ -217,5 +217,5 @@ static DRIVER_INIT(tomcat)
 	timekeeper_init(0, TIMEKEEPER_M48T02, 0);
 }
 
-GAME(1985, tomcat, 0, tomcat, tomcat, tomcat, ROT0, "Atari", "TomCat (prototype)", 0)
+GAME(1985, tomcat, 0, tomcat, tomcat, tomcat, ROT0, "Atari", "TomCat (prototype)", GAME_SUPPORTS_SAVE)
 
