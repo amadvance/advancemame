@@ -245,6 +245,7 @@
  * The buttons of San Francisco Rush 2049 and Cart Fury start from the first one,
  * with the gears before the views, to leave no button of the gamepad unused when
  * the pedals are on the triggers.
+ * War: Final Assault starts with the joystick already calibrated.
  */
 
 #include "driver.h"
@@ -429,6 +430,7 @@ static UINT8 cmos_unlocked;
 
 static UINT32* timekeeper_nvram;
 static size_t timekeeper_nvram_size;
+static int timekeeper_calibrated; /* if the default NVRAM is the calibrated one of War: Final Assault */
 
 static UINT8 voodoo_type;
 static UINT8 dcs_idma_cs;
@@ -616,12 +618,31 @@ static READ32_HANDLER(timekeeper_r)
 	return result;
 }
 
+/*
+ * Settings of War: Final Assault with the joystick calibrated for the whole range of the
+ * input ports, as saved by the game. Without them the game stops at each start waiting
+ * for the calibration. The game keeps two copies of them.
+ */
+static const UINT32 warfa_nvram[0xa8 / 4] = {
+	0x0044fddb, 0x00000061, 0x000000e6, 0x00000000, 0x000000e6, 0x00000000, 0x00220000, 0x00000000,
+	0x000000e5, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x84000000, 0x00000040,
+	0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+	0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+	0x00000021, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
+	0x00020200, 0x00fcfc00, 0x007f7f00, 0x4221baf8 /* minimum, maximum and center of the axes */
+};
+
 static NVRAM_HANDLER(timekeeper_save)
 {
 	if (read_or_write)
 		nvram_write(file, "timekeeper", timekeeper_nvram, timekeeper_nvram_size);
-	else if (!nvram_read(file, "timekeeper", timekeeper_nvram, timekeeper_nvram_size))
+	else if (!nvram_read(file, "timekeeper", timekeeper_nvram, timekeeper_nvram_size)) {
 		memset(timekeeper_nvram, 0xff, timekeeper_nvram_size);
+		if (timekeeper_calibrated) {
+			memcpy(timekeeper_nvram, warfa_nvram, sizeof(warfa_nvram));
+			memcpy(timekeeper_nvram + sizeof(warfa_nvram) / 4, warfa_nvram, sizeof(warfa_nvram));
+		}
+	}
 }
 
 static READ32_HANDLER(pci_bridge_r)
@@ -2637,6 +2658,7 @@ static void init_common(int ioasic, int serialnum)
 	/* allocate RAM for the timekeeper */
 	timekeeper_nvram_size = 0x8000;
 	timekeeper_nvram = auto_malloc(timekeeper_nvram_size);
+	timekeeper_calibrated = 0;
 
 	state_save_register_global_pointer(timekeeper_nvram, (timekeeper_nvram_size) / 4);
 }
@@ -2669,6 +2691,7 @@ static DRIVER_INIT(warfa)
 {
 	dcs2_init(4, 0x0b5d);
 	init_common(MIDWAY_IOASIC_MACE, 337 /* others? */);
+	timekeeper_calibrated = 1;
 
 	/* with the network connected it hangs at the end of the loading */
 	smc91c94_link_connected_set(0);
@@ -2758,7 +2781,7 @@ GAME(1998, tenthdeg, 0, tenthdeg, tenthdeg, tenthdeg, ROT0, "Atari Games", "Tent
 
 /* Durango + Vegas SIO + Voodoo 2 */
 GAMEO(1999, gauntdl, gauntleg, 0, vegas, gauntdl, gauntdl, ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.52)", GAME_SUPPORTS_SAVE) /* Expanded edition of Gauntlet Legends with additional characters and levels */
-GAME(1999, warfa, 0, vegas250, warfa, warfa, ROT0, "Atari Games", "War: Final Assault (GUTS 1.3 Apr 20 1999, GAME Apr 20 1999)", 0)
+GAME(1999, warfa, 0, vegas250, warfa, warfa, ROT0, "Atari Games", "War: Final Assault (GUTS 1.3 Apr 20 1999, GAME Apr 20 1999)", GAME_SUPPORTS_SAVE)
 
 /* Durango + DSIO + Voodoo 2 */
 GAME(1999, roadburn, 0, roadburn, roadburn, roadburn, ROT0, "Atari Games", "Road Burners (ver 1.04)", GAME_SUPPORTS_SAVE)
