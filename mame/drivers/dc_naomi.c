@@ -1191,6 +1191,9 @@
  * The games with a hopper board forget at the boot the game interrupted by
  * turning off the machine, because otherwise they stop waiting for a key of
  * the attendant.
+ * Kick '4' Cash has its own buttons and trackball, rotated by 45 degrees, that
+ * MAME doesn't map, and the test and service buttons also on the JVS board,
+ * because its test menus read only them.
  * The wheel of the first Club Kart, clubkrt and its clones, is reversed,
  * because otherwise the kart steers in the opposite direction.
  * The medal of the hopper boards is on the first coin, instead of the JVS
@@ -3223,6 +3226,60 @@ static INPUT_PORTS_START(naomi_hopper)
 
 	PORT_START_TAG("HOPPER")
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_COIN1) PORT_NAME("Medal")
+INPUT_PORTS_END
+
+/**
+ * The two sensors of the trackball of Kick '4' Cash are rotated by 45 degrees.
+ * The game itself combines them, and with the direct axes a horizontal movement
+ * also changes the height of the aim.
+ */
+static UINT32 kick4csh_trackball(void* param)
+{
+	UINT32 x = readinputportbytag("TRACK.X");
+	UINT32 y = readinputportbytag("TRACK.Y");
+
+	return (param ? x - y : x + y) & 0xffff;
+}
+
+/**
+ * Kick '4' Cash, from its input test. The game reads the test and service buttons
+ * of the NAOMI board only every few seconds in the attract mode, and never in the
+ * test menus, so they are also on the JVS board.
+ */
+static INPUT_PORTS_START(kick4csh)
+	PORT_INCLUDE(naomi_mie)
+
+	PORT_START_TAG("TILT")
+	PORT_SERVICE_NO_TOGGLE(0x80, IP_ACTIVE_HIGH)
+	PORT_BIT(0x7f, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("P1")
+	/* a single button starts the game and confirms the aim */
+	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_START1) PORT_NAME("Start / Enter")
+	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Enter / Cancel")
+	PORT_BIT(0x4000, IP_ACTIVE_HIGH, IPT_SERVICE1)
+	PORT_BIT(0x0100, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("View")
+	PORT_BIT(0x0040, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Chance")
+	PORT_BIT(0x3ebf, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("P2")
+	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("R0")
+	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_SPECIAL) PORT_CUSTOM(kick4csh_trackball, (void*)0)
+
+	PORT_START_TAG("R1")
+	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_SPECIAL) PORT_CUSTOM(kick4csh_trackball, (void*)1)
+
+	/* the shot starts only with a fast spin, faster than the default speed of the keys */
+	PORT_START_TAG("TRACK.X")
+	PORT_BIT(0xffff, 0x00, IPT_TRACKBALL_X) PORT_SENSITIVITY(100) PORT_KEYDELTA(15) PORT_NAME("Trackball X")
+
+	PORT_START_TAG("TRACK.Y")
+	PORT_BIT(0xffff, 0x00, IPT_TRACKBALL_Y) PORT_SENSITIVITY(100) PORT_KEYDELTA(25) PORT_NAME("Trackball Y")
+
+	PORT_START_TAG("HOPPER")
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_COIN1) PORT_NAME("Coin")
 INPUT_PORTS_END
 
 /* Namco guns in screen pixels */
@@ -9501,7 +9558,7 @@ GAMEB(2003, shootpl, naomi, naomi, naomi, naomi_hopper, shootpl, ROT0, "Sega", "
 GAMEB(2003, mushi2k3, naomi, naomi, naomi, naomi, mushi2k3, ROT0, "Sega", "Mushiking The King Of Beetles 2003 Second (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2004, shootplm, naomi, naomi, naomi, naomi_hopper, shootplm, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Build: 23 Jan 2004 */
 GAMEB(2004, shootplmp, shootplm, naomi, naomi, naomi_hopper, shootplmp, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Build: 15 Dec 2003 */
-GAMEB(2004, kick4csh, naomi, naomi, naomi, naomi_hopper, kick4csh, ROT0, "Sega", "Kick '4' Cash (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2004, kick4csh, naomi, naomi, naomi, kick4csh, kick4csh, ROT0, "Sega", "Kick '4' Cash (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2004, mushike, naomi, naomi, naomi, naomi, mushike, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.003-, World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* not for Japan */
 GAMEB(2004, mushikeo, mushike, naomi, naomi, naomi, mushikeo, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.002-, World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* not for Japan */
 GAMEB(2004, mushikep, mushike, naomi, naomi, naomi, mushikep, ROT0, "Sega", "Mushiking The King Of Beetle (MUSHIUSA '04 1ST, Prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
