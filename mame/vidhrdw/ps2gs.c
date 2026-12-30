@@ -21,6 +21,7 @@
  */
 
 #include "driver.h"
+#include "osdepend.h"
 #include "osdgl.h"
 #include "ps2gs.h"
 

@@ -31,6 +31,7 @@
 #include <omp.h>
 #endif
 #include "driver.h"
+#include "osdepend.h"
 #include "vidhrdw/hikaru3d.h"
 
 /* let the compiler vectorize the square roots */

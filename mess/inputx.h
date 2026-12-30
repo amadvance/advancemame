@@ -8,6 +8,7 @@
 #define INPUTX_H
 
 #include "mame.h"
+#include "unicode.h"
 
 /* input classes */
 enum {

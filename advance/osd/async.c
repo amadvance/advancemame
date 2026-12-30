@@ -39,6 +39,7 @@
  */
 
 #include "portable.h"
+#include "osdepend.h"
 
 #include "emu.h"
 

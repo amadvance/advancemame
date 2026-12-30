@@ -28,6 +28,10 @@
 #include "debug/mamedbg.h"
 #endif
 
+#ifdef MESS
+#include "artworkx.h"
+#endif
+
 #define FRAMES_PER_FPS_UPDATE 12
 
 /*

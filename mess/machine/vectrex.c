@@ -6,6 +6,7 @@
 #include "cpu/m6809/m6809.h"
 #include "sound/ay8910.h"
 #include "image.h"
+#include "artworkx.h"
 
 #include "includes/vectrex.h"
 

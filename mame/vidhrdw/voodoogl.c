@@ -33,6 +33,7 @@
 
 #include <math.h>
 #include "driver.h"
+#include "osdepend.h"
 #include "voodoo.h"
 #include "polylgcy.h"
 #include "voodsimd.h"

@@ -31,6 +31,7 @@
 
 #include <math.h>
 #include "driver.h"
+#include "osdepend.h"
 #include "osdgl.h"
 #include "includes/model2.h"
 #include "vidhrdw/model2gl.h"

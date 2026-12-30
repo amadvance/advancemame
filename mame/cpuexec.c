@@ -13,6 +13,7 @@
 
 #include <math.h>
 #include "driver.h"
+#include "osdepend.h"
 #include "cheat.h"
 #include "profiler.h"
 #include "debugger.h"

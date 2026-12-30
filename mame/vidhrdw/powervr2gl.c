@@ -31,6 +31,7 @@
 
 #include <math.h>
 #include "driver.h"
+#include "osdepend.h"
 #include "osdgl.h"
 #include "powervr2gl.h"
 

@@ -211,6 +211,7 @@
 #define EXPAND_RASTERIZERS
 
 #include "driver.h"
+#include "osdepend.h"
 #include "profiler.h"
 #include "voodoo.h"
 #include "polylgcy.h"

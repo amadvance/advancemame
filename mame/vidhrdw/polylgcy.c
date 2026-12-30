@@ -32,6 +32,7 @@
 
 #include <math.h>
 #include "polylgcy.h"
+#include "osdepend.h"
 
 #ifdef _OPENMP
 #include <omp.h>

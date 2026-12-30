@@ -33,6 +33,7 @@
 
 #include <math.h>
 #include "driver.h"
+#include "osdepend.h"
 #include "osdgl.h"
 #include "vidhrdw/hikaru3d.h"
 

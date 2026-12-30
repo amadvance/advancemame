@@ -30,6 +30,7 @@
  */
 
 #include "driver.h"
+#include "osdepend.h"
 #include "osdgl.h"
 #include "vidhrdw/namcos22gl.h"
 

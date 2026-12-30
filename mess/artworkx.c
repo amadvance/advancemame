@@ -9,6 +9,7 @@
 #include "artworkx.h"
 #include "image.h"
 #include "png.h"
+#include "osdepend.h"
 
 static char* override_artfile;
 

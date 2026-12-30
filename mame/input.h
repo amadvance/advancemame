@@ -18,7 +18,6 @@
 #define __INPUT_H__
 
 #include "mamecore.h"
-#include "osdepend.h"
 
 /* NOTE: If you modify this value you need also to modify the SEQ_DEF declarations */
 #define SEQ_MAX 16

@@ -19,10 +19,6 @@
 #include "memory.h"
 #include "input.h"
 
-#ifdef MESS
-#include "unicode.h"
-#endif
-
 #define MAX_INPUT_PORTS 30
 #define MAX_PLAYERS 8
 #define MAX_BITS_PER_PORT 32
@@ -477,7 +473,7 @@ struct _input_port_entry {
 	/* valid if type is IPT_KEYBOARD */
 #ifdef MESS
 	struct {
-		unicode_char_t chars[3]; /* (MESS-specific) unicode key data */
+		UINT32 chars[3]; /* (MESS-specific) unicode key data */
 	} keyboard;
 #endif
 };

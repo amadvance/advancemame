@@ -9,12 +9,9 @@
 
 #include <stdarg.h>
 
-#include "osdepend.h"
 #include "device.h"
 #include "driver.h"
 #include "image.h"
-#include "artworkx.h"
-#include "config.h"
 
 #define LCD_FRAMES_PER_SECOND 30
 

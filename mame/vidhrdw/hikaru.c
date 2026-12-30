@@ -37,6 +37,7 @@
  */
 
 #include "driver.h"
+#include "osdepend.h"
 #include "timer.h"
 #include "osdgl.h"
 #include "includes/hikaru.h"

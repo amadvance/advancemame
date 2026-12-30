@@ -16,6 +16,7 @@
 
 #include <string.h>
 #include "driver.h"
+#include "osdepend.h"
 #include "state.h"
 #include "usrintrf.h"
 #include "cpu/sh3/sh3.h"

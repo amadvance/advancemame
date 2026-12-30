@@ -43,6 +43,7 @@
 #include <omp.h>
 #endif
 #include "driver.h"
+#include "osdepend.h"
 #include "powervr2.h"
 #include "powervr2gl.h"
 #include "osdgl.h"

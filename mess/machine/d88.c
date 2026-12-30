@@ -5,6 +5,7 @@
  */
 
 #include "driver.h"
+#include "osdepend.h"
 #include "includes/d88.h"
 #include "devices/flopdrv.h"
 #include "image.h"

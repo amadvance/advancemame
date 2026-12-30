@@ -24,6 +24,7 @@
 
 #include <math.h>
 #include "driver.h"
+#include "osdepend.h"
 #include "osdgl.h"
 #include "vidhrdw/m3video.h"
 

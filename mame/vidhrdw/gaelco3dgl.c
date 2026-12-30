@@ -26,6 +26,7 @@
  */
 
 #include "driver.h"
+#include "osdepend.h"
 #include "gaelco3d.h"
 #include "osdgl.h"
 #include "vidhrdw/polylgcy.h"

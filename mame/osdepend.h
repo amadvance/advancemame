@@ -156,8 +156,6 @@ int osd_get_mastervolume(void);
 
 void osd_sound_enable(int enable);
 
-typedef UINT32 os_code;
-
 typedef struct _os_code_info os_code_info;
 struct _os_code_info {
 	char* name; /* OS dependant name; 0 terminates the list */
