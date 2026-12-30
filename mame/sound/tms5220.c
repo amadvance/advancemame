@@ -728,10 +728,8 @@ static int parse_frame(struct tms5220* tms, int the_first_frame)
 		tms->new_k[i] = 0;
 
 	/* if the previous frame was a stop frame, don't do anything */
-	if ((!the_first_frame) && (tms->old_energy == (energytable[15] >> 6))) {
-		tms->buffer_empty = 1;
+	if ((!the_first_frame) && (tms->old_energy == (energytable[15] >> 6)))
 		return 1;
-	}
 
 	if (tms->speak_external)
 		/* count the total number of bits available */
@@ -752,6 +750,13 @@ static int parse_frame(struct tms5220* tms, int the_first_frame)
 
 		/* clear tms->fifo if stop frame encountered */
 		if (indx == 15) {
+			/*
+			 * The bytes after the stop frame stay in the FIFO of the chip, and
+			 * the status reports it as not empty until the next command. The
+			 * self test of Victory checks it.
+			 */
+			if (tms->speak_external && tms->fifo_count == 0)
+				tms->buffer_empty = 1;
 			tms->fifo_head = tms->fifo_tail = tms->fifo_count = tms->fifo_bits_taken = 0;
 			tms->speak_external = tms->tms5220_speaking = 0;
 			tms->last_frame = 1;

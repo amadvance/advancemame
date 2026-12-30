@@ -355,6 +355,6 @@ ROM_START(victorba)
 	ROM_LOAD("3j", 0x01c0, 0x0020, CRC(5fb6b158) SHA1(0fdb235ea00546117018fe998e7de247dd018a31))
 ROM_END
 
-GAME(1982, victory, 0, victory, victory, 0, ROT0, "Exidy", "Victory", 0)
+GAME(1982, victory, 0, victory, victory, 0, ROT0, "Exidy", "Victory", GAME_SUPPORTS_SAVE)
 GAME(1982, victorba, victory, victory, victory, 0, ROT0, "Exidy", "Victor Banana", GAME_SUPPORTS_SAVE)
 
