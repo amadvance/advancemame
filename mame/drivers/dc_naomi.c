@@ -1188,6 +1188,9 @@
  * The board roll of Soul Surfer is on the same stick of the board swing,
  * instead of the stick of the second player, because the game needs both to
  * reach the full steering.
+ * The games with a hopper board forget at the boot the game interrupted by
+ * turning off the machine, because otherwise they stop waiting for a key of
+ * the attendant.
  * The wheel of the first Club Kart, clubkrt and its clones, is reversed,
  * because otherwise the kart steers in the opposite direction.
  * The medal of the hopper boards is on the first coin, instead of the JVS
@@ -1220,6 +1223,8 @@
 #define NAOMI_SRAM_SIZE 0x8000
 
 static UINT64* naomi_sram;
+/* offset in the SRAM data of the flag of the game in progress, only for the games with a hopper board */
+static unsigned naomi_game_flag;
 static struct naomi_board_config naomi_cart;
 
 /**
@@ -1905,9 +1910,45 @@ static MACHINE_START(naomi)
 	return 0;
 }
 
+/**
+ * The games with a hopper board keep in the SRAM the game in progress, and if
+ * the machine is turned off before its end, they stop at the next boot in the
+ * screen "POWER DOWN IN GAME", until the attendant presses the service button
+ * or turns the reset key, that have no effect here. The interrupted game cannot
+ * be recovered, because the credits of the hopper board are not saved, so forget
+ * it before the boot.
+ */
+static void naomi_forget_game(void)
+{
+	/* two headers of 16 bytes with the CRC and the size, followed by the two copies of the data */
+	UINT8* header = (UINT8*)naomi_sram + 0x1f8;
+	unsigned size = header[4] | (header[5] << 8);
+	int i;
+
+	/* the SRAM is not initialized before the first boot */
+	if (size <= naomi_game_flag || 0x218 + 2 * size > NAOMI_SRAM_SIZE)
+		return;
+
+	for (i = 0; i < 2; ++i, header += 16) {
+		UINT8* data = (UINT8*)naomi_sram + 0x218 + i * size;
+		UINT16 crc = mie_eeprom_crc(data, size);
+
+		/* leave to the game the recovery of a damaged copy */
+		if (header[0] != (crc & 0xff) || header[1] != crc >> 8)
+			continue;
+		data[naomi_game_flag] = 0;
+		crc = mie_eeprom_crc(data, size);
+		header[0] = crc & 0xff;
+		header[1] = crc >> 8;
+	}
+}
+
 static MACHINE_RESET(naomi)
 {
 	UINT8 header[0x430];
+
+	if (naomi_game_flag)
+		naomi_forget_game();
 
 	/* the system settings are configured after the NVRAM load, as Flycast */
 	naomi_board_header(header, sizeof(header));
@@ -9094,6 +9135,7 @@ ROM_START(inidv3ca)
 ROM_END
 
 #define NAOMI_CART(name, board, cart_key, cart_id, io) static DRIVER_INIT(name) { naomi_cart.type = board; naomi_cart.key = cart_key; naomi_cart.id = cart_id; naomi_io = &io; }
+#define NAOMI_CART_HOPPER(name, board, cart_key, cart_id, io, game_flag) static DRIVER_INIT(name) { naomi_cart.type = board; naomi_cart.key = cart_key; naomi_cart.id = cart_id; naomi_io = &io; naomi_game_flag = game_flag; }
 
 NAOMI_CART(naomi, NAOMI_BOARD_ROM, 0x0, 0x0, io_default)
 NAOMI_CART(hod2bios, NAOMI_BOARD_ROM, 0x0, 0x0, io_default)
@@ -9169,11 +9211,11 @@ NAOMI_CART(drbyocwc, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_card_br)
 NAOMI_CART(drbyocwt, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_card_br)
 NAOMI_CART(derbyocw, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_card_br)
 NAOMI_CART(shootopl, NAOMI_BOARD_M1, 0xa0f37ca7, 0x0, io_encoder)
-NAOMI_CART(shootpl, NAOMI_BOARD_M1, 0x9dbde9cd, 0x0, io_hopper)
+NAOMI_CART_HOPPER(shootpl, NAOMI_BOARD_M1, 0x9dbde9cd, 0x0, io_hopper, 0x2e8)
 NAOMI_CART(mushi2k3, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
-NAOMI_CART(shootplm, NAOMI_BOARD_M1, 0x9dbde9cd, 0x0, io_hopper)
-NAOMI_CART(shootplmp, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_hopper)
-NAOMI_CART(kick4csh, NAOMI_BOARD_M1, 0x820857c9, 0x0, io_hopper_14438)
+NAOMI_CART_HOPPER(shootplm, NAOMI_BOARD_M1, 0x9dbde9cd, 0x0, io_hopper, 0x2f0)
+NAOMI_CART_HOPPER(shootplmp, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_hopper, 0x2f0)
+NAOMI_CART_HOPPER(kick4csh, NAOMI_BOARD_M1, 0x820857c9, 0x0, io_hopper_14438, 0x36d0)
 NAOMI_CART(mushike, NAOMI_BOARD_M1, 0x3892fb3a, 0x0, io_default)
 NAOMI_CART(mushikeo, NAOMI_BOARD_M1, 0x3892fb3a, 0x0, io_default)
 NAOMI_CART(mushikep, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
@@ -9342,9 +9384,9 @@ NAOMI_CART(kingrt66p, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_kingrt66)
 NAOMI_CART(kingrt66, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_kingrt66)
 NAOMI_CART(soulsurf, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_default)
 NAOMI_CART(vf4evoct, NAOMI_BOARD_M1, 0x1e5bb0cd, 0x0, io_default)
-NAOMI_CART(clubkprz, NAOMI_BOARD_M1, 0x997681fe, 0x0, io_drive_hopper)
-NAOMI_CART(clubkpzb, NAOMI_BOARD_M1, 0x997681fe, 0x0, io_drive_hopper)
-NAOMI_CART(clubkpzbp, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_drive_hopper)
+NAOMI_CART_HOPPER(clubkprz, NAOMI_BOARD_M1, 0x997681fe, 0x0, io_drive_hopper, 0xac0)
+NAOMI_CART_HOPPER(clubkpzb, NAOMI_BOARD_M1, 0x997681fe, 0x0, io_drive_hopper, 0xac0)
+NAOMI_CART_HOPPER(clubkpzbp, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_drive_hopper, 0xac0)
 NAOMI_CART(clubk2k3, NAOMI_BOARD_M1, 0xd8b0fa4c, 0x0, io_drive)
 NAOMI_CART(clubk2kp, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_drive)
 NAOMI_CART(clubk2kpa, NAOMI_BOARD_M2, 0xffffffff, 0x0, io_drive)

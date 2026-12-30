@@ -47,6 +47,8 @@ void mie_set_rs422(const struct mie_rs422_pipe* pipe);
 const struct mie_rs422_pipe* mie_get_rs422(void);
 /* the default content of the EEPROM, erased if not set */
 void mie_set_eeprom(const UINT8* data);
+/* the CRC of the records of the EEPROM, used by the games also in the SRAM */
+UINT16 mie_eeprom_crc(const UINT8* buf, int size);
 /* configures the system settings of the EEPROM for the cartridge header of 0x430 bytes */
 void mie_configure_eeprom(const UINT8* header);
 /*

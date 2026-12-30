@@ -973,7 +973,7 @@ void mie_reset(void)
  * 12 chute multipliers, 13 bonus adder, 14-17 coin sequences. The bytes
  * 18-35 repeat the record.
  */
-static UINT16 eeprom_crc(const UINT8* buf, int size)
+UINT16 mie_eeprom_crc(const UINT8* buf, int size)
 {
 	UINT32 n = 0xdebdeb00;
 	int i, c;
@@ -998,7 +998,7 @@ static void eeprom_write(unsigned offset, UINT8 value)
 
 	eeprom[offset] = value;
 	eeprom[offset + 18] = value;
-	crc = eeprom_crc(eeprom + 2, 16);
+	crc = mie_eeprom_crc(eeprom + 2, 16);
 	eeprom[0] = eeprom[18] = crc & 0xff;
 	eeprom[1] = eeprom[19] = crc >> 8;
 }
