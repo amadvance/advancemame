@@ -323,6 +323,8 @@
  * - The visible area is limited to the display range set by the game, without
  *   the black borders, and the default visible area of each game is the one
  *   used during the game play.
+ * - The timekeeper of Fisherman's Bait - Marlin Challenge starts with a valid
+ *   header, so the game asks only to install the flash.
  */
 
 #include "driver.h"
@@ -1128,6 +1130,33 @@ static DRIVER_INIT(ge765pwbba)
 	memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0x1f640000, 0x1f6400ff, 0, 0, ge765pwbba_w);
 }
 
+static DRIVER_INIT(fbaitmc)
+{
+	static const UINT8 header[10] = { 'G', 'X', '8', '8', '9', 0, 0, 0, 0x99, 0x19 };
+	UINT8* ram = memory_region(REGION_USER6);
+	const UINT8* cassette = memory_region(REGION_USER2);
+	UINT16 checksum = 0;
+	int i;
+
+	init_ge765pwbba();
+
+	/*
+	 * The game stops with BACKUP DATA HAS BROKEN until the test switch is pressed, if
+	 * the timekeeper has no valid header, made of the code of the game, the year, the
+	 * region, taken from the cassette, the version and the checksum.
+	 */
+	memcpy(ram, header, sizeof(header));
+	ram[10] = cassette[0x24];
+	ram[11] = cassette[0x25];
+	ram[12] = 'A';
+	ram[13] = 0;
+	for (i = 0; i < 14; i += 2)
+		checksum += ram[i] | (ram[i + 1] << 8);
+	checksum = ~checksum;
+	ram[14] = checksum & 0xff;
+	ram[15] = checksum >> 8;
+}
+
 static DRIVER_INIT(fbaitbc)
 {
 	init_ge765pwbba();
@@ -1492,6 +1521,8 @@ ROM_START(fbaitmc)
 	ROM_REGION(0x0000224, REGION_USER2, 0) /* security cassette */
 	ROM_LOAD("gx889ea.u1", 0x000000, 0x000224, BAD_DUMP CRC(ceadb821) SHA1(12da44b0c4f4d4af133d1e8e0089602c0a3d8411))
 
+	ROM_REGION(0x002000, REGION_USER6, ROMREGION_ERASE00) /* timekeeper */
+
 	DISK_REGION(REGION_DISKS)
 	DISK_IMAGE_READONLY("889ea", 0, BAD_DUMP SHA1(0b567bf2f03ee8089e0b021ea502a53b3f6fe7ac))
 ROM_END
@@ -1501,6 +1532,8 @@ ROM_START(fbaitmca)
 
 	ROM_REGION(0x0000224, REGION_USER2, 0) /* security cassette */
 	ROM_LOAD("gx889aa.u1", 0x000000, 0x000224, BAD_DUMP CRC(27b5ca87) SHA1(5c3c822b1bd8c03aabdebcd927cf4479fdfc3bff))
+
+	ROM_REGION(0x002000, REGION_USER6, ROMREGION_ERASE00) /* timekeeper */
 
 	DISK_REGION(REGION_DISKS)
 	DISK_IMAGE_READONLY("889aa", 0, BAD_DUMP SHA1(0b567bf2f03ee8089e0b021ea502a53b3f6fe7ac))
@@ -1512,6 +1545,8 @@ ROM_START(fbaitmcj)
 	ROM_REGION(0x0000224, REGION_USER2, 0) /* security cassette */
 	ROM_LOAD("gx889ja.u1", 0x000000, 0x000224, BAD_DUMP CRC(d9ef0053) SHA1(56503e668693af092e680fada47314ca4dcfea5f))
 
+	ROM_REGION(0x002000, REGION_USER6, ROMREGION_ERASE00) /* timekeeper */
+
 	DISK_REGION(REGION_DISKS)
 	DISK_IMAGE_READONLY("889ja", 0, BAD_DUMP SHA1(0b567bf2f03ee8089e0b021ea502a53b3f6fe7ac))
 ROM_END
@@ -1521,6 +1556,8 @@ ROM_START(fbaitmcu)
 
 	ROM_REGION(0x0000224, REGION_USER2, 0) /* security cassette */
 	ROM_LOAD("gx889ua.u1", 0x000000, 0x000224, BAD_DUMP CRC(dc2e7e3b) SHA1(461910918392037f9e33eb7ed2ac8e494c141fe1))
+
+	ROM_REGION(0x002000, REGION_USER6, ROMREGION_ERASE00) /* timekeeper */
 
 	DISK_REGION(REGION_DISKS)
 	DISK_IMAGE_READONLY("889ua", 0, BAD_DUMP SHA1(0b567bf2f03ee8089e0b021ea502a53b3f6fe7ac))
@@ -1681,9 +1718,9 @@ GAMEB(1998, konam80a, konam80s, sys573, konam80s, konami573, konami573, ROT90, "
 GAMEB(1998, konam80k, konam80s, sys573, konam80s, konami573, konami573, ROT90, "Konami", "Konami 80's AC Special (GC826 VER. KAA)", GAME_IMPERFECT_SOUND)
 GAMEB(1998, fbait2bc, sys573, sys573, fbaitbc, fbaitbc, fbaitbc, ROT0, "Konami", "Fisherman's Bait 2 - A Bass Challenge (GE865 VER. UAB)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1998, bassang2, fbait2bc, sys573, fbaitbc, fbaitbc, fbaitbc, ROT0, "Konami", "Bass Angler 2 (GE865 VER. JAA)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(1999, fbaitmc, sys573, sys573, fbaitbc, fbaitmc, ge765pwbba, ROT0, "Konami", "Fisherman's Bait - Marlin Challenge (GX889 VER. EA)", GAME_IMPERFECT_SOUND)
-GAMEB(1999, fbaitmcu, fbaitmc, sys573, fbaitbc, fbaitmc, ge765pwbba, ROT0, "Konami", "Fisherman's Bait - Marlin Challenge (GX889 VER. UA)", GAME_IMPERFECT_SOUND)
-GAMEB(1999, fbaitmcj, fbaitmc, sys573, fbaitbc, fbaitmc, ge765pwbba, ROT0, "Konami", "Fisherman's Bait - Marlin Challenge (GX889 VER. JA)", GAME_IMPERFECT_SOUND)
-GAMEB(1999, fbaitmca, fbaitmc, sys573, fbaitbc, fbaitmc, ge765pwbba, ROT0, "Konami", "Fisherman's Bait - Marlin Challenge (GX889 VER. AA)", GAME_IMPERFECT_SOUND)
+GAMEB(1999, fbaitmc, sys573, sys573, fbaitbc, fbaitmc, fbaitmc, ROT0, "Konami", "Fisherman's Bait - Marlin Challenge (GX889 VER. EA)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1999, fbaitmcu, fbaitmc, sys573, fbaitbc, fbaitmc, fbaitmc, ROT0, "Konami", "Fisherman's Bait - Marlin Challenge (GX889 VER. UA)", GAME_IMPERFECT_SOUND)
+GAMEB(1999, fbaitmcj, fbaitmc, sys573, fbaitbc, fbaitmc, fbaitmc, ROT0, "Konami", "Fisherman's Bait - Marlin Challenge (GX889 VER. JA)", GAME_IMPERFECT_SOUND)
+GAMEB(1999, fbaitmca, fbaitmc, sys573, fbaitbc, fbaitmc, fbaitmc, ROT0, "Konami", "Fisherman's Bait - Marlin Challenge (GX889 VER. AA)", GAME_IMPERFECT_SOUND)
 GAMEB(2001, kicknkick, sys573, sys573, kicknkick, kicknkick, kicknkick, ROT0, "Konami", "Kick & Kick (GNA36 VER. EAA)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
