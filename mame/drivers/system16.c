@@ -702,6 +702,7 @@ static MACHINE_DRIVER_START(bayroute)
 	MDRV_CPU_PROGRAM_MAP(bayroute_readmem, bayroute_writemem)
 
 	MDRV_MACHINE_RESET(bayroute)
+	MDRV_VIDEO_START(system16_bootleg)
 MACHINE_DRIVER_END
 
 static ADDRESS_MAP_START(dduxbl_readmem, ADDRESS_SPACE_PROGRAM, 16)
@@ -955,6 +956,7 @@ static MACHINE_DRIVER_START(eswatbl)
 	MDRV_CPU_PROGRAM_MAP(eswat_readmem, eswatbl_writemem)
 
 	MDRV_MACHINE_RESET(eswatbl)
+	MDRV_VIDEO_START(system16_bootleg)
 MACHINE_DRIVER_END
 
 static ADDRESS_MAP_START(fpointbl_map, ADDRESS_SPACE_PROGRAM, 16)
@@ -1013,9 +1015,6 @@ static MACHINE_RESET(fpointbl)
 	sys16_patch_code(0x2c9, 0x75);
 
 	sys16_update_proc = fpoint_update_proc;
-
-	/* the bootlegs use the System 16B tile format, with the palette in bits 6-12 */
-	sys16_tile_color_shift = 6;
 }
 
 static DRIVER_INIT(fpointbl)
@@ -1097,6 +1096,7 @@ static MACHINE_DRIVER_START(fpointbl)
 	MDRV_CPU_PROGRAM_MAP(fpointbl_sound_readmem, sound_writemem)
 
 	MDRV_MACHINE_RESET(fpointbl)
+	MDRV_VIDEO_START(system16_bootleg)
 MACHINE_DRIVER_END
 
 static READ16_HANDLER(ga_io_players_r)
@@ -1233,6 +1233,7 @@ static MACHINE_DRIVER_START(goldnaxe)
 	MDRV_CPU_PROGRAM_MAP(goldnaxe_readmem, goldnaxe_writemem)
 
 	MDRV_MACHINE_RESET(goldnaxe)
+	MDRV_VIDEO_START(system16_bootleg)
 MACHINE_DRIVER_END
 
 static ADDRESS_MAP_START(passsht_readmem, ADDRESS_SPACE_PROGRAM, 16)
@@ -1554,6 +1555,7 @@ static MACHINE_DRIVER_START(passsht)
 	MDRV_CPU_PROGRAM_MAP(passsht_readmem, passsht_writemem)
 
 	MDRV_MACHINE_RESET(passsht)
+	MDRV_VIDEO_START(system16_bootleg)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(passht4b)
@@ -1564,6 +1566,7 @@ static MACHINE_DRIVER_START(passht4b)
 	MDRV_CPU_PROGRAM_MAP(passht4b_readmem, passht4b_writemem)
 
 	MDRV_MACHINE_RESET(passht4b)
+	MDRV_VIDEO_START(system16_bootleg)
 MACHINE_DRIVER_END
 
 static DRIVER_INIT(shinobi)
@@ -1762,6 +1765,7 @@ static MACHINE_DRIVER_START(tetrisbl)
 	MDRV_CPU_PROGRAM_MAP(tetrisbl_readmem, tetrisbl_writemem)
 
 	MDRV_MACHINE_RESET(tetrisbl)
+	MDRV_VIDEO_START(system16_bootleg)
 MACHINE_DRIVER_END
 
 static READ16_HANDLER(tt_io_player1_r)
@@ -1941,6 +1945,7 @@ static MACHINE_DRIVER_START(tturfbl)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.80)
 
 	MDRV_MACHINE_RESET(tturfbl)
+	MDRV_VIDEO_START(system16_bootleg)
 MACHINE_DRIVER_END
 
 INPUT_PORTS_START(wb3b)
@@ -2074,6 +2079,7 @@ static MACHINE_DRIVER_START(wb3bbl)
 	MDRV_CPU_PROGRAM_MAP(wb3bbl_readmem, wb3bbl_writemem)
 
 	MDRV_MACHINE_RESET(wb3bbl)
+	MDRV_VIDEO_START(system16_bootleg)
 MACHINE_DRIVER_END
 
 /*
