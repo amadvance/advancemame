@@ -267,5 +267,5 @@ ROM_START(tom_jump)
 	ROM_LOAD("tom_jump.bin", 0x000000, 0x800000, CRC(20bf5c17) SHA1(bca7535baa6a54ad3ee0929bd3b74a22cb5139da))
 ROM_END
 
-GAME(2005, tom_jump, 0, xavix2000_i2c, ttv_mx, xavix_i2c_24c04, ROT0, "Tomy / SSD Company Ltd.", "TV de Asobitai IDATEN Jump: Gekisou IDATEN Battle (Japan)", GAME_IMPERFECT_SOUND)
+GAME(2005, tom_jump, 0, xavix2000_i2c, ttv_mx, xavix_i2c_24c04, ROT0, "Tomy / SSD Company Ltd.", "TV de Asobitai IDATEN Jump: Gekisou IDATEN Battle (Japan)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

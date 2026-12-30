@@ -721,11 +721,11 @@ static DRIVER_INIT(fmaniac3)
 	flash_roms = 2;
 }
 
-GAME(1999, elfin, 0, dgpix_secmod, dgpix, elfin, ROT0, "dgPIX Entertainment Inc.", "Elfin", GAME_IMPERFECT_SOUND)
-GAME(1999, jumpjump, 0, dgpix, dgpix, jumpjump, ROT0, "dgPIX Entertainment Inc.", "Jump Jump", GAME_IMPERFECT_SOUND)
-GAME(1999, xfiles, 0, dgpix_secmod, dgpix, xfiles, ROT0, "dgPIX Entertainment Inc.", "The X-Files", GAME_IMPERFECT_SOUND)
-GAME(1999, xfilesk, xfiles, dgpix_secmod, dgpix, xfilesk, ROT0, "dgPIX Entertainment Inc.", "The X-Files (censored, Korea)", GAME_IMPERFECT_SOUND)
-GAMEO(1999, kdynastg, dynagear, 0, dgpix, dgpix, kdynastg, ROT0, "EZ Graphics", "King of Dynast Gear (version 1.8)", GAME_IMPERFECT_SOUND) /* Unauthorized hardware conversion of Sammy's Dyna Gear */
-GAME(2000, fmaniac2p, 0, dgpix, dgpix, fmaniac3, ROT0, "Saero Entertainment", "Fishing Maniac 2+", GAME_IMPERFECT_SOUND)
-GAME(2002, fmaniac3, 0, dgpix, dgpix, fmaniac3, ROT0, "Saero Entertainment", "Fishing Maniac 3", GAME_IMPERFECT_SOUND)
+GAME(1999, elfin, 0, dgpix_secmod, dgpix, elfin, ROT0, "dgPIX Entertainment Inc.", "Elfin", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, jumpjump, 0, dgpix, dgpix, jumpjump, ROT0, "dgPIX Entertainment Inc.", "Jump Jump", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, xfiles, 0, dgpix_secmod, dgpix, xfiles, ROT0, "dgPIX Entertainment Inc.", "The X-Files", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, xfilesk, xfiles, dgpix_secmod, dgpix, xfilesk, ROT0, "dgPIX Entertainment Inc.", "The X-Files (censored, Korea)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEO(1999, kdynastg, dynagear, 0, dgpix, dgpix, kdynastg, ROT0, "EZ Graphics", "King of Dynast Gear (version 1.8)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Unauthorized hardware conversion of Sammy's Dyna Gear */
+GAME(2000, fmaniac2p, 0, dgpix, dgpix, fmaniac3, ROT0, "Saero Entertainment", "Fishing Maniac 2+", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2002, fmaniac3, 0, dgpix, dgpix, fmaniac3, ROT0, "Saero Entertainment", "Fishing Maniac 3", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

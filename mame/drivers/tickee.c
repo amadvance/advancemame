@@ -848,11 +848,11 @@ ROM_START(maletmad)
 
 ROM_END
 
-GAME(1994, tickee, 0, tickee, tickee, 0, ROT0, "Raster Elite", "Tickee Tickats", 0)
-GAME(1996, ghoshunt, 0, ghoshunt, ghoshunt, 0, ROT0, "Hanaho Games", "Ghost Hunter", 0)
-GAME(1996, tutstomb, 0, ghoshunt, ghoshunt, 0, ROT0, "Island Design", "Tut's Tomb", 0)
+GAME(1994, tickee, 0, tickee, tickee, 0, ROT0, "Raster Elite", "Tickee Tickats", GAME_SUPPORTS_SAVE)
+GAME(1996, ghoshunt, 0, ghoshunt, ghoshunt, 0, ROT0, "Hanaho Games", "Ghost Hunter", GAME_SUPPORTS_SAVE)
+GAME(1996, tutstomb, 0, ghoshunt, ghoshunt, 0, ROT0, "Island Design", "Tut's Tomb", GAME_SUPPORTS_SAVE)
 
-GAME(1996, mouseatk, 0, mouseatk, mouseatk, 0, ROT0, "ICE", "Mouse Attack", 0)
-GAME(1998, rapidfir, 0, rapidfir, rapidfir, rapidfir, ROT0, "Hanaho Games", "Rapid Fire (v1.1, Build 239)", 0)
-GAME(1999, maletmad, 0, maletmad, maletmad, maletmad, ROT0, "Hanaho Games (Capcom license)", "Mallet Madness (v2.1)", 0)
+GAME(1996, mouseatk, 0, mouseatk, mouseatk, 0, ROT0, "ICE", "Mouse Attack", GAME_SUPPORTS_SAVE)
+GAME(1998, rapidfir, 0, rapidfir, rapidfir, rapidfir, ROT0, "Hanaho Games", "Rapid Fire (v1.1, Build 239)", GAME_SUPPORTS_SAVE)
+GAME(1999, maletmad, 0, maletmad, maletmad, maletmad, ROT0, "Hanaho Games (Capcom license)", "Mallet Madness (v2.1)", GAME_SUPPORTS_SAVE)
 

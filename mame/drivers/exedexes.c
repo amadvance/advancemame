@@ -330,6 +330,6 @@ ROM_START(savgbees)
 	ROM_LOAD("03e_e-01.bin", 0x0b00, 0x0020, CRC(1acee376) SHA1(367094d924f8e0ec36d8310fada4d8143358f697)) /* unknown (priority?) */
 ROM_END
 
-GAME(1985, exedexes, 0, exedexes, exedexes, 0, ROT270, "Capcom", "Exed Exes", 0)
-GAME(1985, savgbees, exedexes, exedexes, exedexes, 0, ROT270, "Capcom (Memetron license)", "Savage Bees", 0)
+GAME(1985, exedexes, 0, exedexes, exedexes, 0, ROT270, "Capcom", "Exed Exes", GAME_SUPPORTS_SAVE)
+GAME(1985, savgbees, exedexes, exedexes, exedexes, 0, ROT270, "Capcom (Memetron license)", "Savage Bees", GAME_SUPPORTS_SAVE)
 

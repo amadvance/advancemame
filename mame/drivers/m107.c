@@ -664,7 +664,7 @@ static DRIVER_INIT(dsoccr94)
 	raster_enable = 0;
 }
 
-GAME(1993, airass, 0, airass, firebarr, airass, ROT270, "Irem", "Air Assault (World)", 0)
-GAME(1993, firebarr, airass, firebarr, firebarr, firebarr, ROT270, "Irem", "Fire Barrel (Japan)", 0)
-GAME(1994, dsoccr94, 0, dsoccr94, dsoccr94, dsoccr94, ROT0, "Irem (Data East Corporation license)", "Dream Soccer '94 (World, M107 hardware)", 0)
+GAME(1993, airass, 0, airass, firebarr, airass, ROT270, "Irem", "Air Assault (World)", GAME_SUPPORTS_SAVE)
+GAME(1993, firebarr, airass, firebarr, firebarr, firebarr, ROT270, "Irem", "Fire Barrel (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1994, dsoccr94, 0, dsoccr94, dsoccr94, dsoccr94, ROT0, "Irem (Data East Corporation license)", "Dream Soccer '94 (World, M107 hardware)", GAME_SUPPORTS_SAVE)
 

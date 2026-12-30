@@ -1054,8 +1054,8 @@ ROM_START(zeropnt2)
 	ROM_LOAD("uzp2-2.bin", 0x000000, 0x040000, CRC(db8cb455) SHA1(6723b4018208d554bd1bf1e0640b72d2f4f47302))
 ROM_END
 
-GAME(1997, burglarx, 0, burglarx, burglarx, 0, ROT0, "Unico", "Burglar X", 0)
-GAME(1998, zeropnt, 0, zeropnt, zeropnt, 0, ROT0, "Unico", "Zero Point (set 1)", 0)
-GAME(1998, zeropnta, zeropnt, zeropnt, zeropnt, 0, ROT0, "Unico", "Zero Point (set 2)", 0)
-GAME(1999, zeropnt2, 0, zeropnt2, zeropnt2, 0, ROT0, "Unico", "Zero Point 2", 0)
+GAME(1997, burglarx, 0, burglarx, burglarx, 0, ROT0, "Unico", "Burglar X", GAME_SUPPORTS_SAVE)
+GAME(1998, zeropnt, 0, zeropnt, zeropnt, 0, ROT0, "Unico", "Zero Point (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1998, zeropnta, zeropnt, zeropnt, zeropnt, 0, ROT0, "Unico", "Zero Point (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1999, zeropnt2, 0, zeropnt2, zeropnt2, 0, ROT0, "Unico", "Zero Point 2", GAME_SUPPORTS_SAVE)
 

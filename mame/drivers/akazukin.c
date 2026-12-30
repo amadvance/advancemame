@@ -527,5 +527,5 @@ ROM_START(akazukin)
 	ROM_LOAD("8n", 0x0300, 0x0100, CRC(e1b815ca) SHA1(df2b99259bf1023d37aa3b54247721d657d7e9c9))
 ROM_END
 
-GAME(1983, akazukin, 0, akazukin, akazukin, 0, ROT0, "Sigma", "Akazukin (Japan)", 0)
+GAME(1983, akazukin, 0, akazukin, akazukin, 0, ROT0, "Sigma", "Akazukin (Japan)", GAME_SUPPORTS_SAVE)
 

@@ -1035,7 +1035,7 @@ ROM_START(djboyj)
 ROM_END
 
 /* YEAR, NAME,  PARENT, MACHINE, INPUT, INIT,   MNTR,  COMPANY, FULLNAME, FLAGS */
-GAME(1989, djboy, 0, djboy, djboy, djboy, ROT0, "Kaneko", "DJ Boy (World)", 0)
-GAME(1990, djboyu, djboy, djboy, djboy, djboy, ROT0, "Kaneko (American Sammy license)", "DJ Boy (US, set 1)", 0) /* Sammy & Williams logos in FG ROM */
-GAME(1989, djboyj, djboy, djboy, djboy, djboyj, ROT0, "Kaneko (Sega license)", "DJ Boy (Japan, set 1)", 0) /* Sega logo in FG ROM */
+GAME(1989, djboy, 0, djboy, djboy, djboy, ROT0, "Kaneko", "DJ Boy (World)", GAME_SUPPORTS_SAVE)
+GAME(1990, djboyu, djboy, djboy, djboy, djboy, ROT0, "Kaneko (American Sammy license)", "DJ Boy (US, set 1)", GAME_SUPPORTS_SAVE) /* Sammy & Williams logos in FG ROM */
+GAME(1989, djboyj, djboy, djboy, djboy, djboyj, ROT0, "Kaneko (Sega license)", "DJ Boy (Japan, set 1)", GAME_SUPPORTS_SAVE) /* Sega logo in FG ROM */
 

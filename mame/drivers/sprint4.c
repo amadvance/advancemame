@@ -651,8 +651,8 @@ ROM_START(ultratnk)
 	ROM_LOAD("30024-01.p8", 0x0000, 0x0200, CRC(e71d2e22) SHA1(434c3a8237468604cce7feb40e6061d2670013b3)) /* SYNC */
 ROM_END
 
-GAME(1977, sprint4, 0, sprint4, sprint4, 0, ROT180, "Atari", "Sprint 4 (Rev 03)", 0) /* small cars */
-GAME(1977, sprint4b, sprint4, sprint4, sprint4, 0, ROT180, "Atari", "Sprint 4 (Rev 02, set 2)", 0) /* large cars */
-GAME(1977, sprint4a, sprint4, sprint4, sprint4, 0, ROT180, "Atari", "Sprint 4 (Rev 02, set 1)", 0) /* small cars */
-GAME(1978, ultratnk, 0, ultratnk, ultratnk, 0, ROT0, "Atari (Kee Games)", "Ultra Tank", 0)
+GAME(1977, sprint4, 0, sprint4, sprint4, 0, ROT180, "Atari", "Sprint 4 (Rev 03)", GAME_SUPPORTS_SAVE) /* small cars */
+GAME(1977, sprint4b, sprint4, sprint4, sprint4, 0, ROT180, "Atari", "Sprint 4 (Rev 02, set 2)", GAME_SUPPORTS_SAVE) /* large cars */
+GAME(1977, sprint4a, sprint4, sprint4, sprint4, 0, ROT180, "Atari", "Sprint 4 (Rev 02, set 1)", GAME_SUPPORTS_SAVE) /* small cars */
+GAME(1978, ultratnk, 0, ultratnk, ultratnk, 0, ROT0, "Atari (Kee Games)", "Ultra Tank", GAME_SUPPORTS_SAVE)
 

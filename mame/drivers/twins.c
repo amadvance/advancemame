@@ -569,7 +569,7 @@ ROM_START(spider)
 	ROM_LOAD("24c02", 0x000, 0x100, CRC(6f710d66) SHA1(1cc6d1134c5b81b7d0913f09c07d73675770d817))
 ROM_END
 
-GAME(1993, twins, 0, twins, twins, twins, ROT0, "Ecogames", "Twins (newer)", 0)
-GAME(1994, twinsed1, twins, twinsed1, twins, 0, ROT0, "Ecogames (Electronic Devices license)", "Twins (Electronic Devices license, older)", 0)
-GAME(1994, spider, 0, spider, twins, 0, ROT0, "Buena Vision", "Spider (Buena Vision, without nudity)", GAME_IMPERFECT_GRAPHICS)
+GAME(1993, twins, 0, twins, twins, twins, ROT0, "Ecogames", "Twins (newer)", GAME_SUPPORTS_SAVE)
+GAME(1994, twinsed1, twins, twinsed1, twins, 0, ROT0, "Ecogames (Electronic Devices license)", "Twins (Electronic Devices license, older)", GAME_SUPPORTS_SAVE)
+GAME(1994, spider, 0, spider, twins, 0, ROT0, "Buena Vision", "Spider (Buena Vision, without nudity)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

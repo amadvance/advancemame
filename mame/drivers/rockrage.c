@@ -398,7 +398,7 @@ ROM_START(rockragej)
 	ROM_LOAD("620k04.6e", 0x00000, 0x08000, CRC(8be969f3) SHA1(9856b4c13fac77b645aed67a08cb4965b4966492))
 ROM_END
 
-GAME(1986, rockrage, 0, rockrage, rockrage, 0, ROT0, "Konami", "Rock'n Rage (World)", 0)
-GAME(1986, rockragea, rockrage, rockrage, rockrage, 0, ROT0, "Konami", "Rock'n Rage (prototype?)", 0)
-GAME(1986, rockragej, rockrage, rockrage, rockrage, 0, ROT0, "Konami", "Koi no Hotrock (Japan)", 0)
+GAME(1986, rockrage, 0, rockrage, rockrage, 0, ROT0, "Konami", "Rock'n Rage (World)", GAME_SUPPORTS_SAVE)
+GAME(1986, rockragea, rockrage, rockrage, rockrage, 0, ROT0, "Konami", "Rock'n Rage (prototype?)", GAME_SUPPORTS_SAVE)
+GAME(1986, rockragej, rockrage, rockrage, rockrage, 0, ROT0, "Konami", "Koi no Hotrock (Japan)", GAME_SUPPORTS_SAVE)
 

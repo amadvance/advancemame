@@ -383,6 +383,6 @@ DRIVER_INIT(safarir)
 	port_last2 = 0;
 }
 
-GAME(1979, safarir, 0, safarir, safarir, safarir, ROT90, "SNK (Taito license)", "Safari Rally (World)", GAME_IMPERFECT_SOUND)
-GAME(1979, safarirj, safarir, safarir, safarir, safarir, ROT90, "SNK", "Safari Rally (Japan)", GAME_IMPERFECT_SOUND)
+GAME(1979, safarir, 0, safarir, safarir, safarir, ROT90, "SNK (Taito license)", "Safari Rally (World)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1979, safarirj, safarir, safarir, safarir, safarir, ROT90, "SNK", "Safari Rally (Japan)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

@@ -331,6 +331,6 @@ static DRIVER_INIT(rollerg)
 	konami_rom_deinterleave_2(REGION_GFX1);
 }
 
-GAME(1991, rollerg, 0, rollerg, rollerg, rollerg, ROT0, "Konami", "Rollergames (US)", 0)
-GAME(1991, rollergj, rollerg, rollerg, rollerg, rollerg, ROT0, "Konami", "Rollergames (Japan)", 0)
+GAME(1991, rollerg, 0, rollerg, rollerg, rollerg, ROT0, "Konami", "Rollergames (US)", GAME_SUPPORTS_SAVE)
+GAME(1991, rollergj, rollerg, rollerg, rollerg, rollerg, ROT0, "Konami", "Rollergames (Japan)", GAME_SUPPORTS_SAVE)
 

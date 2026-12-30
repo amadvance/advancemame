@@ -854,8 +854,8 @@ static DRIVER_INIT(dangerex)
  */
 }
 
-GAME(1991, roadriot, 0, atarig42, roadriot, roadriot, ROT0, "Atari Games", "Road Riot 4WD (04 Dec 1991, conversion kit)", GAME_UNEMULATED_PROTECTION)
-GAME(1991, roadriotb, roadriot, atarig42, roadriot, roadriot, ROT0, "Atari Games", "Road Riot 4WD (04 Jun 1991, dedicated twin)", GAME_UNEMULATED_PROTECTION)
-GAME(1992, guardian, 0, atarig42, guardian, guardian, ROT0, "Atari Games", "Guardians of the 'Hood", 0)
-GAME(1992, dangerex, 0, atarig42, dangerex, dangerex, ROT0, "Atari Games", "Danger Express (prototype)", 0)
+GAME(1991, roadriot, 0, atarig42, roadriot, roadriot, ROT0, "Atari Games", "Road Riot 4WD (04 Dec 1991, conversion kit)", GAME_UNEMULATED_PROTECTION | GAME_SUPPORTS_SAVE)
+GAME(1991, roadriotb, roadriot, atarig42, roadriot, roadriot, ROT0, "Atari Games", "Road Riot 4WD (04 Jun 1991, dedicated twin)", GAME_UNEMULATED_PROTECTION | GAME_SUPPORTS_SAVE)
+GAME(1992, guardian, 0, atarig42, guardian, guardian, ROT0, "Atari Games", "Guardians of the 'Hood", GAME_SUPPORTS_SAVE)
+GAME(1992, dangerex, 0, atarig42, dangerex, dangerex, ROT0, "Atari Games", "Danger Express (prototype)", GAME_SUPPORTS_SAVE)
 

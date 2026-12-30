@@ -441,6 +441,6 @@ ROM_START(gcpinbal)
 	ROM_LOAD("u56", 0x000000, 0x200000, CRC(092b2c0f) SHA1(2ec1904e473ddddb50dbeaa0b561642064d45336))
 ROM_END
 
-GAME(1994, pwrflip, 0, gcpinbal, gcpinbal, 0, ROT270, "Excellent System", "Power Flipper Pinball Shooting (v1.33)", GAME_NO_COCKTAIL)
-GAME(1994, gcpinbal, 0, gcpinbal, gcpinbal, 0, ROT270, "Excellent System", "Grand Cross (v1.02F)", GAME_NO_COCKTAIL)
+GAME(1994, pwrflip, 0, gcpinbal, gcpinbal, 0, ROT270, "Excellent System", "Power Flipper Pinball Shooting (v1.33)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1994, gcpinbal, 0, gcpinbal, gcpinbal, 0, ROT270, "Excellent System", "Grand Cross (v1.02F)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

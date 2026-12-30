@@ -356,7 +356,7 @@ ROM_START(yiearg)
 	ROM_LOAD("a12_9.bin", 0x00000, 0x2000, CRC(f75a1539) SHA1(f139f6cb41351eb81ee47d777db03012aa5fadb1))
 ROM_END
 
-GAME(1985, yiear, 0, yiear, yiear, 0, ROT0, "Konami", "Yie Ar Kung-Fu (version J)", 0)
-GAME(1985, yieari, yiear, yiear, yiear, 0, ROT0, "Konami", "Yie Ar Kung-Fu (version I)", 0)
-GAME(1985, yiearg, yiear, yiear, yiear, 0, ROT0, "Konami", "Yie Ar Kung-Fu (version G)", 0)
+GAME(1985, yiear, 0, yiear, yiear, 0, ROT0, "Konami", "Yie Ar Kung-Fu (version J)", GAME_SUPPORTS_SAVE)
+GAME(1985, yieari, yiear, yiear, yiear, 0, ROT0, "Konami", "Yie Ar Kung-Fu (version I)", GAME_SUPPORTS_SAVE)
+GAME(1985, yiearg, yiear, yiear, yiear, 0, ROT0, "Konami", "Yie Ar Kung-Fu (version G)", GAME_SUPPORTS_SAVE)
 

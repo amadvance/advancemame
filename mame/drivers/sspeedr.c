@@ -270,5 +270,5 @@ ROM_START(sspeedr)
 	ROM_LOAD("ssrm762c.l3", 0x0000, 0x0800, CRC(ebaad3ee) SHA1(54ac994b505d20c75cf07a4f68da12360ee00153))
 ROM_END
 
-GAME(1979, sspeedr, 0, sspeedr, sspeedr, 0, ROT270, "Taito (Midway license)", "Super Speed Race", GAME_IMPERFECT_SOUND)
+GAME(1979, sspeedr, 0, sspeedr, sspeedr, 0, ROT270, "Taito (Midway license)", "Super Speed Race", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

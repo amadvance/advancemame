@@ -552,6 +552,6 @@ static DRIVER_INIT(superchs)
 	memory_install_read16_handler(2, ADDRESS_SPACE_PROGRAM, 0x80000a, 0x80000b, 0, 0, sub_cycle_r);
 }
 
-GAME(1992, superchs, 0, superchs, superchs, superchs, ROT0, "Taito", "Super Chase - Criminal Termination (World)", 0)
-GAME(1992, superchsu, superchs, superchs, superchs, superchs, ROT0, "Taito America", "Super Chase - Criminal Termination (US)", 0)
+GAME(1992, superchs, 0, superchs, superchs, superchs, ROT0, "Taito", "Super Chase - Criminal Termination (World)", GAME_SUPPORTS_SAVE)
+GAME(1992, superchsu, superchs, superchs, superchs, superchs, ROT0, "Taito America", "Super Chase - Criminal Termination (US)", GAME_SUPPORTS_SAVE)
 

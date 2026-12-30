@@ -518,5 +518,5 @@ ROM_START(filetto)
 	ROM_LOAD("v2.u14", 0x20000, 0x20000, CRC(427e012e) SHA1(50514a6307e63078fe7444a96e39d834684db7df))
 ROM_END
 
-GAME(1990, filetto, 0, filetto, filetto, filetto, ROT0, "Novarmatic", "Filetto (v1.05 901009)", GAME_IMPERFECT_SOUND)
+GAME(1990, filetto, 0, filetto, filetto, filetto, ROT0, "Novarmatic", "Filetto (v1.05 901009)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

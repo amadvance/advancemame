@@ -271,5 +271,5 @@ ROM_START(markham)
 	ROM_LOAD("14-2.115", 0x0500, 0x0200, CRC(12a4f1ff) SHA1(375e37d7162053d45da66eee23d66bd432303c1c)) /* bg */
 ROM_END
 
-GAME(1983, markham, 0, markham, markham, 0, ROT0, "Sun Electronics", "Markham", 0)
+GAME(1983, markham, 0, markham, markham, 0, ROT0, "Sun Electronics", "Markham", GAME_SUPPORTS_SAVE)
 

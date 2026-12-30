@@ -595,7 +595,7 @@ ROM_START(tp84b)
 	ROM_LOAD("388j17.16c", 0x0400, 0x0100, CRC(13c4e198) SHA1(42ab23206be99e840bd9c52cefa175c12fac8e5b)) /* sprite lookup table */
 ROM_END
 
-GAME(1984, tp84, 0, tp84, tp84, 0, ROT90, "Konami", "Time Pilot '84 (set 1)", 0)
-GAME(1984, tp84a, tp84, tp84, tp84a, 0, ROT90, "Konami", "Time Pilot '84 (set 2)", 0)
-GAME(1984, tp84b, tp84, tp84b, tp84, 0, ROT90, "Konami", "Time Pilot '84 (set 3)", 0)
+GAME(1984, tp84, 0, tp84, tp84, 0, ROT90, "Konami", "Time Pilot '84 (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1984, tp84a, tp84, tp84, tp84a, 0, ROT90, "Konami", "Time Pilot '84 (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1984, tp84b, tp84, tp84b, tp84, 0, ROT90, "Konami", "Time Pilot '84 (set 3)", GAME_SUPPORTS_SAVE)
 

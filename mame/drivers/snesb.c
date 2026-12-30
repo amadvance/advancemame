@@ -2493,21 +2493,21 @@ ROM_START(issdxb)
 	ROM_LOAD("gjz001rom.u34", 0x180000, 0x080000, CRC(b5aa3e3a) SHA1(3193e68611709f7fd24c4b52f4f198c6701d819d))
 ROM_END
 
-GAMEO(199 ? , kinstb, kinst, 0, kinstb, kinstb, kinstb, ROT0, "bootleg", "Killer Instinct (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS) /* SNES-based bootleg of Rare's original arcade fighting game */
-GAME(1996, ffight2b, 0, ffight2b, ffight2b, ffight2b, ROT0, "bootleg", "Final Fight 2 (SNES bootleg)", GAME_IMPERFECT_SOUND)
-GAME(199 ? , ffight3b, 0, ffight3b, iron, ffight3b, ROT0, "bootleg", "Final Fight 3 (SNES bootleg, set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(199 ? , ffight3b2, ffight3b, ffight3b, iron, ffight3b, ROT0, "bootleg", "Final Fight 3 (SNES bootleg, set 2)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1996, iron, 0, kinstb, iron, iron, ROT0, "bootleg", "Iron (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1996, denseib, 0, kinstb, denseib, denseib, ROT0, "bootleg", "Ghost Chaser Densei (SNES bootleg, set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1996, denseib2, denseib, kinstb, denseib, denseib2, ROT0, "bootleg", "Ghost Chaser Densei (SNES bootleg, set 2)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1997, sblast2b, 0, kinstb, sblast2b, sblast2b, ROT0, "bootleg", "Sonic Blast Man II Special Turbo (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_SOUND)
-GAME(1997, tmntmwb, 0, kinstb, sblast2b, tmntmwb, ROT0, "bootleg", "Teenage Mutant Ninja Turtles - Mutant Warriors (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1996, endless, 0, kinstb, iron, endless, ROT0, "bootleg", "Gundam Wing: Endless Duel (SNES bootleg, set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1996, endlessa, endless, kinstb, iron, endless, ROT0, "bootleg", "Gundam Wing: Endless Duel (SNES bootleg, set 2)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1996, legendsb, 0, kinstb, iron, legendsb, ROT0, "bootleg", "Legend (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1997, rushbets, 0, ffight2b, sblast2b, rushbets, ROT0, "bootleg", "Rushing Beat Shura (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1997, venom, 0, kinstb, iron, venom, ROT0, "bootleg", "Venom & Spider-Man - Separation Anxiety (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1996, wldgunsb, 0, kinstb, iron, wldgunsb, ROT0, "bootleg", "Wild Guns (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS) /* based off Japanese version */
-GAME(1996, piratdwb, 0, piratdwb, piratdwb, piratdwb, ROT0, "bootleg (Conny)", "The Pirates of Dark Water (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1997, issdxb, 0, kinstb, issdxb, issdxb, ROT0, "bootleg", "International Superstar Soccer Deluxe (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAMEO(199 ? , kinstb, kinst, 0, kinstb, kinstb, kinstb, ROT0, "bootleg", "Killer Instinct (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* SNES-based bootleg of Rare's original arcade fighting game */
+GAME(1996, ffight2b, 0, ffight2b, ffight2b, ffight2b, ROT0, "bootleg", "Final Fight 2 (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(199 ? , ffight3b, 0, ffight3b, iron, ffight3b, ROT0, "bootleg", "Final Fight 3 (SNES bootleg, set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(199 ? , ffight3b2, ffight3b, ffight3b, iron, ffight3b, ROT0, "bootleg", "Final Fight 3 (SNES bootleg, set 2)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, iron, 0, kinstb, iron, iron, ROT0, "bootleg", "Iron (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, denseib, 0, kinstb, denseib, denseib, ROT0, "bootleg", "Ghost Chaser Densei (SNES bootleg, set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, denseib2, denseib, kinstb, denseib, denseib2, ROT0, "bootleg", "Ghost Chaser Densei (SNES bootleg, set 2)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1997, sblast2b, 0, kinstb, sblast2b, sblast2b, ROT0, "bootleg", "Sonic Blast Man II Special Turbo (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1997, tmntmwb, 0, kinstb, sblast2b, tmntmwb, ROT0, "bootleg", "Teenage Mutant Ninja Turtles - Mutant Warriors (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, endless, 0, kinstb, iron, endless, ROT0, "bootleg", "Gundam Wing: Endless Duel (SNES bootleg, set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, endlessa, endless, kinstb, iron, endless, ROT0, "bootleg", "Gundam Wing: Endless Duel (SNES bootleg, set 2)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, legendsb, 0, kinstb, iron, legendsb, ROT0, "bootleg", "Legend (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1997, rushbets, 0, ffight2b, sblast2b, rushbets, ROT0, "bootleg", "Rushing Beat Shura (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1997, venom, 0, kinstb, iron, venom, ROT0, "bootleg", "Venom & Spider-Man - Separation Anxiety (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, wldgunsb, 0, kinstb, iron, wldgunsb, ROT0, "bootleg", "Wild Guns (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* based off Japanese version */
+GAME(1996, piratdwb, 0, piratdwb, piratdwb, piratdwb, ROT0, "bootleg (Conny)", "The Pirates of Dark Water (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1997, issdxb, 0, kinstb, issdxb, issdxb, ROT0, "bootleg", "International Superstar Soccer Deluxe (SNES bootleg)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

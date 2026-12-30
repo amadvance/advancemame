@@ -1562,9 +1562,9 @@ DRIVER_INIT(maldaiza)
 }
 
 GAME(2001, crysbios, 0, crystal, crystal, 0, ROT0, "BrezzaSoft", "Crystal System BIOS", NOT_A_DRIVER)
-GAME(2001, crysking, crysbios, crystal, crystal, crysking, ROT0, "BrezzaSoft", "The Crystal of Kings", 0)
-GAME(2001, evosocc, crysbios, crystal, crystal, evosocc, ROT0, "Evoga / BrezzaSoft", "Evolution Soccer", 0)
-GAME(2001, donghaer, crysbios, crystal, crystal, donghaer, ROT0, "Danbi", "Donggul Donggul Haerong", 0)
-GAME(2003, topbladv, crysbios, crystal_360, topbladv, topbladv, ROT0, "Sonokong / Expotato", "Top Blade V", 0)
-GAME(2002, maldaiza, crysbios, maldaiza, maldaiza, maldaiza, ROT0, "GamToU", "Maldaliza!", 0)
+GAME(2001, crysking, crysbios, crystal, crystal, crysking, ROT0, "BrezzaSoft", "The Crystal of Kings", GAME_SUPPORTS_SAVE)
+GAME(2001, evosocc, crysbios, crystal, crystal, evosocc, ROT0, "Evoga / BrezzaSoft", "Evolution Soccer", GAME_SUPPORTS_SAVE)
+GAME(2001, donghaer, crysbios, crystal, crystal, donghaer, ROT0, "Danbi", "Donggul Donggul Haerong", GAME_SUPPORTS_SAVE)
+GAME(2003, topbladv, crysbios, crystal_360, topbladv, topbladv, ROT0, "Sonokong / Expotato", "Top Blade V", GAME_SUPPORTS_SAVE)
+GAME(2002, maldaiza, crysbios, maldaiza, maldaiza, maldaiza, ROT0, "GamToU", "Maldaliza!", GAME_SUPPORTS_SAVE)
 

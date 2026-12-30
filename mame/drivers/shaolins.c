@@ -290,6 +290,6 @@ ROM_START(shaolins)
 	ROM_LOAD("kicker.f16", 0x0400, 0x0100, CRC(80009cf5) SHA1(a367f3f55d75a9d5bf4d43f9d77272eb910a1344)) /* sprite lookup table */
 ROM_END
 
-GAME(1985, kicker, 0, shaolins, shaolins, 0, ROT90, "Konami", "Kicker", 0)
-GAME(1985, shaolins, kicker, shaolins, shaolins, 0, ROT90, "Konami", "Shao-lin's Road (set 1)", 0)
+GAME(1985, kicker, 0, shaolins, shaolins, 0, ROT90, "Konami", "Kicker", GAME_SUPPORTS_SAVE)
+GAME(1985, shaolins, kicker, shaolins, shaolins, 0, ROT90, "Konami", "Shao-lin's Road (set 1)", GAME_SUPPORTS_SAVE)
 

@@ -276,5 +276,5 @@ ROM_START(xyonix)
 	ROM_LOAD("xyonix.pr", 0x0000, 0x0100, CRC(0012cfc9) SHA1(c7454107a1a8083a370b662c617117b769c0dc1c))
 ROM_END
 
-GAME(1989, xyonix, 0, xyonix, xyonix, 0, ROT0, "Philko", "Xyonix", 0)
+GAME(1989, xyonix, 0, xyonix, xyonix, 0, ROT0, "Philko", "Xyonix", GAME_SUPPORTS_SAVE)
 

@@ -1780,15 +1780,15 @@ static DRIVER_INIT(cupsocs)
 	ROM[0xffffa / 2] = 0x00ff; /* disable debug text */
 }
 
-GAME(1992, legionna, 0, legionna, legionna, legionna, ROT0, "TAD Corporation", "Legionnaire (World)", 0)
-GAME(1992, legionnau, legionna, legionna, legionna, legionna, ROT0, "TAD Corporation (Fabtek license)", "Legionnaire (US)", 0)
-GAME(1992, heatbrl, 0, heatbrl, heatbrl, 0, ROT0, "TAD Corporation", "Heated Barrel (World version 3)", 0)
-GAME(1992, heatbrl2, heatbrl, heatbrl, heatbrl, 0, ROT0, "TAD Corporation", "Heated Barrel (World version 2)", 0)
-GAME(1992, heatbrlo, heatbrl, heatbrl, heatbrl, 0, ROT0, "TAD Corporation", "Heated Barrel (World old version)", 0)
-GAME(1992, heatbrlu, heatbrl, heatbrl, heatbrl, 0, ROT0, "TAD Corporation", "Heated Barrel (US)", 0)
-GAME(1993, godzilla, 0, godzilla, godzilla, godzilla, ROT0, "Banpresto", "Godzilla (Japan)", 0)
+GAME(1992, legionna, 0, legionna, legionna, legionna, ROT0, "TAD Corporation", "Legionnaire (World)", GAME_SUPPORTS_SAVE)
+GAME(1992, legionnau, legionna, legionna, legionna, legionna, ROT0, "TAD Corporation (Fabtek license)", "Legionnaire (US)", GAME_SUPPORTS_SAVE)
+GAME(1992, heatbrl, 0, heatbrl, heatbrl, 0, ROT0, "TAD Corporation", "Heated Barrel (World version 3)", GAME_SUPPORTS_SAVE)
+GAME(1992, heatbrl2, heatbrl, heatbrl, heatbrl, 0, ROT0, "TAD Corporation", "Heated Barrel (World version 2)", GAME_SUPPORTS_SAVE)
+GAME(1992, heatbrlo, heatbrl, heatbrl, heatbrl, 0, ROT0, "TAD Corporation", "Heated Barrel (World old version)", GAME_SUPPORTS_SAVE)
+GAME(1992, heatbrlu, heatbrl, heatbrl, heatbrl, 0, ROT0, "TAD Corporation", "Heated Barrel (US)", GAME_SUPPORTS_SAVE)
+GAME(1993, godzilla, 0, godzilla, godzilla, godzilla, ROT0, "Banpresto", "Godzilla (Japan)", GAME_SUPPORTS_SAVE)
 GAME(1992, cupsoc, 0, cupsoc, cupsoc, 0, ROT0, "Seibu Kaihatsu", "Seibu Cup Soccer (set 1)", GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING)
 GAME(1992, cupsocs2, cupsoc, cupsoc, cupsoc, cupsocs, ROT0, "Seibu Kaihatsu", "Seibu Cup Soccer :Selection: (set 2)", GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING)
 GAME(1992, olysoc92, cupsoc, cupsoc, cupsoc, olysoc92, ROT0, "Seibu Kaihatsu", "Olympic Soccer '92 (set 1)", GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING)
-GAME(1993, grainbow, 0, sdgndmrb, sdgndmrb, 0, ROT0, "Banpresto", "SD Gundam Sangokushi Rainbow Tairiku Senki (Japan)", 0)
+GAME(1993, grainbow, 0, sdgndmrb, sdgndmrb, 0, ROT0, "Banpresto", "SD Gundam Sangokushi Rainbow Tairiku Senki (Japan)", GAME_SUPPORTS_SAVE)
 

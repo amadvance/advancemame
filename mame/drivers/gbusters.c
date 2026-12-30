@@ -394,6 +394,6 @@ static DRIVER_INIT(gbusters)
 	konami_rom_deinterleave_2(REGION_GFX2);
 }
 
-GAME(1988, gbusters, 0, gbusters, gbusters, gbusters, ROT90, "Konami", "Gang Busters (set 1)", 0)
-GAME(1988, crazycop, gbusters, gbusters, gbusters, gbusters, ROT90, "Konami", "Crazy Cop (Japan)", 0)
+GAME(1988, gbusters, 0, gbusters, gbusters, gbusters, ROT90, "Konami", "Gang Busters (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1988, crazycop, gbusters, gbusters, gbusters, gbusters, ROT90, "Konami", "Crazy Cop (Japan)", GAME_SUPPORTS_SAVE)
 

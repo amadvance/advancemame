@@ -824,7 +824,7 @@ ROM_START(bombsa)
 	ROM_LOAD("82s137.3t", 0x200, 0x400, CRC(59e44236) SHA1(f53d99694fa5acd7cc51dd78e09f0d2ef730e7a4))
 ROM_END
 
-GAME(1987, psychic5, 0, psychic5, psychic5, 0, ROT270, "Jaleco / NMK", "Psychic 5 (World)", 0)
-GAME(1987, psychic5j, psychic5, psychic5, psychic5, 0, ROT270, "Jaleco / NMK", "Psychic 5 (Japan)", 0)
-GAME(1988, bombsa, 0, bombsa, bombsa, 0, ROT270, "Jaleco", "Bombs Away (prototype)", 0)
+GAME(1987, psychic5, 0, psychic5, psychic5, 0, ROT270, "Jaleco / NMK", "Psychic 5 (World)", GAME_SUPPORTS_SAVE)
+GAME(1987, psychic5j, psychic5, psychic5, psychic5, 0, ROT270, "Jaleco / NMK", "Psychic 5 (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1988, bombsa, 0, bombsa, bombsa, 0, ROT270, "Jaleco", "Bombs Away (prototype)", GAME_SUPPORTS_SAVE)
 

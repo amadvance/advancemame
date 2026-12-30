@@ -1226,7 +1226,7 @@ ROM_START(fbcrazy)
 	DISK_IMAGE_READONLY("95100303", 0, SHA1(9ba47c96de27ec2bea9c6624d78d309b67705406))
 ROM_END
 
-GAME(1994, rotr, 0, rastersp, rotr, rastersp, ROT0, "BFM/Mirage", "Rise of the Robots (prototype)", 0)
+GAME(1994, rotr, 0, rastersp, rotr, rastersp, ROT0, "BFM/Mirage", "Rise of the Robots (prototype)", GAME_SUPPORTS_SAVE)
 GAME(1994, rotra, rotr, rastersp, rotr, rastersp, ROT0, "BFM/Mirage", "Rise of the Robots (prototype, older)", GAME_NOT_WORKING)
 GAME(1997, fbcrazy, 0, fbcrazy, fbcrazy, rastersp, ROT0, "BFM", "Football Crazy (Video Quiz)", GAME_NOT_WORKING)
 

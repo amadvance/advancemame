@@ -398,10 +398,10 @@ ROM_START(spaceintj)
 	ROM_LOAD("clr", 0x0000, 0x0100, BAD_DUMP CRC(13c1803f) SHA1(da59bf63d9e84aca32904c107674bc89974648eb))
 ROM_END
 
-GAME(1980, kamikaze, 0, astinvad, kamikaze, 0, ROT270, "Konami (Leijac Corporation license)", "Kamikaze", 0)
-GAME(1980, astinvad, kamikaze, astinvad, astinvad, 0, ROT270, "Konami (Stern Electronics license)", "Astro Invader", 0)
-GAME(19 ? ? , kosmokil, kamikaze, astinvad, kamikaze, 0, ROT270, "bootleg (BEM)", "Kosmo Killer", 0) /* says >BEM< Mi Italy but it looks hacked in, dif revision of game tho. */
-GAME(1979, spcking2, 0, spcking2, spcking2, 0, ROT270, "Konami", "Space King 2", 0)
-GAME(1980, spaceint, 0, spaceint, spaceint, 0, ROT90, "Shoei", "Space Intruder", GAME_WRONG_COLORS)
-GAME(1980, spaceintj, spaceint, spaceint, spaceint, 0, ROT90, "Shoei", "Space Intruder (Japan)", GAME_WRONG_COLORS)
+GAME(1980, kamikaze, 0, astinvad, kamikaze, 0, ROT270, "Konami (Leijac Corporation license)", "Kamikaze", GAME_SUPPORTS_SAVE)
+GAME(1980, astinvad, kamikaze, astinvad, astinvad, 0, ROT270, "Konami (Stern Electronics license)", "Astro Invader", GAME_SUPPORTS_SAVE)
+GAME(19 ? ? , kosmokil, kamikaze, astinvad, kamikaze, 0, ROT270, "bootleg (BEM)", "Kosmo Killer", GAME_SUPPORTS_SAVE) /* says >BEM< Mi Italy but it looks hacked in, dif revision of game tho. */
+GAME(1979, spcking2, 0, spcking2, spcking2, 0, ROT270, "Konami", "Space King 2", GAME_SUPPORTS_SAVE)
+GAME(1980, spaceint, 0, spaceint, spaceint, 0, ROT90, "Shoei", "Space Intruder", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1980, spaceintj, spaceint, spaceint, spaceint, 0, ROT90, "Shoei", "Space Intruder (Japan)", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
 

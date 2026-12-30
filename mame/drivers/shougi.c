@@ -372,6 +372,6 @@ ROM_START(shougi2)
 	ROM_LOAD("pr.2l", 0x0000, 0x0020, CRC(cd3559ff) SHA1(a1291b06a8a337943660b2ef62c94c49d58a6fb5))
 ROM_END
 
-GAME(1982, shougi, 0, shougi, shougi, 0, ROT0, "Alpha Denshi Co. (Tehkan license)", "Shougi", GAME_UNEMULATED_PROTECTION)
-GAMEO(1982, shougi2, shougi, 0, shougi, shougi, 0, ROT0, "Alpha Denshi Co. (Tehkan license)", "Shougi Part II", GAME_UNEMULATED_PROTECTION) /* grouped with shougi, the sequel on the same hardware */
+GAME(1982, shougi, 0, shougi, shougi, 0, ROT0, "Alpha Denshi Co. (Tehkan license)", "Shougi", GAME_UNEMULATED_PROTECTION | GAME_SUPPORTS_SAVE)
+GAMEO(1982, shougi2, shougi, 0, shougi, shougi, 0, ROT0, "Alpha Denshi Co. (Tehkan license)", "Shougi Part II", GAME_UNEMULATED_PROTECTION | GAME_SUPPORTS_SAVE) /* grouped with shougi, the sequel on the same hardware */
 

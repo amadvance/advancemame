@@ -289,6 +289,6 @@ static DRIVER_INIT(shuuz)
 	atarigen_eeprom_default = NULL;
 }
 
-GAME(1990, shuuz, 0, shuuz, shuuz, shuuz, ROT0, "Atari Games", "Shuuz (version 8.0)", 0)
-GAME(1990, shuuz2, shuuz, shuuz, shuuz2, shuuz, ROT0, "Atari Games", "Shuuz (version 7.1)", 0)
+GAME(1990, shuuz, 0, shuuz, shuuz, shuuz, ROT0, "Atari Games", "Shuuz (version 8.0)", GAME_SUPPORTS_SAVE)
+GAME(1990, shuuz2, shuuz, shuuz, shuuz2, shuuz, ROT0, "Atari Games", "Shuuz (version 7.1)", GAME_SUPPORTS_SAVE)
 

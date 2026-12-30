@@ -839,11 +839,11 @@ ROM_START(leds2011)
 	ROM_LOAD("29.14k", 0x0000, 0x0100, CRC(7f862e1e) SHA1(7134c4f741463007a177d55922e1284d132f60e3)) /* priority (not used) BPROM type 63S141 or compatible like 82S129A */
 ROM_END
 
-GAME(1988, lastduel, 0, lastduel, lastduel, 0, ROT270, "Capcom", "Last Duel (US New Ver.)", 0)
-GAME(1988, lastduelo, lastduel, lastduel, lastduel, 0, ROT270, "Capcom", "Last Duel (US Old Ver.)", 0)
-GAME(1988, lastduelb, lastduel, lastduel, lastduel, 0, ROT270, "bootleg", "Last Duel (bootleg)", 0)
-GAME(1989, madgear, 0, madgear, madgear, 0, ROT270, "Capcom", "Mad Gear (US)", 0)
-GAME(1989, madgearj, madgear, madgear, madgear, 0, ROT270, "Capcom", "Mad Gear (Japan)", 0)
-GAME(1988, ledstorm, madgear, madgear, madgear, 0, ROT270, "Capcom", "Led Storm (US)", 0)
-GAME(1988, leds2011, 0, leds2011, madgear, 0, ROT270, "Capcom", "Led Storm Rally 2011 (World)", 0)
+GAME(1988, lastduel, 0, lastduel, lastduel, 0, ROT270, "Capcom", "Last Duel (US New Ver.)", GAME_SUPPORTS_SAVE)
+GAME(1988, lastduelo, lastduel, lastduel, lastduel, 0, ROT270, "Capcom", "Last Duel (US Old Ver.)", GAME_SUPPORTS_SAVE)
+GAME(1988, lastduelb, lastduel, lastduel, lastduel, 0, ROT270, "bootleg", "Last Duel (bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1989, madgear, 0, madgear, madgear, 0, ROT270, "Capcom", "Mad Gear (US)", GAME_SUPPORTS_SAVE)
+GAME(1989, madgearj, madgear, madgear, madgear, 0, ROT270, "Capcom", "Mad Gear (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1988, ledstorm, madgear, madgear, madgear, 0, ROT270, "Capcom", "Led Storm (US)", GAME_SUPPORTS_SAVE)
+GAME(1988, leds2011, 0, leds2011, madgear, 0, ROT270, "Capcom", "Led Storm Rally 2011 (World)", GAME_SUPPORTS_SAVE)
 

@@ -444,7 +444,7 @@ ROM_START(sidepcktb)
 	ROM_LOAD("dh-08.15l", 0x0100, 0x0100, CRC(cdf2180f) SHA1(123215d096f88b66396d40d7a579380d0b5b2b89))
 ROM_END
 
-GAME(1986, sidepckt, 0, sidepckt, sidepckt, 0, ROT0, "Data East Corporation", "Side Pocket (World)", 0)
-GAME(1986, sidepcktj, sidepckt, sidepctj, sidepckt, 0, ROT0, "Data East Corporation", "Side Pocket (Japan, Cocktail)", 0)
-GAME(1986, sidepcktb, sidepckt, sidepckt, sidepckt, 0, ROT0, "bootleg", "Side Pocket (bootleg)", 0)
+GAME(1986, sidepckt, 0, sidepckt, sidepckt, 0, ROT0, "Data East Corporation", "Side Pocket (World)", GAME_SUPPORTS_SAVE)
+GAME(1986, sidepcktj, sidepckt, sidepctj, sidepckt, 0, ROT0, "Data East Corporation", "Side Pocket (Japan, Cocktail)", GAME_SUPPORTS_SAVE)
+GAME(1986, sidepcktb, sidepckt, sidepckt, sidepckt, 0, ROT0, "bootleg", "Side Pocket (bootleg)", GAME_SUPPORTS_SAVE)
 

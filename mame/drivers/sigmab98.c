@@ -799,7 +799,7 @@ static DRIVER_INIT(gegege)
 	init_banks(0x18, 0x1000, 2);
 }
 
-GAME(1997, dodghero, 0, dodghero, sigma_1b, dodghero, ROT0, "Sigma", "Minna Atsumare! Dodge Hero", 0)
-GAME(1998, tbeastw2, 0, sigmab98, sigma_3b, gegege, ROT0, "Sigma / Transformer Production Company / Takara", "Transformers Beast Wars II", 0)
-GAME(1997, ucytokyu, 0, sigmab98, sigma_js, gegege, ROT0, "Sigma", "Uchuu Tokkyuu Medalian", 0)
+GAME(1997, dodghero, 0, dodghero, sigma_1b, dodghero, ROT0, "Sigma", "Minna Atsumare! Dodge Hero", GAME_SUPPORTS_SAVE)
+GAME(1998, tbeastw2, 0, sigmab98, sigma_3b, gegege, ROT0, "Sigma / Transformer Production Company / Takara", "Transformers Beast Wars II", GAME_SUPPORTS_SAVE)
+GAME(1997, ucytokyu, 0, sigmab98, sigma_js, gegege, ROT0, "Sigma", "Uchuu Tokkyuu Medalian", GAME_SUPPORTS_SAVE)
 

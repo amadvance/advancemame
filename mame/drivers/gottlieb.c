@@ -2497,28 +2497,28 @@ static DRIVER_INIT(qbert)
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x05803, 0x05803, 0, 0, qbert_output_w);
 }
 
-GAME(1982, reactor, 0, reactor, reactor, 0, ROT0, "Gottlieb", "Reactor", 0)
-GAME(1982, qbert, 0, qbert, qbert, qbert, ROT270, "Gottlieb", "Q*bert (US set 1)", 0)
-GAME(1982, qberta, qbert, qbert, qbert, qbert, ROT270, "Gottlieb", "Q*bert (US set 2)", 0)
-GAME(1982, qbertj, qbert, qbert, qbert, qbert, ROT270, "Gottlieb (Konami license)", "Q*bert (Japan)", 0)
-GAME(1982, myqbert, qbert, qbert, qbert, qbert, ROT270, "Gottlieb", "Mello Yello Q*bert", 0)
-GAME(1982, qberttst, qbert, qbert, qbert, qbert, ROT270, "Gottlieb", "Q*bert (early test version)", 0)
-GAME(1982, insector, 0, gottlieb, insector, 0, ROT0, "Gottlieb", "Insector (prototype)", 0)
-GAME(1982, tylz, 0, gottlieb, tylz, 0, ROT0, "Mylstar", "Tylz (prototype)", GAME_IMPERFECT_SOUND) /* modified sound hw? */
-GAME(1984, argusg, 0, krull, argusg, 0, ROT0, "Gottlieb", "Argus (Gottlieb, prototype)", 0) /* aka Guardian / Protector? */
-GAME(1983, mplanets, 0, gottlieb, mplanets, 0, ROT270, "Gottlieb", "Mad Planets", 0)
-GAME(1983, mplanetsuk, mplanets, gottlieb, mplanets, 0, ROT270, "Gottlieb (Taitel license)", "Mad Planets (UK)", 0)
-GAME(1983, krull, 0, krull, krull, 0, ROT270, "Gottlieb", "Krull", 0)
-GAME(1983, kngtmare, 0, gottlieb, kngtmare, 0, ROT0, "Gottlieb", "Knightmare (prototype)", GAME_NO_SOUND)
-GAME(1983, sqbert, 0, qbert, qbert, qbert, ROT270, "Mylstar", "Faster, Harder, More Challenging Q*bert (prototype)", 0)
-GAME(1983, qbertqub, 0, qbert, qbertqub, 0, ROT270, "Mylstar", "Q*bert's Qubes", 0)
-GAME(1984, curvebal, 0, gottlieb, curvebal, 0, ROT270, "Mylstar", "Curve Ball", 0)
-GAME(1983, screwloo, 0, gottlieb2, screwloo, gottlieb, ROT0, "Mylstar", "Screw Loose (prototype)", 0)
-GAME(1983, mach3, 0, gottlieb_laserdisc, mach3, laserdsc, ROT0, "Mylstar", "M.A.C.H. 3 (set 1)", 0)
-GAME(1984, cobram3, cobra, cobram3, cobram3, laserdsc, ROT0, "Data East", "Cobra Command (M.A.C.H. 3 hardware, set 1)", 0)
-GAME(1984, cobram3a, cobra, cobram3, cobram3, laserdsc, ROT0, "Data East", "Cobra Command (M.A.C.H. 3 hardware, set 2)", 0)
-GAME(1984, usvsthem, 0, gottlieb_laserdisc, usvsthem, laserdsc, ROT0, "Mylstar", "Us vs. Them", 0)
-GAME(1984, 3stooges, 0, stooges, 3stooges, stooges, ROT0, "Mylstar", "The Three Stooges In Brides Is Brides (set 1)", 0)
-GAME(1984, vidvince, 0, vidvince, vidvince, gottlieb, ROT0, "Mylstar", "Video Vince and the Game Factory (prototype)", GAME_IMPERFECT_GRAPHICS) /* sprite wrapping issues */
-GAME(1984, wizwarz, 0, gottlieb2, wizwarz, gottlieb, ROT0, "Mylstar", "Wiz Warz (prototype)", 0)
+GAME(1982, reactor, 0, reactor, reactor, 0, ROT0, "Gottlieb", "Reactor", GAME_SUPPORTS_SAVE)
+GAME(1982, qbert, 0, qbert, qbert, qbert, ROT270, "Gottlieb", "Q*bert (US set 1)", GAME_SUPPORTS_SAVE)
+GAME(1982, qberta, qbert, qbert, qbert, qbert, ROT270, "Gottlieb", "Q*bert (US set 2)", GAME_SUPPORTS_SAVE)
+GAME(1982, qbertj, qbert, qbert, qbert, qbert, ROT270, "Gottlieb (Konami license)", "Q*bert (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1982, myqbert, qbert, qbert, qbert, qbert, ROT270, "Gottlieb", "Mello Yello Q*bert", GAME_SUPPORTS_SAVE)
+GAME(1982, qberttst, qbert, qbert, qbert, qbert, ROT270, "Gottlieb", "Q*bert (early test version)", GAME_SUPPORTS_SAVE)
+GAME(1982, insector, 0, gottlieb, insector, 0, ROT0, "Gottlieb", "Insector (prototype)", GAME_SUPPORTS_SAVE)
+GAME(1982, tylz, 0, gottlieb, tylz, 0, ROT0, "Mylstar", "Tylz (prototype)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* modified sound hw? */
+GAME(1984, argusg, 0, krull, argusg, 0, ROT0, "Gottlieb", "Argus (Gottlieb, prototype)", GAME_SUPPORTS_SAVE) /* aka Guardian / Protector? */
+GAME(1983, mplanets, 0, gottlieb, mplanets, 0, ROT270, "Gottlieb", "Mad Planets", GAME_SUPPORTS_SAVE)
+GAME(1983, mplanetsuk, mplanets, gottlieb, mplanets, 0, ROT270, "Gottlieb (Taitel license)", "Mad Planets (UK)", GAME_SUPPORTS_SAVE)
+GAME(1983, krull, 0, krull, krull, 0, ROT270, "Gottlieb", "Krull", GAME_SUPPORTS_SAVE)
+GAME(1983, kngtmare, 0, gottlieb, kngtmare, 0, ROT0, "Gottlieb", "Knightmare (prototype)", GAME_NO_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1983, sqbert, 0, qbert, qbert, qbert, ROT270, "Mylstar", "Faster, Harder, More Challenging Q*bert (prototype)", GAME_SUPPORTS_SAVE)
+GAME(1983, qbertqub, 0, qbert, qbertqub, 0, ROT270, "Mylstar", "Q*bert's Qubes", GAME_SUPPORTS_SAVE)
+GAME(1984, curvebal, 0, gottlieb, curvebal, 0, ROT270, "Mylstar", "Curve Ball", GAME_SUPPORTS_SAVE)
+GAME(1983, screwloo, 0, gottlieb2, screwloo, gottlieb, ROT0, "Mylstar", "Screw Loose (prototype)", GAME_SUPPORTS_SAVE)
+GAME(1983, mach3, 0, gottlieb_laserdisc, mach3, laserdsc, ROT0, "Mylstar", "M.A.C.H. 3 (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1984, cobram3, cobra, cobram3, cobram3, laserdsc, ROT0, "Data East", "Cobra Command (M.A.C.H. 3 hardware, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1984, cobram3a, cobra, cobram3, cobram3, laserdsc, ROT0, "Data East", "Cobra Command (M.A.C.H. 3 hardware, set 2)", GAME_SUPPORTS_SAVE)
+GAME(1984, usvsthem, 0, gottlieb_laserdisc, usvsthem, laserdsc, ROT0, "Mylstar", "Us vs. Them", GAME_SUPPORTS_SAVE)
+GAME(1984, 3stooges, 0, stooges, 3stooges, stooges, ROT0, "Mylstar", "The Three Stooges In Brides Is Brides (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1984, vidvince, 0, vidvince, vidvince, gottlieb, ROT0, "Mylstar", "Video Vince and the Game Factory (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* sprite wrapping issues */
+GAME(1984, wizwarz, 0, gottlieb2, wizwarz, gottlieb, ROT0, "Mylstar", "Wiz Warz (prototype)", GAME_SUPPORTS_SAVE)
 

@@ -518,7 +518,7 @@ ROM_END
 
 /* Game Drivers */
 
-GAME(1985, gberet, 0, gberet, gberet, 0, ROT0, "Konami", "Green Beret", 0)
-GAME(1985, rushatck, gberet, gberet, gberet, 0, ROT0, "Konami", "Rush'n Attack (US)", 0)
-GAME(1986, mrgoemon, 0, mrgoemon, mrgoemon, 0, ROT0, "Konami", "Mr. Goemon (Japan)", 0)
+GAME(1985, gberet, 0, gberet, gberet, 0, ROT0, "Konami", "Green Beret", GAME_SUPPORTS_SAVE)
+GAME(1985, rushatck, gberet, gberet, gberet, 0, ROT0, "Konami", "Rush'n Attack (US)", GAME_SUPPORTS_SAVE)
+GAME(1986, mrgoemon, 0, mrgoemon, mrgoemon, 0, ROT0, "Konami", "Mr. Goemon (Japan)", GAME_SUPPORTS_SAVE)
 

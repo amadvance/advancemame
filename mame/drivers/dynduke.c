@@ -571,9 +571,9 @@ static DRIVER_INIT(dynduke)
 
 /* Game Drivers */
 
-GAME(1989, dynduke, 0, dynduke, dynduke, dynduke, ROT0, "Seibu Kaihatsu", "Dynamite Duke (Europe, 03SEP89)", 0)
-GAME(1989, dyndukej, dynduke, dynduke, dynduke, dynduke, ROT0, "Seibu Kaihatsu", "Dynamite Duke (Japan, 03SEP89)", 0)
-GAME(1989, dyndukeu, dynduke, dynduke, dynduke, dynduke, ROT0, "Seibu Kaihatsu (Fabtek license)", "Dynamite Duke (US, 25JUL89)", 0)
-GAME(1989, dbldynj, 0, dbldyn, dynduke, dynduke, ROT0, "Seibu Kaihatsu", "The Double Dynamites (Japan, 13NOV89)", 0)
-GAME(1989, dbldynu, dbldynj, dynduke, dynduke, dynduke, ROT0, "Seibu Kaihatsu (Fabtek license)", "The Double Dynamites (US, 13NOV89)", 0)
+GAME(1989, dynduke, 0, dynduke, dynduke, dynduke, ROT0, "Seibu Kaihatsu", "Dynamite Duke (Europe, 03SEP89)", GAME_SUPPORTS_SAVE)
+GAME(1989, dyndukej, dynduke, dynduke, dynduke, dynduke, ROT0, "Seibu Kaihatsu", "Dynamite Duke (Japan, 03SEP89)", GAME_SUPPORTS_SAVE)
+GAME(1989, dyndukeu, dynduke, dynduke, dynduke, dynduke, ROT0, "Seibu Kaihatsu (Fabtek license)", "Dynamite Duke (US, 25JUL89)", GAME_SUPPORTS_SAVE)
+GAME(1989, dbldynj, 0, dbldyn, dynduke, dynduke, ROT0, "Seibu Kaihatsu", "The Double Dynamites (Japan, 13NOV89)", GAME_SUPPORTS_SAVE)
+GAME(1989, dbldynu, dbldynj, dynduke, dynduke, dynduke, ROT0, "Seibu Kaihatsu (Fabtek license)", "The Double Dynamites (US, 13NOV89)", GAME_SUPPORTS_SAVE)
 

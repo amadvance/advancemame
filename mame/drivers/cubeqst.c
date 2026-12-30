@@ -373,5 +373,5 @@ ROM_START(cubeqst)
 	ROM_REGION(0x400, REGION_CPU6, ROMREGION_ERASE00)
 ROM_END
 
-GAME(1983, cubeqst, 0, cubeqst, cubeqst, 0, ROT0, "Simutrek", "Cube Quest (01/04/84)", 0)
+GAME(1983, cubeqst, 0, cubeqst, cubeqst, 0, ROT0, "Simutrek", "Cube Quest (01/04/84)", GAME_SUPPORTS_SAVE)
 

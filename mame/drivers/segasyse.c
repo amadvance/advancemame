@@ -1268,14 +1268,14 @@ ROM_START(fantzn2)
 	ROM_LOAD("317-0057.key", 0x0000, 0x2000, CRC(ee43d0f0) SHA1(72cb75a4d8352fe372db12046a59ea044360d5c3))
 ROM_END
 
-GAMEO(1985, hangonjr, hangon, 0, segae_16_16, hangonjr, hangonjr, ROT0, "Sega", "Hang-On Jr. (Rev. B)", 0) /* Simplified System E adaptation of Sega's original Hang-On */
-GAME(1986, slapshtr, 0, segae_8_8, slapshtr, 0, ROT0, "Sega", "Slap Shooter", 0) /* 1986 date from flyer */
-GAME(1986, transfrm, 0, segae_8_8, transfrm, 0, ROT0, "Sega", "Transformer", 0)
-GAME(1986, astrofl, transfrm, segae_8_8, transfrm, astrofl, ROT0, "Sega", "Astro Flash (Japan)", GAME_IMPERFECT_GRAPHICS)
-GAME(1986, ridleofp, 0, segae_8, ridleofp, ridleofp, ROT90, "Sega / Nasco", "Riddle of Pythagoras (Japan)", 0)
-GAME(1987, opaopa, 0, segae_8, opaopa, opaopa, ROT0, "Sega", "Opa Opa (MC-8123, 317-0042)", 0)
-GAME(1987, opaopan, opaopa, segae, opaopa, 0, ROT0, "Sega", "Opa Opa (Rev A, unprotected)", 0)
-GAME(1988, fantzn2, 0, segae_8, fantzn2, fantzn2, ROT0, "Sega", "Fantasy Zone II - The Tears of Opa-Opa (MC-8123, 317-0057)", 0)
-GAMEO(1988, tetrisse, tetris, 0, segae, tetrisse, 0, ROT0, "Sega", "Tetris (Japan, System E)", 0) /* Sega's alternate System E edition of its arcade Tetris */
-GAME(1987, megrescu, 0, megrescu, megrescu, ridleofp, ROT90, "Sega / Exa", "Megumi Rescue", 0)
+GAMEO(1985, hangonjr, hangon, 0, segae_16_16, hangonjr, hangonjr, ROT0, "Sega", "Hang-On Jr. (Rev. B)", GAME_SUPPORTS_SAVE) /* Simplified System E adaptation of Sega's original Hang-On */
+GAME(1986, slapshtr, 0, segae_8_8, slapshtr, 0, ROT0, "Sega", "Slap Shooter", GAME_SUPPORTS_SAVE) /* 1986 date from flyer */
+GAME(1986, transfrm, 0, segae_8_8, transfrm, 0, ROT0, "Sega", "Transformer", GAME_SUPPORTS_SAVE)
+GAME(1986, astrofl, transfrm, segae_8_8, transfrm, astrofl, ROT0, "Sega", "Astro Flash (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1986, ridleofp, 0, segae_8, ridleofp, ridleofp, ROT90, "Sega / Nasco", "Riddle of Pythagoras (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1987, opaopa, 0, segae_8, opaopa, opaopa, ROT0, "Sega", "Opa Opa (MC-8123, 317-0042)", GAME_SUPPORTS_SAVE)
+GAME(1987, opaopan, opaopa, segae, opaopa, 0, ROT0, "Sega", "Opa Opa (Rev A, unprotected)", GAME_SUPPORTS_SAVE)
+GAME(1988, fantzn2, 0, segae_8, fantzn2, fantzn2, ROT0, "Sega", "Fantasy Zone II - The Tears of Opa-Opa (MC-8123, 317-0057)", GAME_SUPPORTS_SAVE)
+GAMEO(1988, tetrisse, tetris, 0, segae, tetrisse, 0, ROT0, "Sega", "Tetris (Japan, System E)", GAME_SUPPORTS_SAVE) /* Sega's alternate System E edition of its arcade Tetris */
+GAME(1987, megrescu, 0, megrescu, megrescu, ridleofp, ROT90, "Sega / Exa", "Megumi Rescue", GAME_SUPPORTS_SAVE)
 

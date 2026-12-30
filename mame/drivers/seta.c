@@ -8758,57 +8758,57 @@ DRIVER_INIT(crazyfgt)
 /* Working Games: */
 
 /* 68000 + 65C02 */
-GAME(1987, tndrcade, 0, tndrcade, tndrcade, 0, ROT270, "Seta (Taito license)", "Thundercade / Twin Formation", 0) /* Title/License: DSW */
-GAME(1987, tndrcadej, tndrcade, tndrcade, tndrcadj, 0, ROT270, "Seta (Taito license)", "Tokusyu Butai U.A.G. (Japan)", 0) /* License: DSW */
-GAME(1988, twineagl, 0, twineagl, twineagl, twineagl, ROT270, "Seta (Taito license)", "Twin Eagle - Revenge Joe's Brother", 0) /* Country/License: DSW */
-GAME(1989, downtown, 0, downtown, downtown, downtown, ROT270, "Seta", "DownTown / Mokugeki (set 1)", 0) /* Country/License: DSW */
-GAME(1989, downtown2, downtown, downtown, downtown, downtown, ROT270, "Seta", "DownTown / Mokugeki (set 2)", 0) /* Country/License: DSW */
-GAME(1989, downtownp, downtown, downtown, downtown, downtown, ROT270, "Seta", "DownTown / Mokugeki (prototype)", 0) /* Country/License: DSW */
-GAME(1989, downtownj, downtown, downtown, downtown, downtown, ROT270, "Seta", "DownTown / Mokugeki (joystick hack)", 0) /* Country/License: DSW */
-GAME(1989, usclssic, 0, usclssic, usclssic, 0, ROT270, "Seta", "U.S. Classic", 0) /* Country/License: DSW */
-GAME(1989, calibr50, 0, calibr50, calibr50, 0, ROT270, "Seta", "Caliber 50 (Ver. 1.01)", 0) /* Country/License: DSW */
-GAME(1989, arbalest, 0, metafox, arbalest, arbalest, ROT270, "Jordan I.S. / Seta", "Arbalester", 0) /* Country/License: DSW */
-GAME(1989, metafox, 0, metafox, metafox, metafox, ROT270, "Jordan I.S. / Seta", "Meta Fox", 0) /* Country/License: DSW */
+GAME(1987, tndrcade, 0, tndrcade, tndrcade, 0, ROT270, "Seta (Taito license)", "Thundercade / Twin Formation", GAME_SUPPORTS_SAVE) /* Title/License: DSW */
+GAME(1987, tndrcadej, tndrcade, tndrcade, tndrcadj, 0, ROT270, "Seta (Taito license)", "Tokusyu Butai U.A.G. (Japan)", GAME_SUPPORTS_SAVE) /* License: DSW */
+GAME(1988, twineagl, 0, twineagl, twineagl, twineagl, ROT270, "Seta (Taito license)", "Twin Eagle - Revenge Joe's Brother", GAME_SUPPORTS_SAVE) /* Country/License: DSW */
+GAME(1989, downtown, 0, downtown, downtown, downtown, ROT270, "Seta", "DownTown / Mokugeki (set 1)", GAME_SUPPORTS_SAVE) /* Country/License: DSW */
+GAME(1989, downtown2, downtown, downtown, downtown, downtown, ROT270, "Seta", "DownTown / Mokugeki (set 2)", GAME_SUPPORTS_SAVE) /* Country/License: DSW */
+GAME(1989, downtownp, downtown, downtown, downtown, downtown, ROT270, "Seta", "DownTown / Mokugeki (prototype)", GAME_SUPPORTS_SAVE) /* Country/License: DSW */
+GAME(1989, downtownj, downtown, downtown, downtown, downtown, ROT270, "Seta", "DownTown / Mokugeki (joystick hack)", GAME_SUPPORTS_SAVE) /* Country/License: DSW */
+GAME(1989, usclssic, 0, usclssic, usclssic, 0, ROT270, "Seta", "U.S. Classic", GAME_SUPPORTS_SAVE) /* Country/License: DSW */
+GAME(1989, calibr50, 0, calibr50, calibr50, 0, ROT270, "Seta", "Caliber 50 (Ver. 1.01)", GAME_SUPPORTS_SAVE) /* Country/License: DSW */
+GAME(1989, arbalest, 0, metafox, arbalest, arbalest, ROT270, "Jordan I.S. / Seta", "Arbalester", GAME_SUPPORTS_SAVE) /* Country/License: DSW */
+GAME(1989, metafox, 0, metafox, metafox, metafox, ROT270, "Jordan I.S. / Seta", "Meta Fox", GAME_SUPPORTS_SAVE) /* Country/License: DSW */
 
 /* 68000 */
-GAME(1989, drgnunit, 0, drgnunit, drgnunit, 0, ROT0, "Athena / Seta", "Dragon Unit / Castle of Dragon", 0)
-GAME(1989, wits, 0, wits, wits, 0, ROT0, "Athena (Visco license)", "Wit's (Japan)", 0) /* Country/License: DSW */
-GAME(1990, thunderl, 0, thunderl, thunderl, 0, ROT270, "Seta", "Thunder & Lightning (set 1)", 0) /* Country/License: DSW */
-GAME(1994, wiggie, 0, wiggie, thunderl, wiggie, ROT270, "Promat", "Wiggie Waggie", GAME_IMPERFECT_GRAPHICS) /* hack of Thunder & Lightning */
-GAME(1992, rezon, 0, rezon, rezon, rezon, ROT0, "Allumer", "Rezon", 0)
-GAME(1991, rezono, rezon, rezon, rezon, rezon, ROT0, "Allumer", "Rezon (earlier)", 0)
-GAME(1991, stg, 0, drgnunit, stg, 0, ROT270, "Athena / Tecmo", "Strike Gunner S.T.G", 0)
-GAME(1991, pairlove, 0, pairlove, pairlove, 0, ROT270, "Athena / Nihon System", "Pairs Love", 0)
-GAME(1992, blandia, 0, blandia, blandia, blandia, ROT0, "Allumer", "Blandia", 0)
-GAME(1992, blandiap, blandia, blandiap, blandia, 0, ROT0, "Allumer", "Blandia (prototype)", 0)
-GAME(1992, blockcar, 0, blockcar, blockcar, 0, ROT90, "Visco", "Block Carnival / Thunder & Lightning 2", 0) /* Title: DSW */
-GAME(1992, qzkklogy, 0, drgnunit, qzkklogy, 0, ROT0, "Tecmo", "Quiz Kokology", 0)
-GAME(1992, neobattl, 0, umanclub, neobattl, 0, ROT270, "Banpresto", "SD Gundam Neo Battling (Japan)", 0)
-GAME(1992, umanclub, 0, umanclub, umanclub, 0, ROT0, "Banpresto", "Ultraman Club - Tatakae! Ultraman Kyoudai!!", 0)
-GAME(1992, zingzip, 0, zingzip, zingzip, 0, ROT270, "Allumer / Tecmo", "Zing Zing Zip (World) / Zhen Zhen Ji Pao (China?)", 0)
-GAME(1993, atehate, 0, atehate, atehate, 0, ROT0, "Athena", "Athena no Hatena?", 0)
-GAME(1993, daioh, 0, daioh, daioh, 0, ROT270, "Athena", "Daioh", 0)
-GAME(1993, daioha, daioh, daioh, daioh, 0, ROT270, "Athena", "Daioh (earlier)", 0)
-GAME(1993, jjsquawk, 0, jjsquawk, jjsquawk, 0, ROT0, "Athena / Able", "J. J. Squawkers", 0)
-GAME(1993, kamenrid, 0, kamenrid, kamenrid, 0, ROT0, "Banpresto", "Masked Riders Club Battle Race / Kamen Rider Club Battle Racer", 0)
-GAME(1993, madshark, 0, madshark, madshark, 0, ROT270, "Allumer", "Mad Shark", 0)
-GAME(1993, msgundam, 0, msgundam, msgundam, 0, ROT0, "Banpresto / Allumer", "Mobile Suit Gundam", 0)
-GAME(1993, msgundam1, msgundam, msgundam, msgunda1, 0, ROT0, "Banpresto / Allumer", "Mobile Suit Gundam (Japan)", 0)
-GAME(1993, oisipuzl, 0, oisipuzl, oisipuzl, 0, ROT0, "Sunsoft / Atlus", "Oishii Puzzle Ha Irimasenka", 0)
-GAME(1993, qzkklgy2, 0, qzkklgy2, qzkklgy2, 0, ROT0, "Tecmo", "Quiz Kokology 2", 0)
-GAME(1993, triplfun, oisipuzl, triplfun, oisipuzl, 0, ROT0, "bootleg", "Triple Fun", 0)
-GAME(1993, utoukond, 0, utoukond, utoukond, 0, ROT0, "Banpresto", "Ultra Toukon Densetsu (Japan)", 0)
-GAME(1993, wrofaero, 0, wrofaero, wrofaero, 0, ROT270, "Yang Cheng", "War of Aero - Project MEIOU", 0)
-GAME(1994, eightfrc, 0, eightfrc, eightfrc, eightfrc, ROT90, "Tecmo", "Eight Forces", 0)
-GAME(1994, kiwame, 0, kiwame, kiwame, kiwame, ROT0, "Athena", "Pro Mahjong Kiwame", 0)
-GAME(1994, krzybowl, 0, krzybowl, krzybowl, 0, ROT270, "American Sammy", "Krazy Bowl", 0)
-GAME(1994, orbs, 0, orbs, orbs, 0, ROT0, "American Sammy", "Orbs (10/7/94 prototype?)", 0)
-GAME(1995, keroppi, 0, keroppi, keroppi, 0, ROT0, "American Sammy", "Kero Kero Keroppi's Let's Play Together (USA, Version 2.0)", 0)
-GAME(1995, extdwnhl, 0, extdwnhl, extdwnhl, 0, ROT0, "Sammy Industries Japan", "Extreme Downhill (v1.5)", GAME_IMPERFECT_GRAPHICS)
-GAME(1995, gundhara, 0, gundhara, gundhara, 0, ROT270, "Banpresto", "Gundhara", 0)
-GAME(1995, sokonuke, 0, extdwnhl, sokonuke, 0, ROT0, "Sammy Industries", "Sokonuke Taisen Game (Japan)", GAME_IMPERFECT_SOUND)
-GAME(1995, zombraid, 0, gundhara, zombraid, zombraid, ROT0, "American Sammy", "Zombie Raid (9/28/95, US)", GAME_NO_COCKTAIL)
-GAME(1996, crazyfgt, 0, crazyfgt, crazyfgt, crazyfgt, ROT0, "Subsino", "Crazy Fight", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1989, drgnunit, 0, drgnunit, drgnunit, 0, ROT0, "Athena / Seta", "Dragon Unit / Castle of Dragon", GAME_SUPPORTS_SAVE)
+GAME(1989, wits, 0, wits, wits, 0, ROT0, "Athena (Visco license)", "Wit's (Japan)", GAME_SUPPORTS_SAVE) /* Country/License: DSW */
+GAME(1990, thunderl, 0, thunderl, thunderl, 0, ROT270, "Seta", "Thunder & Lightning (set 1)", GAME_SUPPORTS_SAVE) /* Country/License: DSW */
+GAME(1994, wiggie, 0, wiggie, thunderl, wiggie, ROT270, "Promat", "Wiggie Waggie", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* hack of Thunder & Lightning */
+GAME(1992, rezon, 0, rezon, rezon, rezon, ROT0, "Allumer", "Rezon", GAME_SUPPORTS_SAVE)
+GAME(1991, rezono, rezon, rezon, rezon, rezon, ROT0, "Allumer", "Rezon (earlier)", GAME_SUPPORTS_SAVE)
+GAME(1991, stg, 0, drgnunit, stg, 0, ROT270, "Athena / Tecmo", "Strike Gunner S.T.G", GAME_SUPPORTS_SAVE)
+GAME(1991, pairlove, 0, pairlove, pairlove, 0, ROT270, "Athena / Nihon System", "Pairs Love", GAME_SUPPORTS_SAVE)
+GAME(1992, blandia, 0, blandia, blandia, blandia, ROT0, "Allumer", "Blandia", GAME_SUPPORTS_SAVE)
+GAME(1992, blandiap, blandia, blandiap, blandia, 0, ROT0, "Allumer", "Blandia (prototype)", GAME_SUPPORTS_SAVE)
+GAME(1992, blockcar, 0, blockcar, blockcar, 0, ROT90, "Visco", "Block Carnival / Thunder & Lightning 2", GAME_SUPPORTS_SAVE) /* Title: DSW */
+GAME(1992, qzkklogy, 0, drgnunit, qzkklogy, 0, ROT0, "Tecmo", "Quiz Kokology", GAME_SUPPORTS_SAVE)
+GAME(1992, neobattl, 0, umanclub, neobattl, 0, ROT270, "Banpresto", "SD Gundam Neo Battling (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1992, umanclub, 0, umanclub, umanclub, 0, ROT0, "Banpresto", "Ultraman Club - Tatakae! Ultraman Kyoudai!!", GAME_SUPPORTS_SAVE)
+GAME(1992, zingzip, 0, zingzip, zingzip, 0, ROT270, "Allumer / Tecmo", "Zing Zing Zip (World) / Zhen Zhen Ji Pao (China?)", GAME_SUPPORTS_SAVE)
+GAME(1993, atehate, 0, atehate, atehate, 0, ROT0, "Athena", "Athena no Hatena?", GAME_SUPPORTS_SAVE)
+GAME(1993, daioh, 0, daioh, daioh, 0, ROT270, "Athena", "Daioh", GAME_SUPPORTS_SAVE)
+GAME(1993, daioha, daioh, daioh, daioh, 0, ROT270, "Athena", "Daioh (earlier)", GAME_SUPPORTS_SAVE)
+GAME(1993, jjsquawk, 0, jjsquawk, jjsquawk, 0, ROT0, "Athena / Able", "J. J. Squawkers", GAME_SUPPORTS_SAVE)
+GAME(1993, kamenrid, 0, kamenrid, kamenrid, 0, ROT0, "Banpresto", "Masked Riders Club Battle Race / Kamen Rider Club Battle Racer", GAME_SUPPORTS_SAVE)
+GAME(1993, madshark, 0, madshark, madshark, 0, ROT270, "Allumer", "Mad Shark", GAME_SUPPORTS_SAVE)
+GAME(1993, msgundam, 0, msgundam, msgundam, 0, ROT0, "Banpresto / Allumer", "Mobile Suit Gundam", GAME_SUPPORTS_SAVE)
+GAME(1993, msgundam1, msgundam, msgundam, msgunda1, 0, ROT0, "Banpresto / Allumer", "Mobile Suit Gundam (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1993, oisipuzl, 0, oisipuzl, oisipuzl, 0, ROT0, "Sunsoft / Atlus", "Oishii Puzzle Ha Irimasenka", GAME_SUPPORTS_SAVE)
+GAME(1993, qzkklgy2, 0, qzkklgy2, qzkklgy2, 0, ROT0, "Tecmo", "Quiz Kokology 2", GAME_SUPPORTS_SAVE)
+GAME(1993, triplfun, oisipuzl, triplfun, oisipuzl, 0, ROT0, "bootleg", "Triple Fun", GAME_SUPPORTS_SAVE)
+GAME(1993, utoukond, 0, utoukond, utoukond, 0, ROT0, "Banpresto", "Ultra Toukon Densetsu (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1993, wrofaero, 0, wrofaero, wrofaero, 0, ROT270, "Yang Cheng", "War of Aero - Project MEIOU", GAME_SUPPORTS_SAVE)
+GAME(1994, eightfrc, 0, eightfrc, eightfrc, eightfrc, ROT90, "Tecmo", "Eight Forces", GAME_SUPPORTS_SAVE)
+GAME(1994, kiwame, 0, kiwame, kiwame, kiwame, ROT0, "Athena", "Pro Mahjong Kiwame", GAME_SUPPORTS_SAVE)
+GAME(1994, krzybowl, 0, krzybowl, krzybowl, 0, ROT270, "American Sammy", "Krazy Bowl", GAME_SUPPORTS_SAVE)
+GAME(1994, orbs, 0, orbs, orbs, 0, ROT0, "American Sammy", "Orbs (10/7/94 prototype?)", GAME_SUPPORTS_SAVE)
+GAME(1995, keroppi, 0, keroppi, keroppi, 0, ROT0, "American Sammy", "Kero Kero Keroppi's Let's Play Together (USA, Version 2.0)", GAME_SUPPORTS_SAVE)
+GAME(1995, extdwnhl, 0, extdwnhl, extdwnhl, 0, ROT0, "Sammy Industries Japan", "Extreme Downhill (v1.5)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1995, gundhara, 0, gundhara, gundhara, 0, ROT270, "Banpresto", "Gundhara", GAME_SUPPORTS_SAVE)
+GAME(1995, sokonuke, 0, extdwnhl, sokonuke, 0, ROT0, "Sammy Industries", "Sokonuke Taisen Game (Japan)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1995, zombraid, 0, gundhara, zombraid, zombraid, ROT0, "American Sammy", "Zombie Raid (9/28/95, US)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1996, crazyfgt, 0, crazyfgt, crazyfgt, crazyfgt, ROT0, "Subsino", "Crazy Fight", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
 /**
  * Register the state of the driver

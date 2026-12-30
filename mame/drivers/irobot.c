@@ -323,5 +323,5 @@ ROM_END
 
 /* Colorprom from John's driver. ? */
 
-GAME(1983, irobot, 0, irobot, irobot, irobot, ROT0, "Atari", "I, Robot", 0)
+GAME(1983, irobot, 0, irobot, irobot, irobot, ROT0, "Atari", "I, Robot", GAME_SUPPORTS_SAVE)
 

@@ -383,7 +383,7 @@ ROM_START(vulgusj)
 	ROM_LOAD("82s129.8n", 0x0700, 0x0100, CRC(4921635c) SHA1(aee37d6cdc36acf0f11ff5f93e7b16e4b12f6c39)) /* video timing? (not used) */
 ROM_END
 
-GAME(1984, vulgus, 0, vulgus, vulgus, 0, ROT270, "Capcom", "Vulgus (set 1)", 0)
-GAME(1984, vulgusa, vulgus, vulgus, vulgus, 0, ROT90, "Capcom", "Vulgus (set 2)", 0)
-GAME(1984, vulgusj, vulgus, vulgus, vulgus, 0, ROT270, "Capcom", "Vulgus (Japan?)", 0)
+GAME(1984, vulgus, 0, vulgus, vulgus, 0, ROT270, "Capcom", "Vulgus (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1984, vulgusa, vulgus, vulgus, vulgus, 0, ROT90, "Capcom", "Vulgus (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1984, vulgusj, vulgus, vulgus, vulgus, 0, ROT270, "Capcom", "Vulgus (Japan?)", GAME_SUPPORTS_SAVE)
 

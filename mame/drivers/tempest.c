@@ -518,13 +518,13 @@ ROM_END
 
 /* In MAME 0.287. */
 
-GAME(1980, tempest, 0, tempest, tempest, 0, ROT270, "Atari", "Tempest (rev 3, Revised Hardware)", 0)
-GAME(1980, tempest3, tempest, tempest, tempest, 0, ROT270, "Atari", "Tempest (rev 3)", 0)
-GAME(1980, tempest1, tempest, tempest, tempest, 0, ROT270, "Atari", "Tempest (rev 1)", 0)
-GAME(1980, tempest2, tempest, tempest, tempest, 0, ROT270, "Atari", "Tempest (rev 2)", 0)
-GAME(1980, temptube, tempest, tempest, tempest, 0, ROT270, "hack (Duncan Brown)", "Tempest Tubes", 0)
+GAME(1980, tempest, 0, tempest, tempest, 0, ROT270, "Atari", "Tempest (rev 3, Revised Hardware)", GAME_SUPPORTS_SAVE)
+GAME(1980, tempest3, tempest, tempest, tempest, 0, ROT270, "Atari", "Tempest (rev 3)", GAME_SUPPORTS_SAVE)
+GAME(1980, tempest1, tempest, tempest, tempest, 0, ROT270, "Atari", "Tempest (rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1980, tempest2, tempest, tempest, tempest, 0, ROT270, "Atari", "Tempest (rev 2)", GAME_SUPPORTS_SAVE)
+GAME(1980, temptube, tempest, tempest, tempest, 0, ROT270, "hack (Duncan Brown)", "Tempest Tubes", GAME_SUPPORTS_SAVE)
 
 /* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
-GAME(2026, tempcax, tempest, tempest, tempest, 0, ROT270, "hack", "Tempest CAX 2026 (v1.2)", 0)
+GAME(2026, tempcax, tempest, tempest, tempest, 0, ROT270, "hack", "Tempest CAX 2026 (v1.2)", GAME_SUPPORTS_SAVE)
 

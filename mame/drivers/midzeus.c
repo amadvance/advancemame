@@ -1342,9 +1342,9 @@ static DRIVER_INIT(thegrid)
 	memory_set_bank(1, 0);
 }
 
-GAME(1997, mk4, 0, midzeus, mk4, mk4, ROT0, "Midway", "Mortal Kombat 4 (version 3.0)", GAME_IMPERFECT_GRAPHICS)
-GAME(1999, invasnab, 0, invasn, invasn, invasn, ROT0, "Midway", "Invasion: The Abductors (version 5.0)", GAME_IMPERFECT_GRAPHICS)
-GAME(1999, invasnab4, invasnab, invasn, invasn, invasn, ROT0, "Midway", "Invasion: The Abductors (version 4.0)", GAME_IMPERFECT_GRAPHICS)
+GAME(1997, mk4, 0, midzeus, mk4, mk4, ROT0, "Midway", "Mortal Kombat 4 (version 3.0)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1999, invasnab, 0, invasn, invasn, invasn, ROT0, "Midway", "Invasion: The Abductors (version 5.0)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1999, invasnab4, invasnab, invasn, invasn, invasn, ROT0, "Midway", "Invasion: The Abductors (version 4.0)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1999, crusnexo, 0, midzeus2, crusnexo, crusnexo, ROT0, "Midway", "Cruis'n Exotica (version 2.4)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS)
 GAME(1999, crusnexob, crusnexo, midzeus2, crusnexo, crusnexo, ROT0, "Midway", "Cruis'n Exotica (version 1.6)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS)
 GAME(2000, thegrid, 0, midzeus2, thegrid, thegrid, ROT0, "Midway", "The Grid (version 1.2)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS)

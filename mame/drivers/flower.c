@@ -341,6 +341,6 @@ ROM_START(flowerjb)
 	ROM_LOAD("82s129.a1", 0x0420, 0x0100, CRC(c8dad3fc) SHA1(8e852efac70223d02e45b20ed8a12e38c5010a78))
 ROM_END
 
-GAME(1986, flower, 0, flower, flower, 0, ROT0, "Clarue (Komax license)", "Flower (US)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL)
-GAME(1986, flowerjb, flower, flower, flower, 0, ROT0, "Clarue (Sega / Alpha Denshi Co. license)", "Flower (Japan, bootleg?)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL)
+GAME(1986, flower, 0, flower, flower, 0, ROT0, "Clarue (Komax license)", "Flower (US)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1986, flowerjb, flower, flower, flower, 0, ROT0, "Clarue (Sega / Alpha Denshi Co. license)", "Flower (Japan, bootleg?)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

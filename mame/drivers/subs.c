@@ -224,5 +224,5 @@ static DRIVER_INIT(subs)
 		rom[0x2000 + i] = (rom[0x8000 + i] << 4) + rom[0x9000 + i];
 }
 
-GAME(1977, subs, 0, subs, subs, subs, ROT0, "Atari", "Subs", GAME_IMPERFECT_SOUND)
+GAME(1977, subs, 0, subs, subs, subs, ROT0, "Atari", "Subs", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

@@ -284,6 +284,6 @@ ROM_START(driblingo)
 	ROM_LOAD("tbp24s10.2d", 0x0500, 0x0100, CRC(a17d6956) SHA1(81724daf2e2d319f55cc34cc881b6a9a4e64e7ac))
 ROM_END
 
-GAME(1983, dribling, 0, dribling, dribling, 0, ROT0, "Model Racing", "Dribbling (set 1)", GAME_IMPERFECT_SOUND)
-GAME(1983, driblingo, dribling, dribling, dribling, 0, ROT0, "Model Racing (Olympia license)", "Dribbling (Olympia)", GAME_IMPERFECT_SOUND)
+GAME(1983, dribling, 0, dribling, dribling, 0, ROT0, "Model Racing", "Dribbling (set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1983, driblingo, dribling, dribling, dribling, 0, ROT0, "Model Racing (Olympia license)", "Dribbling (Olympia)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

@@ -281,5 +281,5 @@ ROM_START(blockfvr)
 	ROM_FILL(0x600, 0x200, 0xff)
 ROM_END
 
-GAME(1978, blockfvr, 0, blockfvr, blockfvr, 0, ROT90, "Nintendo", "Block Fever", GAME_IMPERFECT_SOUND)
+GAME(1978, blockfvr, 0, blockfvr, blockfvr, 0, ROT90, "Nintendo", "Block Fever", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

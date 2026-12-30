@@ -574,9 +574,9 @@ ROM_END
 
 /* Game Drivers */
 
-GAME(1987, 1943, 0, 1943, 1943, 0, ROT270, "Capcom", "1943: The Battle of Midway (Euro)", 0)
-GAME(1987, 1943u, 1943, 1943, 1943, 0, ROT270, "Capcom", "1943: The Battle of Midway (US, Rev C)", 0)
-GAME(1987, 1943jah, 1943, 1943, 1943, 0, ROT270, "Capcom", "1943: Midway Kaisen (Japan, no protection hack)", 0)
-GAME(1987, 1943mii, 0, 1943, 1943, 0, ROT270, "Capcom", "1943: The Battle of Midway Mark II (US)", 0)
-GAME(1987, 1943kai, 0, 1943, 1943, 0, ROT270, "Capcom", "1943 Kai: Midway Kaisen (Japan)", 0)
+GAME(1987, 1943, 0, 1943, 1943, 0, ROT270, "Capcom", "1943: The Battle of Midway (Euro)", GAME_SUPPORTS_SAVE)
+GAME(1987, 1943u, 1943, 1943, 1943, 0, ROT270, "Capcom", "1943: The Battle of Midway (US, Rev C)", GAME_SUPPORTS_SAVE)
+GAME(1987, 1943jah, 1943, 1943, 1943, 0, ROT270, "Capcom", "1943: Midway Kaisen (Japan, no protection hack)", GAME_SUPPORTS_SAVE)
+GAME(1987, 1943mii, 0, 1943, 1943, 0, ROT270, "Capcom", "1943: The Battle of Midway Mark II (US)", GAME_SUPPORTS_SAVE)
+GAME(1987, 1943kai, 0, 1943, 1943, 0, ROT270, "Capcom", "1943 Kai: Midway Kaisen (Japan)", GAME_SUPPORTS_SAVE)
 

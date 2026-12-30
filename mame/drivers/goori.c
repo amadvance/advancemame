@@ -290,5 +290,5 @@ ROM_START(goori)
 	ROM_LOAD("1", 0x000000, 0x040000, CRC(c74351b9) SHA1(397f4b6aea23e6619e099c5cc99f38bae74bc3e8))
 ROM_END
 
-GAME(1999, goori, 0, goori, goori, 0, ROT0, "Unico", "Goori Goori", 0)
+GAME(1999, goori, 0, goori, goori, 0, ROT0, "Unico", "Goori Goori", GAME_SUPPORTS_SAVE)
 

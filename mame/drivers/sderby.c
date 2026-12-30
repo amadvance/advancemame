@@ -214,5 +214,5 @@ ROM_START(luckboom)
 	ROM_LOAD("8.u145", 0x080000, 0x20000, CRC(dc12df50) SHA1(0796d6428dc3a032ea55e06e8e07245a256ed036))
 ROM_END
 
-GAME(1996, luckboom, 0, luckboom, luckboom, 0, ROT0, "Playmark", "Lucky Boom", 0)
+GAME(1996, luckboom, 0, luckboom, luckboom, 0, ROT0, "Playmark", "Lucky Boom", GAME_SUPPORTS_SAVE)
 

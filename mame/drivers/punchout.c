@@ -1205,9 +1205,9 @@ ROM_START(armwrest)
 	ROM_LOAD("chv1-c.6p", 0x0000, 0x4000, CRC(31b52896) SHA1(395f59ac38b46042f79e9224ac6bc7d3dc299906))
 ROM_END
 
-GAME(1984, punchout, 0, punchout, punchout, spnchout, ROT0, "Nintendo", "Punch-Out!! (Rev B)", 0) /* CHP1-02 boards */
-GAME(1984, punchouta, punchout, punchout, punchout, punchout, ROT0, "Nintendo", "Punch-Out!! (Rev A)", 0) /* CHP1-01 boards */
-GAME(1984, spnchout, 0, punchout, spnchout, spnchout, ROT0, "Nintendo", "Super Punch-Out!! (Rev B)", 0) /* CHP1-02 boards */
-GAME(1984, spnchoutj, spnchout, punchout, spnchout, spnchoutj, ROT0, "Nintendo", "Super Punch-Out!! (Japan)", 0)
-GAME(1985, armwrest, 0, armwrest, armwrest, armwrest, ROT0, "Nintendo", "Arm Wrestling", 0)
+GAME(1984, punchout, 0, punchout, punchout, spnchout, ROT0, "Nintendo", "Punch-Out!! (Rev B)", GAME_SUPPORTS_SAVE) /* CHP1-02 boards */
+GAME(1984, punchouta, punchout, punchout, punchout, punchout, ROT0, "Nintendo", "Punch-Out!! (Rev A)", GAME_SUPPORTS_SAVE) /* CHP1-01 boards */
+GAME(1984, spnchout, 0, punchout, spnchout, spnchout, ROT0, "Nintendo", "Super Punch-Out!! (Rev B)", GAME_SUPPORTS_SAVE) /* CHP1-02 boards */
+GAME(1984, spnchoutj, spnchout, punchout, spnchout, spnchoutj, ROT0, "Nintendo", "Super Punch-Out!! (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1985, armwrest, 0, armwrest, armwrest, armwrest, ROT0, "Nintendo", "Arm Wrestling", GAME_SUPPORTS_SAVE)
 

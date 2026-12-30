@@ -739,6 +739,6 @@ DRIVER_INIT(crshrac2)
 #endif
 }
 
-GAME(1993, crshrace, 0, crshrace, crshrace, crshrace, ROT270, "Video System Co.", "Lethal Crash Race / Bakuretsu Crash Race (set 1)", GAME_NO_COCKTAIL)
-GAME(1993, crshrace2, crshrace, crshrace, crshrac2, crshrac2, ROT270, "Video System Co.", "Lethal Crash Race / Bakuretsu Crash Race (set 2)", GAME_NO_COCKTAIL)
+GAME(1993, crshrace, 0, crshrace, crshrace, crshrace, ROT270, "Video System Co.", "Lethal Crash Race / Bakuretsu Crash Race (set 1)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1993, crshrace2, crshrace, crshrace, crshrac2, crshrac2, ROT270, "Video System Co.", "Lethal Crash Race / Bakuretsu Crash Race (set 2)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

@@ -448,6 +448,6 @@ static DRIVER_INIT(junofrst)
 	memory_configure_bank_decrypted(1, 0, 16, konami1_decrypted + 0x10000, 0x1000);
 }
 
-GAME(1983, junofrst, 0, junofrst, junofrst, junofrst, ROT90, "Konami", "Juno First", 0)
-GAME(1983, junofrstg, junofrst, junofrst, junofrst, junofrst, ROT90, "Konami (Gottlieb license)", "Juno First (Gottlieb)", 0)
+GAME(1983, junofrst, 0, junofrst, junofrst, junofrst, ROT90, "Konami", "Juno First", GAME_SUPPORTS_SAVE)
+GAME(1983, junofrstg, junofrst, junofrst, junofrst, junofrst, ROT90, "Konami (Gottlieb license)", "Juno First (Gottlieb)", GAME_SUPPORTS_SAVE)
 

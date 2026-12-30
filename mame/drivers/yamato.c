@@ -791,8 +791,8 @@ static DRIVER_INIT(toprollr)
 	toprollr_decode();
 }
 
-GAME(1983, yamato, 0, yamato, yamato, yamato, ROT90, "Sega", "Yamato (set 1)", 0)
-GAME(1983, yamatoa, yamato, yamato, yamato, yamato, ROT90, "Sega", "Yamato (set 2)", 0)
-GAME(1983, yamatou, yamato, yamato, yamatou, yamato, ROT90, "Sega", "Yamato (US)", 0)
-GAME(1983, toprollr, 0, toprollr, toprollr, toprollr, ROT90, "Jaleco", "Top Roller", 0)
+GAME(1983, yamato, 0, yamato, yamato, yamato, ROT90, "Sega", "Yamato (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1983, yamatoa, yamato, yamato, yamato, yamato, ROT90, "Sega", "Yamato (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1983, yamatou, yamato, yamato, yamatou, yamato, ROT90, "Sega", "Yamato (US)", GAME_SUPPORTS_SAVE)
+GAME(1983, toprollr, 0, toprollr, toprollr, toprollr, ROT90, "Jaleco", "Top Roller", GAME_SUPPORTS_SAVE)
 

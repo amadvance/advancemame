@@ -265,5 +265,5 @@ ROM_START(flipjack)
 	ROM_LOAD("m3-7611-5.f8", 0x0000, 0x0100, CRC(f0248102) SHA1(22d87935c941e2e8bba5427599f6fd5fa1262ebc))
 ROM_END
 
-GAME(1983 ? , flipjack, 0, flipjack, flipjack, 0, ROT270, "Jackson Co., Ltd.", "Flipper Jack", GAME_IMPERFECT_COLORS)
+GAME(1983 ? , flipjack, 0, flipjack, flipjack, 0, ROT270, "Jackson Co., Ltd.", "Flipper Jack", GAME_IMPERFECT_COLORS | GAME_SUPPORTS_SAVE)
 

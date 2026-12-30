@@ -355,6 +355,6 @@ static DRIVER_INIT(grndtour)
 	iqblock_vidhrdw_type = 0;
 }
 
-GAME(1993, iqblock, 0, iqblock, iqblock, iqblock, ROT0, "IGS", "IQ-Block (V100U)", 0)
-GAME(1993, grndtour, 0, iqblock, iqblock, grndtour, ROT0, "IGS", "Grand Tour (V100U)", 0)
+GAME(1993, iqblock, 0, iqblock, iqblock, iqblock, ROT0, "IGS", "IQ-Block (V100U)", GAME_SUPPORTS_SAVE)
+GAME(1993, grndtour, 0, iqblock, iqblock, grndtour, ROT0, "IGS", "Grand Tour (V100U)", GAME_SUPPORTS_SAVE)
 

@@ -1950,29 +1950,29 @@ static DRIVER_INIT(mickeycmb)
 }
 
 /* with PIC protection */
-GAME(1993, aladmdb, 0, megadrvb, aladbl, aladbl, ROT0, "bootleg / Sega", "Aladdin (bootleg of Mega Drive version)", 0)
-GAMEO(1993, sonic2mb, mp_soni2, 0, md_bootleg, sonic2mb, sonic2mb, ROT0, "bootleg / Sega", "Sonic The Hedgehog 2 (bootleg of Mega Drive version)", 0) /* Unofficial Mega Drive arcade conversion of the Mega Play game */
-GAME(1993, sonic3mb, 0, md_bootleg, sonic3mb, sonic3mb, ROT0, "bootleg / Sega", "Sonic The Hedgehog 3 (bootleg of Mega Drive version)", GAME_IMPERFECT_GRAPHICS)
-GAMEO(1994, barek2mb, mp_sor2, 0, md_boot_mcu, barek2, barek2mb, ROT0, "bootleg / Sega", "Bare Knuckle II (bootleg of Mega Drive version)", 0) /* Mega Drive bootleg of Streets of Rage II, also on Mega Play */
+GAME(1993, aladmdb, 0, megadrvb, aladbl, aladbl, ROT0, "bootleg / Sega", "Aladdin (bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE)
+GAMEO(1993, sonic2mb, mp_soni2, 0, md_bootleg, sonic2mb, sonic2mb, ROT0, "bootleg / Sega", "Sonic The Hedgehog 2 (bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE) /* Unofficial Mega Drive arcade conversion of the Mega Play game */
+GAME(1993, sonic3mb, 0, md_bootleg, sonic3mb, sonic3mb, ROT0, "bootleg / Sega", "Sonic The Hedgehog 3 (bootleg of Mega Drive version)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAMEO(1994, barek2mb, mp_sor2, 0, md_boot_mcu, barek2, barek2mb, ROT0, "bootleg / Sega", "Bare Knuckle II (bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE) /* Mega Drive bootleg of Streets of Rage II, also on Mega Play */
 GAME(1994, barek3mba, barek3mb, megadrvb, barek3a, barek3a, ROT0, "bootleg / Sega", "Bare Knuckle III (bootleg of Mega Drive version)", GAME_NOT_WORKING)
-GAME(1993, twinktmb, 0, md_bootleg, jparkmb, twinktmb, ROT0, "bootleg / Sega", "Twinkle Tale (bootleg of Mega Drive version)", 0)
-GAME(1993, jparkmb, 0, md_bootleg, jparkmb, jparkmb, ROT0, "bootleg / Sega", "Jurassic Park (bootleg of Mega Drive version)", 0)
+GAME(1993, twinktmb, 0, md_bootleg, jparkmb, twinktmb, ROT0, "bootleg / Sega", "Twinkle Tale (bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE)
+GAME(1993, jparkmb, 0, md_bootleg, jparkmb, jparkmb, ROT0, "bootleg / Sega", "Jurassic Park (bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE)
 
 /* with scrambled ROMs */
-GAME(1994, barekch, 0, megadrvb_6b, barekch, barekch, ROT0, "bootleg", "Bare Knuckle (scrambled bootleg of Mega Drive version)", 0)
+GAME(1994, barekch, 0, megadrvb_6b, barekch, barekch, ROT0, "bootleg", "Bare Knuckle (scrambled bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE)
 GAME(1994, bk3ssrmb, 0, megadrvb_6b, bk3ssrmb, bk3ssrmb, ROT0, "bootleg / Sega", "Bare Knuckle III / Sunset Riders (scrambled bootleg of Mega Drive versions)", GAME_NOT_WORKING) /* boots as Bare Knuckle III, the game switch is not emulated (as in MAME) */
 GAME(1994, srssf2mb, 0, megadrvb_6b, bk3ssrmb, srssf2mb, ROT0, "bootleg / Sega", "Sunset Riders / Super Street Fighter II - The New Challengers (scrambled bootleg of Mega Drive versions)", GAME_NOT_WORKING) /* the game switch is not emulated (as in MAME) */
-GAMEO(1995, biohzdmb, mp_bio, 0, megadrvb, biohzdmb, biohzdmb, ROT0, "bootleg / Sega", "Bio-Hazard Battle (scrambled bootleg of Mega Drive version)", 0) /* Scrambled Mega Drive bootleg of the Mega Play shooter */
-GAMEO(1996, mk3mdb, mk3, 0, megadrvb_6b, mk3mdb, mk3mdb, ROT0, "bootleg / Midway", "Mortal Kombat 3 (scrambled bootleg of Mega Drive version)", 0) /* Mega Drive bootleg of Midway's arcade fighting game */
-GAMEO(1994, ssf2mdb, ssf2, 0, ssf2mdb, ssf2mdb, ssf2mdb, ROT0, "bootleg / Capcom", "Super Street Fighter II - The New Challengers (scrambled bootleg of Mega Drive version)", 0) /* Mega Drive bootleg of Capcom's CPS-2 fighting game */
-GAMEO(1993, srmdb, ssriders, 0, srmdb, srmdb, srmdb, ROT0, "bootleg / Konami", "Sunset Riders (scrambled bootleg of Mega Drive version)", 0) /* Mega Drive bootleg with shortened and altered arcade stages */
-GAME(1994, barek3mb, 0, megadrvb, barek3, barek3, ROT0, "bootleg / Sega", "Bare Knuckle III (scrambled bootleg of Mega Drive version)", 0)
-GAMEO(1994, barek2ch, mp_sor2, 0, md_bootleg, barek2ch, barek2ch, ROT0, "bootleg", "Bare Knuckle II (scrambled bootleg of Mega Drive version)", 0) /* Scrambled Mega Drive bootleg of Streets of Rage II */
+GAMEO(1995, biohzdmb, mp_bio, 0, megadrvb, biohzdmb, biohzdmb, ROT0, "bootleg / Sega", "Bio-Hazard Battle (scrambled bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE) /* Scrambled Mega Drive bootleg of the Mega Play shooter */
+GAMEO(1996, mk3mdb, mk3, 0, megadrvb_6b, mk3mdb, mk3mdb, ROT0, "bootleg / Midway", "Mortal Kombat 3 (scrambled bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE) /* Mega Drive bootleg of Midway's arcade fighting game */
+GAMEO(1994, ssf2mdb, ssf2, 0, ssf2mdb, ssf2mdb, ssf2mdb, ROT0, "bootleg / Capcom", "Super Street Fighter II - The New Challengers (scrambled bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE) /* Mega Drive bootleg of Capcom's CPS-2 fighting game */
+GAMEO(1993, srmdb, ssriders, 0, srmdb, srmdb, srmdb, ROT0, "bootleg / Konami", "Sunset Riders (scrambled bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE) /* Mega Drive bootleg with shortened and altered arcade stages */
+GAME(1994, barek3mb, 0, megadrvb, barek3, barek3, ROT0, "bootleg / Sega", "Bare Knuckle III (scrambled bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE)
+GAMEO(1994, barek2ch, mp_sor2, 0, md_bootleg, barek2ch, barek2ch, ROT0, "bootleg", "Bare Knuckle II (scrambled bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE) /* Scrambled Mega Drive bootleg of Streets of Rage II */
 
 /* Conny bootlegs */
-GAME(1995, contrambc, 0, conny, conny, contrambc, ROT0, "bootleg (Conny / Chuangyi)", "Contra (Conny bootleg of Mega Drive version)", 0) /* shuffled levels; can softlock on continue */
-GAME(1995, sidepmbc, 0, conny, sidepmbc, sidepmbc, ROT0, "bootleg (Conny)", "Side Pocket (Conny bootleg of Mega Drive version)", 0) /* pressing start without credits is buggy */
-GAME(1995, 3in1mbc, 0, conny, conny, 3in1mbc, ROT0, "bootleg (Conny)", "Gunstar Heroes / Snake Rattle n' Roll / Joe & Mac (Conny bootleg of Mega Drive versions)", 0) /* buttons during attract switch games; switching during Gunstar Heroes' title animation can crash */
-GAME(1995, barek3mbc, 0, conny, conny, barek3mbc, ROT0, "bootleg (Conny)", "Bare Knuckle III (Conny bootleg of Mega Drive version)", 0)
-GAME(1996, mickeycmb, 0, mickeycmb, conny, mickeycmb, ROT0, "bootleg (Conny)", "The Great Hongyun Shu 1996 (Conny bootleg of Mega Drive version)", 0)
+GAME(1995, contrambc, 0, conny, conny, contrambc, ROT0, "bootleg (Conny / Chuangyi)", "Contra (Conny bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE) /* shuffled levels; can softlock on continue */
+GAME(1995, sidepmbc, 0, conny, sidepmbc, sidepmbc, ROT0, "bootleg (Conny)", "Side Pocket (Conny bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE) /* pressing start without credits is buggy */
+GAME(1995, 3in1mbc, 0, conny, conny, 3in1mbc, ROT0, "bootleg (Conny)", "Gunstar Heroes / Snake Rattle n' Roll / Joe & Mac (Conny bootleg of Mega Drive versions)", GAME_SUPPORTS_SAVE) /* buttons during attract switch games; switching during Gunstar Heroes' title animation can crash */
+GAME(1995, barek3mbc, 0, conny, conny, barek3mbc, ROT0, "bootleg (Conny)", "Bare Knuckle III (Conny bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE)
+GAME(1996, mickeycmb, 0, mickeycmb, conny, mickeycmb, ROT0, "bootleg (Conny)", "The Great Hongyun Shu 1996 (Conny bootleg of Mega Drive version)", GAME_SUPPORTS_SAVE)
 

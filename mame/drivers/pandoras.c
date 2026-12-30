@@ -480,5 +480,5 @@ ROM_START(pandoras)
 	ROM_LOAD("pandora.16b", 0x0120, 0x100, CRC(c89af0c3) SHA1(4072c8d61521b34ce4dbce1d48f546402e9539cd)) /* character lookup table */
 ROM_END
 
-GAME(1984, pandoras, 0, pandoras, pandoras, 0, ROT90, "Konami / Interlogic", "Pandora's Palace", 0)
+GAME(1984, pandoras, 0, pandoras, pandoras, 0, ROT90, "Konami / Interlogic", "Pandora's Palace", GAME_SUPPORTS_SAVE)
 

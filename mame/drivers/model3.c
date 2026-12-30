@@ -6555,72 +6555,72 @@ ROM_START(lamachin) /* Step 2.0, Sega game ID# is 833-13664, ROM board ID# 834-1
 ROM_END
 
 /* Model 3 Step 1.0 */
-GAME(1996, vf3, 0, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 (Revision D)", 0) /* Japan, U.S.A., Export, Asia */
-GAME(1996, vf3c, vf3, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 (Revision C)", 0) /* Japan, U.S.A., Export, Asia */
-GAME(1996, vf3a, vf3, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 (Revision A)", 0) /* Japan, U.S.A., Export */
-GAME(1996, vf3tb, vf3, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 Team Battle", 0) /* Japan, U.S.A., Export, Asia */
-GAME(1997, bassdx, 0, model3_10, getbass, getbass, ROT0, "Sega", "Sega Bass Fishing Deluxe", 0)
-GAME(1997, getbassdx, bassdx, model3_10, getbass, getbass, ROT0, "Sega", "Get Bass: Sega Bass Fishing Deluxe", 0)
-GAME(1997, getbassur, bassdx, model3_10, bass, vs215, ROT0, "Sega", "Get Bass: Sega Bass Fishing Upright", 0)
-GAME(1997, getbass, bassdx, model3_10, getbass, getbass, ROT0, "Sega", "Get Bass: Sega Bass Fishing", 0)
+GAME(1996, vf3, 0, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 (Revision D)", GAME_SUPPORTS_SAVE) /* Japan, U.S.A., Export, Asia */
+GAME(1996, vf3c, vf3, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 (Revision C)", GAME_SUPPORTS_SAVE) /* Japan, U.S.A., Export, Asia */
+GAME(1996, vf3a, vf3, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 (Revision A)", GAME_SUPPORTS_SAVE) /* Japan, U.S.A., Export */
+GAME(1996, vf3tb, vf3, model3_10, model3, model3_10, ROT0, "Sega", "Virtua Fighter 3 Team Battle", GAME_SUPPORTS_SAVE) /* Japan, U.S.A., Export, Asia */
+GAME(1997, bassdx, 0, model3_10, getbass, getbass, ROT0, "Sega", "Sega Bass Fishing Deluxe", GAME_SUPPORTS_SAVE)
+GAME(1997, getbassdx, bassdx, model3_10, getbass, getbass, ROT0, "Sega", "Get Bass: Sega Bass Fishing Deluxe", GAME_SUPPORTS_SAVE)
+GAME(1997, getbassur, bassdx, model3_10, bass, vs215, ROT0, "Sega", "Get Bass: Sega Bass Fishing Upright", GAME_SUPPORTS_SAVE)
+GAME(1997, getbass, bassdx, model3_10, getbass, getbass, ROT0, "Sega", "Get Bass: Sega Bass Fishing", GAME_SUPPORTS_SAVE)
 
 /* Model 3 Step 1.5 */
-GAME(1996, scud, 0, model3_15_dsbz80, scud, scud, ROT0, "Sega", "Scud Race / Sega Super GT - Twin/DX", 0) /* Japan, USA, Export */
-GAME(1996, scuddx, scud, model3_15_dsbz80, scud, scuddx, ROT0, "Sega", "Scud Race / Sega Super GT - Deluxe (Revision A)", 0) /* Japan, USA, Export */
-GAME(1996, scuddxo, scud, model3_15_dsbz80, scud, scuddxo, ROT0, "Sega", "Scud Race / Sega Super GT - Deluxe", 0) /* Japan, USA, Export */
-GAME(1996, scudau, scud, model3_15_dsbz80, scud, scudau, ROT0, "Sega", "Scud Race - Twin/DX (Australia)", 0)
-GAME(1997, scudplus, scud, model3_15_dsbz80, scud, scudplus, ROT0, "Sega", "Scud Race Plus / Sega Super GT Plus - Twin/DX (Revision A)", 0) /* Japan, USA, Export */
-GAME(1997, scudplusa, scud, model3_15_dsbz80, scud, scudplus, ROT0, "Sega", "Scud Race Plus / Sega Super GT Plus - Twin/DX", 0) /* Japan, USA, Export */
-GAME(1997, lostwsga, 0, model3_15, lostwsga, lostwsga, ROT0, "Sega", "The Lost World: Jurassic Park (Revision A)", 0)
-GAME(1997, lostwsgp, lostwsga, model3_15, lostwsga, lostwsga, ROT0, "Sega", "The Lost World: Jurassic Park (location test)", 0) /* Japan, USA, Export, Koala */
-GAME(1997, vs215, vs2, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 (Step 1.5, Export, USA)", 0)
-GAME(1997, vs215o, vs2, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 (Step 1.5, Japan, test/debug?)", 0) /* test/debug version with render/CPU data displayed on screen */
-GAME(1997, lemans24, 0, model3_15, lemans24, lemans24, ROT0, "Sega", "Le Mans 24 (Revision B)", 0)
-GAME(1998, vs29815, vs298, model3_15, model3, vs29815, ROT0, "Sega", "Virtua Striker 2 '98 (Step 1.5)", 0)
-GAME(1998, vs29915, vs2v991, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 '99.1 (Step 1.5, Export, USA, Revision B)", 0) /* shows Virtua Striker 2 Version '99.1 icon during demo */
-GAME(1998, vs29915a, vs2v991, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 '99 (Step 1.5, Export, USA)", 0)
-GAME(1998, vs29915j, vs2v991, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 '99.1 (Step 1.5, Japan, Revision B)", 0) /* shows Virtua Striker 2 Version '99.1 icon during demo */
+GAME(1996, scud, 0, model3_15_dsbz80, scud, scud, ROT0, "Sega", "Scud Race / Sega Super GT - Twin/DX", GAME_SUPPORTS_SAVE) /* Japan, USA, Export */
+GAME(1996, scuddx, scud, model3_15_dsbz80, scud, scuddx, ROT0, "Sega", "Scud Race / Sega Super GT - Deluxe (Revision A)", GAME_SUPPORTS_SAVE) /* Japan, USA, Export */
+GAME(1996, scuddxo, scud, model3_15_dsbz80, scud, scuddxo, ROT0, "Sega", "Scud Race / Sega Super GT - Deluxe", GAME_SUPPORTS_SAVE) /* Japan, USA, Export */
+GAME(1996, scudau, scud, model3_15_dsbz80, scud, scudau, ROT0, "Sega", "Scud Race - Twin/DX (Australia)", GAME_SUPPORTS_SAVE)
+GAME(1997, scudplus, scud, model3_15_dsbz80, scud, scudplus, ROT0, "Sega", "Scud Race Plus / Sega Super GT Plus - Twin/DX (Revision A)", GAME_SUPPORTS_SAVE) /* Japan, USA, Export */
+GAME(1997, scudplusa, scud, model3_15_dsbz80, scud, scudplus, ROT0, "Sega", "Scud Race Plus / Sega Super GT Plus - Twin/DX", GAME_SUPPORTS_SAVE) /* Japan, USA, Export */
+GAME(1997, lostwsga, 0, model3_15, lostwsga, lostwsga, ROT0, "Sega", "The Lost World: Jurassic Park (Revision A)", GAME_SUPPORTS_SAVE)
+GAME(1997, lostwsgp, lostwsga, model3_15, lostwsga, lostwsga, ROT0, "Sega", "The Lost World: Jurassic Park (location test)", GAME_SUPPORTS_SAVE) /* Japan, USA, Export, Koala */
+GAME(1997, vs215, vs2, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 (Step 1.5, Export, USA)", GAME_SUPPORTS_SAVE)
+GAME(1997, vs215o, vs2, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 (Step 1.5, Japan, test/debug?)", GAME_SUPPORTS_SAVE) /* test/debug version with render/CPU data displayed on screen */
+GAME(1997, lemans24, 0, model3_15, lemans24, lemans24, ROT0, "Sega", "Le Mans 24 (Revision B)", GAME_SUPPORTS_SAVE)
+GAME(1998, vs29815, vs298, model3_15, model3, vs29815, ROT0, "Sega", "Virtua Striker 2 '98 (Step 1.5)", GAME_SUPPORTS_SAVE)
+GAME(1998, vs29915, vs2v991, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 '99.1 (Step 1.5, Export, USA, Revision B)", GAME_SUPPORTS_SAVE) /* shows Virtua Striker 2 Version '99.1 icon during demo */
+GAME(1998, vs29915a, vs2v991, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 '99 (Step 1.5, Export, USA)", GAME_SUPPORTS_SAVE)
+GAME(1998, vs29915j, vs2v991, model3_15, model3, vs215, ROT0, "Sega", "Virtua Striker 2 '99.1 (Step 1.5, Japan, Revision B)", GAME_SUPPORTS_SAVE) /* shows Virtua Striker 2 Version '99.1 icon during demo */
 
 /* Model 3 Step 2.0 */
-GAME(1997, vs2, 0, model3_20, model3, model3_20, ROT0, "Sega", "Virtua Striker 2 (Step 2.0, Export, USA)", 0)
-GAME(1997, harley, 0, model3_20, harley, model3_20, ROT0, "Sega", "Harley-Davidson and L.A. Riders (Revision B)", 0)
-GAME(1997, harleya, harley, model3_20, harley, model3_20, ROT0, "Sega", "Harley-Davidson and L.A. Riders (Revision A)", 0)
-GAME(1998, lamachin, 0, model3_20, oceanhun, lamachin, ROT0, "Sega", "L.A. Machineguns", 0)
-GAME(1998, oceanhun, 0, model3_20, oceanhun, oceanhun, ROT0, "Sega", "The Ocean Hunter (Revision A)", 0)
-GAME(1998, oceanhuna, oceanhun, model3_20, oceanhun, oceanhun, ROT0, "Sega", "The Ocean Hunter", 0)
-GAME(1998, skichamp, 0, model3_20, skichamp, skichamp, ROT0, "Sega", "Ski Champ", 0)
-GAME(1998, srally2, 0, model3_20_dsb2, srally2, srally2, ROT0, "Sega", "Sega Rally 2: Sega Rally Championship", 0) /* No region specified or selectable */
+GAME(1997, vs2, 0, model3_20, model3, model3_20, ROT0, "Sega", "Virtua Striker 2 (Step 2.0, Export, USA)", GAME_SUPPORTS_SAVE)
+GAME(1997, harley, 0, model3_20, harley, model3_20, ROT0, "Sega", "Harley-Davidson and L.A. Riders (Revision B)", GAME_SUPPORTS_SAVE)
+GAME(1997, harleya, harley, model3_20, harley, model3_20, ROT0, "Sega", "Harley-Davidson and L.A. Riders (Revision A)", GAME_SUPPORTS_SAVE)
+GAME(1998, lamachin, 0, model3_20, oceanhun, lamachin, ROT0, "Sega", "L.A. Machineguns", GAME_SUPPORTS_SAVE)
+GAME(1998, oceanhun, 0, model3_20, oceanhun, oceanhun, ROT0, "Sega", "The Ocean Hunter (Revision A)", GAME_SUPPORTS_SAVE)
+GAME(1998, oceanhuna, oceanhun, model3_20, oceanhun, oceanhun, ROT0, "Sega", "The Ocean Hunter", GAME_SUPPORTS_SAVE)
+GAME(1998, skichamp, 0, model3_20, skichamp, skichamp, ROT0, "Sega", "Ski Champ", GAME_SUPPORTS_SAVE)
+GAME(1998, srally2, 0, model3_20_dsb2, srally2, srally2, ROT0, "Sega", "Sega Rally 2: Sega Rally Championship", GAME_SUPPORTS_SAVE) /* No region specified or selectable */
 GAME(1998, srally2p, srally2, model3_20_dsb2, srally2, srally2p, ROT0, "Sega", "Sega Rally 2: Sega Rally Championship (prototype, 29 Dec 1997)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS)
 GAME(1998, srally2pa, srally2, model3_20_dsb2, srally2, srally2pa, ROT0, "Sega", "Sega Rally 2: Sega Rally Championship (prototype, 8 Dec 1997)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS)
-GAME(1998, srally2dx, srally2, model3_20, srally2, srally2dx, ROT0, "Sega", "Sega Rally 2: Sega Rally Championship Deluxe", 0)
-GAME(1998, von2, 0, model3_20, von2, von2, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram (Revision B)", 0) /* No region specified or selectable */
-GAME(1998, von2a, von2, model3_20, von2, von2, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram (Revision A)", 0) /* No region specified or selectable */
-GAME(1998, von2o, von2, model3_20, von2, von2, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram", 0) /* No region specified or selectable */
-GAME(1998, von254g, von2, model3_20, von2, von2, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram M.S.B.S. ver 5.4", 0) /* No region specified or selectable */
-GAME(1998, fvipers2, 0, model3_20, model3, fvipers2, ROT0, "Sega", "Fighting Vipers 2 (Revision A)", 0)
-GAME(1998, fvipers2o, fvipers2, model3_20, model3, fvipers2, ROT0, "Sega", "Fighting Vipers 2", 0)
-GAME(1998, vs298, 0, model3_20, model3, vs298, ROT0, "Sega", "Virtua Striker 2 '98 (Step 2.0)", 0)
-GAME(1998, vs2v991, 0, model3_20, model3, vs299, ROT0, "Sega", "Virtua Striker 2 '99.1 (Export, USA, Revision B)", 0) /* shows Virtua Striker 2 Version '99.1 icon during demo */
-GAME(1998, vs299a, vs2v991, model3_20, model3, vs299, ROT0, "Sega", "Virtua Striker 2 '99 (Export, USA, Revision A)", 0)
-GAME(1998, vs299, vs2v991, model3_20, model3, vs299, ROT0, "Sega", "Virtua Striker 2 '99 (Export, USA)", 0)
-GAME(1998, vs299j, vs2v991, model3_20, model3, vs299, ROT0, "Sega", "Virtua Striker 2 '99.1 (Japan, Revision B)", 0) /* shows Virtua Striker 2 Version '99.1 icon during demo */
+GAME(1998, srally2dx, srally2, model3_20, srally2, srally2dx, ROT0, "Sega", "Sega Rally 2: Sega Rally Championship Deluxe", GAME_SUPPORTS_SAVE)
+GAME(1998, von2, 0, model3_20, von2, von2, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram (Revision B)", GAME_SUPPORTS_SAVE) /* No region specified or selectable */
+GAME(1998, von2a, von2, model3_20, von2, von2, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram (Revision A)", GAME_SUPPORTS_SAVE) /* No region specified or selectable */
+GAME(1998, von2o, von2, model3_20, von2, von2, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram", GAME_SUPPORTS_SAVE) /* No region specified or selectable */
+GAME(1998, von254g, von2, model3_20, von2, von2, ROT0, "Sega", "Cyber Troopers Virtual-On: Oratorio Tangram M.S.B.S. ver 5.4", GAME_SUPPORTS_SAVE) /* No region specified or selectable */
+GAME(1998, fvipers2, 0, model3_20, model3, fvipers2, ROT0, "Sega", "Fighting Vipers 2 (Revision A)", GAME_SUPPORTS_SAVE)
+GAME(1998, fvipers2o, fvipers2, model3_20, model3, fvipers2, ROT0, "Sega", "Fighting Vipers 2", GAME_SUPPORTS_SAVE)
+GAME(1998, vs298, 0, model3_20, model3, vs298, ROT0, "Sega", "Virtua Striker 2 '98 (Step 2.0)", GAME_SUPPORTS_SAVE)
+GAME(1998, vs2v991, 0, model3_20, model3, vs299, ROT0, "Sega", "Virtua Striker 2 '99.1 (Export, USA, Revision B)", GAME_SUPPORTS_SAVE) /* shows Virtua Striker 2 Version '99.1 icon during demo */
+GAME(1998, vs299a, vs2v991, model3_20, model3, vs299, ROT0, "Sega", "Virtua Striker 2 '99 (Export, USA, Revision A)", GAME_SUPPORTS_SAVE)
+GAME(1998, vs299, vs2v991, model3_20, model3, vs299, ROT0, "Sega", "Virtua Striker 2 '99 (Export, USA)", GAME_SUPPORTS_SAVE)
+GAME(1998, vs299j, vs2v991, model3_20, model3, vs299, ROT0, "Sega", "Virtua Striker 2 '99.1 (Japan, Revision B)", GAME_SUPPORTS_SAVE) /* shows Virtua Striker 2 Version '99.1 icon during demo */
 
 /* Model 3 Step 2.1 */
-GAME(1998, daytona2, 0, model3_21_dsb2, scud, daytona2, ROT0, "Sega", "Daytona USA 2: Battle on the Edge (Revision A)", 0)
-GAME(1998, dayto2pe, 0, model3_21_dsb2, scud, dayto2pe, ROT0, "Sega", "Daytona USA 2: Power Edition", 0)
-GAME(1998, dirtdvls, 0, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (Export, Revision A)", 0)
-GAME(1998, dirtdvlsu, dirtdvls, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (USA, Revision A)", 0)
-GAME(1998, dirtdvlsau, dirtdvls, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (Australia, Revision A)", 0)
-GAME(1998, dirtdvlsj, dirtdvls, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (Japan, Revision A)", 0)
-GAME(1998, dirtdvlsg, dirtdvls, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (Export, Ver. G?)", 0) /* Game Assignments shows EXPORT */
-GAME(1998, swtrilgy, 0, model3_21_dsb2, swtrilgy, swtrilgy, ROT0, "Sega / LucasArts", "Star Wars Trilogy Arcade (Revision A)", 0)
-GAME(1998, swtrilgya, swtrilgy, model3_21_dsb2, swtrilgy, swtrilgya, ROT0, "Sega / LucasArts", "Star Wars Trilogy Arcade", 0)
-GAME(1998, swtrilgyp, swtrilgy, model3_21_dsb2, swtrilgy, swtrilgyp, ROT0, "Sega / LucasArts", "Star Wars Trilogy Arcade (location test, 16.09.98)", 0) /* Japan, USA, Australia, Korea, Export */
-GAME(1998, spikeout, 0, model3_21_dsb2, model3, spikeout, ROT0, "Sega", "Spikeout (Revision C)", 0)
-GAME(1999, spikeofe, 0, model3_21_dsb2, model3, spikeofe, ROT0, "Sega", "Spikeout Final Edition", 0)
-GAME(1998, magtruck, 0, model3_21, magtruck, magtruck, ROT0, "Sega", "Magical Truck Adventure (Export)", 0)
-GAME(1999, eca, 0, model3_21, eca, eca, ROT0, "Sega", "Emergency Call Ambulance (Export)", 0)
-GAME(1999, ecaj, eca, model3_21, eca, eca, ROT0, "Sega", "Emergency Call Ambulance (Japan)", 0)
-GAME(1999, ecau, eca, model3_21, eca, eca, ROT0, "Sega", "Emergency Call Ambulance (USA)", 0)
-GAME(1999, ecap, eca, model3_21, eca, ecap, ROT0, "Sega", "Emergency Call Ambulance (US location test?)", 0)
+GAME(1998, daytona2, 0, model3_21_dsb2, scud, daytona2, ROT0, "Sega", "Daytona USA 2: Battle on the Edge (Revision A)", GAME_SUPPORTS_SAVE)
+GAME(1998, dayto2pe, 0, model3_21_dsb2, scud, dayto2pe, ROT0, "Sega", "Daytona USA 2: Power Edition", GAME_SUPPORTS_SAVE)
+GAME(1998, dirtdvls, 0, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (Export, Revision A)", GAME_SUPPORTS_SAVE)
+GAME(1998, dirtdvlsu, dirtdvls, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (USA, Revision A)", GAME_SUPPORTS_SAVE)
+GAME(1998, dirtdvlsau, dirtdvls, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (Australia, Revision A)", GAME_SUPPORTS_SAVE)
+GAME(1998, dirtdvlsj, dirtdvls, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (Japan, Revision A)", GAME_SUPPORTS_SAVE)
+GAME(1998, dirtdvlsg, dirtdvls, model3_21, eca, dirtdvls, ROT0, "Sega", "Dirt Devils (Export, Ver. G?)", GAME_SUPPORTS_SAVE) /* Game Assignments shows EXPORT */
+GAME(1998, swtrilgy, 0, model3_21_dsb2, swtrilgy, swtrilgy, ROT0, "Sega / LucasArts", "Star Wars Trilogy Arcade (Revision A)", GAME_SUPPORTS_SAVE)
+GAME(1998, swtrilgya, swtrilgy, model3_21_dsb2, swtrilgy, swtrilgya, ROT0, "Sega / LucasArts", "Star Wars Trilogy Arcade", GAME_SUPPORTS_SAVE)
+GAME(1998, swtrilgyp, swtrilgy, model3_21_dsb2, swtrilgy, swtrilgyp, ROT0, "Sega / LucasArts", "Star Wars Trilogy Arcade (location test, 16.09.98)", GAME_SUPPORTS_SAVE) /* Japan, USA, Australia, Korea, Export */
+GAME(1998, spikeout, 0, model3_21_dsb2, model3, spikeout, ROT0, "Sega", "Spikeout (Revision C)", GAME_SUPPORTS_SAVE)
+GAME(1999, spikeofe, 0, model3_21_dsb2, model3, spikeofe, ROT0, "Sega", "Spikeout Final Edition", GAME_SUPPORTS_SAVE)
+GAME(1998, magtruck, 0, model3_21, magtruck, magtruck, ROT0, "Sega", "Magical Truck Adventure (Export)", GAME_SUPPORTS_SAVE)
+GAME(1999, eca, 0, model3_21, eca, eca, ROT0, "Sega", "Emergency Call Ambulance (Export)", GAME_SUPPORTS_SAVE)
+GAME(1999, ecaj, eca, model3_21, eca, eca, ROT0, "Sega", "Emergency Call Ambulance (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1999, ecau, eca, model3_21, eca, eca, ROT0, "Sega", "Emergency Call Ambulance (USA)", GAME_SUPPORTS_SAVE)
+GAME(1999, ecap, eca, model3_21, eca, ecap, ROT0, "Sega", "Emergency Call Ambulance (US location test?)", GAME_SUPPORTS_SAVE)
 

@@ -1353,5 +1353,5 @@ ROM_START(lockon)
 	ROM_LOAD_NIB_HIGH("lo_4.68", 0x800, 0x800, CRC(ca4874ef) SHA1(c742f79729b0dc4d227379e9109c7ed21b4c38bb))
 ROM_END
 
-GAME(1986, lockon, 0, lockon, lockon, 0, ROT0, "Tatsumi", "Lock-On (rev. E)", 0)
+GAME(1986, lockon, 0, lockon, lockon, 0, ROT0, "Tatsumi", "Lock-On (rev. E)", GAME_SUPPORTS_SAVE)
 

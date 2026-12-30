@@ -497,5 +497,5 @@ ROM_START(divebomb)
 	ROM_LOAD("u81.mb7114.bin", 0x200, 0x100, CRC(c59b0857) SHA1(aea4cb8d1ab59b54f90edb96d4ac42b1dd6bdcbe))
 ROM_END
 
-GAME(1989, divebomb, 0, divebomb, divebomb, 0, ROT270, "Konami", "Kyuukoukabakugekitai - Dive Bomber Squad (Japan, prototype)", 0)
+GAME(1989, divebomb, 0, divebomb, divebomb, 0, ROT270, "Konami", "Kyuukoukabakugekitai - Dive Bomber Squad (Japan, prototype)", GAME_SUPPORTS_SAVE)
 

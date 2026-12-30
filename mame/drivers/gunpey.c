@@ -875,5 +875,5 @@ ROM_START(gunpey)
 	ROM_LOAD("gp_rom5.622", 0x000000, 0x400000, CRC(f79903e0) SHA1(4fd50b4138e64a48ec1504eb8cd172a229e0e965))
 ROM_END
 
-GAME(2000, gunpey, 0, gunpey, gunpey, 0, ROT0, "Bandai / Banpresto", "Gunpey (Japan)", 0)
+GAME(2000, gunpey, 0, gunpey, gunpey, 0, ROT0, "Bandai / Banpresto", "Gunpey (Japan)", GAME_SUPPORTS_SAVE)
 

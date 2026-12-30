@@ -407,5 +407,5 @@ ROM_START(spaceg)
 	ROM_LOAD("74s288.6b", 0x20, 0x20, CRC(ae1f4acd) SHA1(1d502b61db73cf6a4ac3d235455a5c464f12652a))
 ROM_END
 
-GAME(1979, spaceg, 0, spaceg, spaceg, 0, ROT270, "Omori Electric Co., Ltd.", "Space Guerrilla", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1979, spaceg, 0, spaceg, spaceg, 0, ROT270, "Omori Electric Co., Ltd.", "Space Guerrilla", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

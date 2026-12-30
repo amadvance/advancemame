@@ -494,6 +494,6 @@ static DRIVER_INIT(marblmd2)
 	atarijsa3_init_adpcm(REGION_SOUND1);
 }
 
-GAME(1991, batman, 0, batman, batman, batman, ROT0, "Atari Games", "Batman", 0)
-GAME(1991, marblmd2, 0, marblmd2, marblmd2, marblmd2, ROT0, "Atari Games", "Marble Madness II (prototype)", 0)
+GAME(1991, batman, 0, batman, batman, batman, ROT0, "Atari Games", "Batman", GAME_SUPPORTS_SAVE)
+GAME(1991, marblmd2, 0, marblmd2, marblmd2, marblmd2, ROT0, "Atari Games", "Marble Madness II (prototype)", GAME_SUPPORTS_SAVE)
 

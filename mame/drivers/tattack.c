@@ -325,5 +325,5 @@ ROM_START(tattack)
 
 ROM_END
 
-GAME(1983 ? , tattack, 0, tattack, tattack, 0, ROT270, "Shonan", "Time Attacker", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_COLORS | GAME_NO_COCKTAIL)
+GAME(1983 ? , tattack, 0, tattack, tattack, 0, ROT270, "Shonan", "Time Attacker", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_COLORS | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

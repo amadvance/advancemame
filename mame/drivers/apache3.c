@@ -992,7 +992,7 @@ static DRIVER_INIT(apache3)
 	/* TODO: ym2151_set_port_write_handler for CT1/CT2 outputs */
 }
 
-GAME(1988, apache3, 0, apache3, apache3, apache3, ROT0, "Tatsumi", "Apache 3 (rev F)", GAME_IMPERFECT_GRAPHICS) /* Rev F CPU code */
-GAME(1988, apache3a, apache3, apache3, apache3, apache3, ROT0, "Tatsumi", "Apache 3 (rev E)", GAME_IMPERFECT_GRAPHICS) /* Rev C & E CPU code */
-GAME(1988, apache3b, apache3, apache3, apache3, apache3, ROT0, "Tatsumi (Kana Corporation license)", "Apache 3 (Kana Corporation license, rev G)", GAME_IMPERFECT_GRAPHICS) /* Rev C & G CPU code */
+GAME(1988, apache3, 0, apache3, apache3, apache3, ROT0, "Tatsumi", "Apache 3 (rev F)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* Rev F CPU code */
+GAME(1988, apache3a, apache3, apache3, apache3, apache3, ROT0, "Tatsumi", "Apache 3 (rev E)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* Rev C & E CPU code */
+GAME(1988, apache3b, apache3, apache3, apache3, apache3, ROT0, "Tatsumi (Kana Corporation license)", "Apache 3 (Kana Corporation license, rev G)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* Rev C & G CPU code */
 

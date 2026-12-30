@@ -410,5 +410,5 @@ ROM_START(gridlee)
 	ROM_LOAD("grdbprom.bin", 0x1000, 0x800, CRC(04350348) SHA1(098fec3073143e0b8746e728d7d321f2a353286f))
 ROM_END
 
-GAME(1983, gridlee, 0, gridlee, gridlee, 0, ROT0, "Videa", "Gridlee", GAME_IMPERFECT_SOUND)
+GAME(1983, gridlee, 0, gridlee, gridlee, 0, ROT0, "Videa", "Gridlee", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

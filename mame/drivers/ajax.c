@@ -460,7 +460,7 @@ static DRIVER_INIT(ajax)
 	konami_rom_deinterleave_2(REGION_GFX2);
 }
 
-GAME(1987, ajax, 0, ajax, ajax, ajax, ROT90, "Konami", "Ajax", 0)
-GAME(1987, typhoon, ajax, ajax, ajax, ajax, ROT90, "Konami", "Typhoon", 0)
-GAME(1987, ajaxj, ajax, ajax, ajax, ajax, ROT90, "Konami", "Ajax (Japan)", 0)
+GAME(1987, ajax, 0, ajax, ajax, ajax, ROT90, "Konami", "Ajax", GAME_SUPPORTS_SAVE)
+GAME(1987, typhoon, ajax, ajax, ajax, ajax, ROT90, "Konami", "Typhoon", GAME_SUPPORTS_SAVE)
+GAME(1987, ajaxj, ajax, ajax, ajax, ajax, ROT90, "Konami", "Ajax (Japan)", GAME_SUPPORTS_SAVE)
 

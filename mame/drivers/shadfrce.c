@@ -636,6 +636,6 @@ ROM_START(shadfrceu)
 	ROM_LOAD("32j9-0.76", 0x000000, 0x080000, CRC(16001e81) SHA1(67928d2024f963aee91f1498b6f4c76101d2f3b8))
 ROM_END
 
-GAME(1993, shadfrce, 0, shadfrce, shadfrce, 0, ROT0, "Technos Japan", "Shadow Force (World, Version 3)", GAME_NO_COCKTAIL)
-GAME(1993, shadfrceu, shadfrce, shadfrce, shadfrce, 0, ROT0, "Technos Japan", "Shadow Force (US, Version 2)", GAME_NO_COCKTAIL)
+GAME(1993, shadfrce, 0, shadfrce, shadfrce, 0, ROT0, "Technos Japan", "Shadow Force (World, Version 3)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1993, shadfrceu, shadfrce, shadfrce, shadfrce, 0, ROT0, "Technos Japan", "Shadow Force (US, Version 2)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

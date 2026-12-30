@@ -469,6 +469,6 @@ ROM_START(hapytour)
 	ROM_LOAD("qs1001a.u17", 0x200000, 0x080000, CRC(d13c6407) SHA1(57b14f97c7d4f9b5d9745d3571a0b7115fbe3176))
 ROM_END
 
-GAME(2003, bballoon, 0, ghosteo, bballoon, 0, ROT0, "Eolith", "BnB Arcade (V1.0005 World)", GAME_IMPERFECT_SOUND)
-GAME(2005, hapytour, 0, hapytour, bballoon, 0, ROT0, "GAV Company", "Happy Tour (V1.12)", GAME_IMPERFECT_SOUND)
+GAME(2003, bballoon, 0, ghosteo, bballoon, 0, ROT0, "Eolith", "BnB Arcade (V1.0005 World)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2005, hapytour, 0, hapytour, bballoon, 0, ROT0, "GAV Company", "Happy Tour (V1.12)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

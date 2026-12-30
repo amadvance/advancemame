@@ -1319,10 +1319,10 @@ ROM_START(rumba)
 	ROM_LOAD("a23_04.bin", 0x04000, 0x2000, CRC(1d4f001f) SHA1(c3245650e57138ed89e7de8289fe37c5d933ddca))
 ROM_END
 
-GAME(1985, flstory, 0, flstory, flstory, 0, ROT180, "Taito", "The FairyLand Story", GAME_IMPERFECT_SOUND)
-GAME(1985, flstoryo, flstory, flstory, flstory, 0, ROT180, "Taito", "The FairyLand Story (earlier)", GAME_IMPERFECT_SOUND)
-GAME(1985, onna34ro, 0, onna34ro, onna34ro, 0, ROT0, "Taito", "Onna Sanshirou - Typhoon Gal (rev 1)", GAME_IMPERFECT_SOUND)
-GAME(1985, onna34roa, onna34ro, onna34ra, onna34ro, 0, ROT0, "bootleg", "Onna Sanshirou - Typhoon Gal (bootleg)", GAME_IMPERFECT_SOUND)
-GAME(1984, victnine, 0, victnine, victnine, 0, ROT0, "Taito", "Victorious Nine", GAME_IMPERFECT_SOUND)
-GAME(1984, rumba, 0, rumba, rumba, 0, ROT270, "Taito", "Rumba Lumber (rev 1)", GAME_IMPERFECT_SOUND)
+GAME(1985, flstory, 0, flstory, flstory, 0, ROT180, "Taito", "The FairyLand Story", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1985, flstoryo, flstory, flstory, flstory, 0, ROT180, "Taito", "The FairyLand Story (earlier)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1985, onna34ro, 0, onna34ro, onna34ro, 0, ROT0, "Taito", "Onna Sanshirou - Typhoon Gal (rev 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1985, onna34roa, onna34ro, onna34ra, onna34ro, 0, ROT0, "bootleg", "Onna Sanshirou - Typhoon Gal (bootleg)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1984, victnine, 0, victnine, victnine, 0, ROT0, "Taito", "Victorious Nine", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1984, rumba, 0, rumba, rumba, 0, ROT270, "Taito", "Rumba Lumber (rev 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

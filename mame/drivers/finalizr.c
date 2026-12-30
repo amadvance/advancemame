@@ -503,6 +503,6 @@ static DRIVER_INIT(finalizr)
 	konami1_decode();
 }
 
-GAME(1985, finalizr, 0, finalizr, finalizr, finalizr, ROT90, "Konami", "Finalizer: Super Transformation (set 1)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL)
-GAME(1985, finalizrb, finalizr, finalizrb, finalizb, finalizr, ROT90, "bootleg", "Finalizer: Super Transformation (bootleg)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL)
+GAME(1985, finalizr, 0, finalizr, finalizr, finalizr, ROT90, "Konami", "Finalizer: Super Transformation (set 1)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1985, finalizrb, finalizr, finalizrb, finalizb, finalizr, ROT90, "bootleg", "Finalizer: Super Transformation (bootleg)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

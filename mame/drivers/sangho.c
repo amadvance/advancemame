@@ -488,7 +488,7 @@ static DRIVER_INIT(pzlestar)
 	rom[0x12ca8] = 0x00;
 }
 
-GAME(1991, pzlestar, 0, pzlestar, pzlestar, pzlestar, ROT270, "Sang Ho Soft", "Puzzle Star (Sang Ho Soft)", GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND)
-GAME(1992, sexyboom, 0, sexyboom, sexyboom, 0, ROT270, "Sang Ho Soft", "Sexy Boom", 0)
-GAME(1991, sprpuzzle, sexyboom, sexyboom, sexyboom, 0, ROT270, "Sang Ho Soft", "Super Puzzle (Sang Ho Soft)", 0)
+GAME(1991, pzlestar, 0, pzlestar, pzlestar, pzlestar, ROT270, "Sang Ho Soft", "Puzzle Star (Sang Ho Soft)", GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1992, sexyboom, 0, sexyboom, sexyboom, 0, ROT270, "Sang Ho Soft", "Sexy Boom", GAME_SUPPORTS_SAVE)
+GAME(1991, sprpuzzle, sexyboom, sexyboom, sexyboom, 0, ROT270, "Sang Ho Soft", "Super Puzzle (Sang Ho Soft)", GAME_SUPPORTS_SAVE)
 

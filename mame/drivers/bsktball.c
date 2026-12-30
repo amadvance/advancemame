@@ -283,5 +283,5 @@ ROM_START(bsktball)
 	ROM_LOAD("034758.b6", 0x0800, 0x0800, CRC(f7bea344) SHA1(df544bff67bb0334f77cef11792199d9c3f5fdf4))
 ROM_END
 
-GAME(1979, bsktball, 0, bsktball, bsktball, 0, ROT0, "Atari", "Atari Basketball", 0)
+GAME(1979, bsktball, 0, bsktball, bsktball, 0, ROT0, "Atari", "Atari Basketball", GAME_SUPPORTS_SAVE)
 

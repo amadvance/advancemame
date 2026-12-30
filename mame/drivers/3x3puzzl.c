@@ -471,7 +471,7 @@ ROM_START(casanova)
 	ROM_LOAD32_BYTE("casanova.u54", 0x000003, 0x80000, CRC(e60bf0db) SHA1(503738b3b83a37ff812beed6c71e915072e5b10f))
 ROM_END
 
-GAME(1998, 3x3puzzl, 0, 3x3puzzle, 3x3puzzle, 0, ROT0, "Ace Enterprise", "3X3 Puzzle (Enterprise)", 0)
-GAME(1998, 3x3puzzla, 3x3puzzl, 3x3puzzle, 3x3puzzle, 0, ROT0, "Ace Enterprise", "3X3 Puzzle (Normal)", 0)
-GAME(199 ? , casanova, 0, casanova, casanova, 0, ROT0, "Promat", "Casanova", GAME_IMPERFECT_GRAPHICS)
+GAME(1998, 3x3puzzl, 0, 3x3puzzle, 3x3puzzle, 0, ROT0, "Ace Enterprise", "3X3 Puzzle (Enterprise)", GAME_SUPPORTS_SAVE)
+GAME(1998, 3x3puzzla, 3x3puzzl, 3x3puzzle, 3x3puzzle, 0, ROT0, "Ace Enterprise", "3X3 Puzzle (Normal)", GAME_SUPPORTS_SAVE)
+GAME(199 ? , casanova, 0, casanova, casanova, 0, ROT0, "Promat", "Casanova", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

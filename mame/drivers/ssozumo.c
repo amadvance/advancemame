@@ -319,5 +319,5 @@ ROM_START(ssozumo)
 	ROM_LOAD("ic31.gz3", 0x00060, 0x0020, CRC(18e7fe63) SHA1(b0834b94b22ead765ddac5591ab1dc66ec20f17f)) /* tile palette blue component */
 ROM_END
 
-GAME(1984, ssozumo, 0, ssozumo, ssozumo, 0, ROT270, "Technos Japan", "Syusse Oozumou (Japan)", 0)
+GAME(1984, ssozumo, 0, ssozumo, ssozumo, 0, ROT270, "Technos Japan", "Syusse Oozumou (Japan)", GAME_SUPPORTS_SAVE)
 

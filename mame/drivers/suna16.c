@@ -940,7 +940,7 @@ DRIVER_INIT(uballoon)
 	RAM[0x126a0 / 2] = 0x4e71; /* bne $1267a (ROM test) */
 }
 
-GAME(1994, bestbest, 0, bestbest, bestbest, 0, ROT0, "SunA", "Best Of Best", 0)
-GAME(1996, bssoccer, 0, bssoccer, bssoccer, 0, ROT0, "SunA (Unico license)", "Back Street Soccer (KRB-0031 PCB)", 0)
-GAME(1996, uballoon, 0, uballoon, uballoon, uballoon, ROT0, "SunA (Unico license)", "Ultra Balloon", 0)
+GAME(1994, bestbest, 0, bestbest, bestbest, 0, ROT0, "SunA", "Best Of Best", GAME_SUPPORTS_SAVE)
+GAME(1996, bssoccer, 0, bssoccer, bssoccer, 0, ROT0, "SunA (Unico license)", "Back Street Soccer (KRB-0031 PCB)", GAME_SUPPORTS_SAVE)
+GAME(1996, uballoon, 0, uballoon, uballoon, uballoon, ROT0, "SunA (Unico license)", "Ultra Balloon", GAME_SUPPORTS_SAVE)
 

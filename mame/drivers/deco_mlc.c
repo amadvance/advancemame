@@ -763,13 +763,13 @@ static DRIVER_INIT(mlc)
 	descramble_sound();
 }
 
-GAME(1995, avengrgs, 0, avengrgs, mlc, avengrgs, ROT0, "Data East Corporation", "Avengers In Galactic Storm (US/Europe 1.0)", 0)
-GAME(1995, avengrgsj, avengrgs, avengrgs, mlc, avengrgs, ROT0, "Data East Corporation", "Avengers In Galactic Storm (Japan 1.2)", 0)
-GAME(1996, stadhr96, 0, stadhr96, mlc, mlc, ROT0, "Data East Corporation", "Stadium Hero '96 (Europe, EAJ, Tuning license)", 0)
-GAME(1996, stadhr96j, stadhr96, stadhr96, mlc, mlc, ROT0, "Data East Corporation", "Stadium Hero '96 (Japan, EAD)", 0)
+GAME(1995, avengrgs, 0, avengrgs, mlc, avengrgs, ROT0, "Data East Corporation", "Avengers In Galactic Storm (US/Europe 1.0)", GAME_SUPPORTS_SAVE)
+GAME(1995, avengrgsj, avengrgs, avengrgs, mlc, avengrgs, ROT0, "Data East Corporation", "Avengers In Galactic Storm (Japan 1.2)", GAME_SUPPORTS_SAVE)
+GAME(1996, stadhr96, 0, stadhr96, mlc, mlc, ROT0, "Data East Corporation", "Stadium Hero '96 (Europe, EAJ, Tuning license)", GAME_SUPPORTS_SAVE)
+GAME(1996, stadhr96j, stadhr96, stadhr96, mlc, mlc, ROT0, "Data East Corporation", "Stadium Hero '96 (Japan, EAD)", GAME_SUPPORTS_SAVE)
 GAME(1996, skullfng, 0, mlc_6bpp, mlc, mlc, ROT270, "Data East Corporation", "Skull Fang (Europe 1.13)", 0)
 GAME(1996, skullfngj, skullfng, mlc_6bpp, mlc, mlc, ROT270, "Data East Corporation", "Skull Fang - Kuhga Gaiden (Japan 1.09)", 0)
-GAME(1996, hoops96, 0, mlc_5bpp, mlc, mlc, ROT0, "Data East Corporation", "Hoops '96 (Europe/Asia 2.0)", 0)
-GAME(1995, ddream95, hoops96, mlc_5bpp, mlc, mlc, ROT0, "Data East Corporation", "Dunk Dream '95 (Japan 1.4, EAM)", 0)
-GAME(1995, hoops95, hoops96, mlc_5bpp, mlc, mlc, ROT0, "Data East Corporation", "Hoops (Europe/Asia 1.7)", 0)
+GAME(1996, hoops96, 0, mlc_5bpp, mlc, mlc, ROT0, "Data East Corporation", "Hoops '96 (Europe/Asia 2.0)", GAME_SUPPORTS_SAVE)
+GAME(1995, ddream95, hoops96, mlc_5bpp, mlc, mlc, ROT0, "Data East Corporation", "Dunk Dream '95 (Japan 1.4, EAM)", GAME_SUPPORTS_SAVE)
+GAME(1995, hoops95, hoops96, mlc_5bpp, mlc, mlc, ROT0, "Data East Corporation", "Hoops (Europe/Asia 1.7)", GAME_SUPPORTS_SAVE)
 

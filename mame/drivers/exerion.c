@@ -423,7 +423,7 @@ static DRIVER_INIT(exerionb)
 	init_exerion();
 }
 
-GAME(1983, exerion, 0, exerion, exerion, exerion, ROT90, "Jaleco", "Exerion", 0)
-GAME(1983, exeriont, exerion, exerion, exerion, exerion, ROT90, "Jaleco (Taito America license)", "Exerion (Taito)", 0)
-GAME(1983, exerionb, exerion, exerion, exerion, exerionb, ROT90, "bootleg", "Exerion (bootleg, set 1)", 0)
+GAME(1983, exerion, 0, exerion, exerion, exerion, ROT90, "Jaleco", "Exerion", GAME_SUPPORTS_SAVE)
+GAME(1983, exeriont, exerion, exerion, exerion, exerion, ROT90, "Jaleco (Taito America license)", "Exerion (Taito)", GAME_SUPPORTS_SAVE)
+GAME(1983, exerionb, exerion, exerion, exerion, exerionb, ROT90, "bootleg", "Exerion (bootleg, set 1)", GAME_SUPPORTS_SAVE)
 

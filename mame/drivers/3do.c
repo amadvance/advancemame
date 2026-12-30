@@ -553,8 +553,8 @@ ROM_START(sht3do)
 ROM_END
 
 GAME(1993, alg3do, 0, three_do, alg_gun, alg3do, ROT0, "American Laser Games / The 3DO Company", "ALG 3DO BIOS", GAME_IS_BIOS)
-GAME(1995, orbatak, alg3do, three_do, orbatak, orbatak, ROT0, "American Laser Games", "Orbatak (USA, prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1994, sht3do, alg3do, alg_gun, alg_gun, sht3do, ROT0, "American Laser Games", "Shootout at Old Tucson (3DO hardware)", GAME_IMPERFECT_GRAPHICS)
-GAME(1994, md23do, alg3do, md23do, alg_gun, alg_gun, ROT0, "American Laser Games", "Mad Dog II: The Lost Gold (USA, 3DO hardware)", GAME_IMPERFECT_GRAPHICS)
+GAME(1995, orbatak, alg3do, three_do, orbatak, orbatak, ROT0, "American Laser Games", "Orbatak (USA, prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1994, sht3do, alg3do, alg_gun, alg_gun, sht3do, ROT0, "American Laser Games", "Shootout at Old Tucson (3DO hardware)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1994, md23do, alg3do, md23do, alg_gun, alg_gun, ROT0, "American Laser Games", "Mad Dog II: The Lost Gold (USA, 3DO hardware)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1995, crime3do, alg3do, alg_gun, alg_gun, alg_gun, ROT0, "American Laser Games", "Crime Patrol (USA, 3DO hardware)", GAME_IMPERFECT_GRAPHICS)
 

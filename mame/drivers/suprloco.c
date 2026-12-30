@@ -301,6 +301,6 @@ DRIVER_INIT(suprloco)
 	suprloco_decode();
 }
 
-GAME(1982, suprloco, 0, suprloco, suprloco, suprloco, ROT0, "Sega", "Super Locomotive (Rev.A)", 0)
-GAME(1982, suprlocoo, suprloco, suprloco, suprloco, suprloco, ROT0, "Sega", "Super Locomotive", 0)
+GAME(1982, suprloco, 0, suprloco, suprloco, suprloco, ROT0, "Sega", "Super Locomotive (Rev.A)", GAME_SUPPORTS_SAVE)
+GAME(1982, suprlocoo, suprloco, suprloco, suprloco, suprloco, ROT0, "Sega", "Super Locomotive", GAME_SUPPORTS_SAVE)
 

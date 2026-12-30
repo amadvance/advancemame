@@ -227,5 +227,5 @@ ROM_START(troangel)
 	ROM_LOAD("ta-b-3d", 0x0220, 0x0100, CRC(ed3e2aa4) SHA1(cfdfc151803080d1ecdd04af1bfea3dbdce8dca0)) /* sprites lookup table */
 ROM_END
 
-GAME(1983, troangel, 0, troangel, troangel, 0, ROT0, "Irem", "Tropical Angel", 0)
+GAME(1983, troangel, 0, troangel, troangel, 0, ROT0, "Irem", "Tropical Angel", GAME_SUPPORTS_SAVE)
 

@@ -602,6 +602,6 @@ ROM_START(sprint8a)
 	ROM_LOAD("s8.j5", 0x0000, 0x0100, CRC(d37fff36) SHA1(20a7a8caf2fbfe22e307fe8541d31784c8e39d1a))
 ROM_END
 
-GAME(1977, sprint8, 0, sprint8, sprint8, 0, ROT0, "Atari", "Sprint 8", 0)
-GAME(1977, sprint8a, sprint8, sprint8, sprint8p, 0, ROT0, "Atari", "Sprint 8 (play tag & chase)", 0)
+GAME(1977, sprint8, 0, sprint8, sprint8, 0, ROT0, "Atari", "Sprint 8", GAME_SUPPORTS_SAVE)
+GAME(1977, sprint8a, sprint8, sprint8, sprint8p, 0, ROT0, "Atari", "Sprint 8 (play tag & chase)", GAME_SUPPORTS_SAVE)
 

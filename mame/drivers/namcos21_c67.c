@@ -2218,11 +2218,11 @@ static DRIVER_INIT(cybsled)
 }
 
 /* YEAR, NAME, PARENT, MACHINE, INPUT, INIT, MONITOR, COMPANY, FULLNAME, FLAGS */
-GAME(1991, starblad, 0, namcos21_c67, starblad, starblad, ROT0, "Namco", "Starblade (ST2, World)", GAME_IMPERFECT_GRAPHICS)
-GAME(1991, starbladj, starblad, namcos21_c67, starblad, starblad, ROT0, "Namco", "Starblade (ST1, Japan)", GAME_IMPERFECT_GRAPHICS)
-GAME(1991, solvalou, 0, namcos21_c67, solvalou, solvalou, ROT0, "Namco", "Solvalou (SV1, Japan)", GAME_IMPERFECT_GRAPHICS)
-GAME(1992, aircomb, 0, namcos21_c67, aircomb, aircomb, ROT0, "Namco", "Air Combat (AC2, US)", GAME_IMPERFECT_GRAPHICS)
-GAME(1992, aircombj, aircomb, namcos21_c67, aircomb, aircomb, ROT0, "Namco", "Air Combat (AC1, Japan)", GAME_IMPERFECT_GRAPHICS)
-GAME(1993, cybsled, 0, namcos21_c67, cybsled, cybsled, ROT0, "Namco", "Cyber Sled (CY2, World)", GAME_IMPERFECT_GRAPHICS)
-GAME(1993, cybsleda, cybsled, namcos21_c67, cybsled, cybsled, ROT0, "Namco", "Cyber Sled (CY1, World?)", GAME_IMPERFECT_GRAPHICS)
+GAME(1991, starblad, 0, namcos21_c67, starblad, starblad, ROT0, "Namco", "Starblade (ST2, World)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1991, starbladj, starblad, namcos21_c67, starblad, starblad, ROT0, "Namco", "Starblade (ST1, Japan)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1991, solvalou, 0, namcos21_c67, solvalou, solvalou, ROT0, "Namco", "Solvalou (SV1, Japan)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1992, aircomb, 0, namcos21_c67, aircomb, aircomb, ROT0, "Namco", "Air Combat (AC2, US)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1992, aircombj, aircomb, namcos21_c67, aircomb, aircomb, ROT0, "Namco", "Air Combat (AC1, Japan)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1993, cybsled, 0, namcos21_c67, cybsled, cybsled, ROT0, "Namco", "Cyber Sled (CY2, World)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1993, cybsleda, cybsled, namcos21_c67, cybsled, cybsled, ROT0, "Namco", "Cyber Sled (CY1, World?)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

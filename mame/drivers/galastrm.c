@@ -421,5 +421,5 @@ ROM_START(galastrm)
 	ROM_CONTINUE(0x700000, 0x040000)
 ROM_END
 
-GAME(1992, galastrm, 0, galastrm, galastrm, 0, ROT0, "Taito", "Galactic Storm (Japan)", GAME_IMPERFECT_GRAPHICS)
+GAME(1992, galastrm, 0, galastrm, galastrm, 0, ROT0, "Taito", "Galactic Storm (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

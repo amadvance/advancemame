@@ -610,6 +610,6 @@ GAME(1995, macs2bios, 0, macs, macs, macs, ROT0, "I'Max", "Multi Amenity Cassett
 GAME(1995, kisekaem, macsbios, macs, macs, kisekaem, ROT0, "I'Max", "Kisekae Mahjong", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
 GAME(1995, kisekaeh, macsbios, kisekaeh, macs, kisekaeh, ROT0, "I'Max", "Kisekae Hanafuda", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
 GAME(1996, cultname, macsbios, macs, macs, macs, ROT0, "I'Max", "Seimei-Kantei-Meimei-Ki Cult Name", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND)
-GAME(1999, yuka, macsbios, macs, macs, macs, ROT0, "Yubis / T.System", "Yu-Ka", 0)
-GAME(1999, yujan, macsbios, macs, macs, macs, ROT0, "Yubis / T.System", "Yu-Jan", 0)
+GAME(1999, yuka, macsbios, macs, macs, macs, ROT0, "Yubis / T.System", "Yu-Ka", GAME_SUPPORTS_SAVE)
+GAME(1999, yujan, macsbios, macs, macs, macs, ROT0, "Yubis / T.System", "Yu-Jan", GAME_SUPPORTS_SAVE)
 

@@ -444,5 +444,5 @@ static DRIVER_INIT(megaphx)
 {
 	pic16c5x_config(0x0ff9);
 }
-GAME(1991, megaphx, 0, megaphx, megaphx, megaphx, ROT0, "Dinamic / Inder", "Mega Phoenix", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1991, megaphx, 0, megaphx, megaphx, megaphx, ROT0, "Dinamic / Inder", "Mega Phoenix", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

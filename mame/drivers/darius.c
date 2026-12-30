@@ -1148,8 +1148,8 @@ MACHINE_RESET(darius)
 	}
 }
 
-GAME(1986, darius, 0, darius, darius, darius, ROT0, "Taito", "Darius (World, rev 2)", 0)
-GAME(1986, dariusj, darius, darius, dariusj, darius, ROT0, "Taito", "Darius (Japan, rev 1)", 0)
-GAME(1986, dariuso, darius, darius, dariusj, darius, ROT0, "Taito", "Darius (Japan)", 0)
-GAME(1986, dariuse, darius, darius, dariuse, darius, ROT0, "Taito", "Darius Extra Version (Japan)", 0)
+GAME(1986, darius, 0, darius, darius, darius, ROT0, "Taito", "Darius (World, rev 2)", GAME_SUPPORTS_SAVE)
+GAME(1986, dariusj, darius, darius, dariusj, darius, ROT0, "Taito", "Darius (Japan, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1986, dariuso, darius, darius, dariusj, darius, ROT0, "Taito", "Darius (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1986, dariuse, darius, darius, dariuse, darius, ROT0, "Taito", "Darius Extra Version (Japan)", GAME_SUPPORTS_SAVE)
 

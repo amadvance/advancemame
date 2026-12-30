@@ -1018,10 +1018,10 @@ static DRIVER_INIT(scontra)
 	konami_rom_deinterleave_2(REGION_GFX2);
 }
 
-GAME(1988, scontra, 0, scontra, scontra, scontra, ROT90, "Konami", "Super Contra (set 1)", 0)
-GAME(1988, scontraj, scontra, scontra, scontra, scontra, ROT90, "Konami", "Super Contra: Alien no Gyakushuu (Japan)", 0)
-GAME(1988, thunderx, 0, thunderx, thunderx, scontra, ROT0, "Konami", "Thunder Cross (set 1)", 0)
-GAME(1988, thunderxa, thunderx, thunderx, thunderx, scontra, ROT0, "Konami", "Thunder Cross (set 2)", 0)
-GAME(1988, thunderxb, thunderx, thunderx, thunderx, scontra, ROT0, "Konami", "Thunder Cross (set 3)", 0)
-GAME(1988, thunderxj, thunderx, thunderx, thunderx, scontra, ROT0, "Konami", "Thunder Cross (Japan)", 0)
+GAME(1988, scontra, 0, scontra, scontra, scontra, ROT90, "Konami", "Super Contra (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1988, scontraj, scontra, scontra, scontra, scontra, ROT90, "Konami", "Super Contra: Alien no Gyakushuu (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1988, thunderx, 0, thunderx, thunderx, scontra, ROT0, "Konami", "Thunder Cross (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1988, thunderxa, thunderx, thunderx, thunderx, scontra, ROT0, "Konami", "Thunder Cross (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1988, thunderxb, thunderx, thunderx, thunderx, scontra, ROT0, "Konami", "Thunder Cross (set 3)", GAME_SUPPORTS_SAVE)
+GAME(1988, thunderxj, thunderx, thunderx, thunderx, scontra, ROT0, "Konami", "Thunder Cross (Japan)", GAME_SUPPORTS_SAVE)
 

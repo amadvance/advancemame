@@ -345,6 +345,6 @@ ROM_START(aeroboto)
 	ROM_LOAD("10a", 0x0200, 0x0100, CRC(e8733c8f) SHA1(105b44c9108ee173a417f8c79ec8381f824dd675))
 ROM_END
 
-GAME(1984, formatz, 0, formatz, formatz, 0, ROT0, "Jaleco", "Formation Z", GAME_IMPERFECT_GRAPHICS)
-GAME(1984, aeroboto, formatz, formatz, formatz, 0, ROT0, "Jaleco (Williams license)", "Aeroboto", GAME_IMPERFECT_GRAPHICS)
+GAME(1984, formatz, 0, formatz, formatz, 0, ROT0, "Jaleco", "Formation Z", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1984, aeroboto, formatz, formatz, formatz, 0, ROT0, "Jaleco (Williams license)", "Aeroboto", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

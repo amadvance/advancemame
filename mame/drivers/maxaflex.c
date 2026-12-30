@@ -593,8 +593,8 @@ DRIVER_INIT(a600xl)
 }
 
 GAME(1984, maxaflex, 0, a600xl, a600xl, a600xl, ROT0, "Exidy", "Max-A-Flex", NOT_A_DRIVER)
-GAME(1982, mf_achas, maxaflex, a600xl, a600xl, a600xl, ROT0, "Exidy / First Star Software", "Astro Chase (Max-A-Flex)", 0)
-GAME(1983, mf_brist, maxaflex, a600xl, a600xl, a600xl, ROT0, "Exidy / First Star Software", "Bristles (Max-A-Flex)", 0)
-GAME(1983, mf_flip, maxaflex, a600xl, a600xl, a600xl, ROT0, "Exidy / First Star Software", "Flip & Flop (Max-A-Flex)", 0)
-GAME(1984, mf_bdash, maxaflex, a600xl, a600xl, a600xl, ROT0, "Exidy / First Star Software", "Boulder Dash (Max-A-Flex)", 0)
+GAME(1982, mf_achas, maxaflex, a600xl, a600xl, a600xl, ROT0, "Exidy / First Star Software", "Astro Chase (Max-A-Flex)", GAME_SUPPORTS_SAVE)
+GAME(1983, mf_brist, maxaflex, a600xl, a600xl, a600xl, ROT0, "Exidy / First Star Software", "Bristles (Max-A-Flex)", GAME_SUPPORTS_SAVE)
+GAME(1983, mf_flip, maxaflex, a600xl, a600xl, a600xl, ROT0, "Exidy / First Star Software", "Flip & Flop (Max-A-Flex)", GAME_SUPPORTS_SAVE)
+GAME(1984, mf_bdash, maxaflex, a600xl, a600xl, a600xl, ROT0, "Exidy / First Star Software", "Boulder Dash (Max-A-Flex)", GAME_SUPPORTS_SAVE)
 

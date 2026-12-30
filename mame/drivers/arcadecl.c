@@ -338,6 +338,6 @@ static DRIVER_INIT(sparkz)
 	memset(memory_region(REGION_GFX1), 0, memory_region_length(REGION_GFX1));
 }
 
-GAME(1992, arcadecl, 0, arcadecl, arcadecl, arcadecl, ROT0, "Atari Games", "Arcade Classics (prototype)", 0)
-GAME(1992, sparkz, 0, arcadecl, sparkz, sparkz, ROT0, "Atari Games", "Sparkz (prototype)", 0)
+GAME(1992, arcadecl, 0, arcadecl, arcadecl, arcadecl, ROT0, "Atari Games", "Arcade Classics (prototype)", GAME_SUPPORTS_SAVE)
+GAME(1992, sparkz, 0, arcadecl, sparkz, sparkz, ROT0, "Atari Games", "Sparkz (prototype)", GAME_SUPPORTS_SAVE)
 

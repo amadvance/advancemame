@@ -419,6 +419,6 @@ ROM_START(qwak)
 	ROM_LOAD("qwakgfx3.bin", 0x3000, 0x1000, CRC(e8416f2b) SHA1(171f6539575f2c06b431ab5118e5cbaf740f557d))
 ROM_END
 
-GAME(1982, qwak, 0, qwak, qwak, 0, ROT270, "Atari", "Qwak (prototype)", 0)
-GAME(1982, runaway, 0, runaway, runaway, 0, ROT0, "Atari", "Runaway (Atari, prototype)", 0)
+GAME(1982, qwak, 0, qwak, qwak, 0, ROT270, "Atari", "Qwak (prototype)", GAME_SUPPORTS_SAVE)
+GAME(1982, runaway, 0, runaway, runaway, 0, ROT0, "Atari", "Runaway (Atari, prototype)", GAME_SUPPORTS_SAVE)
 

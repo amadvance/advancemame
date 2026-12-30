@@ -804,7 +804,7 @@ GAME(1993, brixian, 0, brixian, brixian, brixian, ROT0, "Cheil Computer System",
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 
-GAME(2000, akgcdx, arkanoid, bootleg, akgcdx, akgcdx, ROT90, "hack", "Arkanoid Deluxe (Game Corporation)", 0)
+GAME(2000, akgcdx, arkanoid, bootleg, akgcdx, akgcdx, ROT90, "hack", "Arkanoid Deluxe (Game Corporation)", GAME_SUPPORTS_SAVE)
 
 /**
  * Register the state of the driver

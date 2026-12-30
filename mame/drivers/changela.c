@@ -1094,5 +1094,5 @@ VIDEO_UPDATE(changela)
 
 #undef CHL_PIXEL
 
-GAME(1983, changela, 0, changela, changela, changela, ROT180, "Taito America", "Change Lanes", 0)
+GAME(1983, changela, 0, changela, changela, changela, ROT180, "Taito America", "Change Lanes", GAME_SUPPORTS_SAVE)
 

@@ -2418,18 +2418,18 @@ static DRIVER_INIT(suna8)
 }
 
 /* Working Games */
-GAME(1988, rrangerb, sranger, rranger, rranger, suna8, ROT0, "bootleg", "Rough Ranger (v2.0, bootleg)", GAME_IMPERFECT_SOUND)
-GAME(1988, hardhead, 0, hardhead, hardhead, hardhead, ROT0, "SunA", "Hard Head", 0)
-GAME(1988, hardheadb, hardhead, hardhead, hardhead, hardhedb, ROT0, "bootleg", "Hard Head (bootleg, set 1)", 0)
-GAME(1989, pop_hh, hardhead, hardhead, hardhead, hardhedb, ROT0, "bootleg", "Popper (bootleg of Hard Head)", 0)
-GAME(1991, hardhea2, 0, hardhea2, hardhea2, hardhea2, ROT0, "SunA", "Hard Head 2 (v2.0, Music Program v2.4)", 0)
+GAME(1988, rrangerb, sranger, rranger, rranger, suna8, ROT0, "bootleg", "Rough Ranger (v2.0, bootleg)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1988, hardhead, 0, hardhead, hardhead, hardhead, ROT0, "SunA", "Hard Head", GAME_SUPPORTS_SAVE)
+GAME(1988, hardheadb, hardhead, hardhead, hardhead, hardhedb, ROT0, "bootleg", "Hard Head (bootleg, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, pop_hh, hardhead, hardhead, hardhead, hardhedb, ROT0, "bootleg", "Popper (bootleg of Hard Head)", GAME_SUPPORTS_SAVE)
+GAME(1991, hardhea2, 0, hardhea2, hardhea2, hardhea2, ROT0, "SunA", "Hard Head 2 (v2.0, Music Program v2.4)", GAME_SUPPORTS_SAVE)
 
 /* Non Working Games */
 GAME(1988, sranger, 0, rranger, rranger, suna8, ROT0, "SunA", "Super Ranger (v2.0)", GAME_NOT_WORKING)
 GAME(1988, srangerb, sranger, rranger, rranger, suna8, ROT0, "bootleg (NYWA)", "Super Ranger (older, bootleg)", GAME_NOT_WORKING)
 GAME(1988, srangerw, sranger, rranger, rranger, suna8, ROT0, "SunA (WDK license)", "Super Ranger (older, WDK license)", GAME_NOT_WORKING)
-GAME(1989, sparkman, 0, sparkman, sparkman, sparkman, ROT0, "SunA", "Spark Man (v2.0, set 1)", 0)
-GAME(1990, starfigh, 0, starfigh, starfigh, starfigh, ROT90, "SunA", "Star Fighter (v1)", GAME_IMPERFECT_GRAPHICS)
-GAME(1992, brickzn, 0, brickzn, brickznv6, brickzn, ROT90, "SunA", "Brick Zone (v6.0, Joystick)", 0)
+GAME(1989, sparkman, 0, sparkman, sparkman, sparkman, ROT0, "SunA", "Spark Man (v2.0, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1990, starfigh, 0, starfigh, starfigh, starfigh, ROT90, "SunA", "Star Fighter (v1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1992, brickzn, 0, brickzn, brickznv6, brickzn, ROT90, "SunA", "Brick Zone (v6.0, Joystick)", GAME_SUPPORTS_SAVE)
 GAME(1992, brickznv4, brickzn, brickzn, brickzn, brickzn3, ROT90, "SunA", "Brick Zone (v4.0, Spinner)", GAME_NOT_WORKING)
 

@@ -322,6 +322,6 @@ ROM_START(firebeas)
 	ROM_LOAD("63s141.m8", 0x0300, 0x0100, CRC(6d7479ec) SHA1(7a7c30f5846b98afaaca2af9aab82416ebafe4cc))
 ROM_END
 
-GAME(1983, cloud9, 0, cloud9, cloud9, 0, ROT0, "Atari", "Cloud 9 (prototype)", GAME_NO_COCKTAIL)
-GAME(1983, firebeas, 0, cloud9, firebeas, 0, ROT0, "Atari", "Firebeast (prototype)", GAME_NO_COCKTAIL)
+GAME(1983, cloud9, 0, cloud9, cloud9, 0, ROT0, "Atari", "Cloud 9 (prototype)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1983, firebeas, 0, cloud9, firebeas, 0, ROT0, "Atari", "Firebeast (prototype)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

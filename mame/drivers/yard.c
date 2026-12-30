@@ -394,8 +394,8 @@ ROM_END
 
 /* Game Drivers */
 
-GAME(1983, 10yard, 0, yard, yard, 0, ROT0, "Irem", "10-Yard Fight (World, set 1)", 0) /* no copyright */
-GAME(1983, 10yardj, 10yard, yard, yard, 0, ROT0, "Irem", "10-Yard Fight (Japan)", 0)
-GAME(1984, vs10yard, 10yard, yard, vs10yard, 0, ROT0, "Irem", "Vs 10-Yard Fight (World, 11/05/84)", 0)
-GAME(1984, vs10yardj, 10yard, yard, vs10yarj, 0, ROT0, "Irem", "Vs 10-Yard Fight (Japan)", 0)
+GAME(1983, 10yard, 0, yard, yard, 0, ROT0, "Irem", "10-Yard Fight (World, set 1)", GAME_SUPPORTS_SAVE) /* no copyright */
+GAME(1983, 10yardj, 10yard, yard, yard, 0, ROT0, "Irem", "10-Yard Fight (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1984, vs10yard, 10yard, yard, vs10yard, 0, ROT0, "Irem", "Vs 10-Yard Fight (World, 11/05/84)", GAME_SUPPORTS_SAVE)
+GAME(1984, vs10yardj, 10yard, yard, vs10yarj, 0, ROT0, "Irem", "Vs 10-Yard Fight (Japan)", GAME_SUPPORTS_SAVE)
 

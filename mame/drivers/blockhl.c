@@ -331,6 +331,6 @@ static DRIVER_INIT(blockhl)
 	konami_rom_deinterleave_2(REGION_GFX2);
 }
 
-GAME(1989, blockhl, 0, blockhl, blockhl, blockhl, ROT0, "Konami", "Block Hole", 0)
-GAME(1989, quarth, blockhl, blockhl, blockhl, blockhl, ROT0, "Konami", "Quarth (Japan)", 0)
+GAME(1989, blockhl, 0, blockhl, blockhl, blockhl, ROT0, "Konami", "Block Hole", GAME_SUPPORTS_SAVE)
+GAME(1989, quarth, blockhl, blockhl, blockhl, blockhl, ROT0, "Konami", "Quarth (Japan)", GAME_SUPPORTS_SAVE)
 

@@ -508,8 +508,8 @@ static DRIVER_INIT(esb)
 	memory_set_bank(2, 0);
 }
 
-GAME(1983, starwars, 0, starwars, starwars, starwars, ROT0, "Atari", "Star Wars (Atari, set 1)", 0)
-GAME(1983, starwars1, starwars, starwars, starwars, starwars, ROT0, "Atari", "Star Wars (Atari, set 2)", 0)
-GAME(1983, starwarso, starwars, starwars, starwars, starwars, ROT0, "Atari", "Star Wars (Atari, set 3)", 0)
-GAME(1985, esb, 0, starwars, esb, esb, ROT0, "Atari Games", "The Empire Strikes Back", 0)
+GAME(1983, starwars, 0, starwars, starwars, starwars, ROT0, "Atari", "Star Wars (Atari, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1983, starwars1, starwars, starwars, starwars, starwars, ROT0, "Atari", "Star Wars (Atari, set 2)", GAME_SUPPORTS_SAVE)
+GAME(1983, starwarso, starwars, starwars, starwars, starwars, ROT0, "Atari", "Star Wars (Atari, set 3)", GAME_SUPPORTS_SAVE)
+GAME(1985, esb, 0, starwars, esb, esb, ROT0, "Atari Games", "The Empire Strikes Back", GAME_SUPPORTS_SAVE)
 

@@ -427,5 +427,5 @@ ROM_START(vampire)
 	ROM_LOAD_NIB_HIGH("tb24s10.16b", 0x0000, 0x0100, CRC(aa6b627b) SHA1(556d6bab46419ce55dd254de9615981852be6e6f))
 ROM_END
 
-GAME(1983, vampire, 0, vampire, vampire, vampire, ROT90, "Entertainment Enterprises, Ltd.", "Vampire (prototype?)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND)
+GAME(1983, vampire, 0, vampire, vampire, vampire, ROT90, "Entertainment Enterprises, Ltd.", "Vampire (prototype?)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

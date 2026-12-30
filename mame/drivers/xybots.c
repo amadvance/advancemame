@@ -327,9 +327,9 @@ static DRIVER_INIT(xybots)
 	atarijsa_init(1, 2, 1, 0x0100);
 }
 
-GAME(1987, xybots, 0, xybots, xybots, xybots, ROT0, "Atari Games", "Xybots (rev 2)", 0)
-GAME(1987, xybotsg, xybots, xybots, xybots, xybots, ROT0, "Atari Games", "Xybots (German, rev 3)", 0)
-GAME(1987, xybotsf, xybots, xybots, xybots, xybots, ROT0, "Atari Games", "Xybots (French, rev 3)", 0)
-GAME(1987, xybots1, xybots, xybots, xybots, xybots, ROT0, "Atari Games", "Xybots (rev 1)", 0)
-GAME(1987, xybots0, xybots, xybots, xybots, xybots, ROT0, "Atari Games", "Xybots (rev 0)", 0)
+GAME(1987, xybots, 0, xybots, xybots, xybots, ROT0, "Atari Games", "Xybots (rev 2)", GAME_SUPPORTS_SAVE)
+GAME(1987, xybotsg, xybots, xybots, xybots, xybots, ROT0, "Atari Games", "Xybots (German, rev 3)", GAME_SUPPORTS_SAVE)
+GAME(1987, xybotsf, xybots, xybots, xybots, xybots, ROT0, "Atari Games", "Xybots (French, rev 3)", GAME_SUPPORTS_SAVE)
+GAME(1987, xybots1, xybots, xybots, xybots, xybots, ROT0, "Atari Games", "Xybots (rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1987, xybots0, xybots, xybots, xybots, xybots, ROT0, "Atari Games", "Xybots (rev 0)", GAME_SUPPORTS_SAVE)
 

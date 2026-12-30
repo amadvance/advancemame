@@ -1061,20 +1061,20 @@ static DRIVER_INIT(rrreveng)
 	memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0xe06000, 0xe06003, 0, 0, rrreveng_sound_w);
 }
 
-GAME(1992, spclords, 0, atarigx2_jsa3s, spclords, spclords, ROT0, "Atari Games", "Space Lords (rev C)", 0)
-GAME(1992, spclordsb, spclords, atarigx2_jsa3s, spclords, spclords, ROT0, "Atari Games", "Space Lords (rev B)", 0)
-GAME(1992, spclordsg, spclords, atarigx2_jsa3s, spclords, spclords, ROT0, "Atari Games", "Space Lords (rev A, German)", 0)
-GAME(1992, spclordsa, spclords, atarigx2_jsa3s, spclords, spclords, ROT0, "Atari Games", "Space Lords (rev A)", 0)
+GAME(1992, spclords, 0, atarigx2_jsa3s, spclords, spclords, ROT0, "Atari Games", "Space Lords (rev C)", GAME_SUPPORTS_SAVE)
+GAME(1992, spclordsb, spclords, atarigx2_jsa3s, spclords, spclords, ROT0, "Atari Games", "Space Lords (rev B)", GAME_SUPPORTS_SAVE)
+GAME(1992, spclordsg, spclords, atarigx2_jsa3s, spclords, spclords, ROT0, "Atari Games", "Space Lords (rev A, German)", GAME_SUPPORTS_SAVE)
+GAME(1992, spclordsa, spclords, atarigx2_jsa3s, spclords, spclords, ROT0, "Atari Games", "Space Lords (rev A)", GAME_SUPPORTS_SAVE)
 
-GAME(1992, motofren, 0, atarigx2_jsa3s, motofren, motofren, ROT0, "Atari Games", "Moto Frenzy", 0)
-GAME(1992, motofrenmd, motofren, atarigx2_jsa3s, motofren, motofren, ROT0, "Atari Games", "Moto Frenzy (Mini Deluxe)", 0)
-GAME(1992, motofrenft, motofren, atarigx2_jsa3s, motofren, motofren, ROT0, "Atari Games", "Moto Frenzy (Field Test Version, Jul 17, 1992)", 0)
-GAME(1992, motofrenfta, motofren, atarigx2_jsa3s, motofren, motofren, ROT0, "Atari Games", "Moto Frenzy (Field Test Version, Jul 22, 1992)", 0)
-GAME(1992, motofrenmf, motofren, atarigx2_jsa3s, motofren, motofren, ROT0, "Atari Games", "Moto Frenzy (Mini Deluxe Field Test Version)", 0)
+GAME(1992, motofren, 0, atarigx2_jsa3s, motofren, motofren, ROT0, "Atari Games", "Moto Frenzy", GAME_SUPPORTS_SAVE)
+GAME(1992, motofrenmd, motofren, atarigx2_jsa3s, motofren, motofren, ROT0, "Atari Games", "Moto Frenzy (Mini Deluxe)", GAME_SUPPORTS_SAVE)
+GAME(1992, motofrenft, motofren, atarigx2_jsa3s, motofren, motofren, ROT0, "Atari Games", "Moto Frenzy (Field Test Version, Jul 17, 1992)", GAME_SUPPORTS_SAVE)
+GAME(1992, motofrenfta, motofren, atarigx2_jsa3s, motofren, motofren, ROT0, "Atari Games", "Moto Frenzy (Field Test Version, Jul 22, 1992)", GAME_SUPPORTS_SAVE)
+GAME(1992, motofrenmf, motofren, atarigx2_jsa3s, motofren, motofren, ROT0, "Atari Games", "Moto Frenzy (Mini Deluxe Field Test Version)", GAME_SUPPORTS_SAVE)
 
 /* GAME_IMPERFECT_SOUND as volume levels between OKI and YM don't seem well balanced */
 /* 1993 copyright on screen, but these builds are all from 1994 */
-GAME(1994, rrreveng, 0, atarigx2_jsa3, rrreveng, rrreveng, ROT0, "Atari Games", "Road Riot's Revenge (prototype, Sep 06, 1994)", GAME_IMPERFECT_SOUND)
-GAME(1994, rrrevenga, rrreveng, atarigx2_jsa3, rrreveng, rrreveng, ROT0, "Atari Games", "Road Riot's Revenge (prototype, Jan 27, 1994, set 1)", GAME_IMPERFECT_SOUND)
-GAME(1994, rrrevengb, rrreveng, atarigx2_jsa3, rrreveng, rrreveng, ROT0, "Atari Games", "Road Riot's Revenge (prototype, Jan 27, 1994, set 2)", GAME_IMPERFECT_SOUND)
+GAME(1994, rrreveng, 0, atarigx2_jsa3, rrreveng, rrreveng, ROT0, "Atari Games", "Road Riot's Revenge (prototype, Sep 06, 1994)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1994, rrrevenga, rrreveng, atarigx2_jsa3, rrreveng, rrreveng, ROT0, "Atari Games", "Road Riot's Revenge (prototype, Jan 27, 1994, set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1994, rrrevengb, rrreveng, atarigx2_jsa3, rrreveng, rrreveng, ROT0, "Atari Games", "Road Riot's Revenge (prototype, Jan 27, 1994, set 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

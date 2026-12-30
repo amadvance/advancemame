@@ -475,5 +475,5 @@ ROM_START(silkroad)
 	ROM_LOAD("rom01.bin", 0x000000, 0x040000, CRC(db8cb455) SHA1(6723b4018208d554bd1bf1e0640b72d2f4f47302))
 ROM_END
 
-GAME(1999, silkroad, 0, silkroad, silkroad, silkroad, ROT0, "Unico", "The Legend of Silkroad", 0)
+GAME(1999, silkroad, 0, silkroad, silkroad, silkroad, ROT0, "Unico", "The Legend of Silkroad", GAME_SUPPORTS_SAVE)
 

@@ -457,6 +457,6 @@ static DRIVER_INIT(suprgolfj)
 	patch_course_rom(0x6d72);
 }
 
-GAME(1989, suprgolf, 0, suprgolf, suprgolf, suprgolf, ROT0, "Nasco", "Super Crowns Golf (World)", GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL)
-GAME(1989, suprgolfj, suprgolf, suprgolf, suprgolf, suprgolfj, ROT0, "Nasco", "Super Crowns Golf (Japan, set 1)", GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL)
+GAME(1989, suprgolf, 0, suprgolf, suprgolf, suprgolf, ROT0, "Nasco", "Super Crowns Golf (World)", GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1989, suprgolfj, suprgolf, suprgolf, suprgolf, suprgolfj, ROT0, "Nasco", "Super Crowns Golf (Japan, set 1)", GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

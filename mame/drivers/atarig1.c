@@ -928,14 +928,14 @@ static DRIVER_INIT(pitfighb)
 	init_g1_common(0x038000, -1, 1);
 }
 
-GAME(1990, hydra, 0, atarig1, hydra, hydra, ROT0, "Atari Games", "Hydra", 0)
-GAME(1990, hydrap, hydra, atarig1, hydra, hydrap, ROT0, "Atari Games", "Hydra (prototype 5/14/90)", 0)
-GAME(1990, hydrap2, hydra, atarig1, hydra, hydrap, ROT0, "Atari Games", "Hydra (prototype 5/25/90)", 0)
+GAME(1990, hydra, 0, atarig1, hydra, hydra, ROT0, "Atari Games", "Hydra", GAME_SUPPORTS_SAVE)
+GAME(1990, hydrap, hydra, atarig1, hydra, hydrap, ROT0, "Atari Games", "Hydra (prototype 5/14/90)", GAME_SUPPORTS_SAVE)
+GAME(1990, hydrap2, hydra, atarig1, hydra, hydrap, ROT0, "Atari Games", "Hydra (prototype 5/25/90)", GAME_SUPPORTS_SAVE)
 
-GAME(1990, pitfight, 0, atarig1, pitfight, pitfigh9, ROT0, "Atari Games", "Pit Fighter (rev 9)", 0)
-GAME(1990, pitfight6, pitfight, atarig1, pitfight, pitfighj, ROT0, "Atari Games", "Pit Fighter (rev 6)", 0)
-GAME(1990, pitfight4, pitfight, atarig1, pitfight, pitfight, ROT0, "Atari Games", "Pit Fighter (rev 4)", 0)
-GAME(1990, pitfight3, pitfight, atarig1, pitfight, pitfight, ROT0, "Atari Games", "Pit Fighter (rev 3)", 0)
-GAME(1990, pitfightj, pitfight, atarig1, pitfighj, pitfighj, ROT0, "Atari Games", "Pit Fighter (Japan rev 3, 2 players)", 0)
-GAME(1990, pitfightb, pitfight, atarig1, pitfight, pitfighb, ROT0, "bootleg", "Pit Fighter (bootleg)", 0)
+GAME(1990, pitfight, 0, atarig1, pitfight, pitfigh9, ROT0, "Atari Games", "Pit Fighter (rev 9)", GAME_SUPPORTS_SAVE)
+GAME(1990, pitfight6, pitfight, atarig1, pitfight, pitfighj, ROT0, "Atari Games", "Pit Fighter (rev 6)", GAME_SUPPORTS_SAVE)
+GAME(1990, pitfight4, pitfight, atarig1, pitfight, pitfight, ROT0, "Atari Games", "Pit Fighter (rev 4)", GAME_SUPPORTS_SAVE)
+GAME(1990, pitfight3, pitfight, atarig1, pitfight, pitfight, ROT0, "Atari Games", "Pit Fighter (rev 3)", GAME_SUPPORTS_SAVE)
+GAME(1990, pitfightj, pitfight, atarig1, pitfighj, pitfighj, ROT0, "Atari Games", "Pit Fighter (Japan rev 3, 2 players)", GAME_SUPPORTS_SAVE)
+GAME(1990, pitfightb, pitfight, atarig1, pitfight, pitfighb, ROT0, "bootleg", "Pit Fighter (bootleg)", GAME_SUPPORTS_SAVE)
 

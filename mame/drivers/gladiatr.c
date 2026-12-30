@@ -1242,8 +1242,8 @@ static DRIVER_INIT(ppking)
 	rom[0x845] = rom[0x846] = rom[0x847] = 0;
 }
 
-GAME(1985, ppking, 0, ppking, ppking, ppking, ROT90, "Taito America", "Ping-Pong King", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL)
-GAME(1986, gladiatr, 0, gladiatr, gladiatr, gladiatr, ROT0, "Allumer / Taito America", "Gladiator (US)", 0)
-GAME(1986, ogonsiro, gladiatr, gladiatr, gladiatr, gladiatr, ROT0, "Allumer / Taito", "Ougon no Shiro (Japan)", 0)
-GAME(1986, greatgur, gladiatr, gladiatr, gladiatr, gladiatr, ROT0, "Allumer / Taito", "Great Gurianos (bootleg?)", 0)
+GAME(1985, ppking, 0, ppking, ppking, ppking, ROT90, "Taito America", "Ping-Pong King", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1986, gladiatr, 0, gladiatr, gladiatr, gladiatr, ROT0, "Allumer / Taito America", "Gladiator (US)", GAME_SUPPORTS_SAVE)
+GAME(1986, ogonsiro, gladiatr, gladiatr, gladiatr, gladiatr, ROT0, "Allumer / Taito", "Ougon no Shiro (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1986, greatgur, gladiatr, gladiatr, gladiatr, gladiatr, ROT0, "Allumer / Taito", "Great Gurianos (bootleg?)", GAME_SUPPORTS_SAVE)
 

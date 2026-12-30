@@ -988,5 +988,5 @@ ROM_START(brkball)
 	ROM_LOAD("ledv1.bin", 0x00000, 0x10000, CRC(ea918cb9) SHA1(9e7047613cf1cb4b9a7fefb8a02d8479a7b09e6a))
 ROM_END
 
-GAME(1994, brkball, 0, bfcobra, brkball, bfcobra, ROT0, "BFM/ATOD", "Break Ball", GAME_IMPERFECT_GRAPHICS)
+GAME(1994, brkball, 0, bfcobra, brkball, bfcobra, ROT0, "BFM/ATOD", "Break Ball", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

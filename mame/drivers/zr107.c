@@ -897,8 +897,8 @@ ROM_START(jetwave)
 	ROM_LOAD("678a10.5n", 0x400000, 0x200000, CRC(0508280e) SHA1(a36c5dc377b0ba597f131bd9dfc6019e7fc2d243))
 ROM_END
 
-GAME(1995, midnrun, 0, zr107, midnrun, zr107, ROT0, "Konami", "Midnight Run: Road Fighter 2 (EAA, Euro v1.11)", GAME_IMPERFECT_GRAPHICS)
-GAME(1996, windheat, 0, zr107, midnrun, zr107, ROT0, "Konami", "Winding Heat (EAA, Euro v2.11)", GAME_IMPERFECT_GRAPHICS)
-GAME(1996, windheatu, windheat, zr107, midnrun, zr107, ROT0, "Konami", "Winding Heat (UBC, USA v2.22)", GAME_IMPERFECT_GRAPHICS)
-GAME(1996, jetwave, 0, jetwave, jetwave, jetwave, ROT0, "Konami", "Jet Wave (EAB, Euro v1.04)", GAME_IMPERFECT_GRAPHICS)
+GAME(1995, midnrun, 0, zr107, midnrun, zr107, ROT0, "Konami", "Midnight Run: Road Fighter 2 (EAA, Euro v1.11)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, windheat, 0, zr107, midnrun, zr107, ROT0, "Konami", "Winding Heat (EAA, Euro v2.11)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, windheatu, windheat, zr107, midnrun, zr107, ROT0, "Konami", "Winding Heat (UBC, USA v2.22)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, jetwave, 0, jetwave, jetwave, jetwave, ROT0, "Konami", "Jet Wave (EAB, Euro v1.04)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

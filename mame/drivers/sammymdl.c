@@ -1446,5 +1446,5 @@ static DRIVER_INIT(animalc)
 
 DEVICEB(1999, sammymdl, sammymdl, "Sammy", "Sammy Medal Game System BIOS")
 
-GAMEB(2003, wantouch, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "Wantouchable", 0)
+GAMEB(2003, wantouch, 0, sammymdl, sammymdl, sammymdl, animalc, ROT0, "Sammy", "Wantouchable", GAME_SUPPORTS_SAVE)
 

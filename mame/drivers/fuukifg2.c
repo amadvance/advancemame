@@ -714,8 +714,8 @@ ROM_START(pbanchoa)
 
 ROM_END
 
-GAME(1995, gogomile, 0, fuuki16, gogomile, 0, ROT0, "Fuuki", "Susume! Mile Smile / Go Go! Mile Smile (newer)", 0)
-GAME(1995, gogomileo, gogomile, fuuki16, gogomilj, 0, ROT0, "Fuuki", "Susume! Mile Smile / Go Go! Mile Smile (older)", 0)
-GAME(1996, pbancho, 0, fuuki16, pbancho, 0, ROT0, "Fuuki", "Gyakuten!! Puzzle Bancho (Japan, set 1)", 0)
-GAME(1996, pbanchoa, pbancho, fuuki16, pbancho, 0, ROT0, "Fuuki", "Gyakuten!! Puzzle Bancho (Japan, set 2)", 0)
+GAME(1995, gogomile, 0, fuuki16, gogomile, 0, ROT0, "Fuuki", "Susume! Mile Smile / Go Go! Mile Smile (newer)", GAME_SUPPORTS_SAVE)
+GAME(1995, gogomileo, gogomile, fuuki16, gogomilj, 0, ROT0, "Fuuki", "Susume! Mile Smile / Go Go! Mile Smile (older)", GAME_SUPPORTS_SAVE)
+GAME(1996, pbancho, 0, fuuki16, pbancho, 0, ROT0, "Fuuki", "Gyakuten!! Puzzle Bancho (Japan, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1996, pbanchoa, pbancho, fuuki16, pbancho, 0, ROT0, "Fuuki", "Gyakuten!! Puzzle Bancho (Japan, set 2)", GAME_SUPPORTS_SAVE)
 

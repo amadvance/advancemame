@@ -586,8 +586,8 @@ static DRIVER_INIT(raiden)
 	seibu_sound_decrypt(REGION_CPU3, 0x20000);
 }
 
-GAME(1990, raiden, 0, raiden, raiden, raiden, ROT270, "Seibu Kaihatsu", "Raiden (World set 1)", 0)
-GAME(1990, raidenb, raiden, raidenb, raiden, raidenb, ROT270, "Seibu Kaihatsu", "Raiden (World set 2, newer hardware)", 0)
-GAME(1990, raidenk, raiden, raiden, raiden, raidenk, ROT270, "Seibu Kaihatsu (IBL Corporation license)", "Raiden (Korea)", 0)
-GAME(1990, raident, raiden, raiden, raiden, raiden, ROT270, "Seibu Kaihatsu (Liang HWA Electronics license)", "Raiden (Taiwan)", 0)
+GAME(1990, raiden, 0, raiden, raiden, raiden, ROT270, "Seibu Kaihatsu", "Raiden (World set 1)", GAME_SUPPORTS_SAVE)
+GAME(1990, raidenb, raiden, raidenb, raiden, raidenb, ROT270, "Seibu Kaihatsu", "Raiden (World set 2, newer hardware)", GAME_SUPPORTS_SAVE)
+GAME(1990, raidenk, raiden, raiden, raiden, raidenk, ROT270, "Seibu Kaihatsu (IBL Corporation license)", "Raiden (Korea)", GAME_SUPPORTS_SAVE)
+GAME(1990, raident, raiden, raiden, raiden, raiden, ROT270, "Seibu Kaihatsu (Liang HWA Electronics license)", "Raiden (Taiwan)", GAME_SUPPORTS_SAVE)
 

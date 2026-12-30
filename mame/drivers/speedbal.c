@@ -372,8 +372,8 @@ static DRIVER_INIT(musicbal)
 	}
 }
 
-GAME(1987, speedbal, 0, speedbal, speedbal, 0, ROT270, "Tecfri / Desystem S.A.", "Speed Ball (set 1)", 0)
-GAME(1987, speedbala, speedbal, speedbal, speedbal, 0, ROT270, "Tecfri / Desystem S.A.", "Speed Ball (set 2)", 0)
-GAME(1987, speedbalb, speedbal, speedbal, speedbal, 0, ROT270, "Tecfri / Desystem S.A.", "Speed Ball (set 3)", 0)
-GAME(1988, musicbal, 0, speedbal, musicbal, musicbal, ROT270, "Tecfri / Desystem S.A.", "Music Ball", 0)
+GAME(1987, speedbal, 0, speedbal, speedbal, 0, ROT270, "Tecfri / Desystem S.A.", "Speed Ball (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1987, speedbala, speedbal, speedbal, speedbal, 0, ROT270, "Tecfri / Desystem S.A.", "Speed Ball (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1987, speedbalb, speedbal, speedbal, speedbal, 0, ROT270, "Tecfri / Desystem S.A.", "Speed Ball (set 3)", GAME_SUPPORTS_SAVE)
+GAME(1988, musicbal, 0, speedbal, musicbal, musicbal, ROT270, "Tecfri / Desystem S.A.", "Music Ball", GAME_SUPPORTS_SAVE)
 

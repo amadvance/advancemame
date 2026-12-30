@@ -149,5 +149,5 @@ ROM_START(pokerout)
 	ROM_LOAD("f_tms128a.8f", 0x4000, 0x4000, CRC(57a7bff2) SHA1(a466c881fcd2a339960936e21da7e2079e7d75ca))
 ROM_END
 
-GAME(19 ? ? , pokerout, 0, pokerout, pokerout, 0, ROT0, "<unknown>", "Potten's Poker stealth with Breakout front game", 0)
+GAME(19 ? ? , pokerout, 0, pokerout, pokerout, 0, ROT0, "<unknown>", "Potten's Poker stealth with Breakout front game", GAME_SUPPORTS_SAVE)
 

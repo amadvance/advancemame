@@ -701,7 +701,7 @@ ROM_START(bking3)
 
 ROM_END
 
-GAME(1982, bking, 0, bking2, bking, 0, ROT270, "Taito", "Birdie King", 0)
-GAME(1983, bking2, 0, bking2, bking2, 0, ROT90, "Taito", "Birdie King 2", 0)
-GAME(1984, bking3, 0, bking2, bking2, 0, ROT90, "Taito", "Birdie King 3", 0)
+GAME(1982, bking, 0, bking2, bking, 0, ROT270, "Taito", "Birdie King", GAME_SUPPORTS_SAVE)
+GAME(1983, bking2, 0, bking2, bking2, 0, ROT90, "Taito", "Birdie King 2", GAME_SUPPORTS_SAVE)
+GAME(1984, bking3, 0, bking2, bking2, 0, ROT90, "Taito", "Birdie King 3", GAME_SUPPORTS_SAVE)
 

@@ -271,6 +271,6 @@ ROM_START(ttmahjng)
 	ROM_LOAD("ju08", 0x1000, 0x0800, CRC(2dcc76b5) SHA1(1732bcf5492dda34425681e7f28775ad7a5e04af))
 ROM_END
 
-GAME(1981, jongpute, 0, ttmahjng, ttmahjng, 0, ROT0, "Alpha Denshi Co.", "Jongputer", GAME_IMPERFECT_COLORS)
-GAME(1981, ttmahjng, jongpute, ttmahjng, ttmahjng, 0, ROT0, "Alpha Denshi Co. (Taito license)", "T.T Mahjong", 0)
+GAME(1981, jongpute, 0, ttmahjng, ttmahjng, 0, ROT0, "Alpha Denshi Co.", "Jongputer", GAME_IMPERFECT_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1981, ttmahjng, jongpute, ttmahjng, ttmahjng, 0, ROT0, "Alpha Denshi Co. (Taito license)", "T.T Mahjong", GAME_SUPPORTS_SAVE)
 

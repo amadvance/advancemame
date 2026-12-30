@@ -856,10 +856,10 @@ ROM_START(baluba)
 	ROM_LOAD("07b.bin", 0x0000, 0x0020, CRC(68db8300) SHA1(33cd6b5ed92d7b73a708f2e4b12b6e7f6496d0c6)) /* unknown - timing? */
 ROM_END
 
-GAME(1983, senjyo, 0, senjyo, senjyo, senjyo, ROT90, "Tehkan", "Senjyo", 0)
-GAME(1984, starforc, 0, senjyo, starforc, starforc, ROT90, "Tehkan", "Star Force", 0)
-GAME(1984, starforce, starforc, senjyo, starforc, starfore, ROT90, "Tehkan", "Star Force (encrypted, set 1)", 0)
-GAME(1984, megaforc, starforc, senjyo, starforc, starforc, ROT90, "Tehkan", "Mega Force (World)", 0)
-GAME(1985, megaforcu, starforc, senjyo, starforc, starforc, ROT90, "Tehkan (Video Ware license)", "Mega Force (US)", 0)
-GAME(1986, baluba, 0, senjyo, baluba, starforc, ROT90, "Able Corp, Ltd.", "Baluba-louk no Densetsu (Japan)", GAME_IMPERFECT_COLORS)
+GAME(1983, senjyo, 0, senjyo, senjyo, senjyo, ROT90, "Tehkan", "Senjyo", GAME_SUPPORTS_SAVE)
+GAME(1984, starforc, 0, senjyo, starforc, starforc, ROT90, "Tehkan", "Star Force", GAME_SUPPORTS_SAVE)
+GAME(1984, starforce, starforc, senjyo, starforc, starfore, ROT90, "Tehkan", "Star Force (encrypted, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1984, megaforc, starforc, senjyo, starforc, starforc, ROT90, "Tehkan", "Mega Force (World)", GAME_SUPPORTS_SAVE)
+GAME(1985, megaforcu, starforc, senjyo, starforc, starforc, ROT90, "Tehkan (Video Ware license)", "Mega Force (US)", GAME_SUPPORTS_SAVE)
+GAME(1986, baluba, 0, senjyo, baluba, starforc, ROT90, "Able Corp, Ltd.", "Baluba-louk no Densetsu (Japan)", GAME_IMPERFECT_COLORS | GAME_SUPPORTS_SAVE)
 

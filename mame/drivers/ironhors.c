@@ -528,8 +528,8 @@ ROM_START(farwest)
 	ROM_LOAD("ironcol.005", 0x0400, 0x0100, CRC(15077b9c) SHA1(c7fe24e3d481150452ff774f3908510db9e28367)) /* sprite lookup table */
 ROM_END
 
-GAME(1986, ironhors, 0, ironhors, ironhors, 0, ROT0, "Konami", "Iron Horse (version K)", 0)
-GAME(1986, ironhorsh, ironhors, ironhors, ironhors, 0, ROT0, "Konami", "Iron Horse (version H)", 0)
-GAME(1986, dairesya, ironhors, ironhors, dairesya, 0, ROT0, "Konami (Kawakusu license)", "Dai Ressya Goutou (Japan, version K)", 0)
+GAME(1986, ironhors, 0, ironhors, ironhors, 0, ROT0, "Konami", "Iron Horse (version K)", GAME_SUPPORTS_SAVE)
+GAME(1986, ironhorsh, ironhors, ironhors, ironhors, 0, ROT0, "Konami", "Iron Horse (version H)", GAME_SUPPORTS_SAVE)
+GAME(1986, dairesya, ironhors, ironhors, dairesya, 0, ROT0, "Konami (Kawakusu license)", "Dai Ressya Goutou (Japan, version K)", GAME_SUPPORTS_SAVE)
 GAME(1986, farwest, ironhors, farwest, ironhors, 0, ROT0, "bootleg?", "Far West", GAME_NOT_WORKING)
 

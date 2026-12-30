@@ -610,6 +610,6 @@ static DRIVER_INIT(ddayjlc)
 
 }
 
-GAME(1984, ddayjlc, 0, ddayjlc, ddayjlc, ddayjlc, ROT90, "Jaleco", "D-Day (Jaleco, set 1)", GAME_IMPERFECT_SOUND)
-GAME(1984, ddayjlca, ddayjlc, ddayjlc, ddayjlc, ddayjlc, ROT90, "Jaleco", "D-Day (Jaleco, set 2)", GAME_IMPERFECT_SOUND)
+GAME(1984, ddayjlc, 0, ddayjlc, ddayjlc, ddayjlc, ROT90, "Jaleco", "D-Day (Jaleco, set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1984, ddayjlca, ddayjlc, ddayjlc, ddayjlc, ddayjlc, ROT90, "Jaleco", "D-Day (Jaleco, set 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

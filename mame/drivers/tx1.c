@@ -1020,8 +1020,8 @@ ROM_START(buggyboyjr)
 	ROM_LOAD("bb7.188", 0x1500, 0x100, CRC(b57b609f) SHA1(2dea375437c62cb4c64b21d5e6ddc09397b6ab35))
 ROM_END
 
-GAME(1983, tx1, 0, tx1, tx1a, 0, ROT0, "Tatsumi (Atari/Namco/Taito license)", "TX-1 (World)", GAME_IMPERFECT_SOUND)
-GAME(1983, tx1jc, tx1, tx1, tx1, 0, ROT0, "Tatsumi", "TX-1 (Japan rev. C)", GAME_IMPERFECT_SOUND)
-GAME(1985, buggyboy, 0, buggyboy, buggyboy, 0, ROT0, "Tatsumi", "Buggy Boy/Speed Buggy (cockpit, rev. D)", 0)
-GAME(1986, buggyboyjr, buggyboy, buggyb1, buggyb1, 0, ROT0, "Tatsumi", "Buggy Boy Junior/Speed Buggy (upright)", 0)
+GAME(1983, tx1, 0, tx1, tx1a, 0, ROT0, "Tatsumi (Atari/Namco/Taito license)", "TX-1 (World)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1983, tx1jc, tx1, tx1, tx1, 0, ROT0, "Tatsumi", "TX-1 (Japan rev. C)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1985, buggyboy, 0, buggyboy, buggyboy, 0, ROT0, "Tatsumi", "Buggy Boy/Speed Buggy (cockpit, rev. D)", GAME_SUPPORTS_SAVE)
+GAME(1986, buggyboyjr, buggyboy, buggyb1, buggyb1, 0, ROT0, "Tatsumi", "Buggy Boy Junior/Speed Buggy (upright)", GAME_SUPPORTS_SAVE)
 

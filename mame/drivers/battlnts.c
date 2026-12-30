@@ -457,9 +457,9 @@ static DRIVER_INIT(rackemup)
 	shuffle(memory_region(REGION_GFX1), memory_region_length(REGION_GFX1));
 }
 
-GAME(1987, battlnts, 0, battlnts, battlnts, 0, ROT90, "Konami", "Battlantis (version G)", 0)
-GAME(1987, battlntsj, battlnts, battlnts, battlnts, 0, ROT90, "Konami", "Battlantis (Japan, version E)", 0)
-GAME(1987, rackemup, 0, battlnts, thehustj, rackemup, ROT90, "Konami", "Rack 'em Up (version L)", GAME_NO_COCKTAIL)
-GAME(1987, thehustl, rackemup, battlnts, thehustj, 0, ROT90, "Konami", "The Hustler (Japan, version M)", GAME_NO_COCKTAIL)
-GAME(1987, thehustlj, rackemup, battlnts, thehustj, 0, ROT90, "Konami", "The Hustler (Japan, version J)", GAME_NO_COCKTAIL)
+GAME(1987, battlnts, 0, battlnts, battlnts, 0, ROT90, "Konami", "Battlantis (version G)", GAME_SUPPORTS_SAVE)
+GAME(1987, battlntsj, battlnts, battlnts, battlnts, 0, ROT90, "Konami", "Battlantis (Japan, version E)", GAME_SUPPORTS_SAVE)
+GAME(1987, rackemup, 0, battlnts, thehustj, rackemup, ROT90, "Konami", "Rack 'em Up (version L)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1987, thehustl, rackemup, battlnts, thehustj, 0, ROT90, "Konami", "The Hustler (Japan, version M)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1987, thehustlj, rackemup, battlnts, thehustj, 0, ROT90, "Konami", "The Hustler (Japan, version J)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

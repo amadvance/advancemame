@@ -219,5 +219,5 @@ ROM_START(higemaru)
 	ROM_LOAD("hgb2", 0x0320, 0x0100, CRC(4921635c) SHA1(aee37d6cdc36acf0f11ff5f93e7b16e4b12f6c39)) /* video timing? (not used) */
 ROM_END
 
-GAME(1984, higemaru, 0, higemaru, higemaru, 0, ROT0, "Capcom", "Pirate Ship Higemaru", 0)
+GAME(1984, higemaru, 0, higemaru, higemaru, 0, ROT0, "Capcom", "Pirate Ship Higemaru", GAME_SUPPORTS_SAVE)
 

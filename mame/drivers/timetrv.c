@@ -599,5 +599,5 @@ ROM_START(timetrv)
 	DISK_IMAGE_READONLY("timetrv", 0, SHA1(8abb5e6aa58ab49477ef89f507264d35454f99d3))
 ROM_END
 
-GAME(1991, timetrv, 0, timetrv, timetrv, 0, ORIENTATION_FLIP_Y, "Virtual Image Productions (Sega license)", "Time Traveler", 0)
+GAME(1991, timetrv, 0, timetrv, timetrv, 0, ORIENTATION_FLIP_Y, "Virtual Image Productions (Sega license)", "Time Traveler", GAME_SUPPORTS_SAVE)
 

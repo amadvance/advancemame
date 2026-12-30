@@ -1384,31 +1384,31 @@ ROM_END
 
 /* In MAME 0.287. */
 
-GAME(1992, mk, 0, tunit_adpcm, mk, mktunit, ROT0, "Midway", "Mortal Kombat (rev 5.0 T-Unit 03/19/93)", 0)
-GAME(1992, mkr4, mk, tunit_adpcm, mk, mktunit, ROT0, "Midway", "Mortal Kombat (rev 4.0 T-Unit 02/11/93)", 0)
+GAME(1992, mk, 0, tunit_adpcm, mk, mktunit, ROT0, "Midway", "Mortal Kombat (rev 5.0 T-Unit 03/19/93)", GAME_SUPPORTS_SAVE)
+GAME(1992, mkr4, mk, tunit_adpcm, mk, mktunit, ROT0, "Midway", "Mortal Kombat (rev 4.0 T-Unit 02/11/93)", GAME_SUPPORTS_SAVE)
 
-GAME(1993, mk2, 0, tunit_dcs, mk2, mk2, ROT0, "Midway", "Mortal Kombat II (rev L3.1)", 0)
-GAME(1993, mk2r32e, mk2, tunit_dcs, mk2, mk2, ROT0, "Midway", "Mortal Kombat II (rev L3.2, European)", 0)
-GAME(1993, mk2r21, mk2, tunit_dcs, mk2, mk2, ROT0, "Midway", "Mortal Kombat II (rev L2.1)", 0)
-GAME(1993, mk2r14, mk2, tunit_dcs, mk2, mk2, ROT0, "Midway", "Mortal Kombat II (rev L1.4)", 0)
-GAME(1993, mk2r42, mk2, tunit_dcs, mk2, mk2, ROT0, "hack", "Mortal Kombat II (rev L4.2, hack)", 0)
-GAME(1993, mk2r91, mk2, tunit_dcs, mk2, mk2, ROT0, "hack", "Mortal Kombat II (rev L9.1, hack)", 0)
-GAME(1993, mk2chal, mk2, tunit_dcs, mk2, mk2, ROT0, "hack", "Mortal Kombat II Challenger (hack)", 0)
+GAME(1993, mk2, 0, tunit_dcs, mk2, mk2, ROT0, "Midway", "Mortal Kombat II (rev L3.1)", GAME_SUPPORTS_SAVE)
+GAME(1993, mk2r32e, mk2, tunit_dcs, mk2, mk2, ROT0, "Midway", "Mortal Kombat II (rev L3.2, European)", GAME_SUPPORTS_SAVE)
+GAME(1993, mk2r21, mk2, tunit_dcs, mk2, mk2, ROT0, "Midway", "Mortal Kombat II (rev L2.1)", GAME_SUPPORTS_SAVE)
+GAME(1993, mk2r14, mk2, tunit_dcs, mk2, mk2, ROT0, "Midway", "Mortal Kombat II (rev L1.4)", GAME_SUPPORTS_SAVE)
+GAME(1993, mk2r42, mk2, tunit_dcs, mk2, mk2, ROT0, "hack", "Mortal Kombat II (rev L4.2, hack)", GAME_SUPPORTS_SAVE)
+GAME(1993, mk2r91, mk2, tunit_dcs, mk2, mk2, ROT0, "hack", "Mortal Kombat II (rev L9.1, hack)", GAME_SUPPORTS_SAVE)
+GAME(1993, mk2chal, mk2, tunit_dcs, mk2, mk2, ROT0, "hack", "Mortal Kombat II Challenger (hack)", GAME_SUPPORTS_SAVE)
 
-GAME(1993, jdreddp, 0, tunit_adpcm, jdreddp, jdreddp, ROT0, "Midway", "Judge Dredd (rev TA1 7/12/92, location test)", 0)
+GAME(1993, jdreddp, 0, tunit_adpcm, jdreddp, jdreddp, ROT0, "Midway", "Judge Dredd (rev TA1 7/12/92, location test)", GAME_SUPPORTS_SAVE)
 
-GAME(1993, nbajam, 0, tunit_adpcm, nbajam, nbajam, ROT0, "Midway", "NBA Jam (rev 3.01 4/07/93)", 0)
-GAME(1993, nbajamr2, nbajam, tunit_adpcm, nbajam, nbajam, ROT0, "Midway", "NBA Jam (rev 2.00 2/10/93)", 0)
-GAME(1994, nbajamte, 0, tunit_adpcm, nbajamte, nbajamte, ROT0, "Midway", "NBA Jam Tournament Edition (rev 4.0 3/23/94)", 0)
-GAME(1994, nbajamte1, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Midway", "NBA Jam Tournament Edition (rev 1.00 1/17/94)", 0)
-GAME(1994, nbajamte2a, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Midway", "NBA Jam Tournament Edition (rev 2.0 1/28/94)", 0)
-GAME(1994, nbajamte3, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Midway", "NBA Jam Tournament Edition (rev 3.0 3/04/94)", 0)
+GAME(1993, nbajam, 0, tunit_adpcm, nbajam, nbajam, ROT0, "Midway", "NBA Jam (rev 3.01 4/07/93)", GAME_SUPPORTS_SAVE)
+GAME(1993, nbajamr2, nbajam, tunit_adpcm, nbajam, nbajam, ROT0, "Midway", "NBA Jam (rev 2.00 2/10/93)", GAME_SUPPORTS_SAVE)
+GAME(1994, nbajamte, 0, tunit_adpcm, nbajamte, nbajamte, ROT0, "Midway", "NBA Jam Tournament Edition (rev 4.0 3/23/94)", GAME_SUPPORTS_SAVE)
+GAME(1994, nbajamte1, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Midway", "NBA Jam Tournament Edition (rev 1.00 1/17/94)", GAME_SUPPORTS_SAVE)
+GAME(1994, nbajamte2a, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Midway", "NBA Jam Tournament Edition (rev 2.0 1/28/94)", GAME_SUPPORTS_SAVE)
+GAME(1994, nbajamte3, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Midway", "NBA Jam Tournament Edition (rev 3.0 3/04/94)", GAME_SUPPORTS_SAVE)
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 
-GAME(2020, mk07, mk, tunit_adpcm, mk, mktunit, ROT0, "Zpaul2fresh8", "Mortal Kombat Plus (v5.0.0741)", 0)
-GAME(2017, mk2s03, mk2, tunit_dcs, mk2, mk2, ROT0, "mortalkombatplus.com", "Mortal Kombat II (2.8.0 plus beta 1, 2017-09-24)", 0)
-GAME(2014, umk2s01, mk2, tunit_dcs, mk2, mk2, ROT0, "SK", "Ultimate Mortal Kombat II (Tournament Edition 5.0.050)", 0)
-GAME(2023, nbajam03, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Asure", "NBA Jam Tournament Edition SE (rev 5.0)", 0)
-GAME(2023, nbajam04, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Asure", "NBA Jam Rewind (rev 1.2)", 0)
+GAME(2020, mk07, mk, tunit_adpcm, mk, mktunit, ROT0, "Zpaul2fresh8", "Mortal Kombat Plus (v5.0.0741)", GAME_SUPPORTS_SAVE)
+GAME(2017, mk2s03, mk2, tunit_dcs, mk2, mk2, ROT0, "mortalkombatplus.com", "Mortal Kombat II (2.8.0 plus beta 1, 2017-09-24)", GAME_SUPPORTS_SAVE)
+GAME(2014, umk2s01, mk2, tunit_dcs, mk2, mk2, ROT0, "SK", "Ultimate Mortal Kombat II (Tournament Edition 5.0.050)", GAME_SUPPORTS_SAVE)
+GAME(2023, nbajam03, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Asure", "NBA Jam Tournament Edition SE (rev 5.0)", GAME_SUPPORTS_SAVE)
+GAME(2023, nbajam04, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Asure", "NBA Jam Rewind (rev 1.2)", GAME_SUPPORTS_SAVE)
 

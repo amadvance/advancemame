@@ -724,8 +724,8 @@ static DRIVER_INIT(kchampvs)
 	/* and from here on, opcodes are encrypted */
 }
 
-GAME(1984, kchamp, 0, kchamp, kchamp, 0, ROT90, "Data East USA", "Karate Champ (US)", 0)
-GAME(1984, karatedo, kchamp, kchamp, kchamp, 0, ROT90, "Data East Corporation", "Karate Dou (Japan)", 0)
-GAME(1984, kchampvs, 0, kchampvs, kchampvs, kchampvs, ROT90, "Data East USA", "Karate Champ: Player Vs Player (US, set 1)", 0)
-GAME(1984, karatevs, kchampvs, kchampvs, kchampvs, kchampvs, ROT90, "Data East Corporation", "Taisen Karate Dou (Japan)", 0)
+GAME(1984, kchamp, 0, kchamp, kchamp, 0, ROT90, "Data East USA", "Karate Champ (US)", GAME_SUPPORTS_SAVE)
+GAME(1984, karatedo, kchamp, kchamp, kchamp, 0, ROT90, "Data East Corporation", "Karate Dou (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1984, kchampvs, 0, kchampvs, kchampvs, kchampvs, ROT90, "Data East USA", "Karate Champ: Player Vs Player (US, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1984, karatevs, kchampvs, kchampvs, kchampvs, kchampvs, ROT90, "Data East Corporation", "Taisen Karate Dou (Japan)", GAME_SUPPORTS_SAVE)
 

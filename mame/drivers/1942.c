@@ -397,7 +397,7 @@ DRIVER_INIT(1942)
 	memory_configure_bank(1, 0, 3, &ROM[0x10000], 0x4000);
 }
 
-GAME(1984, 1942, 0, 1942, 1942, 1942, ROT270, "Capcom", "1942 (Revision B)", 0)
-GAME(1984, 1942a, 1942, 1942, 1942, 1942, ROT270, "Capcom", "1942 (Revision A)", 0)
-GAME(1984, 1942b, 1942, 1942, 1942, 1942, ROT270, "Capcom", "1942 (First Version)", 0)
+GAME(1984, 1942, 0, 1942, 1942, 1942, ROT270, "Capcom", "1942 (Revision B)", GAME_SUPPORTS_SAVE)
+GAME(1984, 1942a, 1942, 1942, 1942, 1942, ROT270, "Capcom", "1942 (Revision A)", GAME_SUPPORTS_SAVE)
+GAME(1984, 1942b, 1942, 1942, 1942, 1942, ROT270, "Capcom", "1942 (First Version)", GAME_SUPPORTS_SAVE)
 

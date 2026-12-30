@@ -1183,21 +1183,21 @@ ROM_END
 
 /* In MAME 0.287. */
 
-GAME(1994, mk3, 0, wunit, mk3, mk3, ROT0, "Midway", "Mortal Kombat 3 (rev 2.1)", 0)
-GAME(1994, mk3r20, mk3, wunit, mk3, mk3r20, ROT0, "Midway", "Mortal Kombat 3 (rev 2.0)", 0)
-GAME(1994, mk3r10, mk3, wunit, mk3, mk3r10, ROT0, "Midway", "Mortal Kombat 3 (rev 1.0)", 0)
-GAME(1994, umk3, 0, wunit, mk3, umk3, ROT0, "Midway", "Ultimate Mortal Kombat 3 (rev 1.2)", 0)
-GAME(1994, umk3r11, umk3, wunit, mk3, umk3r11, ROT0, "Midway", "Ultimate Mortal Kombat 3 (rev 1.1)", 0)
-GAME(1994, umk3r10, umk3, wunit, mk3, umk3r11, ROT0, "Midway", "Ultimate Mortal Kombat 3 (rev 1.0)", 0)
+GAME(1994, mk3, 0, wunit, mk3, mk3, ROT0, "Midway", "Mortal Kombat 3 (rev 2.1)", GAME_SUPPORTS_SAVE)
+GAME(1994, mk3r20, mk3, wunit, mk3, mk3r20, ROT0, "Midway", "Mortal Kombat 3 (rev 2.0)", GAME_SUPPORTS_SAVE)
+GAME(1994, mk3r10, mk3, wunit, mk3, mk3r10, ROT0, "Midway", "Mortal Kombat 3 (rev 1.0)", GAME_SUPPORTS_SAVE)
+GAME(1994, umk3, 0, wunit, mk3, umk3, ROT0, "Midway", "Ultimate Mortal Kombat 3 (rev 1.2)", GAME_SUPPORTS_SAVE)
+GAME(1994, umk3r11, umk3, wunit, mk3, umk3r11, ROT0, "Midway", "Ultimate Mortal Kombat 3 (rev 1.1)", GAME_SUPPORTS_SAVE)
+GAME(1994, umk3r10, umk3, wunit, mk3, umk3r11, ROT0, "Midway", "Ultimate Mortal Kombat 3 (rev 1.0)", GAME_SUPPORTS_SAVE)
 
-GAME(1995, wwfmania, 0, wunit, wwfmania, wwfmania, ROT0, "Midway", "WWF: Wrestlemania (rev 1.30 08/10/95)", 0)
-GAME(1995, openice, 0, wunit, openice, openice, ROT0, "Midway", "NHL Open Ice: 2 on 2 Challenge (rev 1.21)", 0)
-GAME(1996, nbahangt, 0, wunit, nbahangt, nbahangt, ROT0, "Midway", "NBA Hangtime (ver L1.3 10/10/96)", 0)
-GAME(1996, nbahangtl11, nbahangt, wunit, nbahangt, nbahangt, ROT0, "Midway", "NBA Hangtime (ver L1.1 4/16/96)", 0)
-GAME(1996, nbamht, nbahangt, wunit, nbahangt, nbahangt, ROT0, "Midway", "NBA Maximum Hangtime (ver L1.03 06/09/97)", 0)
-GAME(1996, nbamhtl10, nbahangt, wunit, nbahangt, nbahangt, ROT0, "Midway", "NBA Maximum Hangtime (ver L1.0 11/08/96)", 0)
-GAME(1997, rmpgwt, 0, wunit, rmpgwt, rmpgwt, ROT0, "Midway", "Rampage: World Tour (rev 1.3)", 0)
-GAME(1997, rmpgwt11, rmpgwt, wunit, rmpgwt, rmpgwt, ROT0, "Midway", "Rampage: World Tour (rev 1.1)", 0)
+GAME(1995, wwfmania, 0, wunit, wwfmania, wwfmania, ROT0, "Midway", "WWF: Wrestlemania (rev 1.30 08/10/95)", GAME_SUPPORTS_SAVE)
+GAME(1995, openice, 0, wunit, openice, openice, ROT0, "Midway", "NHL Open Ice: 2 on 2 Challenge (rev 1.21)", GAME_SUPPORTS_SAVE)
+GAME(1996, nbahangt, 0, wunit, nbahangt, nbahangt, ROT0, "Midway", "NBA Hangtime (ver L1.3 10/10/96)", GAME_SUPPORTS_SAVE)
+GAME(1996, nbahangtl11, nbahangt, wunit, nbahangt, nbahangt, ROT0, "Midway", "NBA Hangtime (ver L1.1 4/16/96)", GAME_SUPPORTS_SAVE)
+GAME(1996, nbamht, nbahangt, wunit, nbahangt, nbahangt, ROT0, "Midway", "NBA Maximum Hangtime (ver L1.03 06/09/97)", GAME_SUPPORTS_SAVE)
+GAME(1996, nbamhtl10, nbahangt, wunit, nbahangt, nbahangt, ROT0, "Midway", "NBA Maximum Hangtime (ver L1.0 11/08/96)", GAME_SUPPORTS_SAVE)
+GAME(1997, rmpgwt, 0, wunit, rmpgwt, rmpgwt, ROT0, "Midway", "Rampage: World Tour (rev 1.3)", GAME_SUPPORTS_SAVE)
+GAME(1997, rmpgwt11, rmpgwt, wunit, rmpgwt, rmpgwt, ROT0, "Midway", "Rampage: World Tour (rev 1.1)", GAME_SUPPORTS_SAVE)
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 

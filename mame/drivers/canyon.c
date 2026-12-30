@@ -246,6 +246,6 @@ ROM_START(canyonp)
 	ROM_LOAD("9491-01.j6", 0x0000, 0x0100, CRC(b8094b4c) SHA1(82dc6799a19984f3b204ee3aeeb007e55afc8be3)) /* sync (not used) */
 ROM_END
 
-GAME(1977, canyon, 0, canyon, canyon, 0, ROT0, "Atari", "Canyon Bomber", 0)
-GAME(1977, canyonp, canyon, canyon, canyon, 0, ROT0, "Atari", "Canyon Bomber (prototype)", 0)
+GAME(1977, canyon, 0, canyon, canyon, 0, ROT0, "Atari", "Canyon Bomber", GAME_SUPPORTS_SAVE)
+GAME(1977, canyonp, canyon, canyon, canyon, 0, ROT0, "Atari", "Canyon Bomber (prototype)", GAME_SUPPORTS_SAVE)
 

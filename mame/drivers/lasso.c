@@ -936,10 +936,10 @@ ROM_START(pinbos)
 	ROM_LOAD("blue.n10", 0x0200, 0x0100, CRC(e41250ad) SHA1(2e9a2babbacb1753057d46cf1dd6dc183611747e))
 ROM_END
 
-GAME(1982, lasso, 0, lasso, lasso, 0, ROT90, "SNK", "Lasso", 0)
-GAME(1983, chameleo, 0, chameleo, chameleo, 0, ROT0, "Jaleco", "Chameleon", 0)
-GAME(1984, wwjgtin, 0, wwjgtin, wwjgtin, 0, ROT0, "Jaleco / Casio", "Wai Wai Jockey Gate-In!", 0)
-GAME(1984, pinbo, 0, pinbo, pinbo, 0, ROT90, "Jaleco", "Pinbo (set 1)", 0)
-GAME(1984, pinboa, pinbo, pinbo, pinbo, 0, ROT90, "Jaleco", "Pinbo (set 2)", 0)
-GAME(1985, pinbos, pinbo, pinbo, pinbo, 0, ROT90, "bootleg (Strike)", "Pinbo (bootleg)", 0)
+GAME(1982, lasso, 0, lasso, lasso, 0, ROT90, "SNK", "Lasso", GAME_SUPPORTS_SAVE)
+GAME(1983, chameleo, 0, chameleo, chameleo, 0, ROT0, "Jaleco", "Chameleon", GAME_SUPPORTS_SAVE)
+GAME(1984, wwjgtin, 0, wwjgtin, wwjgtin, 0, ROT0, "Jaleco / Casio", "Wai Wai Jockey Gate-In!", GAME_SUPPORTS_SAVE)
+GAME(1984, pinbo, 0, pinbo, pinbo, 0, ROT90, "Jaleco", "Pinbo (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1984, pinboa, pinbo, pinbo, pinbo, 0, ROT90, "Jaleco", "Pinbo (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1985, pinbos, pinbo, pinbo, pinbo, 0, ROT90, "bootleg (Strike)", "Pinbo (bootleg)", GAME_SUPPORTS_SAVE)
 

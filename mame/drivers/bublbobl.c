@@ -1565,24 +1565,24 @@ static DRIVER_INIT(tokio)
 
 /* In MAME 0.287. */
 
-GAME(1986, tokio, 0, tokio, tokio, tokio, ROT90, "Taito", "Tokio / Scramble Formation (newer)", 0)
-GAME(1986, tokioo, tokio, tokio, tokio, tokio, ROT90, "Taito", "Tokio / Scramble Formation (older)", 0)
-GAME(1986, tokiou, tokio, tokio, tokio, tokio, ROT90, "Taito America (Romstar license)", "Tokio / Scramble Formation (US)", 0)
-GAME(1986, tokiob, tokio, tokiob, tokiob, tokio, ROT90, "bootleg", "Tokio / Scramble Formation (bootleg)", 0)
+GAME(1986, tokio, 0, tokio, tokio, tokio, ROT90, "Taito", "Tokio / Scramble Formation (newer)", GAME_SUPPORTS_SAVE)
+GAME(1986, tokioo, tokio, tokio, tokio, tokio, ROT90, "Taito", "Tokio / Scramble Formation (older)", GAME_SUPPORTS_SAVE)
+GAME(1986, tokiou, tokio, tokio, tokio, tokio, ROT90, "Taito America (Romstar license)", "Tokio / Scramble Formation (US)", GAME_SUPPORTS_SAVE)
+GAME(1986, tokiob, tokio, tokiob, tokiob, tokio, ROT90, "bootleg", "Tokio / Scramble Formation (bootleg)", GAME_SUPPORTS_SAVE)
 
-GAME(1986, bublbobl, 0, bublbobl, bublbobl, bublbobl, ROT0, "Taito", "Bubble Bobble (Japan, Ver 0.1)", 0)
-GAME(1986, bublbobl1, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "Taito", "Bubble Bobble (Japan, Ver 0.0)", 0)
-GAME(1986, bublboblr, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "Taito America (Romstar license)", "Bubble Bobble (US, Ver 5.1)", 0)
-GAME(1986, bublboblr1, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "Taito America (Romstar license)", "Bubble Bobble (US, Ver 1.0)", 0)
+GAME(1986, bublbobl, 0, bublbobl, bublbobl, bublbobl, ROT0, "Taito", "Bubble Bobble (Japan, Ver 0.1)", GAME_SUPPORTS_SAVE)
+GAME(1986, bublbobl1, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "Taito", "Bubble Bobble (Japan, Ver 0.0)", GAME_SUPPORTS_SAVE)
+GAME(1986, bublboblr, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "Taito America (Romstar license)", "Bubble Bobble (US, Ver 5.1)", GAME_SUPPORTS_SAVE)
+GAME(1986, bublboblr1, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "Taito America (Romstar license)", "Bubble Bobble (US, Ver 1.0)", GAME_SUPPORTS_SAVE)
 
-GAME(1986, boblbobl, bublbobl, boblbobl, boblbobl, bublbobl, ROT0, "bootleg", "Bobble Bobble (bootleg of Bubble Bobble)", 0)
-GAME(1986, sboblboblb, bublbobl, boblbobl, sboblbob, bublbobl, ROT0, "bootleg", "Super Bobble Bobble (bootleg, set 3)", 0)
+GAME(1986, boblbobl, bublbobl, boblbobl, boblbobl, bublbobl, ROT0, "bootleg", "Bobble Bobble (bootleg of Bubble Bobble)", GAME_SUPPORTS_SAVE)
+GAME(1986, sboblboblb, bublbobl, boblbobl, sboblbob, bublbobl, ROT0, "bootleg", "Super Bobble Bobble (bootleg, set 3)", GAME_SUPPORTS_SAVE)
 
 /* hacks */
-GAME(2013, bublcave, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "hack (Bisboch and Aladar)", "Bubble Bobble: Lost Cave V1.2", 0)
+GAME(2013, bublcave, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "hack (Bisboch and Aladar)", "Bubble Bobble: Lost Cave V1.2", GAME_SUPPORTS_SAVE)
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 
-GAME(2012, bublboblu, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "bootleg", "Bubble Bobble (Ultra Version)(USA)", 0)
-GAME(2011, bublboblu2, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "Penta Penguin", "Bubble Bobble (Ultra)", 0)
+GAME(2012, bublboblu, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "bootleg", "Bubble Bobble (Ultra Version)(USA)", GAME_SUPPORTS_SAVE)
+GAME(2011, bublboblu2, bublbobl, bublbobl, bublbobl, bublbobl, ROT0, "Penta Penguin", "Bubble Bobble (Ultra)", GAME_SUPPORTS_SAVE)
 

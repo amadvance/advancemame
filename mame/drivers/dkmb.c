@@ -485,5 +485,5 @@ ROM_START(dkmb)
 	ROM_LOAD("12c508.u12", 0x000, 0x09db, BAD_DUMP CRC(3adb3e33) SHA1(36a96886d83b64633eea83e57bdfa8a20c6d4f6a))
 ROM_END
 
-GAME(2003, dkmb, 0, dkmb, dkmb, dkmb, ROT270, "Namco / Nintendo / Cosmodog", "Donkey Kong / Donkey Kong Jr / Mario Bros", 0)
+GAME(2003, dkmb, 0, dkmb, dkmb, dkmb, ROT270, "Namco / Nintendo / Cosmodog", "Donkey Kong / Donkey Kong Jr / Mario Bros", GAME_SUPPORTS_SAVE)
 

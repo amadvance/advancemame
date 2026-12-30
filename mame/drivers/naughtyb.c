@@ -680,15 +680,15 @@ DRIVER_INIT(trvmstr)
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc000, 0xc002, 0, 0, trvmstr_questions_w);
 }
 
-GAME(1982, naughtyb, 0, naughtyb, naughtyb, 0, ROT90, "Jaleco", "Naughty Boy", 0)
-GAME(1982, naughtyba, naughtyb, naughtyb, naughtyb, 0, ROT90, "bootleg", "Naughty Boy (bootleg, set 1)", 0)
-GAME(1982, naughtybc, naughtyb, naughtyb, naughtyb, 0, ROT90, "Jaleco (Cinematronics license)", "Naughty Boy (Cinematronics)", 0)
-GAME(1982, popflame, 0, popflame, naughtyb, popflame, ROT90, "Jaleco", "Pop Flamer (protected)", 0)
-GAME(1982, popflamea, popflame, popflame, naughtyb, 0, ROT90, "Jaleco", "Pop Flamer (not protected)", 0)
-GAME(1982, popflameb, popflame, popflame, naughtyb, 0, ROT90, "Jaleco", "Pop Flamer (hack?)", 0)
-GAME(1985, trvmstr, 0, naughtyb, trvmstr, trvmstr, ROT90, "Enerdyne Technologies Inc.", "Trivia Master (set 1)", 0)
-GAME(1985, trvmstra, trvmstr, naughtyb, trvmstr, trvmstr, ROT90, "Enerdyne Technologies Inc.", "Trivia Master (set 2)", 0)
-GAME(1985, trvgns, trvmstr, naughtyb, trvmstr, trvmstr, ROT90, "bootleg", "Trivia Genius", GAME_WRONG_COLORS)
+GAME(1982, naughtyb, 0, naughtyb, naughtyb, 0, ROT90, "Jaleco", "Naughty Boy", GAME_SUPPORTS_SAVE)
+GAME(1982, naughtyba, naughtyb, naughtyb, naughtyb, 0, ROT90, "bootleg", "Naughty Boy (bootleg, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1982, naughtybc, naughtyb, naughtyb, naughtyb, 0, ROT90, "Jaleco (Cinematronics license)", "Naughty Boy (Cinematronics)", GAME_SUPPORTS_SAVE)
+GAME(1982, popflame, 0, popflame, naughtyb, popflame, ROT90, "Jaleco", "Pop Flamer (protected)", GAME_SUPPORTS_SAVE)
+GAME(1982, popflamea, popflame, popflame, naughtyb, 0, ROT90, "Jaleco", "Pop Flamer (not protected)", GAME_SUPPORTS_SAVE)
+GAME(1982, popflameb, popflame, popflame, naughtyb, 0, ROT90, "Jaleco", "Pop Flamer (hack?)", GAME_SUPPORTS_SAVE)
+GAME(1985, trvmstr, 0, naughtyb, trvmstr, trvmstr, ROT90, "Enerdyne Technologies Inc.", "Trivia Master (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1985, trvmstra, trvmstr, naughtyb, trvmstr, trvmstr, ROT90, "Enerdyne Technologies Inc.", "Trivia Master (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1985, trvgns, trvmstr, naughtyb, trvmstr, trvmstr, ROT90, "bootleg", "Trivia Genius", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
 
 /**
  * Register the state of the driver

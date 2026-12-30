@@ -417,7 +417,7 @@ ROM_START(rushcrsh)
 	ROM_LOAD("63s141.8j", 0x0200, 0x0100, CRC(1a89a7ff) SHA1(437160ad5d61a257b7deaf5f5e8b3d4cf56a9663)) /* priority (not used) */
 ROM_END
 
-GAME(1986, srumbler, 0, srumbler, srumbler, 0, ROT270, "Capcom", "The Speed Rumbler (set 1)", 0)
-GAME(1986, srumbler2, srumbler, srumbler, srumbler, 0, ROT270, "Capcom", "The Speed Rumbler (set 2)", 0)
-GAME(1986, rushcrsh, srumbler, srumbler, srumbler, 0, ROT270, "Capcom", "Rush & Crash (Japan)", 0)
+GAME(1986, srumbler, 0, srumbler, srumbler, 0, ROT270, "Capcom", "The Speed Rumbler (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1986, srumbler2, srumbler, srumbler, srumbler, 0, ROT270, "Capcom", "The Speed Rumbler (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1986, rushcrsh, srumbler, srumbler, srumbler, 0, ROT270, "Capcom", "Rush & Crash (Japan)", GAME_SUPPORTS_SAVE)
 

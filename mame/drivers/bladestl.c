@@ -508,6 +508,6 @@ ROM_START(bladestle)
 	ROM_LOAD("797a04.9a", 0x80000, 0x40000, CRC(9ac8ea4e) SHA1(9f81eff970c9e8aea6f67d8a7d89805fae044ae1))
 ROM_END
 
-GAME(1987, bladestl, 0, bladestl, bladestl, 0, ROT90, "Konami", "Blades of Steel (version T, Joystick)", 0)
-GAME(1987, bladestle, bladestl, bladestl, bladstle, 0, ROT90, "Konami", "Blades of Steel (version E, Trackball)", 0)
+GAME(1987, bladestl, 0, bladestl, bladestl, 0, ROT90, "Konami", "Blades of Steel (version T, Joystick)", GAME_SUPPORTS_SAVE)
+GAME(1987, bladestle, bladestl, bladestl, bladstle, 0, ROT90, "Konami", "Blades of Steel (version E, Trackball)", GAME_SUPPORTS_SAVE)
 

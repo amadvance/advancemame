@@ -463,7 +463,7 @@ static DRIVER_INIT(shootout)
 	memory_configure_bank_decrypted(1, 0, 16, decrypt + 0x8000, 0x4000);
 }
 
-GAME(1985, shootout, 0, shootout, shootout, shootout, ROT0, "Data East USA", "Shoot Out (US)", 0)
+GAME(1985, shootout, 0, shootout, shootout, shootout, ROT0, "Data East USA", "Shoot Out (US)", GAME_SUPPORTS_SAVE)
 GAME(1985, shootoutj, shootout, shootouj, shootouj, shootout, ROT0, "Data East Corporation", "Shoot Out (Japan)", 0)
-GAME(1985, shootoutb, shootout, shootouj, shootout, shootout, ROT0, "bootleg", "Shoot Out (Korean Bootleg)", 0)
+GAME(1985, shootoutb, shootout, shootouj, shootout, shootout, ROT0, "bootleg", "Shoot Out (Korean Bootleg)", GAME_SUPPORTS_SAVE)
 

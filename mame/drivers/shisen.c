@@ -421,10 +421,10 @@ ROM_START(matchitb)
 	/* no samples on this board */
 ROM_END
 
-GAME(1989, matchit, 0, shisen, shisen, 0, ROT0, "Tamtex", "Match It", 0)
-GAME(1989, matchitb, matchit, shisen, shisen, 0, ROT0, "bootleg", "Match It (bootleg)", 0)
-GAME(1989, sichuan2, matchit, shisen, shisen, 0, ROT0, "bootleg", "Sichuan II (bootleg, set 1)", 0)
-GAME(1989, sichuan2a, matchit, shisen, shisen, 0, ROT0, "bootleg", "Sichuan II (bootleg, set 2)", 0)
-GAME(1989, shisen, matchit, shisen, shisen, 0, ROT0, "Tamtex", "Shisensho - Joshiryo-Hen (Japan, set 1)", 0)
-GAME(1989, shisena, matchit, shisen, shisen, 0, ROT0, "Tamtex", "Shisensho - Joshiryo-Hen (Japan, set 2)", 0)
+GAME(1989, matchit, 0, shisen, shisen, 0, ROT0, "Tamtex", "Match It", GAME_SUPPORTS_SAVE)
+GAME(1989, matchitb, matchit, shisen, shisen, 0, ROT0, "bootleg", "Match It (bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1989, sichuan2, matchit, shisen, shisen, 0, ROT0, "bootleg", "Sichuan II (bootleg, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, sichuan2a, matchit, shisen, shisen, 0, ROT0, "bootleg", "Sichuan II (bootleg, set 2)", GAME_SUPPORTS_SAVE)
+GAME(1989, shisen, matchit, shisen, shisen, 0, ROT0, "Tamtex", "Shisensho - Joshiryo-Hen (Japan, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, shisena, matchit, shisen, shisen, 0, ROT0, "Tamtex", "Shisensho - Joshiryo-Hen (Japan, set 2)", GAME_SUPPORTS_SAVE)
 

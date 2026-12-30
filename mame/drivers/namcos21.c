@@ -1748,8 +1748,8 @@ INPUT_PORTS_END
 
 /* YEAR, NAME,     PARENT,   MACHINE,           INPUT,        INIT,     MONITOR, COMPANY, FULLNAME,             FLAGS */
 /* 1992, ShimDrive */
-GAME(1988, winrun, 0, winrun_c140_typeA, winrun, winrun, ROT0, "Namco", "Winning Run (World) (89/06/06, Ver.09)", GAME_IMPERFECT_GRAPHICS)
-GAME(1989, winrungp, 0, winrun_c140_typeB, winrungp, winrun, ROT0, "Namco", "Winning Run: Suzuka GP (Japan) (89/12/03, Ver.02)", GAME_IMPERFECT_GRAPHICS)
-GAME(1991, winrun91, 0, winrun_c140_typeB, winrungp, winrun, ROT0, "Namco", "Winning Run '91 (Japan) (1991/03/05, Ver 1.0)", GAME_IMPERFECT_GRAPHICS)
+GAME(1988, winrun, 0, winrun_c140_typeA, winrun, winrun, ROT0, "Namco", "Winning Run (World) (89/06/06, Ver.09)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1989, winrungp, 0, winrun_c140_typeB, winrungp, winrun, ROT0, "Namco", "Winning Run: Suzuka GP (Japan) (89/12/03, Ver.02)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1991, winrun91, 0, winrun_c140_typeB, winrungp, winrun, ROT0, "Namco", "Winning Run '91 (Japan) (1991/03/05, Ver 1.0)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1992, driveyes, 0, poly_c140_typeA, s21default, driveyes, ROT0, "Namco", "Driver's Eyes (Japan) (1992/01/10, Main Ver 2.1, Sub Ver 1.1)", GAME_NOT_WORKING)
 

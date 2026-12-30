@@ -226,5 +226,5 @@ ROM_START(119)
 	ROM_LOAD("7502", 0x00, 0x20, CRC(52bdbe39) SHA1(e6f126e22944b698bea599760a79bd5cfa8f0d1f))
 ROM_END
 
-GAME(1986, 119, 0, 119, 119, 0, ROT0, "Coreland / Sega", "119 (bootleg?)", 0)
+GAME(1986, 119, 0, 119, 119, 0, ROT0, "Coreland / Sega", "119 (bootleg?)", GAME_SUPPORTS_SAVE)
 

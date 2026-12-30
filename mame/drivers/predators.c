@@ -1006,5 +1006,5 @@ ROM_START(predtors)
 	ROM_LOAD("condor_u5.bin", 0x0e00, 0x200, CRC(f8aeaa23) SHA1(f1245705a65795be1c15423fda99b3cf2c09200a))
 ROM_END
 
-GAME(1986, predtors, 0, predators, predators, 0, ROT270, "Williams / Q Video System", "The Predators (prototype)", GAME_IMPERFECT_GRAPHICS)
+GAME(1986, predtors, 0, predators, predators, 0, ROT270, "Williams / Q Video System", "The Predators (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

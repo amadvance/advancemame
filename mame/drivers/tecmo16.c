@@ -679,7 +679,7 @@ ROM_START(riot)
 	ROM_LOAD("8.ic18", 0x00000, 0x20000, CRC(4b70e266) SHA1(4ed23de9223cc7359fbaff9dd500ef6daee00fb0))
 ROM_END
 
-GAME(1992, fstarfrc, 0, fstarfrc, fstarfrc, 0, ROT90, "Tecmo", "Final Star Force (US)", 0)
-GAME(1992, riot, 0, riot, riot, 0, ROT0, "Tecmo (NMK license)", "Riot (NMK)", 0)
-GAME(1995, ginkun, 0, ginkun, ginkun, 0, ROT0, "Tecmo", "Ganbare Ginkun", 0)
+GAME(1992, fstarfrc, 0, fstarfrc, fstarfrc, 0, ROT90, "Tecmo", "Final Star Force (US)", GAME_SUPPORTS_SAVE)
+GAME(1992, riot, 0, riot, riot, 0, ROT0, "Tecmo (NMK license)", "Riot (NMK)", GAME_SUPPORTS_SAVE)
+GAME(1995, ginkun, 0, ginkun, ginkun, 0, ROT0, "Tecmo", "Ganbare Ginkun", GAME_SUPPORTS_SAVE)
 

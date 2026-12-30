@@ -644,7 +644,7 @@ static DRIVER_INIT(dbz2)
 	konami_rom_deinterleave_2(REGION_GFX1);
 }
 
-GAME(1993, dbz, 0, dbz, dbz, dbz, ROT0, "Banpresto", "Dragon Ball Z (rev B)", GAME_IMPERFECT_GRAPHICS)
-GAME(1993, dbza, dbz, dbz, dbz, dbza, ROT0, "Banpresto", "Dragon Ball Z (rev A)", GAME_IMPERFECT_GRAPHICS)
-GAME(1994, dbz2, 0, dbz, dbz2, dbz2, ROT0, "Banpresto", "Dragon Ball Z 2 - Super Battle", GAME_IMPERFECT_GRAPHICS)
+GAME(1993, dbz, 0, dbz, dbz, dbz, ROT0, "Banpresto", "Dragon Ball Z (rev B)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1993, dbza, dbz, dbz, dbz, dbza, ROT0, "Banpresto", "Dragon Ball Z (rev A)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1994, dbz2, 0, dbz, dbz2, dbz2, ROT0, "Banpresto", "Dragon Ball Z 2 - Super Battle", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

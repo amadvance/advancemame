@@ -1562,12 +1562,12 @@ static DRIVER_INIT(namco86)
 	}
 }
 
-GAME(1986, skykiddx, 0, skykiddx, skykiddx, namco86, ROT180, "Namco", "Sky Kid Deluxe (set 1)", 0)
-GAME(1986, skykiddxo, skykiddx, skykiddx, skykiddx, namco86, ROT180, "Namco", "Sky Kid Deluxe (set 2)", 0)
-GAME(1986, hopmappy, 0, hopmappy, hopmappy, namco86, ROT0, "Namco", "Hopping Mappy", 0)
-GAME(1986, roishtar, 0, roishtar, roishtar, namco86, ROT0, "Namco", "The Return of Ishtar", 0)
-GAME(1986, genpeitd, 0, genpeitd, genpeitd, namco86, ROT0, "Namco", "Genpei ToumaDen", 0)
-GAME(1986, rthunder, 0, rthunder, rthunder, namco86, ROT0, "Namco", "Rolling Thunder (rev 3)", 0)
-GAME(1986, rthunder1, rthunder, rthunder, rthundro, namco86, ROT0, "Namco", "Rolling Thunder (rev 1)", 0)
-GAME(1987, wndrmomo, 0, wndrmomo, wndrmomo, namco86, ROT0, "Namco", "Wonder Momo", GAME_IMPERFECT_GRAPHICS)
+GAME(1986, skykiddx, 0, skykiddx, skykiddx, namco86, ROT180, "Namco", "Sky Kid Deluxe (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1986, skykiddxo, skykiddx, skykiddx, skykiddx, namco86, ROT180, "Namco", "Sky Kid Deluxe (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1986, hopmappy, 0, hopmappy, hopmappy, namco86, ROT0, "Namco", "Hopping Mappy", GAME_SUPPORTS_SAVE)
+GAME(1986, roishtar, 0, roishtar, roishtar, namco86, ROT0, "Namco", "The Return of Ishtar", GAME_SUPPORTS_SAVE)
+GAME(1986, genpeitd, 0, genpeitd, genpeitd, namco86, ROT0, "Namco", "Genpei ToumaDen", GAME_SUPPORTS_SAVE)
+GAME(1986, rthunder, 0, rthunder, rthunder, namco86, ROT0, "Namco", "Rolling Thunder (rev 3)", GAME_SUPPORTS_SAVE)
+GAME(1986, rthunder1, rthunder, rthunder, rthundro, namco86, ROT0, "Namco", "Rolling Thunder (rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1987, wndrmomo, 0, wndrmomo, wndrmomo, namco86, ROT0, "Namco", "Wonder Momo", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

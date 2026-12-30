@@ -395,5 +395,5 @@ static DRIVER_INIT(blackt96)
 	pic16c5x_config(0);
 }
 
-GAME(1996, blackt96, 0, blackt96, blackt96, blackt96, ROT0, "D.G.R.M.", "Black Touch '96", 0)
+GAME(1996, blackt96, 0, blackt96, blackt96, blackt96, ROT0, "D.G.R.M.", "Black Touch '96", GAME_SUPPORTS_SAVE)
 

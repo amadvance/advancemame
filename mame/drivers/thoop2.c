@@ -283,5 +283,5 @@ ROM_START(thoop2)
 	ROM_RELOAD(0x040000, 0x100000)
 ROM_END
 
-GAME(1994, thoop2, 0, thoop2_dallas, thoop2, 0, ROT0, "Gaelco", "TH Strikes Back (non North America, version 1.0, checksum 020EB356)", GAME_IMPERFECT_GRAPHICS)
+GAME(1994, thoop2, 0, thoop2_dallas, thoop2, 0, ROT0, "Gaelco", "TH Strikes Back (non North America, version 1.0, checksum 020EB356)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

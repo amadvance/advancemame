@@ -413,8 +413,8 @@ ROM_START(ganjaja)
 	ROM_LOAD("d77p56cr.ic98", 0x00000, 0x08000, CRC(06a234ac) SHA1(b4ceff3f9f78551cf4a085642e162e33b266f067))
 ROM_END
 
-GAME(1988, nhomerun, 0, homerun, homerun, 0, ROT0, "Jaleco", "NEW Moero!! Pro Yakyuu Homerun Kyousou", GAME_IMPERFECT_GRAPHICS)
-GAME(1988, homerun, nhomerun, homerun, homerun, 0, ROT0, "Jaleco", "Moero!! Pro Yakyuu Homerun Kyousou", GAME_IMPERFECT_GRAPHICS)
-GAME(1988, dynashot, 0, homerun, dynashot, 0, ROT0, "Jaleco", "Dynamic Shoot Kyousou", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1990, ganjaja, 0, ganjaja, ganjaja, 0, ROT0, "Jaleco", "Ganbare Jajamaru Saisho wa Goo / Ganbare Jajamaru Hop Step & Jump", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1988, nhomerun, 0, homerun, homerun, 0, ROT0, "Jaleco", "NEW Moero!! Pro Yakyuu Homerun Kyousou", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1988, homerun, nhomerun, homerun, homerun, 0, ROT0, "Jaleco", "Moero!! Pro Yakyuu Homerun Kyousou", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1988, dynashot, 0, homerun, dynashot, 0, ROT0, "Jaleco", "Dynamic Shoot Kyousou", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1990, ganjaja, 0, ganjaja, ganjaja, 0, ROT0, "Jaleco", "Ganbare Jajamaru Saisho wa Goo / Ganbare Jajamaru Hop Step & Jump", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

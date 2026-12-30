@@ -331,5 +331,5 @@ ROM_START(boxer)
 	ROM_LOAD("9402.m3", 0x0000, 0x0100, CRC(00e224a0) SHA1(1a384ef488791c62566c91b18d6a1fb4a5def2ba))
 ROM_END
 
-GAME(1978, boxer, 0, boxer, boxer, 0, 0, "Atari", "Boxer (prototype)", GAME_NO_SOUND)
+GAME(1978, boxer, 0, boxer, boxer, 0, 0, "Atari", "Boxer (prototype)", GAME_NO_SOUND | GAME_SUPPORTS_SAVE)
 

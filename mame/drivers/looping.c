@@ -601,9 +601,9 @@ DRIVER_INIT(looping)
 }
 
 /* rom       parent    machine   inp       init */
-GAME(1982, looping, 0, looping, looping, looping, ROT90, "Video Games GmbH", "Looping (Europe)", 0)
-GAME(1982, loopingu, looping, looping, looping, looping, ROT90, "Video Games GmbH (Venture Line license)", "Looping (US, set 1)", 0)
-GAME(1982, loopingua, looping, looping, looping, looping, ROT90, "Video Games GmbH (Venture Line license)", "Looping (US, set 2)", 0)
-GAME(1982, loopingub, looping, looping, looping, looping, ROT90, "Video Games GmbH (Venture Line license)", "Looping (US, set 3)", 0)
-GAME(1982, skybump, 0, looping, skybump, looping, ROT90, "Venture Line", "Sky Bumper", 0)
+GAME(1982, looping, 0, looping, looping, looping, ROT90, "Video Games GmbH", "Looping (Europe)", GAME_SUPPORTS_SAVE)
+GAME(1982, loopingu, looping, looping, looping, looping, ROT90, "Video Games GmbH (Venture Line license)", "Looping (US, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1982, loopingua, looping, looping, looping, looping, ROT90, "Video Games GmbH (Venture Line license)", "Looping (US, set 2)", GAME_SUPPORTS_SAVE)
+GAME(1982, loopingub, looping, looping, looping, looping, ROT90, "Video Games GmbH (Venture Line license)", "Looping (US, set 3)", GAME_SUPPORTS_SAVE)
+GAME(1982, skybump, 0, looping, skybump, looping, ROT90, "Venture Line", "Sky Bumper", GAME_SUPPORTS_SAVE)
 

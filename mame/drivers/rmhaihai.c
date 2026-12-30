@@ -734,9 +734,9 @@ static DRIVER_INIT(rmhaihai)
 	}
 }
 
-GAME(1985, rmhaihai, 0, rmhaihai, rmhaihai, rmhaihai, ROT0, "Alba", "Real Mahjong Haihai (Japan, newer)", 0)
-GAME(1985, rmhaihib, rmhaihai, rmhaihai, rmhaihib, rmhaihai, ROT0, "Alba", "Real Mahjong Haihai (Japan, medal)", 0)
-GAME(1986, rmhaijin, 0, rmhaihai, rmhaihai, rmhaihai, ROT0, "Alba", "Real Mahjong Haihai Jinji Idou Hen (Japan)", 0)
-GAME(1986, rmhaisei, 0, rmhaisei, rmhaihai, rmhaihai, ROT0, "Visco", "Real Mahjong Haihai Seichouhen (Japan)", 0)
-GAME(1987, themj, 0, themj, rmhaihai, rmhaihai, ROT0, "Visco", "The Mah-jong (Japan, set 1)", 0)
+GAME(1985, rmhaihai, 0, rmhaihai, rmhaihai, rmhaihai, ROT0, "Alba", "Real Mahjong Haihai (Japan, newer)", GAME_SUPPORTS_SAVE)
+GAME(1985, rmhaihib, rmhaihai, rmhaihai, rmhaihib, rmhaihai, ROT0, "Alba", "Real Mahjong Haihai (Japan, medal)", GAME_SUPPORTS_SAVE)
+GAME(1986, rmhaijin, 0, rmhaihai, rmhaihai, rmhaihai, ROT0, "Alba", "Real Mahjong Haihai Jinji Idou Hen (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1986, rmhaisei, 0, rmhaisei, rmhaihai, rmhaihai, ROT0, "Visco", "Real Mahjong Haihai Seichouhen (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1987, themj, 0, themj, rmhaihai, rmhaihai, ROT0, "Visco", "The Mah-jong (Japan, set 1)", GAME_SUPPORTS_SAVE)
 

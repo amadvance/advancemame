@@ -458,6 +458,6 @@ static DRIVER_INIT(thunderj)
 	atarijsa_init(2, 3, 2, 0x0002);
 }
 
-GAME(1990, thunderj, 0, thunderj, thunderj, thunderj, ROT0, "Atari Games", "ThunderJaws (rev 3)", 0)
-GAME(1990, thunderja, thunderj, thunderj, thunderj, thunderj, ROT0, "Atari Games", "ThunderJaws (rev 2)", 0)
+GAME(1990, thunderj, 0, thunderj, thunderj, thunderj, ROT0, "Atari Games", "ThunderJaws (rev 3)", GAME_SUPPORTS_SAVE)
+GAME(1990, thunderja, thunderj, thunderj, thunderj, thunderj, ROT0, "Atari Games", "ThunderJaws (rev 2)", GAME_SUPPORTS_SAVE)
 

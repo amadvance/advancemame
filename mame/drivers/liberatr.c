@@ -408,6 +408,6 @@ ROM_START(liberatrp)
 	ROM_LOAD("136012-022.k8", 0x0100, 0x0100, CRC(3353edce) SHA1(915308b11096fc1d02acf9b4af806a2a935dd748)) /* sync PROM */
 ROM_END
 
-GAME(1982, liberatr, 0, liberatr, liberatr, 0, ROT0, "Atari", "Liberator (version 2)", GAME_NO_COCKTAIL)
-GAME(1982, liberatrp, liberatr, liberat2, liberatr, 0, ROT0, "Atari", "Liberator (prototype)", GAME_NO_COCKTAIL)
+GAME(1982, liberatr, 0, liberatr, liberatr, 0, ROT0, "Atari", "Liberator (version 2)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1982, liberatrp, liberatr, liberat2, liberatr, 0, ROT0, "Atari", "Liberator (prototype)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

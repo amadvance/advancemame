@@ -465,6 +465,6 @@ ROM_START(flyball1)
 	ROM_LOAD16_BYTE("6138.f2", 0x0001, 0x0200, CRC(aab314f6) SHA1(6625c719fdc000d6af94bc9474de8f7e977cee97))
 ROM_END
 
-GAME(1976, flyball, 0, flyball, flyball, 0, 0, "Atari", "Flyball (rev 2)", 0)
-GAME(1976, flyball1, flyball, flyball, flyball, 0, 0, "Atari", "Flyball (rev 1)", 0)
+GAME(1976, flyball, 0, flyball, flyball, 0, 0, "Atari", "Flyball (rev 2)", GAME_SUPPORTS_SAVE)
+GAME(1976, flyball1, flyball, flyball, flyball, 0, 0, "Atari", "Flyball (rev 1)", GAME_SUPPORTS_SAVE)
 

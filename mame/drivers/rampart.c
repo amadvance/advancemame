@@ -419,7 +419,7 @@ static DRIVER_INIT(rampart)
 	atarigen_slapstic_init(0, 0x140000, 118);
 }
 
-GAME(1990, rampart, 0, rampart, rampart, rampart, ROT0, "Atari Games", "Rampart (Trackball)", 0)
-GAME(1990, rampart2p, rampart, rampart, ramprt2p, rampart, ROT0, "Atari Games", "Rampart (Joystick, bigger ROMs)", 0)
-GAME(1990, rampartj, rampart, rampart, rampartj, rampart, ROT0, "Atari Games", "Rampart (Japan, Joystick)", 0)
+GAME(1990, rampart, 0, rampart, rampart, rampart, ROT0, "Atari Games", "Rampart (Trackball)", GAME_SUPPORTS_SAVE)
+GAME(1990, rampart2p, rampart, rampart, ramprt2p, rampart, ROT0, "Atari Games", "Rampart (Joystick, bigger ROMs)", GAME_SUPPORTS_SAVE)
+GAME(1990, rampartj, rampart, rampart, rampartj, rampart, ROT0, "Atari Games", "Rampart (Japan, Joystick)", GAME_SUPPORTS_SAVE)
 

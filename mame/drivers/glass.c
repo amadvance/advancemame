@@ -410,8 +410,8 @@ static DRIVER_INIT(glass)
 	glass_ROM16_split(REGION_GFX2, REGION_GFX1, 0x0200000, 0x0200000, 0x0200000, 0x0300000);
 }
 
-GAME(1994, glass, 0, glass_dallas, glass, glass, ROT0, "OMK / Gaelco", "Glass (ver 1.1, Break Edition, checksum 49D5E66B, Version 1994, set 1)", GAME_IMPERFECT_GRAPHICS)
-GAME(1994, glasskr, glass, glass, glass, glass, ROT0, "OMK / Gaelco (Promat license)", "Glass (ver 1.1, Break Edition, checksum D419AB69, Version 1994, unprotected, Korea)", GAME_IMPERFECT_GRAPHICS)
-GAME(1993, glass10, glass, glass_dallas, glass, glass, ROT0, "OMK / Gaelco", "Glass (ver 1.0, Break Edition, checksum C5513F3C)", GAME_IMPERFECT_GRAPHICS)
-GAME(1993, glass10a, glass, glass_dallas, glass, glass, ROT0, "OMK / Gaelco", "Glass (ver 1.0, Break Edition, checksum D3864FDB)", GAME_IMPERFECT_GRAPHICS)
+GAME(1994, glass, 0, glass_dallas, glass, glass, ROT0, "OMK / Gaelco", "Glass (ver 1.1, Break Edition, checksum 49D5E66B, Version 1994, set 1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1994, glasskr, glass, glass, glass, glass, ROT0, "OMK / Gaelco (Promat license)", "Glass (ver 1.1, Break Edition, checksum D419AB69, Version 1994, unprotected, Korea)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1993, glass10, glass, glass_dallas, glass, glass, ROT0, "OMK / Gaelco", "Glass (ver 1.0, Break Edition, checksum C5513F3C)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1993, glass10a, glass, glass_dallas, glass, glass, ROT0, "OMK / Gaelco", "Glass (ver 1.0, Break Edition, checksum D3864FDB)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

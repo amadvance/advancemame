@@ -1769,9 +1769,9 @@ GAME(1989, daireika, 0, jalmah, jalmah, daireika, ROT0, "Jaleco / NMK", "Mahjong
 GAME(1989, urashima, 0, jalmah, jalmah, urashima, ROT0, "UPL", "Otogizoushi Urashima Mahjong (Japan)", GAME_UNEMULATED_PROTECTION | GAME_NOT_WORKING)
 
 /* No known gameplay bugs for the following games: */
-GAME(1990, mjzoomin, 0, jalmah, jalmah, mjzoomin, ROT0, "Jaleco", "Mahjong Channel Zoom In (Japan)", GAME_IMPERFECT_GRAPHICS)
+GAME(1990, mjzoomin, 0, jalmah, jalmah, mjzoomin, ROT0, "Jaleco", "Mahjong Channel Zoom In (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 /* Second version of the MCU */
-GAME(1990, kakumei, 0, jalmah, jalmah2, kakumei, ROT0, "Jaleco", "Mahjong Kakumei (Japan)", GAME_IMPERFECT_GRAPHICS)
-GAME(1992, kakumei2, 0, jalmah, jalmah2, kakumei2, ROT0, "Jaleco", "Mahjong Kakumei 2 - Princess League (Japan)", GAME_IMPERFECT_GRAPHICS)
-GAME(1993, suchiesp, 0, jalmah, jalmah2, suchipi, ROT0, "Jaleco", "Idol Janshi Suchie-Pai Special (Japan)", GAME_IMPERFECT_GRAPHICS)
+GAME(1990, kakumei, 0, jalmah, jalmah2, kakumei, ROT0, "Jaleco", "Mahjong Kakumei (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1992, kakumei2, 0, jalmah, jalmah2, kakumei2, ROT0, "Jaleco", "Mahjong Kakumei 2 - Princess League (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1993, suchiesp, 0, jalmah, jalmah2, suchipi, ROT0, "Jaleco", "Idol Janshi Suchie-Pai Special (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

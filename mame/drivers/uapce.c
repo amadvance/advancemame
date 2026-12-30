@@ -487,8 +487,8 @@ ROM_START(paclandp)
 	ROM_LOAD("u1.bin", 0x0000, 0x800, CRC(f5e538a9) SHA1(19ac9525c9ad6bea1789cc9e63cdb7fe949867d9))
 ROM_END
 
-GAME(1989, blazlaz, 0, uapce, uapce, 0, ROT0, "Hudson Soft", "Blazing Lazers (United Amusements PC Engine)", GAME_IMPERFECT_SOUND)
-GAME(1989, keith, 0, uapce, uapce, 0, ROT0, "Hudson Soft", "Keith Courage In Alpha Zones (United Amusements PC Engine)", GAME_IMPERFECT_SOUND)
-GAME(1989, aliencr, 0, uapce, aliencr, aliencr, ROT0, "Hudson Soft", "Alien Crush (United Amusements PC Engine)", GAME_IMPERFECT_SOUND)
-GAMEO(1989, paclandp, pacland, 0, uapce, paclandp, paclandp, ROT0, "Namco", "Pac-Land (United Amusements PC Engine)", GAME_IMPERFECT_SOUND) /* PC Engine conversion of Namco's arcade platform game */
+GAME(1989, blazlaz, 0, uapce, uapce, 0, ROT0, "Hudson Soft", "Blazing Lazers (United Amusements PC Engine)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1989, keith, 0, uapce, uapce, 0, ROT0, "Hudson Soft", "Keith Courage In Alpha Zones (United Amusements PC Engine)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1989, aliencr, 0, uapce, aliencr, aliencr, ROT0, "Hudson Soft", "Alien Crush (United Amusements PC Engine)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEO(1989, paclandp, pacland, 0, uapce, paclandp, paclandp, ROT0, "Namco", "Pac-Land (United Amusements PC Engine)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* PC Engine conversion of Namco's arcade platform game */
 

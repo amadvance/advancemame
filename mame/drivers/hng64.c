@@ -1774,11 +1774,11 @@ ROM_START(buriki)
 ROM_END
 
 BIOSB(1997, hng64, 0, hng64, hng64, hng64, hng64, ROT0, "SNK", "Hyper NeoGeo 64 BIOS", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1997, roadedge, hng64, hng64, hng64, hng64_drive, hng64_race, ROT0, "SNK", "Roads Edge / Round Trip RV (rev.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1997, sams64, hng64, hng64, hng64, hng64, hng64_samurai, ROT0, "SNK", "Samurai Shodown 64 / Samurai Spirits / Paewang Jeonseol 64", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1998, xrally, hng64, hng64, hng64, hng64_drive, hng64_race, ROT0, "SNK", "Xtreme Rally / Off Beat Racer!", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1998, bbust2, hng64, hng64, hng64, bbust2, hng64_shoot, ROT0, "SNK / ADK", "Beast Busters: Second Nightmare", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1998, sams64_2, hng64, hng64, hng64, hng64, hng64_samurai, ROT0, "SNK", "Samurai Shodown 64: Warriors Rage / Samurai Spirits 2: Asura Zanmaden", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1998, fatfurwa, hng64, hng64, hng64, hng64, hng64_fght, ROT0, "SNK", "Fatal Fury: Wild Ambition / Garou Densetsu: Wild Ambition (rev.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAMEB(1999, buriki, hng64, hng64, hng64, hng64, hng64_fght, ROT0, "SNK", "Buriki One: World Grapple Tournament '99 in Tokyo (rev.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAMEB(1997, roadedge, hng64, hng64, hng64, hng64_drive, hng64_race, ROT0, "SNK", "Roads Edge / Round Trip RV (rev.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1997, sams64, hng64, hng64, hng64, hng64, hng64_samurai, ROT0, "SNK", "Samurai Shodown 64 / Samurai Spirits / Paewang Jeonseol 64", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1998, xrally, hng64, hng64, hng64, hng64_drive, hng64_race, ROT0, "SNK", "Xtreme Rally / Off Beat Racer!", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1998, bbust2, hng64, hng64, hng64, bbust2, hng64_shoot, ROT0, "SNK / ADK", "Beast Busters: Second Nightmare", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1998, sams64_2, hng64, hng64, hng64, hng64, hng64_samurai, ROT0, "SNK", "Samurai Shodown 64: Warriors Rage / Samurai Spirits 2: Asura Zanmaden", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1998, fatfurwa, hng64, hng64, hng64, hng64, hng64_fght, ROT0, "SNK", "Fatal Fury: Wild Ambition / Garou Densetsu: Wild Ambition (rev.A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(1999, buriki, hng64, hng64, hng64, hng64, hng64_fght, ROT0, "SNK", "Buriki One: World Grapple Tournament '99 in Tokyo (rev.B)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

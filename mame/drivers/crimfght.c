@@ -491,7 +491,7 @@ static DRIVER_INIT(crimfght)
 	konami_rom_deinterleave_2(REGION_GFX2);
 }
 
-GAME(1989, crimfght, 0, crimfght, crimfgtj, crimfght, ROT0, "Konami", "Crime Fighters (World 2 players)", 0)
-GAME(1989, crimfghtu, crimfght, crimfght, crimfght, crimfght, ROT0, "Konami", "Crime Fighters (US 4 Players)", 0)
-GAME(1989, crimfghtj, crimfght, crimfght, crimfgtj, crimfght, ROT0, "Konami", "Crime Fighters (Japan 2 Players)", 0)
+GAME(1989, crimfght, 0, crimfght, crimfgtj, crimfght, ROT0, "Konami", "Crime Fighters (World 2 players)", GAME_SUPPORTS_SAVE)
+GAME(1989, crimfghtu, crimfght, crimfght, crimfght, crimfght, ROT0, "Konami", "Crime Fighters (US 4 Players)", GAME_SUPPORTS_SAVE)
+GAME(1989, crimfghtj, crimfght, crimfght, crimfgtj, crimfght, ROT0, "Konami", "Crime Fighters (Japan 2 Players)", GAME_SUPPORTS_SAVE)
 

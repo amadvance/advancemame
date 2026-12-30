@@ -358,5 +358,5 @@ DRIVER_INIT(powerbal)
 	yoffset = -8;
 }
 
-GAME(1994, powerbal, 0, powerbal, powerbal, powerbal, ROT0, "Playmark", "Power Balls", 0)
+GAME(1994, powerbal, 0, powerbal, powerbal, powerbal, ROT0, "Playmark", "Power Balls", GAME_SUPPORTS_SAVE)
 

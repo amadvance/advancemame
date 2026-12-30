@@ -492,6 +492,6 @@ static DRIVER_INIT(overdriv)
 	konami_rom_deinterleave_4(REGION_GFX1);
 }
 
-GAME(1990, overdriv, 0, overdriv, overdriv, overdriv, ROT90, "Konami", "Over Drive (set 1)", GAME_IMPERFECT_GRAPHICS)
-GAME(1990, overdriva, overdriv, overdriv, overdriv, overdriv, ROT90, "Konami", "Over Drive (set 2)", GAME_IMPERFECT_GRAPHICS)
+GAME(1990, overdriv, 0, overdriv, overdriv, overdriv, ROT90, "Konami", "Over Drive (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1990, overdriva, overdriv, overdriv, overdriv, overdriv, ROT90, "Konami", "Over Drive (set 2)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

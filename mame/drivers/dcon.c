@@ -413,6 +413,6 @@ static DRIVER_INIT(sdgndmps)
 	RAM[0x4e2 / 2] = 0x4e71;
 }
 
-GAME(1991, sdgndmps, 0, sdgndmps, sdgndmps, sdgndmps, ROT0, "Banpresto / Bandai", "SD Gundam Psycho Salamander no Kyoui", GAME_NO_COCKTAIL)
-GAME(1992, dcon, 0, dcon, dcon, 0, ROT0, "Success", "D-Con", GAME_NO_COCKTAIL)
+GAME(1991, sdgndmps, 0, sdgndmps, sdgndmps, sdgndmps, ROT0, "Banpresto / Bandai", "SD Gundam Psycho Salamander no Kyoui", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1992, dcon, 0, dcon, dcon, 0, ROT0, "Success", "D-Con", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

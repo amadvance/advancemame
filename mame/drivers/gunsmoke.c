@@ -515,8 +515,8 @@ ROM_END
 
 /* Game Drivers */
 
-GAME(1985, gunsmoke, 0, gunsmoke, gunsmoke, 0, ROT270, "Capcom", "Gun.Smoke (World, 1985-11-15)", 0)
-GAME(1985, gunsmokej, gunsmoke, gunsmoke, gunsmoke, 0, ROT270, "Capcom", "Gun.Smoke (Japan, 1985-11-15)", 0)
-GAME(1985, gunsmokeuc, gunsmoke, gunsmoke, gunsmoke, 0, ROT270, "Capcom (Romstar license)", "Gun.Smoke (USA and Canada, 1985-11-15, set 2)", 0)
-GAME(1986, gunsmokeu, gunsmoke, gunsmoke, gunsmoka, 0, ROT270, "Capcom (Romstar license)", "Gun.Smoke (USA and Canada, 1986-04-08)", 0)
+GAME(1985, gunsmoke, 0, gunsmoke, gunsmoke, 0, ROT270, "Capcom", "Gun.Smoke (World, 1985-11-15)", GAME_SUPPORTS_SAVE)
+GAME(1985, gunsmokej, gunsmoke, gunsmoke, gunsmoke, 0, ROT270, "Capcom", "Gun.Smoke (Japan, 1985-11-15)", GAME_SUPPORTS_SAVE)
+GAME(1985, gunsmokeuc, gunsmoke, gunsmoke, gunsmoke, 0, ROT270, "Capcom (Romstar license)", "Gun.Smoke (USA and Canada, 1985-11-15, set 2)", GAME_SUPPORTS_SAVE)
+GAME(1986, gunsmokeu, gunsmoke, gunsmoke, gunsmoka, 0, ROT270, "Capcom (Romstar license)", "Gun.Smoke (USA and Canada, 1986-04-08)", GAME_SUPPORTS_SAVE)
 

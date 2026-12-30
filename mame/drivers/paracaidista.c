@@ -329,5 +329,5 @@ ROM_START(paraca)
 	ROM_LOAD("rom9.c1", 0x2000, 0x0400, CRC(64f44bb3) SHA1(11b70a1fd6457d0d04eb647bcedcf63d14212cde))
 ROM_END
 
-GAME(1979, paraca, 0, paraca, paracaidista, 0, ROT0, "Video Game / Electrogame", "Paracaidista", 0)
+GAME(1979, paraca, 0, paraca, paracaidista, 0, ROT0, "Video Game / Electrogame", "Paracaidista", GAME_SUPPORTS_SAVE)
 

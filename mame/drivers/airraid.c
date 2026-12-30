@@ -731,5 +731,5 @@ static DRIVER_INIT(airraide)
 GAME(1987, cshooter, airraid, airraid, airraid, airraide, ROT270, "Seibu Kaihatsu (J.K.H. license)", "Cross Shooter (Single PCB)", GAME_NOT_WORKING)
 GAME(1987, airraid, 0, airraid, airraid, airraide, ROT270, "Seibu Kaihatsu", "Air Raid (Single PCB)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING)
 
-GAME(1991, failgate, 0, airraid, failgate, airraid, ROT270, "Success (Seibu Kaihatsu license)", "Fail Gate", 0)
+GAME(1991, failgate, 0, airraid, failgate, airraid, ROT270, "Success (Seibu Kaihatsu license)", "Fail Gate", GAME_SUPPORTS_SAVE)
 

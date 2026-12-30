@@ -5310,7 +5310,7 @@ GAME(1979, sicv, invaders, invadpt2, invaders, invadpt2, ROT270, "Taito", "Space
 GAME(1978, sisv, invaders, invaders, sitv, invaders, ROT270, "Taito", "Space Invaders (SV Version rev 4)", GAME_SUPPORTS_SAVE)
 GAME(1978, sisv2, invaders, invaders, sitv, invaders, ROT270, "Taito", "Space Invaders (SV Version rev 2)", GAME_SUPPORTS_SAVE)
 GAME(1980, ballbomb, 0, ballbomb, ballbomb, ballbomb, ROT270, "Taito", "Balloon Bomber", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* missing clouds */
-GAME(1980 ? , galactic, 0, galactic, galactic, invaders, ROT270, "Taito do Brasil", "Galactica - Batalha Espacial", GAME_IMPERFECT_SOUND)
+GAME(1980 ? , galactic, 0, galactic, galactic, invaders, ROT270, "Taito do Brasil", "Galactica - Batalha Espacial", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1979, galxwars, 0, invaders, galxwars, invaders, ROT270, "Universal", "Galaxy Wars (Universal set 1)", GAME_SUPPORTS_SAVE)
 GAME(1979, galxwars2, galxwars, invaders, galxwars, invaders, ROT270, "Universal", "Galaxy Wars (Universal set 2)", GAME_SUPPORTS_SAVE)
 GAME(1979, galxwarst, galxwars, invaders, galxwars, invaders, ROT270, "Universal (Taito license?)", "Galaxy Wars (Taito?)", GAME_SUPPORTS_SAVE) /* Copyright Not Displayed */
@@ -5337,9 +5337,9 @@ GAME(1980, searthina, invaders, invaders, earthinv, invaders, ROT270, "bootleg (
 GAME(1978, invadrmr, invaders, invaders, invaders, invaders, ROT270, "Taito / Model Racing", "Space Invaders (Model Racing)", GAME_SUPPORTS_SAVE)
 GAME(1978, spaceatt, invaders, invaders, invaders, invaders, ROT270, "bootleg (Video Games GmbH)", "Space Attack (bootleg of Space Invaders)", GAME_SUPPORTS_SAVE)
 GAME(1980, spaceat2, invaders, invaders, spaceatt, invaders, ROT270, "bootleg (Video Games UK)", "Space Attack II (bootleg of Super Invaders)", GAME_SUPPORTS_SAVE)
-GAME(1980 ? , sinvzen, invaders, invaders, spaceatt, invaders, ROT270, "Taito / Zenitone-Microsec", "Super Invaders (Zenitone-Microsec)", 0)
+GAME(1980 ? , sinvzen, invaders, invaders, spaceatt, invaders, ROT270, "Taito / Zenitone-Microsec", "Super Invaders (Zenitone-Microsec)", GAME_SUPPORTS_SAVE)
 GAME(1978, sinvemag, invaders, invaders, sinvemag, invaders, ROT270, "bootleg (Emag)", "Super Invaders (Emag bootleg set 1)", GAME_SUPPORTS_SAVE)
-GAME(19 ? ? , alieninvp2, invaders, invaders, earthinv, invaders, ROT270, "bootleg", "Alien Invasion Part II", 0)
+GAME(19 ? ? , alieninvp2, invaders, invaders, earthinv, invaders, ROT270, "bootleg", "Alien Invasion Part II", GAME_SUPPORTS_SAVE)
 GAME(1978, spceking, invaders, invaders, spceking, invaders, ROT270, "Taito / Leijac", "Space King", GAME_SUPPORTS_SAVE)
 GAME(1978, spcewars, invaders, invaders, invadpt2, invaders, ROT270, "Taito / Sanritsu", "Space War (Sanritsu)", GAME_SUPPORTS_SAVE)
 GAME(1978, spacewr3, invaders, invaders, spacewr3, invaders, ROT270, "bootleg", "Space War Part 3", GAME_SUPPORTS_SAVE)
@@ -5350,14 +5350,14 @@ GAME(1979, jspecter2, invaders, invaders, jspecter, invaders, ROT270, "Taito / J
 GAME(1979, cosmicmo, invaders, invaders, cosmicmo, invaders, ROT270, "bootleg (Universal)", "Cosmic Monsters (version II)", GAME_SUPPORTS_SAVE)
 GAME(1979, cosmicm2, invaders, invaders, cosmicmo, invaders, ROT270, "bootleg (Universal)", "Cosmic Monsters 2", GAME_SUPPORTS_SAVE)
 GAME(1978, superinv, invaders, invaders, invaders, invaders, ROT270, "bootleg", "Super Invaders (bootleg set 1)", GAME_SUPPORTS_SAVE)
-GAME(19 ? ? , invasion, invaders, invaders, invasion, invaders, ROT270, "bootleg (Sidam)", "Invasion (Sidam)", 0)
+GAME(19 ? ? , invasion, invaders, invaders, invasion, invaders, ROT270, "bootleg (Sidam)", "Invasion (Sidam)", GAME_SUPPORTS_SAVE)
 GAME(1978, sstrangr, 0, sstrangr, sstrangr, 8080bw, ROT270, "Yachiyo Electric", "Space Stranger", GAME_SUPPORTS_SAVE)
 GAME(1979, sstrangr2, sstrangr, sstrngr2, sstrngr2, sstrngr2, ROT270, "Yachiyo Electric", "Space Stranger 2", GAME_SUPPORTS_SAVE)
 GAME(1979, moonbase, invadpt2, invadpt2, invadpt2, invadpt2, ROT270, "Taito / Nichibutsu", "Moon Base Zeta (set 1)", GAME_SUPPORTS_SAVE)
 GAME(1979, cosmo, 0, cosmo, cosmo, cosmo, ROT90, "TDS & MINTS", "Cosmo", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAME(1980 ? , invrvnge, 0, invrvnge, invrvnge, invrvnge, ROT270, "Zenitone-Microsec Ltd.", "Invader's Revenge (set 1)", 0)
-GAME(1980 ? , invrvngeb, invrvnge, invrvnge, invrvnge, invrvnge, ROT270, "Zenitone-Microsec Ltd.", "Invader's Revenge (set 3)", 0)
-GAME(1980 ? , invrvngedu, invrvnge, invrvnge, invrvnge, invrvnge, ROT270, "Zenitone-Microsec Ltd. (Dutchford license)", "Invader's Revenge (Dutchford, single PCB)", 0)
+GAME(1980 ? , invrvnge, 0, invrvnge, invrvnge, invrvnge, ROT270, "Zenitone-Microsec Ltd.", "Invader's Revenge (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1980 ? , invrvngeb, invrvnge, invrvnge, invrvnge, invrvnge, ROT270, "Zenitone-Microsec Ltd.", "Invader's Revenge (set 3)", GAME_SUPPORTS_SAVE)
+GAME(1980 ? , invrvngedu, invrvnge, invrvnge, invrvnge, invrvnge, ROT270, "Zenitone-Microsec Ltd. (Dutchford license)", "Invader's Revenge (Dutchford, single PCB)", GAME_SUPPORTS_SAVE)
 GAME(1980, vortex, 0, vortex, vortex, vortex, ROT270, "Zilec Electronics", "Vortex", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1979, spcewarl, 0, invaders, spcewarl, invaddlx, ROT270, "Konami (Leijac Corporation license)", "Space War (Leijac Corporation)", GAME_SUPPORTS_SAVE)
 GAME(1980, spclaser, spcewarl, invaders, spclaser, invaddlx, ROT270, "Konami (Taito license)", "Space Laser", GAME_SUPPORTS_SAVE)
@@ -5403,7 +5403,7 @@ GAME(1980, invad2ct, 0, invad2ct, invad2ct, invad2ct, ROT90, "Midway", "Space In
 
 GAME(1979, shuttlei, 0, shuttlei, shuttlei, shuttlei, ROT270, "Omori Electric Co., Ltd.", "Shuttle Invader", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1979, skylove, 0, shuttlei, skylove, shuttlei, ROT270, "Omori Electric Co., Ltd.", "Sky Love", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAME(1979 ? , cane, 0, cane, cane, 8080bw, ROT0, "Model Racing", "Cane (prototype)", GAME_IMPERFECT_SOUND)
-GAME(1979 ? , orbite, 0, orbite, orbite, orbite, ROT270, "Model Racing", "Orbite (prototype)", 0) /* unfinished prototype without sound */
-GAME(1980 ? , astropal, 0, astropal, astropal, 8080bw, ROT0, "Sidam?", "Astropal", GAME_IMPERFECT_SOUND)
+GAME(1979 ? , cane, 0, cane, cane, 8080bw, ROT0, "Model Racing", "Cane (prototype)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1979 ? , orbite, 0, orbite, orbite, orbite, ROT270, "Model Racing", "Orbite (prototype)", GAME_SUPPORTS_SAVE) /* unfinished prototype without sound */
+GAME(1980 ? , astropal, 0, astropal, astropal, 8080bw, ROT0, "Sidam?", "Astropal", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

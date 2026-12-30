@@ -267,5 +267,5 @@ static DRIVER_INIT(amuzy_common)
 	ticket_dispenser_init(100, TICKET_MOTOR_ACTIVE_HIGH, TICKET_STATUS_ACTIVE_HIGH);
 }
 
-GAME(2005, katori, 0, amuzy, amuzy, amuzy_common, ROT0, "Amuzy Corporation", "Katori Attack (Japan, ver 1.03)", 0)
+GAME(2005, katori, 0, amuzy, amuzy, amuzy_common, ROT0, "Amuzy Corporation", "Katori Attack (Japan, ver 1.03)", GAME_SUPPORTS_SAVE)
 

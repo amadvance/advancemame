@@ -649,7 +649,7 @@ ROM_START(monkichi)
 	ROM_LOAD("rom4.u33", 0x00000, 0x80000, CRC(b148f4d0) SHA1(e53aef6460f1be730396bd3940aeaead215a8378))
 ROM_END
 
-GAME(1994, pwrkick, 0, pwrkick, pwrkick, pwrkick, ROT0, "Sunwise", "Power Kick (Japan)", 0)
-GAME(1995, othldrby, 0, othldrby, othldrby, 0, ROT0, "Sunwise", "Othello Derby (Japan)", 0)
-GAME(1995, monkichi, 0, monkichi, monkichi, 0, ROT0, "Sunwise", "Monkichicchi no Fuwafuwa Puzzle (Japan, prototype?)", 0)
+GAME(1994, pwrkick, 0, pwrkick, pwrkick, pwrkick, ROT0, "Sunwise", "Power Kick (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1995, othldrby, 0, othldrby, othldrby, 0, ROT0, "Sunwise", "Othello Derby (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1995, monkichi, 0, monkichi, monkichi, 0, ROT0, "Sunwise", "Monkichicchi no Fuwafuwa Puzzle (Japan, prototype?)", GAME_SUPPORTS_SAVE)
 

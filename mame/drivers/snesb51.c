@@ -647,6 +647,6 @@ ROM_START(kinstsnes)
 	ROM_REGION(0x800, REGION_USER6, ROMREGION_ERASEFF)
 ROM_END
 
-GAME(199 ? , mk3snes, 0, mk3snes, mk3snes, snesb51, ROT0, "bootleg", "Mortal Kombat 3 (SNES bootleg with overlay)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(199 ? , kinstsnes, 0, mk3snes, kinstsnes, snesb51, ROT0, "bootleg", "Killer Instinct (SNES bootleg with overlay)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(199 ? , mk3snes, 0, mk3snes, mk3snes, snesb51, ROT0, "bootleg", "Mortal Kombat 3 (SNES bootleg with overlay)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(199 ? , kinstsnes, 0, mk3snes, kinstsnes, snesb51, ROT0, "bootleg", "Killer Instinct (SNES bootleg with overlay)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

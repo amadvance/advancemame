@@ -2753,35 +2753,35 @@ static DRIVER_INIT(cartfury)
 /* In MAME 0.287. */
 
 /* Vegas + Vegas SIO + Voodoo 2 */
-GAME(1998, gauntleg, 0, vegas, gauntleg, gauntleg, ROT0, "Atari Games", "Gauntlet Legends (version 1.6)", 0)
-GAME(1998, tenthdeg, 0, tenthdeg, tenthdeg, tenthdeg, ROT0, "Atari Games", "Tenth Degree (prototype)", 0)
+GAME(1998, gauntleg, 0, vegas, gauntleg, gauntleg, ROT0, "Atari Games", "Gauntlet Legends (version 1.6)", GAME_SUPPORTS_SAVE)
+GAME(1998, tenthdeg, 0, tenthdeg, tenthdeg, tenthdeg, ROT0, "Atari Games", "Tenth Degree (prototype)", GAME_SUPPORTS_SAVE)
 
 /* Durango + Vegas SIO + Voodoo 2 */
-GAMEO(1999, gauntdl, gauntleg, 0, vegas, gauntdl, gauntdl, ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.52)", 0) /* Expanded edition of Gauntlet Legends with additional characters and levels */
+GAMEO(1999, gauntdl, gauntleg, 0, vegas, gauntdl, gauntdl, ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.52)", GAME_SUPPORTS_SAVE) /* Expanded edition of Gauntlet Legends with additional characters and levels */
 GAME(1999, warfa, 0, vegas250, warfa, warfa, ROT0, "Atari Games", "War: Final Assault (GUTS 1.3 Apr 20 1999, GAME Apr 20 1999)", 0)
 
 /* Durango + DSIO + Voodoo 2 */
-GAME(1999, roadburn, 0, roadburn, roadburn, roadburn, ROT0, "Atari Games", "Road Burners (ver 1.04)", 0)
-GAME(1999, roadburn1, roadburn, roadburn, roadburn, roadburn, ROT0, "Atari Games", "Road Burners (ver 1.0)", 0)
+GAME(1999, roadburn, 0, roadburn, roadburn, roadburn, ROT0, "Atari Games", "Road Burners (ver 1.04)", GAME_SUPPORTS_SAVE)
+GAME(1999, roadburn1, roadburn, roadburn, roadburn, roadburn, ROT0, "Atari Games", "Road Burners (ver 1.0)", GAME_SUPPORTS_SAVE)
 
 /* Durango + DSIO? + Voodoo banshee */
-GAME(1999, nbashowt, 0, vegasban, nbashowt, nbashowt, ROT0, "Midway Games", "NBA Showtime NBA on NBC (ver 2.0, Apr 25 1999)", 0)
-GAMEB(1999, nbanfl, 0, nbanfl, vegasban, sportstation, nbanfl, ROT0, "Midway Games", "SportStation: NBA Showtime NBA on NBC (ver 2.1, Sep 22 1999) / NFL Blitz 2000 Gold Edition (ver 1.5, Sep 22 1999)", 0)
-GAME(2000, nbagold, 0, nbagold, sportstation, nbagold, ROT0, "Midway Games", "SportStation: NBA Showtime NBA on NBC Gold Edition (ver 3.0, Feb 18 2000) / NFL Blitz 2000 Gold Edition", 0)
+GAME(1999, nbashowt, 0, vegasban, nbashowt, nbashowt, ROT0, "Midway Games", "NBA Showtime NBA on NBC (ver 2.0, Apr 25 1999)", GAME_SUPPORTS_SAVE)
+GAMEB(1999, nbanfl, 0, nbanfl, vegasban, sportstation, nbanfl, ROT0, "Midway Games", "SportStation: NBA Showtime NBA on NBC (ver 2.1, Sep 22 1999) / NFL Blitz 2000 Gold Edition (ver 1.5, Sep 22 1999)", GAME_SUPPORTS_SAVE)
+GAME(2000, nbagold, 0, nbagold, sportstation, nbagold, ROT0, "Midway Games", "SportStation: NBA Showtime NBA on NBC Gold Edition (ver 3.0, Feb 18 2000) / NFL Blitz 2000 Gold Edition", GAME_SUPPORTS_SAVE)
 
 /* Durango + Denver SIO + Voodoo 3 */
-GAME(1999, sf2049, 0, denver, sf2049, sf2049, ROT0, "Atari Games", "San Francisco Rush 2049 (Version 1.04, EPROM 1.02 Jul 9 1999, GUTS 1.03 Sep 3 1999, GAME Sep 8 1999)", 0)
-GAMEO(2003, sf2049se, sf2049, 0, denver, sf2049se, sf2049se, ROT0, "Atari Games", "San Francisco Rush 2049: Special Edition (Version 1.00, GUTS 1.61 Sep 16 2003, GAME Sep 16 2003)", 0) /* Enhanced Special Edition of San Francisco Rush 2049 */
+GAME(1999, sf2049, 0, denver, sf2049, sf2049, ROT0, "Atari Games", "San Francisco Rush 2049 (Version 1.04, EPROM 1.02 Jul 9 1999, GUTS 1.03 Sep 3 1999, GAME Sep 8 1999)", GAME_SUPPORTS_SAVE)
+GAMEO(2003, sf2049se, sf2049, 0, denver, sf2049se, sf2049se, ROT0, "Atari Games", "San Francisco Rush 2049: Special Edition (Version 1.00, GUTS 1.61 Sep 16 2003, GAME Sep 16 2003)", GAME_SUPPORTS_SAVE) /* Enhanced Special Edition of San Francisco Rush 2049 */
 GAMEO(2000, sf2049te, sf2049, 0, sf2049se, sf2049te, sf2049te, ROT0, "Atari Games", "San Francisco Rush 2049: Tournament Edition (VERS 0.34 Sep 26 2000, EPROM 0.56 Apr 17 2000)", GAME_NO_SOUND | GAME_NOT_WORKING) /* grouped with sf2049, the Tournament Edition of the same game */
 
 /* Durango + Vegas SIO + Voodoo 3 */
-GAME(2000, cartfury, 0, vegasv3, cartfury, cartfury, ROT0, "Midway Games", "CART Fury Championship Racing (ver 1.00)", 0)
+GAME(2000, cartfury, 0, vegasv3, cartfury, cartfury, ROT0, "Midway Games", "CART Fury Championship Racing (ver 1.00)", GAME_SUPPORTS_SAVE)
 
 /*
  * In MAME 0.287, but with a different set: other dumps, other CHDs, or
  * the MAME ROMs combined differently. Same game and version as in MAME.
  */
 
-GAME(1998, gauntleg12, gauntleg, vegas, gauntleg, gauntleg, ROT0, "Atari Games", "Gauntlet Legends (version 1.2)", GAME_NO_SOUND)
-GAMEO(1999, gauntdl24, gauntleg, gauntdl, vegas, gauntdl, gauntdl, ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.4)", 0) /* Earlier revision of the expanded Gauntlet Legends edition */
+GAME(1998, gauntleg12, gauntleg, vegas, gauntleg, gauntleg, ROT0, "Atari Games", "Gauntlet Legends (version 1.2)", GAME_NO_SOUND | GAME_SUPPORTS_SAVE)
+GAMEO(1999, gauntdl24, gauntleg, gauntdl, vegas, gauntdl, gauntdl, ROT0, "Midway Games", "Gauntlet Dark Legacy (version DL 2.4)", GAME_SUPPORTS_SAVE) /* Earlier revision of the expanded Gauntlet Legends edition */
 

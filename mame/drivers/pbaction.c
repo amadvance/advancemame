@@ -395,7 +395,7 @@ static DRIVER_INIT(pbactio3)
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc000, 0xc000, 0, 0, pbactio3_prot_kludge_r);
 }
 
-GAME(1985, pbaction, 0, pbaction, pbaction, 0, ROT90, "Tehkan", "Pinball Action (set 1)", 0)
-GAME(1985, pbactiont, pbaction, pbaction, pbaction, 0, ROT90, "Tehkan (Tecfri license)", "Pinball Action (Tecfri, with external display)", 0)
-GAME(1985, pbaction2, pbaction, pbaction, pbaction, pbactio3, ROT90, "Tehkan", "Pinball Action (set 2, encrypted)", 0)
+GAME(1985, pbaction, 0, pbaction, pbaction, 0, ROT90, "Tehkan", "Pinball Action (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1985, pbactiont, pbaction, pbaction, pbaction, 0, ROT90, "Tehkan (Tecfri license)", "Pinball Action (Tecfri, with external display)", GAME_SUPPORTS_SAVE)
+GAME(1985, pbaction2, pbaction, pbaction, pbaction, pbactio3, ROT90, "Tehkan", "Pinball Action (set 2, encrypted)", GAME_SUPPORTS_SAVE)
 

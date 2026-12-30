@@ -1653,22 +1653,22 @@ ROM_END
 
 /* In MAME 0.287. */
 
-GAME(1985, sectionz, 0, lwings, sectionz, 0, ROT0, "Capcom", "Section Z (US)", 0)
-GAME(1985, sectionza, sectionz, lwings, sectionz, 0, ROT0, "Capcom", "Section Z (Japan, rev. A)", 0)
-GAME(1986, lwings, 0, lwings, lwings, 0, ROT90, "Capcom", "Legendary Wings (US, rev. C)", 0)
-GAME(1986, lwingsj, lwings, lwings, lwings, 0, ROT90, "Capcom", "Ares no Tsubasa (Japan, rev. B)", 0)
-GAME(1986, trojan, 0, trojan, trojanls, 0, ROT0, "Capcom", "Trojan (US set 1)", 0)
-GAME(1986, trojanr, trojan, trojan, trojan, 0, ROT0, "Capcom (Romstar license)", "Trojan (Romstar, set 1)", 0)
-GAME(1986, trojanj, trojan, trojan, trojan, 0, ROT0, "Capcom", "Tatakai no Banka (Japan)", 0)
-GAME(1987, avengers, 0, avengers, avengers, 0, ROT90, "Capcom", "Avengers (US, rev. D)", 0)
-GAME(1987, avengersb, avengers, avengers, avengers, 0, ROT90, "Capcom", "Avengers (US, rev. A)", 0)
-GAME(1987, buraiken, avengers, avengers, avengers, 0, ROT90, "Capcom", "Hissatsu Buraiken (Japan, rev. A)", 0)
-GAME(1992, fball, 0, fball, fball, 0, ROT0, "FM Work", "Fire Ball (FM Work)", 0)
+GAME(1985, sectionz, 0, lwings, sectionz, 0, ROT0, "Capcom", "Section Z (US)", GAME_SUPPORTS_SAVE)
+GAME(1985, sectionza, sectionz, lwings, sectionz, 0, ROT0, "Capcom", "Section Z (Japan, rev. A)", GAME_SUPPORTS_SAVE)
+GAME(1986, lwings, 0, lwings, lwings, 0, ROT90, "Capcom", "Legendary Wings (US, rev. C)", GAME_SUPPORTS_SAVE)
+GAME(1986, lwingsj, lwings, lwings, lwings, 0, ROT90, "Capcom", "Ares no Tsubasa (Japan, rev. B)", GAME_SUPPORTS_SAVE)
+GAME(1986, trojan, 0, trojan, trojanls, 0, ROT0, "Capcom", "Trojan (US set 1)", GAME_SUPPORTS_SAVE)
+GAME(1986, trojanr, trojan, trojan, trojan, 0, ROT0, "Capcom (Romstar license)", "Trojan (Romstar, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1986, trojanj, trojan, trojan, trojan, 0, ROT0, "Capcom", "Tatakai no Banka (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1987, avengers, 0, avengers, avengers, 0, ROT90, "Capcom", "Avengers (US, rev. D)", GAME_SUPPORTS_SAVE)
+GAME(1987, avengersb, avengers, avengers, avengers, 0, ROT90, "Capcom", "Avengers (US, rev. A)", GAME_SUPPORTS_SAVE)
+GAME(1987, buraiken, avengers, avengers, avengers, 0, ROT90, "Capcom", "Hissatsu Buraiken (Japan, rev. A)", GAME_SUPPORTS_SAVE)
+GAME(1992, fball, 0, fball, fball, 0, ROT0, "FM Work", "Fire Ball (FM Work)", GAME_SUPPORTS_SAVE)
 
 /*
  * In MAME 0.287, but with a different set: other dumps, other CHDs, or
  * the MAME ROMs combined differently. Same game and version as in MAME.
  */
 
-GAME(1986, lwingsa, lwings, lwings, lwings, 0, ROT90, "Capcom", "Legendary Wings (US)", 0)
+GAME(1986, lwingsa, lwings, lwings, lwings, 0, ROT90, "Capcom", "Legendary Wings (US)", GAME_SUPPORTS_SAVE)
 

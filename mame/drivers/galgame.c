@@ -331,5 +331,5 @@ static DRIVER_INIT(galaxygame)
 	galgame_ram[4] = 000500 - 10;
 }
 
-GAME(1971, galgame, 0, galaxygame, galaxygame, galaxygame, ROT270, "Computer Recreations, Inc", "Galaxy Game", 0)
+GAME(1971, galgame, 0, galaxygame, galaxygame, galaxygame, ROT270, "Computer Recreations, Inc", "Galaxy Game", GAME_SUPPORTS_SAVE)
 

@@ -275,5 +275,5 @@ ROM_START(akkaarrh)
 	ROM_LOAD("akka_mo3.b11", 0x3000, 0x1000, CRC(adcf6a36) SHA1(0555a252ba39400d2c533add6ac492926674d6ad))
 ROM_END
 
-GAME(1982, akkaarrh, 0, akkaarrh, akkaarrh, 0, ROT0, "Atari", "Akka Arrh (prototype)", 0)
+GAME(1982, akkaarrh, 0, akkaarrh, akkaarrh, 0, ROT0, "Atari", "Akka Arrh (prototype)", GAME_SUPPORTS_SAVE)
 

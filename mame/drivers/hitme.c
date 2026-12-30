@@ -382,6 +382,6 @@ ROM_START(brickyrd)
 	ROM_LOAD("barricad.7h", 0x0000, 0x0200, CRC(c676fd22) SHA1(c37bf92f5a146a93bd977b2a05485addc00ab066))
 ROM_END
 
-GAME(1976, barricad, 0, barricad, barricad, 0, ROT0, "Ramtek", "Barricade", GAME_IMPERFECT_SOUND)
-GAME(1976, brickyrd, barricad, barricad, barricad, 0, ROT0, "Ramtek", "Brickyard", GAME_IMPERFECT_SOUND)
+GAME(1976, barricad, 0, barricad, barricad, 0, ROT0, "Ramtek", "Barricade", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1976, brickyrd, barricad, barricad, barricad, 0, ROT0, "Ramtek", "Brickyard", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

@@ -720,8 +720,8 @@ static DRIVER_INIT(slapshot)
 	}
 }
 
-GAME(1994, slapshot, 0, slapshot, slapshot, slapshot, ROT0, "Taito", "Slap Shot (Ver 3.0 O)", 0)
-GAME(1994, slapshotj, slapshot, slapshot, slapshot, slapshot, ROT0, "Taito", "Slap Shot (Ver 2.2 J)", 0)
-GAME(1994, opwolf3, 0, opwolf3, opwolf3, slapshot, ROT0, "Taito", "Operation Wolf 3 (World)", 0)
-GAME(1994, opwolf3u, opwolf3, opwolf3, opwolf3, slapshot, ROT0, "Taito America", "Operation Wolf 3 (US)", 0)
+GAME(1994, slapshot, 0, slapshot, slapshot, slapshot, ROT0, "Taito", "Slap Shot (Ver 3.0 O)", GAME_SUPPORTS_SAVE)
+GAME(1994, slapshotj, slapshot, slapshot, slapshot, slapshot, ROT0, "Taito", "Slap Shot (Ver 2.2 J)", GAME_SUPPORTS_SAVE)
+GAME(1994, opwolf3, 0, opwolf3, opwolf3, slapshot, ROT0, "Taito", "Operation Wolf 3 (World)", GAME_SUPPORTS_SAVE)
+GAME(1994, opwolf3u, opwolf3, opwolf3, opwolf3, slapshot, ROT0, "Taito America", "Operation Wolf 3 (US)", GAME_SUPPORTS_SAVE)
 

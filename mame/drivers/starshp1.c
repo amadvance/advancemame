@@ -447,6 +447,6 @@ ROM_START(starshpp)
 	ROM_LOAD("7519-01.b5", 0x0200, 0x0020, CRC(23b9cd3c) SHA1(220f9f73d86cdcf1b390c52c591750a73402af50)) /* address */
 ROM_END
 
-GAME(1977, starshp1, 0, starshp1, starshp1, 0, ORIENTATION_FLIP_X, "Atari", "Starship 1", GAME_IMPERFECT_SOUND)
-GAME(1977, starshpp, starshp1, starshp1, starshp1, 0, ORIENTATION_FLIP_X, "Atari", "Starship 1 (prototype?)", GAME_IMPERFECT_SOUND)
+GAME(1977, starshp1, 0, starshp1, starshp1, 0, ORIENTATION_FLIP_X, "Atari", "Starship 1", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1977, starshpp, starshp1, starshp1, starshp1, 0, ORIENTATION_FLIP_X, "Atari", "Starship 1 (prototype?)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

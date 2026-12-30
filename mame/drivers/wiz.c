@@ -1033,12 +1033,12 @@ static DRIVER_INIT(wiz)
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xd400, 0xd400, 0, 0, wiz_protection_r);
 }
 
-GAME(1983, stinger, 0, stinger, stinger, stinger, ROT90, "Seibu Denshi", "Stinger", GAME_IMPERFECT_SOUND)
-GAME(1983, stinger2, stinger, stinger, stinger2, stinger, ROT90, "Seibu Denshi", "Stinger (prototype?)", GAME_IMPERFECT_SOUND)
-GAME(1984, scion, 0, scion, scion, scion, ROT0, "Seibu Denshi", "Scion", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_COLORS)
-GAME(1984, scionc, scion, scion, scion, scion, ROT0, "Seibu Denshi (Cinematronics license)", "Scion (Cinematronics)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_COLORS)
-GAME(1984, kungfut, 0, kungfut, kungfut, 0, ROT0, "Seibu Kaihatsu", "Kung-Fu Taikun (set 1)", 0)
-GAME(1984, kungfuta, kungfut, kungfut, kungfut, 0, ROT0, "Seibu Kaihatsu", "Kung-Fu Taikun (set 2)", 0) /* board was a bootleg but set might still be original */
-GAME(1985, wiz, 0, wiz, wiz, wiz, ROT270, "Seibu Kaihatsu", "Wiz", 0)
-GAME(1985, wizt, wiz, wiz, wiz, wiz, ROT270, "Seibu Kaihatsu (Taito license)", "Wiz (Taito, set 1)", 0)
+GAME(1983, stinger, 0, stinger, stinger, stinger, ROT90, "Seibu Denshi", "Stinger", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1983, stinger2, stinger, stinger, stinger2, stinger, ROT90, "Seibu Denshi", "Stinger (prototype?)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1984, scion, 0, scion, scion, scion, ROT0, "Seibu Denshi", "Scion", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1984, scionc, scion, scion, scion, scion, ROT0, "Seibu Denshi (Cinematronics license)", "Scion (Cinematronics)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1984, kungfut, 0, kungfut, kungfut, 0, ROT0, "Seibu Kaihatsu", "Kung-Fu Taikun (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1984, kungfuta, kungfut, kungfut, kungfut, 0, ROT0, "Seibu Kaihatsu", "Kung-Fu Taikun (set 2)", GAME_SUPPORTS_SAVE) /* board was a bootleg but set might still be original */
+GAME(1985, wiz, 0, wiz, wiz, wiz, ROT270, "Seibu Kaihatsu", "Wiz", GAME_SUPPORTS_SAVE)
+GAME(1985, wizt, wiz, wiz, wiz, wiz, ROT270, "Seibu Kaihatsu (Taito license)", "Wiz (Taito, set 1)", GAME_SUPPORTS_SAVE)
 

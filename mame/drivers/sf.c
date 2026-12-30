@@ -1126,8 +1126,8 @@ ROM_START(sfp)
 	ROM_LOAD("mmi-7603.13h", 0x0300, 0x0020, CRC(06bcda53) SHA1(fa69b77697bb12aa6012d82ef5b504d3a1d20232)) /* unknown */
 ROM_END
 
-GAME(1987, sf, 0, sfus, sfus, 0, ROT0, "Capcom", "Street Fighter (US, set 1)", 0)
-GAME(1987, sfan, sf, sf, sf, 0, ROT0, "Capcom", "Street Fighter (World, pneumatic buttons)", 0)
-GAME(1987, sfj, sf, sfjp, sfjp, 0, ROT0, "Capcom", "Street Fighter (Japan) (protected)", 0)
-GAME(1987, sfp, sf, sfp, sf, 0, ROT0, "Capcom", "Street Fighter (prototype)", 0)
+GAME(1987, sf, 0, sfus, sfus, 0, ROT0, "Capcom", "Street Fighter (US, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1987, sfan, sf, sf, sf, 0, ROT0, "Capcom", "Street Fighter (World, pneumatic buttons)", GAME_SUPPORTS_SAVE)
+GAME(1987, sfj, sf, sfjp, sfjp, 0, ROT0, "Capcom", "Street Fighter (Japan) (protected)", GAME_SUPPORTS_SAVE)
+GAME(1987, sfp, sf, sfp, sf, 0, ROT0, "Capcom", "Street Fighter (prototype)", GAME_SUPPORTS_SAVE)
 

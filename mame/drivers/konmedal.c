@@ -368,5 +368,5 @@ ROM_START(ddboy)
 	ROM_LOAD("342_a10.82s129.14g", 0x000300, 0x000100, CRC(1fa443f9) SHA1(84b0a36a4e49bf75bda1871bf52090ee5a75cd03))
 ROM_END
 
-GAME(1994, ddboy, 0, ddboy, ddboy, ddboy, ROT0, "Konami", "Dam Dam Boy (on dedicated PCB)", GAME_IMPERFECT_GRAPHICS)
+GAME(1994, ddboy, 0, ddboy, ddboy, ddboy, ROT0, "Konami", "Dam Dam Boy (on dedicated PCB)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

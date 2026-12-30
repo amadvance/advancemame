@@ -360,9 +360,9 @@ static DRIVER_INIT(blstroid)
 	atarijsa_init(1, 4, 2, 0x80);
 }
 
-GAME(1987, blstroid, 0, blstroid, blstroid, blstroid, ROT0, "Atari Games", "Blasteroids (rev 4)", 0)
-GAME(1987, blstroid3, blstroid, blstroid, blstroid, blstroid, ROT0, "Atari Games", "Blasteroids (rev 3)", 0)
-GAME(1987, blstroid2, blstroid, blstroid, blstroid, blstroid, ROT0, "Atari Games", "Blasteroids (rev 2)", 0)
-GAME(1987, blstroidg, blstroid, blstroid, blstroid, blstroid, ROT0, "Atari Games", "Blasteroids (German, rev 2)", 0)
-GAME(1987, blstroidh, blstroid, blstroid, blstroid, blstroid, ROT0, "Atari Games", "Blasteroids (with heads)", 0)
+GAME(1987, blstroid, 0, blstroid, blstroid, blstroid, ROT0, "Atari Games", "Blasteroids (rev 4)", GAME_SUPPORTS_SAVE)
+GAME(1987, blstroid3, blstroid, blstroid, blstroid, blstroid, ROT0, "Atari Games", "Blasteroids (rev 3)", GAME_SUPPORTS_SAVE)
+GAME(1987, blstroid2, blstroid, blstroid, blstroid, blstroid, ROT0, "Atari Games", "Blasteroids (rev 2)", GAME_SUPPORTS_SAVE)
+GAME(1987, blstroidg, blstroid, blstroid, blstroid, blstroid, ROT0, "Atari Games", "Blasteroids (German, rev 2)", GAME_SUPPORTS_SAVE)
+GAME(1987, blstroidh, blstroid, blstroid, blstroid, blstroid, ROT0, "Atari Games", "Blasteroids (with heads)", GAME_SUPPORTS_SAVE)
 

@@ -1206,14 +1206,14 @@ DRIVER_INIT(funystrp)
 	ROM[0x04772 / 2] = 0x4e71;
 }
 
-GAME(1992, splash, 0, splash, splash, splash, ROT0, "Gaelco / OMK Software", "Splash! (ver. 1.3, checksum E7BEF3FA, World)", 0)
-GAME(1992, paintlad, splash, splash, splash, splash, ROT0, "Gaelco / OMK Software", "Painted Lady (ver. 1.3, checksum E7BEEEFA, North America)", 0)
-GAME(1992, splash12, splash, splash, splash, splash, ROT0, "Gaelco / OMK Software", "Splash! (ver. 1.2, checksum 5071804D, non North America)", 0)
-GAME(1992, splash10, splash, splash, splash, splash10, ROT0, "Gaelco / OMK Software", "Splash! (ver. 1.0, checksum 2FC9AE1D, non North America)", 0)
+GAME(1992, splash, 0, splash, splash, splash, ROT0, "Gaelco / OMK Software", "Splash! (ver. 1.3, checksum E7BEF3FA, World)", GAME_SUPPORTS_SAVE)
+GAME(1992, paintlad, splash, splash, splash, splash, ROT0, "Gaelco / OMK Software", "Painted Lady (ver. 1.3, checksum E7BEEEFA, North America)", GAME_SUPPORTS_SAVE)
+GAME(1992, splash12, splash, splash, splash, splash, ROT0, "Gaelco / OMK Software", "Splash! (ver. 1.2, checksum 5071804D, non North America)", GAME_SUPPORTS_SAVE)
+GAME(1992, splash10, splash, splash, splash, splash10, ROT0, "Gaelco / OMK Software", "Splash! (ver. 1.0, checksum 2FC9AE1D, non North America)", GAME_SUPPORTS_SAVE)
 
-GAME(1993, roldfrog, 0, roldfrog, splash, roldfrog, ROT0, "Microhard", "The Return of Lady Frog (set 1)", 0)
-GAME(1993, roldfroga, roldfrog, roldfrog, splash, roldfrog, ROT0, "Microhard", "The Return of Lady Frog (set 2)", 0)
-GAME(1995, rebus, 0, rebus, rebus, rebus, ROT0, "Microhard", "Rebus", 0)
+GAME(1993, roldfrog, 0, roldfrog, splash, roldfrog, ROT0, "Microhard", "The Return of Lady Frog (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1993, roldfroga, roldfrog, roldfrog, splash, roldfrog, ROT0, "Microhard", "The Return of Lady Frog (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1995, rebus, 0, rebus, rebus, rebus, ROT0, "Microhard", "Rebus", GAME_SUPPORTS_SAVE)
 GAME(199 ? , funystrp, 0, funystrp, funystrp, funystrp, ROT0, "Microhard / MagicGames", "Funny Strip", GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION | GAME_NO_SOUND)
 GAME(199 ? , puckpepl, funystrp, funystrp, funystrp, funystrp, ROT0, "Microhard", "Puck People", GAME_NOT_WORKING | GAME_UNEMULATED_PROTECTION | GAME_NO_SOUND)
 

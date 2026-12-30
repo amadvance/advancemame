@@ -424,6 +424,6 @@ static DRIVER_INIT(denjinmka)
 	ROM[0x5fe4 / 2] = 0x4e71;
 }
 
-GAME(1994, denjinmk, 0, denjinmk, denjinmk, denjinmk, ROT0, "Winkysoft (Banpresto license)", "Denjin Makai (set 1)", 0)
-GAME(1994, denjinmka, denjinmk, denjinmk, denjinmk, denjinmka, ROT0, "Winkysoft (Banpresto license)", "Denjin Makai (set 2)", 0)
+GAME(1994, denjinmk, 0, denjinmk, denjinmk, denjinmk, ROT0, "Winkysoft (Banpresto license)", "Denjin Makai (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1994, denjinmka, denjinmk, denjinmk, denjinmk, denjinmka, ROT0, "Winkysoft (Banpresto license)", "Denjin Makai (set 2)", GAME_SUPPORTS_SAVE)
 

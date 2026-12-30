@@ -329,6 +329,6 @@ ROM_START(sonsonj)
 	ROM_LOAD("ssb1.k11", 0x0240, 0x0100, CRC(a04b0cfe) SHA1(89ab33c6b0aa313ebda2f11516cea667a9951a81)) /* unknown (not used) */
 ROM_END
 
-GAME(1984, sonson, 0, sonson, sonson, 0, ROT0, "Capcom", "Son Son", 0)
-GAME(1984, sonsonj, sonson, sonson, sonson, 0, ROT0, "Capcom", "Son Son (Japan)", 0)
+GAME(1984, sonson, 0, sonson, sonson, 0, ROT0, "Capcom", "Son Son", GAME_SUPPORTS_SAVE)
+GAME(1984, sonsonj, sonson, sonson, sonson, 0, ROT0, "Capcom", "Son Son (Japan)", GAME_SUPPORTS_SAVE)
 

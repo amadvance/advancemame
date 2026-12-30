@@ -1157,10 +1157,10 @@ ROM_START(kot)
 ROM_END
 
 /* actual release dates unknown. According to one of developers konek, bilyard and kot was released before 1988, koroleva after 1988. */
-GAME(198 ? , konek, 0, tiamc1, tiamc1, 0, ROT0, "Terminal", "Konek-Gorbunok", 0)
-GAME(198 ? , sosterm, 0, tiamc1, tiamc1, 0, ROT0, "Terminal", "S.O.S.", 0)
-GAME(198 ? , koroleva, 0, tiamc1, tiamc1, 0, ROT0, "Terminal", "Snezhnaja Koroleva", 0)
-GAME(198 ? , bilyard, 0, tiamc1, tiamc1, 0, ROT0, "Terminal", "Billiard", 0)
-GAME(198 ? , gorodki, 0, tiamc1, gorodki, 0, ROT0, "Terminal", "Gorodki", 0)
-GAME(198 ? , kot, 0, kot, kot, 0, ROT0, "Terminal", "Kot-Rybolov (Terminal)", GAME_IMPERFECT_SOUND)
+GAME(198 ? , konek, 0, tiamc1, tiamc1, 0, ROT0, "Terminal", "Konek-Gorbunok", GAME_SUPPORTS_SAVE)
+GAME(198 ? , sosterm, 0, tiamc1, tiamc1, 0, ROT0, "Terminal", "S.O.S.", GAME_SUPPORTS_SAVE)
+GAME(198 ? , koroleva, 0, tiamc1, tiamc1, 0, ROT0, "Terminal", "Snezhnaja Koroleva", GAME_SUPPORTS_SAVE)
+GAME(198 ? , bilyard, 0, tiamc1, tiamc1, 0, ROT0, "Terminal", "Billiard", GAME_SUPPORTS_SAVE)
+GAME(198 ? , gorodki, 0, tiamc1, gorodki, 0, ROT0, "Terminal", "Gorodki", GAME_SUPPORTS_SAVE)
+GAME(198 ? , kot, 0, kot, kot, 0, ROT0, "Terminal", "Kot-Rybolov (Terminal)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

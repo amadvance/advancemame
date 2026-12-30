@@ -410,5 +410,5 @@ static DRIVER_INIT(badlands)
 	bank_source_data = &memory_region(REGION_CPU2)[0x10000];
 }
 
-GAME(1989, badlands, 0, badlands, badlands, badlands, ROT0, "Atari Games", "Bad Lands", 0)
+GAME(1989, badlands, 0, badlands, badlands, badlands, ROT0, "Atari Games", "Bad Lands", GAME_SUPPORTS_SAVE)
 

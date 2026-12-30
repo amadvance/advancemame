@@ -578,8 +578,8 @@ ROM_START(wwfwfestj)
 	ROM_LOAD("31j1.ic2", 0x00000, 0x40000, CRC(82ed7155) SHA1(b338e1150ffe3277c11d4d6e801a7d3bd7c58492)) /* 2,3 */
 ROM_END
 
-GAME(1991, wwfwfest, 0, wwfwfest, wwfwfest, 0, ROT0, "Technos Japan (Tecmo license)", "WWF WrestleFest (World)", 0)
-GAME(1991, wwfwfestu, wwfwfest, wwfwfest, wwfwfest, 0, ROT0, "Technos Japan", "WWF WrestleFest (US, rev 2)", 0)
-GAME(1991, wwfwfestub, wwfwfest, wwfwfstb, wwfwfest, 0, ROT0, "bootleg", "WWF WrestleFest (US bootleg)", 0)
-GAME(1991, wwfwfestj, wwfwfest, wwfwfest, wwfwfest, 0, ROT0, "Technos Japan (Tecmo license)", "WWF WrestleFest (Japan)", 0)
+GAME(1991, wwfwfest, 0, wwfwfest, wwfwfest, 0, ROT0, "Technos Japan (Tecmo license)", "WWF WrestleFest (World)", GAME_SUPPORTS_SAVE)
+GAME(1991, wwfwfestu, wwfwfest, wwfwfest, wwfwfest, 0, ROT0, "Technos Japan", "WWF WrestleFest (US, rev 2)", GAME_SUPPORTS_SAVE)
+GAME(1991, wwfwfestub, wwfwfest, wwfwfstb, wwfwfest, 0, ROT0, "bootleg", "WWF WrestleFest (US bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1991, wwfwfestj, wwfwfest, wwfwfest, wwfwfest, 0, ROT0, "Technos Japan (Tecmo license)", "WWF WrestleFest (Japan)", GAME_SUPPORTS_SAVE)
 

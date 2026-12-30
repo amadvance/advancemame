@@ -949,10 +949,10 @@ ROM_START(smashdrvs)
 
 ROM_END
 
-GAME(2002, atvtrack, 0, atvtrack, atvtrack, atvtrack, ROT0, "Gaelco", "ATV Track (set 1)", GAME_IMPERFECT_GRAPHICS)
-GAME(2002, atvtracka, atvtrack, atvtrack, atvtrack, atvtrack, ROT0, "Gaelco", "ATV Track (set 2)", GAME_IMPERFECT_GRAPHICS)
-GAME(2002, gfootbal, 0, atvtrack, gfootbal, gfootbal, ROT0, "Gaelco / Zigurat", "Gaelco Football", GAME_IMPERFECT_GRAPHICS)
-GAME(2000, smashdrv, 0, smashdrv, smashdrv, smashdrv, ROT0, "Gaelco", "Smashing Drive (World)", GAME_IMPERFECT_GRAPHICS)
-GAME(2000, smashdrvb, smashdrv, smashdrv, smashdrv, smashdrv, ROT0, "Gaelco (Brent Sales license)", "Smashing Drive (UK)", GAME_IMPERFECT_GRAPHICS)
-GAME(2000, smashdrvs, smashdrv, smashdrv, smashdrv, smashdrv, ROT0, "Gaelco (Covielsa license)", "Smashing Drive (Spain, Portugal)", GAME_IMPERFECT_GRAPHICS)
+GAME(2002, atvtrack, 0, atvtrack, atvtrack, atvtrack, ROT0, "Gaelco", "ATV Track (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(2002, atvtracka, atvtrack, atvtrack, atvtrack, atvtrack, ROT0, "Gaelco", "ATV Track (set 2)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(2002, gfootbal, 0, atvtrack, gfootbal, gfootbal, ROT0, "Gaelco / Zigurat", "Gaelco Football", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(2000, smashdrv, 0, smashdrv, smashdrv, smashdrv, ROT0, "Gaelco", "Smashing Drive (World)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(2000, smashdrvb, smashdrv, smashdrv, smashdrv, smashdrv, ROT0, "Gaelco (Brent Sales license)", "Smashing Drive (UK)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(2000, smashdrvs, smashdrv, smashdrv, smashdrv, smashdrv, ROT0, "Gaelco (Covielsa license)", "Smashing Drive (Spain, Portugal)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

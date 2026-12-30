@@ -181,6 +181,6 @@ static DRIVER_INIT(avalnche)
 	artwork_set_overlay(avalnche_overlay);
 }
 
-GAME(1978, avalnche, 0, avalnche, avalnche, avalnche, ROT0, "Atari", "Avalanche", 0)
-GAME(1978, cascade, avalnche, avalnche, cascade, avalnche, ROT0, "bootleg? (Sidam)", "Cascade", 0)
+GAME(1978, avalnche, 0, avalnche, avalnche, avalnche, ROT0, "Atari", "Avalanche", GAME_SUPPORTS_SAVE)
+GAME(1978, cascade, avalnche, avalnche, cascade, avalnche, ROT0, "bootleg? (Sidam)", "Cascade", GAME_SUPPORTS_SAVE)
 

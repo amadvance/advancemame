@@ -2887,7 +2887,7 @@ ROM_END
 
 /* System16A */
 /* rom       parent    machine   inp       init */
-GAME(1987, shinobls, shinobi, shinobls, shinobi, shinobi, ROT0, "bootleg (Star)", "Shinobi (Star bootleg, System 16A)", GAME_IMPERFECT_SOUND)
+GAME(1987, shinobls, shinobi, shinobls, shinobi, shinobi, ROT0, "bootleg (Star)", "Shinobi (Star bootleg, System 16A)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
 /* System16B */
 /* rom       parent    machine   inp       init */
@@ -2895,17 +2895,17 @@ GAME(1987, shinobls, shinobi, shinobls, shinobi, shinobi, ROT0, "bootleg (Star)"
 GAME(1989, bayrouteb1, bayroute, bayroute, bayroute, bayrouteb1, ROT0, "bootleg (Datsu)", "Bay Route (encrypted, protected bootleg)", GAME_NOT_WORKING)
 GAME(1989, bayrouteb2, bayroute, bayroute, bayroute, bayrouteb1, ROT0, "bootleg (Datsu)", "Bay Route (Datsu bootleg)", GAME_NOT_WORKING)
 GAME(1989, dduxbl, ddux, dduxbl, ddux, dduxbl, ROT0, "bootleg (Datsu)", "Dynamite Dux (Datsu bootleg)", 0)
-GAME(1989, eswatbl, eswat, eswatbl, eswat, eswatbl, ROT0, "bootleg", "Cyber Police ESWAT (bootleg, set 1)", 0)
-GAME(1989, fpointbl, fpoint, fpointbl, fpointbl, fpointbl, ROT0, "bootleg (Datsu)", "Flash Point (World, bootleg)", 0)
-GAME(1989, fpointbj, fpoint, fpointbl, fpointbl, fpointbl, ROT0, "bootleg (Datsu)", "Flash Point (Japan, bootleg set 1)", 0)
+GAME(1989, eswatbl, eswat, eswatbl, eswat, eswatbl, ROT0, "bootleg", "Cyber Police ESWAT (bootleg, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, fpointbl, fpoint, fpointbl, fpointbl, fpointbl, ROT0, "bootleg (Datsu)", "Flash Point (World, bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1989, fpointbj, fpoint, fpointbl, fpointbl, fpointbl, ROT0, "bootleg (Datsu)", "Flash Point (Japan, bootleg set 1)", GAME_SUPPORTS_SAVE)
 
 GAME(1989, goldnaxeb1, goldnaxe, goldnaxe, goldnaxe, goldnaxeb1, ROT0, "bootleg", "Golden Axe (encrypted bootleg)", GAME_NOT_WORKING)
 
-GAME(1988, passshtb, passsht, passsht, passsht, passsht, ROT270, "bootleg", "Passing Shot (2 Players) (bootleg)", 0)
-GAME(1988, passht4b, passsht, passht4b, passht4b, passht4b, ROT270, "bootleg", "Passing Shot (4 Players) (bootleg)", GAME_NO_SOUND)
-GAME(1988, tetrisbl, tetris, tetrisbl, tetris, tetrisbl, ROT0, "bootleg", "Tetris (bootleg)", 0)
-GAME(1989, tturfbl, tturf, tturfbl, tturf, tturfbl, ROT0, "bootleg (Datsu)", "Tough Turf (Datsu bootleg)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1988, wb3bbl, wb3, wb3bbl, wb3b, wb3bbl, ROT0, "bootleg", "Wonder Boy III - Monster Lair (bootleg)", 0)
-GAME(1991, beautyb, 0, beautyb, beautyb, beautyb, ROT0, "AMT", "Beauty Block", GAME_IMPERFECT_GRAPHICS)
-GAME(1991, iqpipe, 0, iqpipe, iqpipe, beautyb, ROT0, "AMT", "IQ Pipe", GAME_IMPERFECT_GRAPHICS)
+GAME(1988, passshtb, passsht, passsht, passsht, passsht, ROT270, "bootleg", "Passing Shot (2 Players) (bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1988, passht4b, passsht, passht4b, passht4b, passht4b, ROT270, "bootleg", "Passing Shot (4 Players) (bootleg)", GAME_NO_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1988, tetrisbl, tetris, tetrisbl, tetris, tetrisbl, ROT0, "bootleg", "Tetris (bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1989, tturfbl, tturf, tturfbl, tturf, tturfbl, ROT0, "bootleg (Datsu)", "Tough Turf (Datsu bootleg)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1988, wb3bbl, wb3, wb3bbl, wb3b, wb3bbl, ROT0, "bootleg", "Wonder Boy III - Monster Lair (bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1991, beautyb, 0, beautyb, beautyb, beautyb, ROT0, "AMT", "Beauty Block", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1991, iqpipe, 0, iqpipe, iqpipe, beautyb, ROT0, "AMT", "IQ Pipe", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

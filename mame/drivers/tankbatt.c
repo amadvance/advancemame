@@ -335,6 +335,6 @@ ROM_START(tankbattb)
 	ROM_LOAD("bct1-1.l3", 0x0000, 0x0100, CRC(d17518bc) SHA1(f3b0deffa586808bc59e9a24ec1699c54ebe84cc))
 ROM_END
 
-GAME(1980, tankbatt, 0, tankbatt, tankbatt, 0, ROT90, "Namco", "Tank Battalion", 0)
-GAME(1980, tankbattb, tankbatt, tankbatt, tankbatt, 0, ROT90, "bootleg", "Tank Battalion (bootleg)", 0)
+GAME(1980, tankbatt, 0, tankbatt, tankbatt, 0, ROT90, "Namco", "Tank Battalion", GAME_SUPPORTS_SAVE)
+GAME(1980, tankbattb, tankbatt, tankbatt, tankbatt, 0, ROT90, "bootleg", "Tank Battalion (bootleg)", GAME_SUPPORTS_SAVE)
 

@@ -102,6 +102,6 @@ ROM_START(dotrikun2)
 	ROM_LOAD("mpr-14479.ic2", 0x0000, 0x4000, CRC(a6aa7fa5) SHA1(4dbea33fb3541fdacf2195355751078a33bb30d5))
 ROM_END
 
-GAME(1990, dotrikun, 0, dotrikun, dotrikun, 0, ROT0, "Sega", "Dottori Kun (new version)", 0)
-GAME(1990, dotrikun2, dotrikun, dotrikun, dotrikun, 0, ROT0, "Sega", "Dottori Kun (old version)", GAME_NO_SOUND)
+GAME(1990, dotrikun, 0, dotrikun, dotrikun, 0, ROT0, "Sega", "Dottori Kun (new version)", GAME_SUPPORTS_SAVE)
+GAME(1990, dotrikun2, dotrikun, dotrikun, dotrikun, 0, ROT0, "Sega", "Dottori Kun (old version)", GAME_NO_SOUND | GAME_SUPPORTS_SAVE)
 

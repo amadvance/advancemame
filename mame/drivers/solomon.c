@@ -297,6 +297,6 @@ ROM_START(solomonj)
 	ROM_LOAD("slmn_05.bin", 0x0c000, 0x04000, CRC(8366232a) SHA1(1c7a01dab056ec7d787a6f55772b9fa6fe67305a))
 ROM_END
 
-GAME(1986, solomon, 0, solomon, solomon, 0, ROT0, "Tecmo", "Solomon's Key (US)", 0)
-GAME(1986, solomonj, solomon, solomon, solomon, 0, ROT0, "Tecmo", "Solomon no Kagi (Japan)", 0)
+GAME(1986, solomon, 0, solomon, solomon, 0, ROT0, "Tecmo", "Solomon's Key (US)", GAME_SUPPORTS_SAVE)
+GAME(1986, solomonj, solomon, solomon, solomon, 0, ROT0, "Tecmo", "Solomon no Kagi (Japan)", GAME_SUPPORTS_SAVE)
 

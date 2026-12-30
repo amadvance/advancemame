@@ -294,5 +294,5 @@ ROM_START(crazywar)
 	ROM_LOAD("qs1001a.u86", 0x200000, 0x080000, CRC(d13c6407) SHA1(57b14f97c7d4f9b5d9745d3571a0b7115fbe3176))
 ROM_END
 
-GAME(2002, crazywar, 0, vega, crazywar, 0, ROT0, "Eolith", "Crazy War", 0)
+GAME(2002, crazywar, 0, vega, crazywar, 0, ROT0, "Eolith", "Crazy War", GAME_SUPPORTS_SAVE)
 

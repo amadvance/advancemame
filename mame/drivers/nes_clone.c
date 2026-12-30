@@ -646,11 +646,11 @@ ROM_START(nes9in1)
 	ROM_LOAD("chr_64kb.bin", 0x00000, 0x10000, CRC(705af081) SHA1(7dd1d84b3b92a57defb05b59e7564f80c4817e45))
 ROM_END
 
-GAME(200 ? , glkdance, 0, dnce2000, dnce2000, 0, ROT0, "Gold Leopard King", "GLK Dance (36-in-1)", 0)
-GAME(200 ? , flshdnce, 0, dnce2000, dnce2000, 0, ROT0, "<unknown>", "Dance 2000 / Flash Dance", 0)
-GAME(200 ? , twindncr, 0, twindncr, twindncr, 0, ROT0, "ABL", "Twin Dancers", 0)
-GAME(2005, rumblstn, 0, rumblstn, nes_clone, 0, ROT0, "Systema / Pelican / Color Dreams", "Rumble Station 15-in-1", 0)
-GAME(2005, nvbaseb, 0, nvbaseb, nvbaseb, 0, ROT0, "N-Vision", "Grand Slam Baseball (Home Run Baseball)", 0)
-GAME(2005, 2pathlet, 0, 2pathlet, 2pathlet, 0, ROT0, "<unknown>", "2 Player Athletics", 0)
-GAME(2005, nes9in1, 0, nes9in1, nes_clone, nes9in1, ROT0, "<unknown>", "unknown 9-in-1 NES-based TV Game Console", 0)
+GAME(200 ? , glkdance, 0, dnce2000, dnce2000, 0, ROT0, "Gold Leopard King", "GLK Dance (36-in-1)", GAME_SUPPORTS_SAVE)
+GAME(200 ? , flshdnce, 0, dnce2000, dnce2000, 0, ROT0, "<unknown>", "Dance 2000 / Flash Dance", GAME_SUPPORTS_SAVE)
+GAME(200 ? , twindncr, 0, twindncr, twindncr, 0, ROT0, "ABL", "Twin Dancers", GAME_SUPPORTS_SAVE)
+GAME(2005, rumblstn, 0, rumblstn, nes_clone, 0, ROT0, "Systema / Pelican / Color Dreams", "Rumble Station 15-in-1", GAME_SUPPORTS_SAVE)
+GAME(2005, nvbaseb, 0, nvbaseb, nvbaseb, 0, ROT0, "N-Vision", "Grand Slam Baseball (Home Run Baseball)", GAME_SUPPORTS_SAVE)
+GAME(2005, 2pathlet, 0, 2pathlet, 2pathlet, 0, ROT0, "<unknown>", "2 Player Athletics", GAME_SUPPORTS_SAVE)
+GAME(2005, nes9in1, 0, nes9in1, nes_clone, nes9in1, ROT0, "<unknown>", "unknown 9-in-1 NES-based TV Game Console", GAME_SUPPORTS_SAVE)
 

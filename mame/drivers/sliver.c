@@ -484,5 +484,5 @@ ROM_START(sliver)
 	ROM_LOAD("ka-12.bin", 0x100000, 0x80000, CRC(0901e142) SHA1(68ebd38beeedf53414a831c01813881feee33446))
 ROM_END
 
-GAME(1996, sliver, 0, sliver, sliver, 0, ROT0, "Hollow Corp", "Sliver (set 1)", GAME_IMPERFECT_GRAPHICS)
+GAME(1996, sliver, 0, sliver, sliver, 0, ROT0, "Hollow Corp", "Sliver (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

@@ -887,10 +887,10 @@ ROM_START(moomesabl)
 	ROM_CONTINUE(0x300000 + 0x30000, 0x010000) /* bank c hi */
 ROM_END
 
-GAME(1992, moomesa, 0, moo, moo, moo, ROT0, "Konami", "Wild West C.O.W.-Boys of Moo Mesa (ver EAB)", GAME_IMPERFECT_GRAPHICS)
-GAME(1992, moomesauab, moomesa, moo, moo, moo, ROT0, "Konami", "Wild West C.O.W.-Boys of Moo Mesa (ver UAB)", GAME_IMPERFECT_GRAPHICS)
-GAME(1992, moomesaaab, moomesa, moo, moo, moo, ROT0, "Konami", "Wild West C.O.W.-Boys of Moo Mesa (ver AAB)", GAME_IMPERFECT_GRAPHICS)
+GAME(1992, moomesa, 0, moo, moo, moo, ROT0, "Konami", "Wild West C.O.W.-Boys of Moo Mesa (ver EAB)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1992, moomesauab, moomesa, moo, moo, moo, ROT0, "Konami", "Wild West C.O.W.-Boys of Moo Mesa (ver UAB)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1992, moomesaaab, moomesa, moo, moo, moo, ROT0, "Konami", "Wild West C.O.W.-Boys of Moo Mesa (ver AAB)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1992, moomesabl, moomesa, moobl, moo, moo, ROT0, "bootleg", "Wild West C.O.W.-Boys of Moo Mesa (bootleg)", GAME_NOT_WORKING)
-GAME(1992, bucky, 0, bucky, bucky, moo, ROT0, "Konami", "Bucky O'Hare (ver EAB)", 0)
-GAME(1992, buckyuab, bucky, bucky, bucky, moo, ROT0, "Konami", "Bucky O'Hare (ver UAB)", 0)
+GAME(1992, bucky, 0, bucky, bucky, moo, ROT0, "Konami", "Bucky O'Hare (ver EAB)", GAME_SUPPORTS_SAVE)
+GAME(1992, buckyuab, bucky, bucky, bucky, moo, ROT0, "Konami", "Bucky O'Hare (ver UAB)", GAME_SUPPORTS_SAVE)
 

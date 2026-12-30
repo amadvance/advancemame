@@ -2663,5 +2663,5 @@ ROM_START(coolridr)
 	ROM_REGION(0x80000, REGION_SOUND2, ROMREGION_ERASE00) /* second SCSP's RAM */
 ROM_END
 
-GAME(1995, coolridr, 0, coolridr, coolridr, coolridr, ROT0, "Sega", "Cool Riders", GAME_IMPERFECT_SOUND)
+GAME(1995, coolridr, 0, coolridr, coolridr, coolridr, ROT0, "Sega", "Cool Riders", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

@@ -610,7 +610,7 @@ static DRIVER_INIT(bottom9)
 	konami_rom_deinterleave_2(REGION_GFX2);
 }
 
-GAME(1989, bottom9, 0, bottom9, bottom9, bottom9, ROT0, "Konami", "Bottom of the Ninth (version T)", 0)
-GAME(1989, bottom9n, bottom9, bottom9, bottom9, bottom9, ROT0, "Konami", "Bottom of the Ninth (version N)", 0)
-GAME(1989, mstadium, bottom9, bottom9, mstadium, bottom9, ROT0, "Konami", "Main Stadium (Japan)", 0)
+GAME(1989, bottom9, 0, bottom9, bottom9, bottom9, ROT0, "Konami", "Bottom of the Ninth (version T)", GAME_SUPPORTS_SAVE)
+GAME(1989, bottom9n, bottom9, bottom9, bottom9, bottom9, ROT0, "Konami", "Bottom of the Ninth (version N)", GAME_SUPPORTS_SAVE)
+GAME(1989, mstadium, bottom9, bottom9, mstadium, bottom9, ROT0, "Konami", "Main Stadium (Japan)", GAME_SUPPORTS_SAVE)
 

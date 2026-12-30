@@ -286,5 +286,5 @@ ROM_START(efdt)
 	ROM_LOAD("ft1-tbp28l22n.bin", 0x000, 0x100, CRC(04d7b68c) SHA1(c13281280340ccf4f82a2a04bfe661a26253a05c))
 ROM_END
 
-GAME(1981, efdt, 0, efdt, efdt, 0, ROT90, "Niemer", "El Fin Del Tiempo", GAME_IMPERFECT_GRAPHICS)
+GAME(1981, efdt, 0, efdt, efdt, 0, ROT90, "Niemer", "El Fin Del Tiempo", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

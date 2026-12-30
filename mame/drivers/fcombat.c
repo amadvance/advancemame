@@ -452,5 +452,5 @@ ROM_START(fcombat)
 	ROM_LOAD("fcprom_b.c4", 0x0220, 0x0100, CRC(ac9049f6) SHA1(57aa5b5df3e181bad76149745a422c3dd1edad49))
 ROM_END
 
-GAME(1985, fcombat, 0, fcombat, fcombat, fcombat, ROT90, "Jaleco", "Field Combat", 0)
+GAME(1985, fcombat, 0, fcombat, fcombat, fcombat, ROT90, "Jaleco", "Field Combat", GAME_SUPPORTS_SAVE)
 

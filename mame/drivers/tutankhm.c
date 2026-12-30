@@ -437,6 +437,6 @@ ROM_START(tutankhms)
 	ROM_LOAD("s2.8a", 0x1000, 0x1000, CRC(9db5c0ce) SHA1(b5bc1d89a7f7d7a0baae64390c37ee11f69a0e76))
 ROM_END
 
-GAME(1982, tutankhm, 0, tutankhm, tutankhm, 0, ROT90, "Konami", "Tutankham", 0)
-GAME(1982, tutankhms, tutankhm, tutankhm, tutankhm, 0, ROT90, "Konami (Stern Electronics license)", "Tutankham (Stern Electronics)", 0)
+GAME(1982, tutankhm, 0, tutankhm, tutankhm, 0, ROT90, "Konami", "Tutankham", GAME_SUPPORTS_SAVE)
+GAME(1982, tutankhms, tutankhm, tutankhm, tutankhm, 0, ROT90, "Konami (Stern Electronics license)", "Tutankham (Stern Electronics)", GAME_SUPPORTS_SAVE)
 

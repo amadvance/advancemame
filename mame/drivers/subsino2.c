@@ -776,6 +776,6 @@ static DRIVER_INIT(wtrnymph)
 	init_subsino2(victor5_bitswaps, victor5_xors);
 }
 
-GAME(1996, wtrnymph, 0, subsino2, wtrnymph, wtrnymph, ROT0, "Subsino", "Water-Nymph (Ver. 1.4)", 0)
+GAME(1996, wtrnymph, 0, subsino2, wtrnymph, wtrnymph, ROT0, "Subsino", "Water-Nymph (Ver. 1.4)", GAME_SUPPORTS_SAVE)
 GAME(199 ? , blushark, wtrnymph, subsino2, wtrnymph, wtrnymph, ROT0, "hack?", "Blue Shark (Subsino, Ver. 1.0)", GAME_NOT_WORKING)
 

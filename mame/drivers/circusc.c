@@ -427,9 +427,9 @@ static DRIVER_INIT(circusc)
 	konami1_decode();
 }
 
-GAME(1984, circusc, 0, circusc, circusc, circusc, ROT90, "Konami", "Circus Charlie (level select, set 1)", 0)
-GAME(1984, circusc3, circusc, circusc, circusc, circusc, ROT90, "Konami", "Circus Charlie (level select, set 3)", 0)
-GAME(1984, circusc4, circusc, circusc, circusc, circusc, ROT90, "Konami", "Circus Charlie (no level select)", 0)
-GAME(1984, circuscc, circusc, circusc, circusc, circusc, ROT90, "Konami (Centuri license)", "Circus Charlie (Centuri)", 0)
-GAME(1984, circusce, circusc, circusc, circusc, circusc, ROT90, "Konami (Centuri license)", "Circus Charlie (Centuri, earlier)", 0)
+GAME(1984, circusc, 0, circusc, circusc, circusc, ROT90, "Konami", "Circus Charlie (level select, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1984, circusc3, circusc, circusc, circusc, circusc, ROT90, "Konami", "Circus Charlie (level select, set 3)", GAME_SUPPORTS_SAVE)
+GAME(1984, circusc4, circusc, circusc, circusc, circusc, ROT90, "Konami", "Circus Charlie (no level select)", GAME_SUPPORTS_SAVE)
+GAME(1984, circuscc, circusc, circusc, circusc, circusc, ROT90, "Konami (Centuri license)", "Circus Charlie (Centuri)", GAME_SUPPORTS_SAVE)
+GAME(1984, circusce, circusc, circusc, circusc, circusc, ROT90, "Konami (Centuri license)", "Circus Charlie (Centuri, earlier)", GAME_SUPPORTS_SAVE)
 

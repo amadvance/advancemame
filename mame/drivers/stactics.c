@@ -304,5 +304,5 @@ ROM_START(stactics)
 	ROM_LOAD("pr54", 0x0000, 0x0800, CRC(9640bd6e) SHA1(dd12952a6591f2056ac1b5688dca0a3a2ef69f2d)) /* color/priority prom */
 ROM_END
 
-GAME(1981, stactics, 0, stactics, stactics, 0, ROT0, "Sega", "Space Tactics", GAME_NO_SOUND)
+GAME(1981, stactics, 0, stactics, stactics, 0, ROT0, "Sega", "Space Tactics", GAME_NO_SOUND | GAME_SUPPORTS_SAVE)
 

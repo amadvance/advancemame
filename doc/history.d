@@ -116,12 +116,10 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		They are written only if something is changed, and a failed save keeps
 		the previous file. The files of the previous versions cannot be loaded
 		anymore, and they are renamed adding `.old`.
-	) Added the save states to the CPS1, CPS2, CPS3, Neo Geo, Taito F2, PGM,
-		Incredible Technologies 32 bit, Seibu SPI, Midway and Taito 8080, and
-		Sony ZN games. Completed the save states of the games already supporting
-		them on the Sega System 1, Donkey Kong, Scramble, Galaxian, Cinematronics,
-		Jaleco MegaSystem 32, Pac-Man and Time Pilot hardware, and of many shared
-		CPUs and sound chips.
+	) Added the save states to almost all the working games. They are now
+		about 7800, counting also the clones, and they were about 600 in the
+		previous version. They are verified comparing the emulation continuing
+		after the save with the one restarted from the saved state.
 	) Fixed the save states of the Namco System 246 and 256, Sega NAOMI, Sega
 		Hikaru, Namco ND-1, Midway Wolf Unit, Williams and MCR games, of the games
 		using the YM3812, YM3526, Y8950 and V9938 chips, and of the ones with a

@@ -1567,11 +1567,11 @@ ROM_START(turbosubc5)
 	ROM_LOAD("6331_vid.u155", 0x0240, 0x0020, CRC(63371737) SHA1(f08c03c81322c0de9ee64b4a9f11a1422c5bd463))
 ROM_END
 
-GAME(1985, turbosub, 0, esripsys, turbosub_boot, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSCA)", 0)
-GAME(1985, turbosubc5, turbosub, esripsys, turbosub_boot, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSC5)", 0)
-GAME(1985, turbosubc5s, turbosub, esripsys, turbosub_boot, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSC5*)", 0)
-GAME(1985, turbosubc6, turbosub, esripsys, turbosub, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSC6)", 0)
-GAME(1985, turbosubc7, turbosub, esripsys, turbosub, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSC7)", 0)
-GAME(1985, turbosubc8, turbosub, esripsys, turbosub, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSC8)", 0)
-GAME(1985, turbosubb8, turbosub, esripsys, turbosubb8, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSB8)", 0)
+GAME(1985, turbosub, 0, esripsys, turbosub_boot, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSCA)", GAME_SUPPORTS_SAVE)
+GAME(1985, turbosubc5, turbosub, esripsys, turbosub_boot, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSC5)", GAME_SUPPORTS_SAVE)
+GAME(1985, turbosubc5s, turbosub, esripsys, turbosub_boot, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSC5*)", GAME_SUPPORTS_SAVE)
+GAME(1985, turbosubc6, turbosub, esripsys, turbosub, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSC6)", GAME_SUPPORTS_SAVE)
+GAME(1985, turbosubc7, turbosub, esripsys, turbosub, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSC7)", GAME_SUPPORTS_SAVE)
+GAME(1985, turbosubc8, turbosub, esripsys, turbosub, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSC8)", GAME_SUPPORTS_SAVE)
+GAME(1985, turbosubb8, turbosub, esripsys, turbosubb8, esripsys, ROT0, "Entertainment Sciences", "Turbo Sub (prototype rev. TSB8)", GAME_SUPPORTS_SAVE)
 

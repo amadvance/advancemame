@@ -187,5 +187,5 @@ ROM_START(dlair)
 	DISK_IMAGE_READONLY("dlair", 0, SHA1(c3ee2e27aa4847bf3884fc0d18f26f315456aa9e))
 ROM_END
 
-GAME(1983, dlair, 0, dlair, dlair, 0, ROT0, "Cinematronics", "Dragon's Lair (US Rev. F2)", 0)
+GAME(1983, dlair, 0, dlair, dlair, 0, ROT0, "Cinematronics", "Dragon's Lair (US Rev. F2)", GAME_SUPPORTS_SAVE)
 

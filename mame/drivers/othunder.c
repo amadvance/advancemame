@@ -862,9 +862,9 @@ ROM_START(othunderj)
 	ROM_LOAD("b67-07.ic44", 0x00000, 0x80000, CRC(4f834357) SHA1(f34705ce64870a8b24ec2639505079cc031fb719))
 ROM_END
 
-GAME(1988, othunder, 0, othunder, othunder, 0, ORIENTATION_FLIP_X, "Taito", "Operation Thunderbolt (World, rev 1)", 0)
-GAME(1988, othundero, othunder, othunder, othunder, 0, ORIENTATION_FLIP_X, "Taito", "Operation Thunderbolt (World)", 0)
-GAME(1988, othunderu, othunder, othunder, othundu, 0, ORIENTATION_FLIP_X, "Taito America", "Operation Thunderbolt (US, rev 1)", 0)
-GAME(1988, othunderua, othunder, othunder, othundrj, 0, ORIENTATION_FLIP_X, "Taito America", "Operation Thunderbolt (US)", 0)
-GAME(1988, othunderj, othunder, othunder, othundrj, 0, ORIENTATION_FLIP_X, "Taito", "Operation Thunderbolt (Japan)", 0)
+GAME(1988, othunder, 0, othunder, othunder, 0, ORIENTATION_FLIP_X, "Taito", "Operation Thunderbolt (World, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1988, othundero, othunder, othunder, othunder, 0, ORIENTATION_FLIP_X, "Taito", "Operation Thunderbolt (World)", GAME_SUPPORTS_SAVE)
+GAME(1988, othunderu, othunder, othunder, othundu, 0, ORIENTATION_FLIP_X, "Taito America", "Operation Thunderbolt (US, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1988, othunderua, othunder, othunder, othundrj, 0, ORIENTATION_FLIP_X, "Taito America", "Operation Thunderbolt (US)", GAME_SUPPORTS_SAVE)
+GAME(1988, othunderj, othunder, othunder, othundrj, 0, ORIENTATION_FLIP_X, "Taito", "Operation Thunderbolt (Japan)", GAME_SUPPORTS_SAVE)
 

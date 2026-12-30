@@ -380,6 +380,6 @@ static DRIVER_INIT(parodius)
 	konami_rom_deinterleave_2(REGION_GFX2);
 }
 
-GAME(1990, parodius, 0, parodius, parodius, parodius, ROT0, "Konami", "Parodius Da!: Shinwa kara Owarai e (World, set 1)", 0)
-GAME(1990, parodiusj, parodius, parodius, parodius, parodius, ROT0, "Konami", "Parodius Da!: Shinwa kara Owarai e (Japan)", 0)
+GAME(1990, parodius, 0, parodius, parodius, parodius, ROT0, "Konami", "Parodius Da!: Shinwa kara Owarai e (World, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1990, parodiusj, parodius, parodius, parodius, parodius, ROT0, "Konami", "Parodius Da!: Shinwa kara Owarai e (Japan)", GAME_SUPPORTS_SAVE)
 

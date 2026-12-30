@@ -533,7 +533,7 @@ static DRIVER_INIT(gradius3)
 	konami_rom_deinterleave_2(REGION_GFX2);
 }
 
-GAME(1989, gradius3, 0, gradius3, gradius3, gradius3, ROT0, "Konami", "Gradius III (World, version R)", 0)
-GAME(1989, gradius3ja, gradius3, gradius3, gradius3, gradius3, ROT0, "Konami", "Gradius III: Densetsu kara Shinwa e (Japan, version S)", 0)
-GAME(1989, gradius3a, gradius3, gradius3, gradius3, gradius3, ROT0, "Konami", "Gradius III (Asia)", 0)
+GAME(1989, gradius3, 0, gradius3, gradius3, gradius3, ROT0, "Konami", "Gradius III (World, version R)", GAME_SUPPORTS_SAVE)
+GAME(1989, gradius3ja, gradius3, gradius3, gradius3, gradius3, ROT0, "Konami", "Gradius III: Densetsu kara Shinwa e (Japan, version S)", GAME_SUPPORTS_SAVE)
+GAME(1989, gradius3a, gradius3, gradius3, gradius3, gradius3, ROT0, "Konami", "Gradius III (Asia)", GAME_SUPPORTS_SAVE)
 

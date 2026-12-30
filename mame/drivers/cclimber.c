@@ -2247,33 +2247,33 @@ ROM_START(tangramq)
 	ROM_LOAD("mb7051_m02.m8", 0x40, 0x20, CRC(676b3166) SHA1(29b9434cd34d43ea5664e436e2a24b54f8d88aac))
 ROM_END
 
-GAME(1980, cclimber, 0, cclimber, cclimber, cclimber, ROT0, "Nichibutsu", "Crazy Climber (US set 1)", 0)
-GAME(1980, cclimberj, cclimber, cclimber, cclimbrj, cclimbrj, ROT0, "Nichibutsu", "Crazy Climber (Japan)", 0)
-GAME(1980, ccboot, cclimber, cclimber, cclimber, cclimbrj, ROT0, "bootleg", "Crazy Climber (bootleg set 1)", 0)
-GAME(1980, ccboot2, cclimber, cclimber, cclimber, cclimbrj, ROT0, "bootleg", "Crazy Climber (bootleg set 2)", 0)
-GAME(1981, ckong, 0, cclimber, ckong, 0, ROT270, "Kyoei / Falcon", "Crazy Kong", 0)
-GAME(1981, ckongo, ckong, cclimber, ckong, 0, ROT270, "bootleg (Orca)", "Crazy Kong (Orca bootleg)", 0)
-GAME(1981, ckongalc, ckong, cclimber, ckong, 0, ROT270, "bootleg (Alca)", "Crazy Kong (Alca bootleg)", 0)
-GAME(1981, bigkong, ckong, cclimber, ckong, 0, ROT270, "bootleg", "Big Kong", 0)
-GAME(1981, monkeyd, ckong, cclimber, ckong, 0, ROT270, "bootleg", "Monkey Donkey", 0)
+GAME(1980, cclimber, 0, cclimber, cclimber, cclimber, ROT0, "Nichibutsu", "Crazy Climber (US set 1)", GAME_SUPPORTS_SAVE)
+GAME(1980, cclimberj, cclimber, cclimber, cclimbrj, cclimbrj, ROT0, "Nichibutsu", "Crazy Climber (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1980, ccboot, cclimber, cclimber, cclimber, cclimbrj, ROT0, "bootleg", "Crazy Climber (bootleg set 1)", GAME_SUPPORTS_SAVE)
+GAME(1980, ccboot2, cclimber, cclimber, cclimber, cclimbrj, ROT0, "bootleg", "Crazy Climber (bootleg set 2)", GAME_SUPPORTS_SAVE)
+GAME(1981, ckong, 0, cclimber, ckong, 0, ROT270, "Kyoei / Falcon", "Crazy Kong", GAME_SUPPORTS_SAVE)
+GAME(1981, ckongo, ckong, cclimber, ckong, 0, ROT270, "bootleg (Orca)", "Crazy Kong (Orca bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1981, ckongalc, ckong, cclimber, ckong, 0, ROT270, "bootleg (Alca)", "Crazy Kong (Alca bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1981, bigkong, ckong, cclimber, ckong, 0, ROT270, "bootleg", "Big Kong", GAME_SUPPORTS_SAVE)
+GAME(1981, monkeyd, ckong, cclimber, ckong, 0, ROT270, "bootleg", "Monkey Donkey", GAME_SUPPORTS_SAVE)
 
-GAME(1981, ckongpt2, 0, cclimber, ckong, 0, ROT270, "Falcon", "Crazy Kong Part II (set 1)", 0)
-GAME(1981, ckongpt2a, ckongpt2, cclimber, ckong, 0, ROT270, "Falcon", "Crazy Kong Part II (set 2)", 0)
-GAME(1981, ckongpt2jeu, ckongpt2, cclimber, ckong, 0, ROT270, "bootleg (Jeutel)", "Crazy Kong Part II (Jeutel bootleg)", 0)
-GAME(1981, ckongpt2b, ckongpt2, cclimber, ckongb, ckongb, ROT270, "bootleg", "Crazy Kong Part II (alternative levels)", 0)
+GAME(1981, ckongpt2, 0, cclimber, ckong, 0, ROT270, "Falcon", "Crazy Kong Part II (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1981, ckongpt2a, ckongpt2, cclimber, ckong, 0, ROT270, "Falcon", "Crazy Kong Part II (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1981, ckongpt2jeu, ckongpt2, cclimber, ckong, 0, ROT270, "bootleg (Jeutel)", "Crazy Kong Part II (Jeutel bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1981, ckongpt2b, ckongpt2, cclimber, ckongb, ckongb, ROT270, "bootleg", "Crazy Kong Part II (alternative levels)", GAME_SUPPORTS_SAVE)
 
-GAME(1981, rpatrol, 0, cclimber, rpatrolb, rpatrol, ROT0, "Orca", "River Patrol (Japan)", 0)
-GAME(1981, rpatrolb, rpatrol, cclimber, rpatrolb, 0, ROT0, "bootleg", "River Patrol (bootleg)", 0)
-GAME(1981, silvland, rpatrol, cclimber, rpatrolb, 0, ROT0, "Falcon", "Silver Land (hack of River Patrol)", 0)
+GAME(1981, rpatrol, 0, cclimber, rpatrolb, rpatrol, ROT0, "Orca", "River Patrol (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1981, rpatrolb, rpatrol, cclimber, rpatrolb, 0, ROT0, "bootleg", "River Patrol (bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1981, silvland, rpatrol, cclimber, rpatrolb, 0, ROT0, "Falcon", "Silver Land (hack of River Patrol)", GAME_SUPPORTS_SAVE)
 
-GAME(1983, tangramq, 0, tangramq, tangramq, 0, ROT270, "SNK", "Tangram Q", 0)
+GAME(1983, tangramq, 0, tangramq, tangramq, 0, ROT270, "SNK", "Tangram Q", GAME_SUPPORTS_SAVE)
 
-GAME(1985, cannonb, cannonbp, cannonb, cannonb, cannonb, ROT90, "bootleg (Soft)", "Cannon Ball (bootleg on Crazy Kong hardware) (set 1, buggy)", GAME_IMPERFECT_GRAPHICS) /* bootleggers missed protection after bonus game */
-GAME(1985, cannonb2, cannonbp, cannonb, cannonb, 0, ROT90, "bootleg (TV Game Gruenberg)", "Cannon Ball (bootleg on Crazy Kong hardware) (set 2, buggy)", 0) /* bootleggers missed protection after bonus game */
+GAME(1985, cannonb, cannonbp, cannonb, cannonb, cannonb, ROT90, "bootleg (Soft)", "Cannon Ball (bootleg on Crazy Kong hardware) (set 1, buggy)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* bootleggers missed protection after bonus game */
+GAME(1985, cannonb2, cannonbp, cannonb, cannonb, 0, ROT90, "bootleg (TV Game Gruenberg)", "Cannon Ball (bootleg on Crazy Kong hardware) (set 2, buggy)", GAME_SUPPORTS_SAVE) /* bootleggers missed protection after bonus game */
 
-GAME(1982, swimmer, 0, swimmer, swimmer, 0, ROT0, "Tehkan", "Swimmer (set 1)", 0)
-GAME(1982, swimmera, swimmer, swimmer, swimmer, 0, ROT0, "Tehkan", "Swimmer (set 2)", 0)
-GAME(1982, swimmerb, swimmer, swimmer, swimmerb, 0, ROT0, "Tehkan", "Swimmer (set 3)", 0)
-GAME(1983, guzzler, 0, swimmer, guzzler, 0, ROT90, "Tehkan", "Guzzler", 0)
-GAME(1983, au, 0, au, au, 0, ROT90, "Tehkan", "Au (location test)", 0)
+GAME(1982, swimmer, 0, swimmer, swimmer, 0, ROT0, "Tehkan", "Swimmer (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1982, swimmera, swimmer, swimmer, swimmer, 0, ROT0, "Tehkan", "Swimmer (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1982, swimmerb, swimmer, swimmer, swimmerb, 0, ROT0, "Tehkan", "Swimmer (set 3)", GAME_SUPPORTS_SAVE)
+GAME(1983, guzzler, 0, swimmer, guzzler, 0, ROT90, "Tehkan", "Guzzler", GAME_SUPPORTS_SAVE)
+GAME(1983, au, 0, au, au, 0, ROT90, "Tehkan", "Au (location test)", GAME_SUPPORTS_SAVE)
 

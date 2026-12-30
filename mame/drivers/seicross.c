@@ -556,9 +556,9 @@ ROM_START(sectrzona)
 	ROM_LOAD("sz74.10b", 0x0020, 0x0020, CRC(c550531c) SHA1(d564aeb8a99861d29e00cf968242fe6c6cec478b))
 ROM_END
 
-GAME(1981, friskyt, 0, nvram, friskyt, 0, ROT0, "Nichibutsu", "Frisky Tom (set 1)", GAME_NO_COCKTAIL)
-GAME(1981, friskyta, friskyt, nvram, friskyt, 0, ROT0, "Nichibutsu", "Frisky Tom (set 2)", GAME_NO_COCKTAIL)
-GAME(1982, radrad, 0, no_nvram, radrad, 0, ROT0, "Logitec Corp. (Nichibutsu USA license)", "Radical Radial (US)", GAME_NO_COCKTAIL)
-GAME(1984, seicross, 0, no_nvram, seicross, 0, ROT90, "Nichibutsu / Alice", "Seicross (set 1)", GAME_NO_COCKTAIL)
-GAME(1984, sectrzona, seicross, no_nvram, seicross, 0, ROT90, "Nichibutsu / Alice", "Sector Zone (set 2)", GAME_NO_COCKTAIL)
+GAME(1981, friskyt, 0, nvram, friskyt, 0, ROT0, "Nichibutsu", "Frisky Tom (set 1)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1981, friskyta, friskyt, nvram, friskyt, 0, ROT0, "Nichibutsu", "Frisky Tom (set 2)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1982, radrad, 0, no_nvram, radrad, 0, ROT0, "Logitec Corp. (Nichibutsu USA license)", "Radical Radial (US)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1984, seicross, 0, no_nvram, seicross, 0, ROT90, "Nichibutsu / Alice", "Seicross (set 1)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1984, sectrzona, seicross, no_nvram, seicross, 0, ROT90, "Nichibutsu / Alice", "Sector Zone (set 2)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

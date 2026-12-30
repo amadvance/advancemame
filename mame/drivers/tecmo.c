@@ -1021,13 +1021,13 @@ DRIVER_INIT(gemini)
 	tecmo_video_type = 2;
 }
 
-GAME(1986, rygar, 0, rygar, rygar, rygar, ROT0, "Tecmo", "Rygar (US set 1)", 0)
-GAME(1986, rygar3, rygar, rygar, rygar, rygar, ROT0, "Tecmo", "Rygar (US set 3 Old Version)", 0)
-GAME(1986, rygarj, rygar, rygar, rygar, rygar, ROT0, "Tecmo", "Argus no Senshi (Japan set 1)", 0)
-GAME(1987, gemini, 0, gemini, gemini, gemini, ROT90, "Tecmo", "Gemini Wing (World)", 0)
-GAME(1987, geminij, gemini, gemini, gemini, gemini, ROT90, "Tecmo", "Gemini Wing (Japan)", 0)
-GAME(1988, silkworm, 0, silkworm, silkworm, silkworm, ROT0, "Tecmo", "Silk Worm (World)", 0)
-GAME(1988, silkwormj, silkworm, silkworm, silkworm, silkworm, ROT0, "Tecmo", "Silk Worm (Japan)", 0)
-GAME(1988, backfirt, 0, gemini, backfirt, gemini, ROT0, "Tecmo", "Back Fire (Tecmo)", 0)
-GAME(1988, backfirtb, backfirt, gemini, backfirt, gemini, ROT0, "bootleg", "Back Fire (Tecmo, bootleg)", 0)
+GAME(1986, rygar, 0, rygar, rygar, rygar, ROT0, "Tecmo", "Rygar (US set 1)", GAME_SUPPORTS_SAVE)
+GAME(1986, rygar3, rygar, rygar, rygar, rygar, ROT0, "Tecmo", "Rygar (US set 3 Old Version)", GAME_SUPPORTS_SAVE)
+GAME(1986, rygarj, rygar, rygar, rygar, rygar, ROT0, "Tecmo", "Argus no Senshi (Japan set 1)", GAME_SUPPORTS_SAVE)
+GAME(1987, gemini, 0, gemini, gemini, gemini, ROT90, "Tecmo", "Gemini Wing (World)", GAME_SUPPORTS_SAVE)
+GAME(1987, geminij, gemini, gemini, gemini, gemini, ROT90, "Tecmo", "Gemini Wing (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1988, silkworm, 0, silkworm, silkworm, silkworm, ROT0, "Tecmo", "Silk Worm (World)", GAME_SUPPORTS_SAVE)
+GAME(1988, silkwormj, silkworm, silkworm, silkworm, silkworm, ROT0, "Tecmo", "Silk Worm (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1988, backfirt, 0, gemini, backfirt, gemini, ROT0, "Tecmo", "Back Fire (Tecmo)", GAME_SUPPORTS_SAVE)
+GAME(1988, backfirtb, backfirt, gemini, backfirt, gemini, ROT0, "bootleg", "Back Fire (Tecmo, bootleg)", GAME_SUPPORTS_SAVE)
 

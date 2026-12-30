@@ -380,5 +380,5 @@ ROM_START(cliffhgr)
 	DISK_IMAGE_READONLY("cliffhgr", 0, SHA1(4442995c824d7891a2a19c607bb3301d696fbdc8))
 ROM_END
 
-GAME(1983, cliffhgr, 0, cliffhgr, cliffhgr, 0, ROT0, "Stern Electronics", "Cliff Hanger (set 1)", 0)
+GAME(1983, cliffhgr, 0, cliffhgr, cliffhgr, 0, ROT0, "Stern Electronics", "Cliff Hanger (set 1)", GAME_SUPPORTS_SAVE)
 

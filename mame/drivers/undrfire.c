@@ -1034,8 +1034,8 @@ DRIVER_INIT(cbombers)
 	}
 }
 
-GAME(1993, undrfire, 0, undrfire, undrfire, undrfire, ROT0, "Taito", "Under Fire (World)", 0)
-GAME(1993, undrfireu, undrfire, undrfire, undrfire, undrfire, ROT0, "Taito America", "Under Fire (US)", 0)
-GAME(1993, undrfirej, undrfire, undrfire, undrfire, undrfire, ROT0, "Taito", "Under Fire (Japan)", 0)
-GAME(1994, cbombers, 0, cbombers, cbombers, cbombers, ROT0, "Taito", "Chase Bombers (World)", 0)
+GAME(1993, undrfire, 0, undrfire, undrfire, undrfire, ROT0, "Taito", "Under Fire (World)", GAME_SUPPORTS_SAVE)
+GAME(1993, undrfireu, undrfire, undrfire, undrfire, undrfire, ROT0, "Taito America", "Under Fire (US)", GAME_SUPPORTS_SAVE)
+GAME(1993, undrfirej, undrfire, undrfire, undrfire, undrfire, ROT0, "Taito", "Under Fire (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1994, cbombers, 0, cbombers, cbombers, cbombers, ROT0, "Taito", "Chase Bombers (World)", GAME_SUPPORTS_SAVE)
 

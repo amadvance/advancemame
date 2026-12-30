@@ -945,13 +945,13 @@ ROM_START(youma)
 	ROM_LOAD("yncp-7f.bin", 0x0400, 0x0100, CRC(262d0809) SHA1(a67281af02cef082023c0d7d57e3824aeef67450)) /* sprite palette bank */
 ROM_END
 
-GAME(1985, galivan, 0, galivan, galivan, 0, ROT270, "Nichibutsu", "Cosmo Police Galivan (12/26/1985)", 0)
-GAME(1985, galivan2, galivan, galivan, galivan, 0, ROT270, "Nichibutsu", "Cosmo Police Galivan (12/16/1985)", 0)
-GAME(1985, galivan3, galivan, galivan, galivan, 0, ROT270, "Nichibutsu", "Cosmo Police Galivan (12/11/1985)", 0)
-GAME(1986, dangar, 0, galivan, dangar, 0, ROT270, "Nichibutsu", "Ufo Robo Dangar (4/09/1987)", 0)
-GAME(1986, dangara, dangar, galivan, dangar, 0, ROT270, "Nichibutsu", "Ufo Robo Dangar (12/1/1986)", 0)
-GAME(1986, dangarb, dangar, galivan, dangar2, 0, ROT270, "bootleg", "Ufo Robo Dangar (9/26/1986, bootleg set 1)", 0)
-GAME(1986, dangarbt, dangar, galivan, dangarb, 0, ROT270, "bootleg", "Ufo Robo Dangar (9/26/1986, bootleg set 2)", 0)
-GAME(1986, ninjemak, 0, ninjemak, ninjemak, 0, ROT270, "Nichibutsu", "Ninja Emaki (US)", 0)
-GAME(1986, youma, ninjemak, ninjemak, ninjemak, 0, ROT270, "Nichibutsu", "Youma Ninpou Chou (Japan)", 0)
+GAME(1985, galivan, 0, galivan, galivan, 0, ROT270, "Nichibutsu", "Cosmo Police Galivan (12/26/1985)", GAME_SUPPORTS_SAVE)
+GAME(1985, galivan2, galivan, galivan, galivan, 0, ROT270, "Nichibutsu", "Cosmo Police Galivan (12/16/1985)", GAME_SUPPORTS_SAVE)
+GAME(1985, galivan3, galivan, galivan, galivan, 0, ROT270, "Nichibutsu", "Cosmo Police Galivan (12/11/1985)", GAME_SUPPORTS_SAVE)
+GAME(1986, dangar, 0, galivan, dangar, 0, ROT270, "Nichibutsu", "Ufo Robo Dangar (4/09/1987)", GAME_SUPPORTS_SAVE)
+GAME(1986, dangara, dangar, galivan, dangar, 0, ROT270, "Nichibutsu", "Ufo Robo Dangar (12/1/1986)", GAME_SUPPORTS_SAVE)
+GAME(1986, dangarb, dangar, galivan, dangar2, 0, ROT270, "bootleg", "Ufo Robo Dangar (9/26/1986, bootleg set 1)", GAME_SUPPORTS_SAVE)
+GAME(1986, dangarbt, dangar, galivan, dangarb, 0, ROT270, "bootleg", "Ufo Robo Dangar (9/26/1986, bootleg set 2)", GAME_SUPPORTS_SAVE)
+GAME(1986, ninjemak, 0, ninjemak, ninjemak, 0, ROT270, "Nichibutsu", "Ninja Emaki (US)", GAME_SUPPORTS_SAVE)
+GAME(1986, youma, ninjemak, ninjemak, ninjemak, 0, ROT270, "Nichibutsu", "Youma Ninpou Chou (Japan)", GAME_SUPPORTS_SAVE)
 

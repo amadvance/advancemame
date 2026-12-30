@@ -341,5 +341,5 @@ ROM_START(stadhero)
 	ROM_LOAD("ef17.bin", 0x0000, 0x10000, CRC(07c78358) SHA1(ce82b429eec0193fd9665b717336756a514db144))
 ROM_END
 
-GAME(1988, stadhero, 0, stadhero, stadhero, 0, ROT0, "Data East Corporation", "Stadium Hero (Japan)", 0)
+GAME(1988, stadhero, 0, stadhero, stadhero, 0, ROT0, "Data East Corporation", "Stadium Hero (Japan)", GAME_SUPPORTS_SAVE)
 

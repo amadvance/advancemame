@@ -485,5 +485,5 @@ static DRIVER_INIT(cybstorm)
 	state_save_register_global_pointer(video_ram, (0x10000) / 2);
 }
 
-GAME(1993, cybstorm, 0, cybstorm, cybstorm, cybstorm, ROT0, "Atari Games", "Cyberstorm (prototype)", GAME_IMPERFECT_GRAPHICS)
+GAME(1993, cybstorm, 0, cybstorm, cybstorm, cybstorm, ROT0, "Atari Games", "Cyberstorm (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

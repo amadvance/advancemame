@@ -369,5 +369,5 @@ ROM_START(nightmare)
 	ROM_LOAD("eeprom.ic7", 0x0000, 0x0040, CRC(7824e1f8) SHA1(2ccac62b4e8abcb2b3d66fa4025947fea184664e))
 ROM_END
 
-GAME(1982, nightmare, 0, nightmare, nightmare, 0, ROT90, "E.F.O.", "Night Mare (Spain)", 0)
+GAME(1982, nightmare, 0, nightmare, nightmare, 0, ROT90, "E.F.O.", "Night Mare (Spain)", GAME_SUPPORTS_SAVE)
 

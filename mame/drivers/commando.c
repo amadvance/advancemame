@@ -494,9 +494,9 @@ static DRIVER_INIT(spaceinv)
 
 /* Game Drivers */
 
-GAME(1985, commando, 0, commando, commando, commando, ROT90, "Capcom", "Commando (World)", 0)
-GAME(1985, commandou, commando, commando, commandu, commando, ROT90, "Capcom (Data East USA license)", "Commando (US set 1)", 0)
-GAME(1985, commandoj, commando, commando, commando, commando, ROT90, "Capcom", "Senjou no Ookami (Japan)", 0)
-GAME(1985, sinvasn, commando, commando, commando, commando, ROT90, "Capcom", "Space Invasion (Europe)", 0)
-GAME(1985, sinvasnb, commando, commando, commando, spaceinv, ROT90, "bootleg", "Space Invasion (bootleg)", 0)
+GAME(1985, commando, 0, commando, commando, commando, ROT90, "Capcom", "Commando (World)", GAME_SUPPORTS_SAVE)
+GAME(1985, commandou, commando, commando, commandu, commando, ROT90, "Capcom (Data East USA license)", "Commando (US set 1)", GAME_SUPPORTS_SAVE)
+GAME(1985, commandoj, commando, commando, commando, commando, ROT90, "Capcom", "Senjou no Ookami (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1985, sinvasn, commando, commando, commando, commando, ROT90, "Capcom", "Space Invasion (Europe)", GAME_SUPPORTS_SAVE)
+GAME(1985, sinvasnb, commando, commando, commando, spaceinv, ROT90, "bootleg", "Space Invasion (bootleg)", GAME_SUPPORTS_SAVE)
 

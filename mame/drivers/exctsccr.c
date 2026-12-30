@@ -584,14 +584,14 @@ DRIVER_INIT(exctscc2)
 
 /* In MAME 0.287. */
 
-GAME(1983, exctsccr, 0, exctsccr, exctsccr, exctsccr, ROT90, "Alpha Denshi Co.", "Exciting Soccer", 0)
-GAME(1983, exctsccra, exctsccr, exctsccr, exctsccr, exctsccr, ROT90, "Alpha Denshi Co.", "Exciting Soccer (alternate music)", 0)
-GAME(1984, exctscc2, 0, exctsccr, exctsccr, exctscc2, ROT90, "Alpha Denshi Co.", "Exciting Soccer II", GAME_IMPERFECT_GRAPHICS)
+GAME(1983, exctsccr, 0, exctsccr, exctsccr, exctsccr, ROT90, "Alpha Denshi Co.", "Exciting Soccer", GAME_SUPPORTS_SAVE)
+GAME(1983, exctsccra, exctsccr, exctsccr, exctsccr, exctsccr, ROT90, "Alpha Denshi Co.", "Exciting Soccer (alternate music)", GAME_SUPPORTS_SAVE)
+GAME(1984, exctscc2, 0, exctsccr, exctsccr, exctscc2, ROT90, "Alpha Denshi Co.", "Exciting Soccer II", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 
 /*
  * In MAME 0.287, but with a different set: other dumps, other CHDs, or
  * the MAME ROMs combined differently. Same game and version as in MAME.
  */
 
-GAME(1983, exctsccrb, exctsccr, exctsccb, exctsccr, 0, ROT90, "bootleg (Kazutomi)", "Exciting Soccer (bootleg)", 0)
+GAME(1983, exctsccrb, exctsccr, exctsccb, exctsccr, 0, ROT90, "bootleg (Kazutomi)", "Exciting Soccer (bootleg)", GAME_SUPPORTS_SAVE)
 

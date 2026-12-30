@@ -1033,18 +1033,18 @@ static DRIVER_INIT(megaplay)
  */
 
 /* -- */ GAMEB(1993, megaplay, 0, megaplay, megaplay, megaplay, megaplay, ROT0, "Sega", "Mega Play BIOS", NOT_A_DRIVER)
-/* 01 */ GAMEB(1993, mp_sonic, megaplay, megaplay, megaplay, mp_sonic, megaplay, ROT0, "Sega", "Sonic The Hedgehog (Mega Play)", 0)
-/* 02 */ GAMEB(1993, mp_gaxe2, megaplay, megaplay, megaplay, mp_gaxe2, megaplay, ROT0, "Sega", "Golden Axe II (Mega Play) (Rev B)", 0)
-/* 02 */ GAMEB(1993, mp_gaxe2a, mp_gaxe2, megaplay, megaplay, mp_gaxe2, megaplay, ROT0, "Sega", "Golden Axe II (Mega Play)", 0)
-/* 03 */ GAMEB(1993, mp_gslam, megaplay, megaplay, megaplay, mp_gslam, megaplay, ROT0, "Sega", "Grand Slam (Mega Play)", 0)
-/* 04 */ GAMEOB(1993, mp_twcup, twcup90, megaplay, megaplay, megaplay, mp_twc, megaplay, ROT0, "Sega", "Tecmo World Cup (Mega Play)", 0) /* Mega Drive adaptation of Tecmo World Cup '90 released for Mega Play */
+/* 01 */ GAMEB(1993, mp_sonic, megaplay, megaplay, megaplay, mp_sonic, megaplay, ROT0, "Sega", "Sonic The Hedgehog (Mega Play)", GAME_SUPPORTS_SAVE)
+/* 02 */ GAMEB(1993, mp_gaxe2, megaplay, megaplay, megaplay, mp_gaxe2, megaplay, ROT0, "Sega", "Golden Axe II (Mega Play) (Rev B)", GAME_SUPPORTS_SAVE)
+/* 02 */ GAMEB(1993, mp_gaxe2a, mp_gaxe2, megaplay, megaplay, mp_gaxe2, megaplay, ROT0, "Sega", "Golden Axe II (Mega Play)", GAME_SUPPORTS_SAVE)
+/* 03 */ GAMEB(1993, mp_gslam, megaplay, megaplay, megaplay, mp_gslam, megaplay, ROT0, "Sega", "Grand Slam (Mega Play)", GAME_SUPPORTS_SAVE)
+/* 04 */ GAMEOB(1993, mp_twcup, twcup90, megaplay, megaplay, megaplay, mp_twc, megaplay, ROT0, "Sega", "Tecmo World Cup (Mega Play)", GAME_SUPPORTS_SAVE) /* Mega Drive adaptation of Tecmo World Cup '90 released for Mega Play */
 /* 05 */ GAMEB(1993, mp_sor2, megaplay, megaplay, megaplay, mp_sor2, megaplay, ROT0, "Sega", "Streets of Rage II (Mega Play)", 0)
-/* 06 */ GAMEB(1993, mp_bio, megaplay, megaplay, megaplay, mp_bio, megaplay, ROT0, "Sega", "Bio-hazard Battle (Mega Play)", 0)
-/* 07 */ GAMEB(1993, mp_soni2, megaplay, megaplay, megaplay, mp_soni2, megaplay, ROT0, "Sega", "Sonic The Hedgehog 2 (Mega Play)", 0)
+/* 06 */ GAMEB(1993, mp_bio, megaplay, megaplay, megaplay, mp_bio, megaplay, ROT0, "Sega", "Bio-hazard Battle (Mega Play)", GAME_SUPPORTS_SAVE)
+/* 07 */ GAMEB(1993, mp_soni2, megaplay, megaplay, megaplay, mp_soni2, megaplay, ROT0, "Sega", "Sonic The Hedgehog 2 (Mega Play)", GAME_SUPPORTS_SAVE)
 /* 08 */
-/* 09 */ GAMEB(1993, mp_shnb3, megaplay, megaplay, megaplay, mp_shnb3, megaplay, ROT0, "Sega", "Shinobi III (Mega Play)", 0)
-/* 10 */ GAMEB(1993, mp_gunhe, megaplay, megaplay, megaplay, mp_gunhe, megaplay, ROT0, "Sega", "Gunstar Heroes (Mega Play)", 0)
-/* 11 */ GAMEB(1993, mp_mazin, megaplay, megaplay, megaplay, mp_mazin, megaplay, ROT0, "Sega", "Mazin Wars / Mazin Saga (Mega Play)", 0)
+/* 09 */ GAMEB(1993, mp_shnb3, megaplay, megaplay, megaplay, mp_shnb3, megaplay, ROT0, "Sega", "Shinobi III (Mega Play)", GAME_SUPPORTS_SAVE)
+/* 10 */ GAMEB(1993, mp_gunhe, megaplay, megaplay, megaplay, mp_gunhe, megaplay, ROT0, "Sega", "Gunstar Heroes (Mega Play)", GAME_SUPPORTS_SAVE)
+/* 11 */ GAMEB(1993, mp_mazin, megaplay, megaplay, megaplay, mp_mazin, megaplay, ROT0, "Sega", "Mazin Wars / Mazin Saga (Mega Play)", GAME_SUPPORTS_SAVE)
 
-/* ?? */ GAMEB(1993, mp_col3, megaplay, megaplay, megaplay, mp_col3, megaplay, ROT0, "Sega", "Columns III (Mega Play)", 0)
+/* ?? */ GAMEB(1993, mp_col3, megaplay, megaplay, megaplay, mp_col3, megaplay, ROT0, "Sega", "Columns III (Mega Play)", GAME_SUPPORTS_SAVE)
 

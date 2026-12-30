@@ -514,11 +514,11 @@ ROM_START(runaways)
 	ROM_LOAD("gf12", 0x1000, 0x0800, CRC(10350c4c) SHA1(32a505180d3212eb4c7abbe1459b3a3b6a55fe20))
 ROM_END
 
-GAME(1979, runaways, 0, dai3wksi, runaways, 0, ROT270, "Sun Electronics", "Runaway (Sun Electronics, Japan)", GAME_WRONG_COLORS | GAME_IMPERFECT_SOUND)
+GAME(1979, runaways, 0, dai3wksi, runaways, 0, ROT270, "Sun Electronics", "Runaway (Sun Electronics, Japan)", GAME_WRONG_COLORS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
-GAME(1979, dai3wksi, 0, dai3wksi, dai3wksi, 0, ROT270, "Sun Electronics", "Dai 3 Wakusei (Japan)", GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND)
+GAME(1979, dai3wksi, 0, dai3wksi, dai3wksi, 0, ROT270, "Sun Electronics", "Dai 3 Wakusei (Japan)", GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
-GAME(1979, warp1, 0, warp1, warp1, 0, ROT270, "Sun Electronics", "Warp-1 (Japan)", GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND)
-GAME(1979, warp1t, warp1, warp1, warp1, 0, ROT90, "Sun Electronics (Taito license)", "Warp-1 (Japan, Taito license)", GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND)
-GAME(1979, warp1bl, warp1, warp1bl, warp1bl, 0, ROT270, "bootleg (Igleck)", "Warp-1 (Japan, bootleg)", GAME_IMPERFECT_SOUND)
+GAME(1979, warp1, 0, warp1, warp1, 0, ROT270, "Sun Electronics", "Warp-1 (Japan)", GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1979, warp1t, warp1, warp1, warp1, 0, ROT90, "Sun Electronics (Taito license)", "Warp-1 (Japan, Taito license)", GAME_IMPERFECT_COLORS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1979, warp1bl, warp1, warp1bl, warp1bl, 0, ROT270, "bootleg (Igleck)", "Warp-1 (Japan, bootleg)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

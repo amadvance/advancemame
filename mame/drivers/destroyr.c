@@ -400,5 +400,5 @@ ROM_START(destroyr)
 	ROM_LOAD("030131-01.m1", 0x0000, 0x0100, CRC(b8094b4c) SHA1(82dc6799a19984f3b204ee3aeeb007e55afc8be3))
 ROM_END
 
-GAME(1977, destroyr, 0, destroyr, destroyr, 0, ORIENTATION_FLIP_X, "Atari", "Destroyer (Atari, version O2)", GAME_IMPERFECT_SOUND)
+GAME(1977, destroyr, 0, destroyr, destroyr, 0, ORIENTATION_FLIP_X, "Atari", "Destroyer (Atari, version O2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

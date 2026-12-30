@@ -370,5 +370,5 @@ static DRIVER_INIT(metlfrzr)
 	}
 }
 
-GAME(1989, metlfrzr, 0, metlfrzr, metlfrzr, metlfrzr, ROT270, "Seibu Kaihatsu", "Metal Freezer (Japan)", GAME_NO_COCKTAIL)
+GAME(1989, metlfrzr, 0, metlfrzr, metlfrzr, metlfrzr, ROT270, "Seibu Kaihatsu", "Metal Freezer (Japan)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

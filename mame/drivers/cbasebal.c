@@ -296,5 +296,5 @@ DRIVER_INIT(cbasebal)
 	pang_decode();
 }
 
-GAME(1989, cbasebal, 0, cbasebal, cbasebal, cbasebal, ROT0, "Capcom", "Capcom Baseball (Japan)", 0)
+GAME(1989, cbasebal, 0, cbasebal, cbasebal, cbasebal, ROT0, "Capcom", "Capcom Baseball (Japan)", GAME_SUPPORTS_SAVE)
 

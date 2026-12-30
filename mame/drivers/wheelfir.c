@@ -993,6 +993,6 @@ static DRIVER_INIT(pwball)
 	wheelfir_state_save();
 }
 
-GAME(199 ? , wheelfir, 0, wheelfir, wheelfir, wheelfir, ROT0, "TCH", "Wheels & Fire", GAME_IMPERFECT_GRAPHICS)
-GAME(199 ? , pwball, 0, wheelfir, pwball, pwball, ROT0, "TCH", "Power Ball (prototype)", 0)
+GAME(199 ? , wheelfir, 0, wheelfir, wheelfir, wheelfir, ROT0, "TCH", "Wheels & Fire", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(199 ? , pwball, 0, wheelfir, pwball, pwball, ROT0, "TCH", "Power Ball (prototype)", GAME_SUPPORTS_SAVE)
 

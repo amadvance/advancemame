@@ -314,6 +314,6 @@ ROM_START(revx1)
 	ROM_LOAD("419_revolution-x_u444.u444", 0x0000, 0x2000, CRC(7df57330) SHA1(fa6733972f45d90563c184b6735da7a40cee1bf2))
 ROM_END
 
-GAME(1994, revx, 0, midxunit, revx, revx, ROT0, "Midway", "Revolution X (revision 2.0 9/8/94)", 0)
-GAME(1994, revx1, revx, midxunit, revx, revx, ROT0, "Midway", "Revolution X (revision 1.0 6/16/94)", 0)
+GAME(1994, revx, 0, midxunit, revx, revx, ROT0, "Midway", "Revolution X (revision 2.0 9/8/94)", GAME_SUPPORTS_SAVE)
+GAME(1994, revx1, revx, midxunit, revx, revx, ROT0, "Midway", "Revolution X (revision 1.0 6/16/94)", GAME_SUPPORTS_SAVE)
 

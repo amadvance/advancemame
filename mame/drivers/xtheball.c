@@ -320,5 +320,5 @@ ROM_START(xtheball)
 	ROM_LOAD16_BYTE("xtb-2h.ic11", 0x200001, 0x80000, CRC(50c27558) SHA1(ecfb7d918868d35a8cde45f7d04fdfc3ffc06328))
 ROM_END
 
-GAME(1991, xtheball, 0, xtheball, xtheball, 0, ROT0, "Rare", "X the Ball", 0)
+GAME(1991, xtheball, 0, xtheball, xtheball, 0, ROT0, "Rare", "X the Ball", GAME_SUPPORTS_SAVE)
 

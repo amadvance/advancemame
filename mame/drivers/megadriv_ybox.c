@@ -470,10 +470,10 @@ ROM_START(shuifeng)
 	ROM_LOAD("shuihufengyunzhuan-oki.u3", 0x00000, 0x80000, CRC(44287ab4) SHA1(42de2010e73c036a2a0e01c9dd3c1c8aef1a54a1))
 ROM_END
 
-GAME(2000, puckpkmn, 0, ybox, puckpkmn, puckpkmn, ROT0, "Sun Mixing", "Puckman Pockimon Genie 2000", 0)
-GAME(2000, jingling, puckpkmn, ybox, puckpkmn, jingling, ROT0, "IBS Co. Ltd", "Jingling Jiazu Genie 2000", 0)
-GAME(2000, puckpkmnb, puckpkmn, ybox, puckpkmn, ybox, ROT0, "bootleg", "Puckman Pockimon Genie 2000 (bootleg)", 0)
-GAME(2000, jzth, 0, ybox_z80, jzth, jzth, ROT0, "<unknown>", "Juezhan Tianhuang", GAME_IMPERFECT_SOUND)
-GAME(200 ? , songjang, 0, ybox_z80, songjang, songjang, ROT0, "WAH LAP", "Songjiangyanyi Final", GAME_IMPERFECT_GRAPHICS)
-GAME(1999, shuifeng, 0, ybox_z80, jzth, shuifeng, ROT0, "WAH LAP", "Shuihu Feng Yun Zhuan", GAME_IMPERFECT_GRAPHICS)
+GAME(2000, puckpkmn, 0, ybox, puckpkmn, puckpkmn, ROT0, "Sun Mixing", "Puckman Pockimon Genie 2000", GAME_SUPPORTS_SAVE)
+GAME(2000, jingling, puckpkmn, ybox, puckpkmn, jingling, ROT0, "IBS Co. Ltd", "Jingling Jiazu Genie 2000", GAME_SUPPORTS_SAVE)
+GAME(2000, puckpkmnb, puckpkmn, ybox, puckpkmn, ybox, ROT0, "bootleg", "Puckman Pockimon Genie 2000 (bootleg)", GAME_SUPPORTS_SAVE)
+GAME(2000, jzth, 0, ybox_z80, jzth, jzth, ROT0, "<unknown>", "Juezhan Tianhuang", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(200 ? , songjang, 0, ybox_z80, songjang, songjang, ROT0, "WAH LAP", "Songjiangyanyi Final", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1999, shuifeng, 0, ybox_z80, jzth, shuifeng, ROT0, "WAH LAP", "Shuihu Feng Yun Zhuan", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

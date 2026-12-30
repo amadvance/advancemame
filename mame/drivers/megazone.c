@@ -618,14 +618,14 @@ static DRIVER_INIT(megazone)
 }
 
 /* these just display a Konami copyright, no logo */
-GAME(1983, megazone, 0, megazone, megazone, megazone, ROT90, "Konami", "Mega Zone (version L)", 0)
-GAME(1983, megazonei, megazone, megazone, megazone, megazone, ROT90, "Konami", "Mega Zone (version I)", 0)
-GAME(1983, megazoneb, megazone, megazone, megazone, megazone, ROT90, "Konami", "Mega Zone (unknown version 2)", 0)
+GAME(1983, megazone, 0, megazone, megazone, megazone, ROT90, "Konami", "Mega Zone (version L)", GAME_SUPPORTS_SAVE)
+GAME(1983, megazonei, megazone, megazone, megazone, megazone, ROT90, "Konami", "Mega Zone (version I)", GAME_SUPPORTS_SAVE)
+GAME(1983, megazoneb, megazone, megazone, megazone, megazone, ROT90, "Konami", "Mega Zone (unknown version 2)", GAME_SUPPORTS_SAVE)
 
 /* these display Konami and Kosuka copyright, no logo */
-GAME(1983, megazonej, megazone, megazone, megazone, megazone, ROT90, "Konami (Interlogic / Kosuka license)", "Mega Zone (version J)", 0)
-GAME(1983, megazoneh, megazone, megazone, megazone, megazone, ROT90, "Konami (Kosuka license)", "Mega Zone (version H)", 0)
+GAME(1983, megazonej, megazone, megazone, megazone, megazone, ROT90, "Konami (Interlogic / Kosuka license)", "Mega Zone (version J)", GAME_SUPPORTS_SAVE)
+GAME(1983, megazoneh, megazone, megazone, megazone, megazone, ROT90, "Konami (Kosuka license)", "Mega Zone (version H)", GAME_SUPPORTS_SAVE)
 
 /* this displays Konami and Kosuka copyright with a Konami / Interlogic logo */
-GAME(1983, megazonea, megazone, megazone, megazone, megazone, ROT90, "Konami (Interlogic / Kosuka license)", "Mega Zone (unknown version 1)", 0)
+GAME(1983, megazonea, megazone, megazone, megazone, megazone, ROT90, "Konami (Interlogic / Kosuka license)", "Mega Zone (unknown version 1)", GAME_SUPPORTS_SAVE)
 

@@ -833,9 +833,9 @@ ROM_START(robokidj2)
 ROM_END
 
 /* ( YEAR  NAME      PARENT   MACHINE  INPUT    INIT      MONITOR COMPANY  FULLNAME                 FLAGS ) */
-GAME(1988, robokid, 0, robokid, robokid, 0, ROT0, "UPL", "Atomic Robo-kid (World, Type-2)", GAME_NO_COCKTAIL)
-GAME(1988, robokidj, robokid, robokid, robokidj, 0, ROT0, "UPL", "Atomic Robo-kid (Japan, Type-2, set 1)", GAME_NO_COCKTAIL)
-GAME(1988, robokidj2, robokid, robokid, robokidj, 0, ROT0, "UPL", "Atomic Robo-kid (Japan, Type-2, set 2)", GAME_NO_COCKTAIL)
-GAME(1989, omegaf, 0, omegaf, omegaf, omegaf, ROT270, "UPL", "Omega Fighter (set 1)", GAME_NO_COCKTAIL)
-GAME(1989, omegafs, omegaf, omegaf, omegaf, omegaf, ROT270, "UPL", "Omega Fighter Special", GAME_NO_COCKTAIL)
+GAME(1988, robokid, 0, robokid, robokid, 0, ROT0, "UPL", "Atomic Robo-kid (World, Type-2)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1988, robokidj, robokid, robokid, robokidj, 0, ROT0, "UPL", "Atomic Robo-kid (Japan, Type-2, set 1)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1988, robokidj2, robokid, robokid, robokidj, 0, ROT0, "UPL", "Atomic Robo-kid (Japan, Type-2, set 2)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1989, omegaf, 0, omegaf, omegaf, omegaf, ROT270, "UPL", "Omega Fighter (set 1)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1989, omegafs, omegaf, omegaf, omegaf, omegaf, ROT270, "UPL", "Omega Fighter Special", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

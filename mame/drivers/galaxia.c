@@ -878,6 +878,6 @@ ROM_START(astrowar)
 	ROM_LOAD("astro.3d", 0x00400, 0x0400, CRC(822505aa) SHA1(f9d3465e14bb850a286f8b4f42aa0a4044413b67))
 ROM_END
 
-GAME(1979, galaxia, 0, galaxia, galaxia, 0, ROT90, "Zaccaria / Zelco", "Galaxia (set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1980, astrowar, 0, astrowar, astrowar, 0, ROT90, "Zaccaria / Zelco", "Astro Wars (set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL)
+GAME(1979, galaxia, 0, galaxia, galaxia, 0, ROT90, "Zaccaria / Zelco", "Galaxia (set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1980, astrowar, 0, astrowar, astrowar, 0, ROT90, "Zaccaria / Zelco", "Astro Wars (set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

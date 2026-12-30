@@ -832,7 +832,7 @@ ROM_START(firetrapbl)
 	ROM_LOAD("fi-3.4b", 0x0100, 0x0100, CRC(d5abfc64) SHA1(6c808c1d6087804214dc29d35280f42382c40b18)) /* palette blue component */
 ROM_END
 
-GAME(1986, firetrap, 0, firetrap, firetrap, 0, ROT90, "Wood Place (Data East USA license)", "Fire Trap (US, rev A)", 0)
-GAME(1986, firetrapa, firetrap, firetrap, firetrap, 0, ROT90, "Wood Place (Data East USA license)", "Fire Trap (US)", 0)
-GAME(1986, firetrapbl, firetrap, firetpbl, firetpbl, 0, ROT90, "bootleg", "Fire Trap (Japan bootleg)", 0)
+GAME(1986, firetrap, 0, firetrap, firetrap, 0, ROT90, "Wood Place (Data East USA license)", "Fire Trap (US, rev A)", GAME_SUPPORTS_SAVE)
+GAME(1986, firetrapa, firetrap, firetrap, firetrap, 0, ROT90, "Wood Place (Data East USA license)", "Fire Trap (US)", GAME_SUPPORTS_SAVE)
+GAME(1986, firetrapbl, firetrap, firetpbl, firetpbl, 0, ROT90, "bootleg", "Fire Trap (Japan bootleg)", GAME_SUPPORTS_SAVE)
 

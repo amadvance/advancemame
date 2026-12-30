@@ -531,6 +531,6 @@ ROM_START(poizone)
 	ROM_LOAD32_BYTE("p_son24.bin", 0x140003, 0x10000, CRC(a09d7f55) SHA1(e0d562c655c16034b40db93de801b98b7948beb2))
 ROM_END
 
-GAME(1990, ertictac, 0, ertictac, ertictac, 0, ROT0, "Sisteme", "Erotictac/Tactic", GAME_IMPERFECT_SOUND)
-GAME(1991, poizone, 0, ertictac, poizone, 0, ROT0, "Eterna", "Poizone", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAME(1990, ertictac, 0, ertictac, ertictac, 0, ROT0, "Sisteme", "Erotictac/Tactic", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1991, poizone, 0, ertictac, poizone, 0, ROT0, "Eterna", "Poizone", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

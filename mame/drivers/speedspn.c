@@ -357,5 +357,5 @@ ROM_START(speedspn)
 	ROM_LOAD("tch-ss9.u34", 0x20000, 0x020000, CRC(c372f8ec) SHA1(514bef0859c0adfd9cdd22864230fc83e9b1962d))
 ROM_END
 
-GAME(1994, speedspn, 0, speedspn, speedspn, 0, ROT180, "TCH", "Speed Spin", GAME_IMPERFECT_GRAPHICS)
+GAME(1994, speedspn, 0, speedspn, speedspn, 0, ROT180, "TCH", "Speed Spin", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

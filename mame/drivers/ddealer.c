@@ -425,5 +425,5 @@ ROM_START(ddealer)
 	ROM_LOAD("5.ic67", 0x100, 0x100, CRC(1d3d7e17) SHA1(b5aa0d024f0c0b5f72a2d0a23d1576775a7b3826))
 ROM_END
 
-GAME(1991, ddealer, 0, ddealer, ddealer, 0, ROT0, "NMK", "Double Dealer", 0)
+GAME(1991, ddealer, 0, ddealer, ddealer, 0, ROT0, "NMK", "Double Dealer", GAME_SUPPORTS_SAVE)
 

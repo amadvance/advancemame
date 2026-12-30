@@ -430,5 +430,5 @@ ROM_START(tankbust)
 	ROM_LOAD("tb-prom.4k8", 0x0060, 0x0020, CRC(624f40d2) SHA1(8421f1d774afc72e0817d41edae74a2837021a5f)) /* text */
 ROM_END
 
-GAME(1985, tankbust, 0, tankbust, tankbust, 0, ROT90, "Valadon Automation", "Tank Busters", 0)
+GAME(1985, tankbust, 0, tankbust, tankbust, 0, ROT90, "Valadon Automation", "Tank Busters", GAME_SUPPORTS_SAVE)
 

@@ -370,6 +370,6 @@ ROM_START(unkpacgc)
 	ROM_LOAD("3", 0x0000, 0x2000, CRC(f7cd9de0) SHA1(e0a6b316811ef7c3d3aeb853a9c50f9fdf1f2ff2))
 ROM_END
 
-GAME(1990, 4enraya, 0, 4enraya, 4enraya, 0, ROT0, "IDSA", "4 En Raya (set 1)", 0)
-GAMEO(1988, unkpacgc, 0, 0, unkpacg, unkpacg, 0, ROT0, "<unknown>", "Coco Louco", 0) /* the MAME parent unkpacg is a gambling game not included */
+GAME(1990, 4enraya, 0, 4enraya, 4enraya, 0, ROT0, "IDSA", "4 En Raya (set 1)", GAME_SUPPORTS_SAVE)
+GAMEO(1988, unkpacgc, 0, 0, unkpacg, unkpacg, 0, ROT0, "<unknown>", "Coco Louco", GAME_SUPPORTS_SAVE) /* the MAME parent unkpacg is a gambling game not included */
 

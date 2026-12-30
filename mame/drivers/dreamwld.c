@@ -995,10 +995,10 @@ ROM_START(gaialast)
 	ROM_LOAD("9", 0x000000, 0x10000, CRC(0da8db45) SHA1(7d5bd71c5b0b28ff74c732edd7c662f46f2ab25b))
 ROM_END
 
-GAME(2000, dreamwld, 0, dreamwld, dreamwld, 0, ROT0, "SemiCom", "Dream World", 0)
-GAME(1997, baryon, 0, dreamwld, baryon, 0, ROT270, "SemiCom / Tirano", "Baryon - Future Assault (set 1)", 0)
-GAME(1997, baryona, baryon, dreamwld, baryon, 0, ROT270, "SemiCom / Tirano", "Baryon - Future Assault (set 2)", 0)
-GAME(1999, rolcrush, 0, dreamwld, rolcrush, 0, ROT0, "SemiCom / Exit (Trust license)", "Rolling Crush (version 1.07.E - 1999/02/11, Trust license)", GAME_IMPERFECT_GRAPHICS) /* wrong linescroll? */
-GAME(1998, cutefght, 0, dreamwld, cutefght, 0, ROT0, "SemiCom", "Cute Fighter", GAME_IMPERFECT_GRAPHICS) /* wrong linescroll? */
-GAME(1999, gaialast, 0, dreamwld, gaialast, 0, ROT0, "SemiCom / XESS", "Gaia - The Last Choice of Earth", 0)
+GAME(2000, dreamwld, 0, dreamwld, dreamwld, 0, ROT0, "SemiCom", "Dream World", GAME_SUPPORTS_SAVE)
+GAME(1997, baryon, 0, dreamwld, baryon, 0, ROT270, "SemiCom / Tirano", "Baryon - Future Assault (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1997, baryona, baryon, dreamwld, baryon, 0, ROT270, "SemiCom / Tirano", "Baryon - Future Assault (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1999, rolcrush, 0, dreamwld, rolcrush, 0, ROT0, "SemiCom / Exit (Trust license)", "Rolling Crush (version 1.07.E - 1999/02/11, Trust license)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* wrong linescroll? */
+GAME(1998, cutefght, 0, dreamwld, cutefght, 0, ROT0, "SemiCom", "Cute Fighter", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* wrong linescroll? */
+GAME(1999, gaialast, 0, dreamwld, gaialast, 0, ROT0, "SemiCom / XESS", "Gaia - The Last Choice of Earth", GAME_SUPPORTS_SAVE)
 

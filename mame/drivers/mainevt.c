@@ -994,12 +994,12 @@ static DRIVER_INIT(mainevt)
 	konami_rom_deinterleave_2(REGION_GFX2);
 }
 
-GAME(1988, mainevt, 0, mainevt, mainevt, mainevt, ROT0, "Konami", "The Main Event (4 Players ver. Y)", 0)
-GAME(1988, mainevto, mainevt, mainevt, mainevt, mainevt, ROT0, "Konami", "The Main Event (4 Players ver. F)", 0)
-GAME(1988, mainevt2p, mainevt, mainevt, mainev2p, mainevt, ROT0, "Konami", "The Main Event (2 Players ver. X)", 0)
-GAME(1988, ringohja, mainevt, mainevt, mainev2p, mainevt, ROT0, "Konami", "Ring no Ohja (Japan 2 Players ver. N)", 0)
-GAME(1988, devstors, 0, devstors, devstors, mainevt, ROT90, "Konami", "Devastators (ver. Z)", 0)
-GAME(1988, devstorsx, devstors, devstors, devstor2, mainevt, ROT90, "Konami", "Devastators (ver. X)", 0)
-GAME(1988, devstorsv, devstors, devstors, devstors, mainevt, ROT90, "Konami", "Devastators (ver. V)", 0)
-GAME(1988, garuka, devstors, devstors, devstor2, mainevt, ROT90, "Konami", "Garuka (Japan ver. W)", 0)
+GAME(1988, mainevt, 0, mainevt, mainevt, mainevt, ROT0, "Konami", "The Main Event (4 Players ver. Y)", GAME_SUPPORTS_SAVE)
+GAME(1988, mainevto, mainevt, mainevt, mainevt, mainevt, ROT0, "Konami", "The Main Event (4 Players ver. F)", GAME_SUPPORTS_SAVE)
+GAME(1988, mainevt2p, mainevt, mainevt, mainev2p, mainevt, ROT0, "Konami", "The Main Event (2 Players ver. X)", GAME_SUPPORTS_SAVE)
+GAME(1988, ringohja, mainevt, mainevt, mainev2p, mainevt, ROT0, "Konami", "Ring no Ohja (Japan 2 Players ver. N)", GAME_SUPPORTS_SAVE)
+GAME(1988, devstors, 0, devstors, devstors, mainevt, ROT90, "Konami", "Devastators (ver. Z)", GAME_SUPPORTS_SAVE)
+GAME(1988, devstorsx, devstors, devstors, devstor2, mainevt, ROT90, "Konami", "Devastators (ver. X)", GAME_SUPPORTS_SAVE)
+GAME(1988, devstorsv, devstors, devstors, devstors, mainevt, ROT90, "Konami", "Devastators (ver. V)", GAME_SUPPORTS_SAVE)
+GAME(1988, garuka, devstors, devstors, devstor2, mainevt, ROT90, "Konami", "Garuka (Japan ver. W)", GAME_SUPPORTS_SAVE)
 

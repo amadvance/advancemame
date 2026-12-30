@@ -524,7 +524,7 @@ static DRIVER_INIT(firebatl)
 	ROM[0x05C8] = 0x23;
 }
 
-GAME(1984, firebatl, 0, firebatl, firebatl, firebatl, ROT90, "Wood Place (Taito license)", "Fire Battle", GAME_IMPERFECT_GRAPHICS)
-GAME(1986, clshroad, 0, clshroad, clshroad, 0, ROT0, "Wood Place", "Clash-Road", 0)
-GAME(1986, clshroads, clshroad, clshroad, clshroad, 0, ROT0, "Wood Place (Status Game Corp. license)", "Clash-Road (Status license)", 0)
+GAME(1984, firebatl, 0, firebatl, firebatl, firebatl, ROT90, "Wood Place (Taito license)", "Fire Battle", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1986, clshroad, 0, clshroad, clshroad, 0, ROT0, "Wood Place", "Clash-Road", GAME_SUPPORTS_SAVE)
+GAME(1986, clshroads, clshroad, clshroad, clshroad, 0, ROT0, "Wood Place (Status Game Corp. license)", "Clash-Road (Status license)", GAME_SUPPORTS_SAVE)
 

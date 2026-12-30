@@ -337,7 +337,7 @@ ROM_START(pootan)
 	ROM_LOAD("pooyan.pr3", 0x0120, 0x0100, CRC(8cd4cd60) SHA1(e0188ecd5b53a8e6e28c1de80def676740772334)) /* characters */
 ROM_END
 
-GAME(1982, pooyan, 0, pooyan, pooyan, 0, ROT270, "Konami", "Pooyan", 0)
-GAME(1982, pooyans, pooyan, pooyan, pooyan, 0, ROT270, "Konami (Stern Electronics license)", "Pooyan (Stern Electronics)", 0)
-GAME(1982, pootan, pooyan, pooyan, pooyan, 0, ROT270, "bootleg", "Pootan", 0)
+GAME(1982, pooyan, 0, pooyan, pooyan, 0, ROT270, "Konami", "Pooyan", GAME_SUPPORTS_SAVE)
+GAME(1982, pooyans, pooyan, pooyan, pooyan, 0, ROT270, "Konami (Stern Electronics license)", "Pooyan (Stern Electronics)", GAME_SUPPORTS_SAVE)
+GAME(1982, pootan, pooyan, pooyan, pooyan, 0, ROT270, "bootleg", "Pootan", GAME_SUPPORTS_SAVE)
 

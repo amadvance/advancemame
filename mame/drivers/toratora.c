@@ -328,5 +328,5 @@ ROM_START(toratora)
 	ROM_LOAD("tora.u11", 0xf800, 0x0800, CRC(55135d6f) SHA1(c48f180a9d6e894aafe87b2daf74e9a082f4600e))
 ROM_END
 
-GAME(1980, toratora, 0, toratora, toratora, 0, ROT90, "Game Plan", "Tora Tora (prototype?)", GAME_IMPERFECT_SOUND)
+GAME(1980, toratora, 0, toratora, toratora, 0, ROT90, "Game Plan", "Tora Tora (prototype?)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

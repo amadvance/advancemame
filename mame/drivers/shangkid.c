@@ -819,9 +819,9 @@ ROM_START(dynamski)
 	ROM_LOAD("dynski.4g", 0x140, 0x100, CRC(761fe465) SHA1(87741a6e4d14440073aaed3a8a15bc5e30b8fcfc)) /* lookup table */
 ROM_END
 
-GAME(1984, dynamski, 0, dynamski, dynamski, 0, ROT90, "Taiyo System (Nichibutsu license)", "Dynamic Ski", GAME_NO_COCKTAIL)
-GAME(1984, chinhero, 0, chinhero, chinhero, chinhero, ROT90, "Taiyo System", "Chinese Hero", 0)
-GAME(1984, chinhero2, chinhero, chinhero, chinhero, chinhero, ROT90, "Taiyo System", "Chinese Hero (older, set 1)", 0)
-GAME(1985, shangkid, 0, shangkid, shangkid, shangkid, ROT0, "Taiyo System (Data East license)", "Shanghai Kid", GAME_NO_COCKTAIL)
-GAME(1985, hiryuken, shangkid, shangkid, shangkid, shangkid, ROT0, "Taiyo System (Taito license)", "Hokuha Syourin Hiryu no Ken", GAME_NO_COCKTAIL)
+GAME(1984, dynamski, 0, dynamski, dynamski, 0, ROT90, "Taiyo System (Nichibutsu license)", "Dynamic Ski", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1984, chinhero, 0, chinhero, chinhero, chinhero, ROT90, "Taiyo System", "Chinese Hero", GAME_SUPPORTS_SAVE)
+GAME(1984, chinhero2, chinhero, chinhero, chinhero, chinhero, ROT90, "Taiyo System", "Chinese Hero (older, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1985, shangkid, 0, shangkid, shangkid, shangkid, ROT0, "Taiyo System (Data East license)", "Shanghai Kid", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1985, hiryuken, shangkid, shangkid, shangkid, shangkid, ROT0, "Taiyo System (Taito license)", "Hokuha Syourin Hiryu no Ken", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

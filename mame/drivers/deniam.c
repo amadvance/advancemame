@@ -482,9 +482,9 @@ ROM_START(logicpr2)
 	ROM_LOAD("log2-s01", 0x0000, 0x100000, CRC(2875c435) SHA1(633538d9ac53228ea344605482ac387852c29193))
 ROM_END
 
-GAME(1996, croquis, 0, deniam16b, logicpr2, logicpro, ROT0, "Deniam", "Croquis (Korea)", 0)
-GAME(1996, croquisg, croquis, deniam16b, logicpr2, logicpro, ROT0, "Deniam", "Croquis (Germany)", 0)
-GAME(1996, logicpro, croquis, deniam16b, logicpr2, logicpro, ROT0, "Deniam", "Logic Pro (Japan)", 0)
-GAME(1996, karianx, 0, deniam16b, karianx, karianx, ROT0, "Deniam", "Karian Cross (Rev. 1.0)", 0)
-GAME(1997, logicpr2, 0, deniam16c, logicpr2, logicpro, ROT0, "Deniam", "Logic Pro 2 (Japan)", GAME_IMPERFECT_SOUND)
+GAME(1996, croquis, 0, deniam16b, logicpr2, logicpro, ROT0, "Deniam", "Croquis (Korea)", GAME_SUPPORTS_SAVE)
+GAME(1996, croquisg, croquis, deniam16b, logicpr2, logicpro, ROT0, "Deniam", "Croquis (Germany)", GAME_SUPPORTS_SAVE)
+GAME(1996, logicpro, croquis, deniam16b, logicpr2, logicpro, ROT0, "Deniam", "Logic Pro (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1996, karianx, 0, deniam16b, karianx, karianx, ROT0, "Deniam", "Karian Cross (Rev. 1.0)", GAME_SUPPORTS_SAVE)
+GAME(1997, logicpr2, 0, deniam16c, logicpr2, logicpro, ROT0, "Deniam", "Logic Pro 2 (Japan)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

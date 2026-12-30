@@ -471,5 +471,5 @@ ROM_START(twcup90b1)
 	ROM_LOAD("153_a19.bin", 0x070000, 0x10000, CRC(f36390a9) SHA1(e5ea36e91b3ced068281524ee79d0432f489715c))
 ROM_END
 
-GAME(1989, twcup90b1, twcup90, wc90b, wc90b, 0, ROT0, "bootleg", "Euro League (Italian hack of Tecmo World Cup '90, set 1)", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND)
+GAME(1989, twcup90b1, twcup90, wc90b, wc90b, 0, ROT0, "bootleg", "Euro League (Italian hack of Tecmo World Cup '90, set 1)", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

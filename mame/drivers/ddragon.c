@@ -1813,27 +1813,27 @@ static DRIVER_INIT(toffy)
 
 /* In MAME 0.287. */
 
-GAME(1987, ddragon, 0, ddragon, ddragon, 0, ROT0, "Technos Japan (Taito license)", "Double Dragon (World set 1)", 0)
-GAME(1987, ddragonj, ddragon, ddragon, ddragon, 0, ROT0, "Technos Japan", "Double Dragon (Japan set 1)", 0)
-GAME(1987, ddragona, ddragon, ddragon, ddragon, 0, ROT0, "Technos Japan (Taito license)", "Double Dragon (World set 2)", 0)
-GAME(1987, ddragonu, ddragon, ddragon, ddragon, 0, ROT0, "Technos Japan (Taito America license)", "Double Dragon (US set 1)", 0)
-GAME(1987, ddragonbl, ddragon, ddragonb, ddragon, 0, ROT0, "bootleg", "Double Dragon (bootleg with HD6309)", 0)
-GAME(1988, ddragon2, 0, ddragon2, ddragon2, 0, ROT0, "Technos Japan", "Double Dragon II: The Revenge (World)", 0)
-GAME(1988, ddragon2u, ddragon2, ddragon2, ddragon2, 0, ROT0, "Technos Japan", "Double Dragon II: The Revenge (US)", 0)
+GAME(1987, ddragon, 0, ddragon, ddragon, 0, ROT0, "Technos Japan (Taito license)", "Double Dragon (World set 1)", GAME_SUPPORTS_SAVE)
+GAME(1987, ddragonj, ddragon, ddragon, ddragon, 0, ROT0, "Technos Japan", "Double Dragon (Japan set 1)", GAME_SUPPORTS_SAVE)
+GAME(1987, ddragona, ddragon, ddragon, ddragon, 0, ROT0, "Technos Japan (Taito license)", "Double Dragon (World set 2)", GAME_SUPPORTS_SAVE)
+GAME(1987, ddragonu, ddragon, ddragon, ddragon, 0, ROT0, "Technos Japan (Taito America license)", "Double Dragon (US set 1)", GAME_SUPPORTS_SAVE)
+GAME(1987, ddragonbl, ddragon, ddragonb, ddragon, 0, ROT0, "bootleg", "Double Dragon (bootleg with HD6309)", GAME_SUPPORTS_SAVE)
+GAME(1988, ddragon2, 0, ddragon2, ddragon2, 0, ROT0, "Technos Japan", "Double Dragon II: The Revenge (World)", GAME_SUPPORTS_SAVE)
+GAME(1988, ddragon2u, ddragon2, ddragon2, ddragon2, 0, ROT0, "Technos Japan", "Double Dragon II: The Revenge (US)", GAME_SUPPORTS_SAVE)
 
 /* these were conversions of double dragon */
-GAME(1991, tstrike, 0, darktowr, tstrike, 0, ROT0, "East Coast Coin Company", "Thunder Strike (set 1)", 0)
-GAME(1991, tstrikea, tstrike, darktowr, tstrike, 0, ROT0, "The Game Room", "Thunder Strike (set 2, older)", 0)
-GAME(1992, ddungeon, 0, darktowr, ddungeon, 0, ROT0, "The Game Room", "Dangerous Dungeons (set 1)", 0)
-GAME(1992, ddungeone, ddungeon, darktowr, ddungeon, 0, ROT0, "East Coast Coin Company", "Dangerous Dungeons (set 2)", 0)
-GAME(1992, darktowr, 0, darktowr, darktowr, 0, ROT0, "The Game Room", "Dark Tower", 0)
+GAME(1991, tstrike, 0, darktowr, tstrike, 0, ROT0, "East Coast Coin Company", "Thunder Strike (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1991, tstrikea, tstrike, darktowr, tstrike, 0, ROT0, "The Game Room", "Thunder Strike (set 2, older)", GAME_SUPPORTS_SAVE)
+GAME(1992, ddungeon, 0, darktowr, ddungeon, 0, ROT0, "The Game Room", "Dangerous Dungeons (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1992, ddungeone, ddungeon, darktowr, ddungeon, 0, ROT0, "East Coast Coin Company", "Dangerous Dungeons (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1992, darktowr, 0, darktowr, darktowr, 0, ROT0, "The Game Room", "Dark Tower", GAME_SUPPORTS_SAVE)
 
 /* these run on their own board, but are basically the same game. Toffy even has 'dangerous dungeons' text in it */
-GAME(1993, toffy, 0, toffy, toffy, toffy, ROT0, "Midas", "Toffy (encrypted)", 0)
-GAME(1994, stoffy, 0, toffy, toffy, toffy, ROT0, "Midas", "Super Toffy", 0)
-GAME(1994, stoffyu, stoffy, toffy, toffy, toffy, ROT0, "Midas (Unico license)", "Super Toffy (Unico license)", 0)
+GAME(1993, toffy, 0, toffy, toffy, toffy, ROT0, "Midas", "Toffy (encrypted)", GAME_SUPPORTS_SAVE)
+GAME(1994, stoffy, 0, toffy, toffy, toffy, ROT0, "Midas", "Super Toffy", GAME_SUPPORTS_SAVE)
+GAME(1994, stoffyu, stoffy, toffy, toffy, toffy, ROT0, "Midas (Unico license)", "Super Toffy (Unico license)", GAME_SUPPORTS_SAVE)
 
 /* Only in AdvanceMAME, not in MAME 0.287 and HBMAME 0.289.4. */
 
-GAME(2026, ddragon2fac, ddragon2, ddragon2, ddragon2, 0, ROT0, "hack (Psicopompo)", "Double Dragon II: The Revenge (World, Fixed Attack Controls v1.2)", 0)
+GAME(2026, ddragon2fac, ddragon2, ddragon2, ddragon2, 0, ROT0, "hack (Psicopompo)", "Double Dragon II: The Revenge (World, Fixed Attack Controls v1.2)", GAME_SUPPORTS_SAVE)
 

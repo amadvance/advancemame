@@ -712,6 +712,6 @@ static DRIVER_INIT(backfire)
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x0170018, 0x017001b, 0, 0, backfire_speedup_r);
 }
 
-GAME(1995, backfire, 0, backfire, backfire, backfire, ROT0, "Data East Corporation", "Backfire! (Data East, Japan, set 1)", 0)
-GAME(1995, backfirea, backfire, backfire, backfire, backfire, ROT0, "Data East Corporation", "Backfire! (Data East, Japan, set 2)", 0) /* defaults to wheel controls, must change to joystick to play */
+GAME(1995, backfire, 0, backfire, backfire, backfire, ROT0, "Data East Corporation", "Backfire! (Data East, Japan, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1995, backfirea, backfire, backfire, backfire, backfire, ROT0, "Data East Corporation", "Backfire! (Data East, Japan, set 2)", GAME_SUPPORTS_SAVE) /* defaults to wheel controls, must change to joystick to play */
 

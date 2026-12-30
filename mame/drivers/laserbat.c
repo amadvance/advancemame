@@ -976,8 +976,8 @@ ROM_START(catnmousa)
 	ROM_LOAD("cat_n_mouse_sound_01_mem_n_1e.1e", 0xf000, 0x1000, CRC(1bd90c93) SHA1(20fd2b765a42e25cf7f716e6631b8c567785a866))
 ROM_END
 
-GAME(1981, laserbat, 0, laserbat, laserbat, 0, ROT0, "Zaccaria", "Laser Battle", GAME_IMPERFECT_SOUND)
-GAME(1981, lazarian, laserbat, laserbat, lazarian, 0, ROT0, "Zaccaria (Bally Midway license)", "Lazarian", GAME_IMPERFECT_SOUND)
-GAME(1982, catnmous, 0, catnmous, catnmous, 0, ROT90, "Zaccaria", "Cat and Mouse (type 02 program)", GAME_IMPERFECT_SOUND)
-GAME(1982, catnmousa, catnmous, catnmous, catnmous, 0, ROT90, "Zaccaria", "Cat and Mouse (type 01 program)", GAME_IMPERFECT_SOUND)
+GAME(1981, laserbat, 0, laserbat, laserbat, 0, ROT0, "Zaccaria", "Laser Battle", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1981, lazarian, laserbat, laserbat, lazarian, 0, ROT0, "Zaccaria (Bally Midway license)", "Lazarian", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1982, catnmous, 0, catnmous, catnmous, 0, ROT90, "Zaccaria", "Cat and Mouse (type 02 program)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1982, catnmousa, catnmous, catnmous, catnmous, 0, ROT90, "Zaccaria", "Cat and Mouse (type 01 program)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

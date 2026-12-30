@@ -422,6 +422,6 @@ ROM_START(ttchampa)
 	ROM_LOAD("27c020.1", 0x000000, 0x040000, CRC(e2c4fe95) SHA1(da349035cc348db220a1e12b4c2a6021e2168425))
 ROM_END
 
-GAME(1995, ttchamp, 0, ttchamp, ttchamp, 0, ROT0, "Gamart", "Table Tennis Champions", 0)
-GAME(1995, ttchampa, ttchamp, ttchamp, ttchamp, 0, ROT0, "Gamart (Palencia Elektronik license)", "Table Tennis Champions (Palencia Elektronik license)", 0)
+GAME(1995, ttchamp, 0, ttchamp, ttchamp, 0, ROT0, "Gamart", "Table Tennis Champions", GAME_SUPPORTS_SAVE)
+GAME(1995, ttchampa, ttchamp, ttchamp, ttchamp, 0, ROT0, "Gamart (Palencia Elektronik license)", "Table Tennis Champions (Palencia Elektronik license)", GAME_SUPPORTS_SAVE)
 

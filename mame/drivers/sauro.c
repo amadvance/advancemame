@@ -492,8 +492,8 @@ static DRIVER_INIT(tecfri)
 	RAM[0xe000] = 1;
 }
 
-GAME(1987, sauro, 0, sauro, tecfri, tecfri, ROT0, "Tecfri", "Sauro (set 1)", GAME_IMPERFECT_SOUND)
-GAME(1987, sauroa, sauro, sauro, tecfri, tecfri, ROT0, "Tecfri", "Sauro (set 2)", GAME_IMPERFECT_SOUND)
-GAME(1987, trckydoc, 0, trckydoc, tecfri, tecfri, ROT0, "Tecfri", "Tricky Doc (set 1)", 0)
-GAME(1987, trckydoca, trckydoc, trckydoc, tecfri, tecfri, ROT0, "Tecfri", "Tricky Doc (set 2)", 0)
+GAME(1987, sauro, 0, sauro, tecfri, tecfri, ROT0, "Tecfri", "Sauro (set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1987, sauroa, sauro, sauro, tecfri, tecfri, ROT0, "Tecfri", "Sauro (set 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1987, trckydoc, 0, trckydoc, tecfri, tecfri, ROT0, "Tecfri", "Tricky Doc (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1987, trckydoca, trckydoc, trckydoc, tecfri, tecfri, ROT0, "Tecfri", "Tricky Doc (set 2)", GAME_SUPPORTS_SAVE)
 

@@ -355,6 +355,6 @@ ROM_START(dodgeman)
 	ROM_LOAD("e.6e", 0x0000, 0x002000, CRC(c9a515df) SHA1(5232d2d1bd02b89cb651d817995daf33469f0e2f))
 ROM_END
 
-GAME(1982, battlex, 0, battlex, battlex, battlex, ROT180, "Omori Electric Co., Ltd.", "Battle Cross", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS | GAME_NO_COCKTAIL)
-GAME(1983, dodgeman, 0, dodgeman, dodgeman, battlex, ROT180, "Omori Electric Co., Ltd.", "Dodge Man", GAME_IMPERFECT_COLORS | GAME_NO_COCKTAIL)
+GAME(1982, battlex, 0, battlex, battlex, battlex, ROT180, "Omori Electric Co., Ltd.", "Battle Cross", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_COLORS | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1983, dodgeman, 0, dodgeman, dodgeman, battlex, ROT180, "Omori Electric Co., Ltd.", "Dodge Man", GAME_IMPERFECT_COLORS | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

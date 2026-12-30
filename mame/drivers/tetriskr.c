@@ -389,5 +389,5 @@ ROM_START(tetriskr)
 	ROM_LOAD("b-9.u43", 0x70000, 0x10000, CRC(4ea22349) SHA1(14dfd3dbd51f8bd6f3290293b8ea1c165e8cf7fd))
 ROM_END
 
-GAME(1988 ? , tetriskr, 0, tetriskr, tetriskr, tetriskr, ROT0, "bootleg", "Tetris (Korean bootleg of Mirrorsoft PC-XT Tetris)", GAME_IMPERFECT_SOUND)
+GAME(1988 ? , tetriskr, 0, tetriskr, tetriskr, tetriskr, ROT0, "bootleg", "Tetris (Korean bootleg of Mirrorsoft PC-XT Tetris)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

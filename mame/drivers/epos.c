@@ -743,14 +743,14 @@ DRIVER_INIT(dealer)
 	 */
 }
 
-GAME(1982, megadon, 0, epos, megadon, 0, ROT270, "Epos Corporation (Photar Industries license)", "Megadon", 0)
+GAME(1982, megadon, 0, epos, megadon, 0, ROT270, "Epos Corporation (Photar Industries license)", "Megadon", GAME_SUPPORTS_SAVE)
 GAME(1982, catapult, 0, epos, igmo, 0, ROT270, "Epos Corporation", "Catapult", GAME_NOT_WORKING) /* bad rom, hold f2 for test mode */
-GAME(1983, suprglob, 0, epos, suprglob, 0, ROT270, "Epos Corporation", "Super Glob", 0)
-GAME(1983, theglob, suprglob, epos, suprglob, 0, ROT270, "Epos Corporation", "The Glob", 0)
-GAME(1983, theglob2, suprglob, epos, suprglob, 0, ROT270, "Epos Corporation", "The Glob (earlier)", 0)
-GAME(1983, theglob3, suprglob, epos, suprglob, 0, ROT270, "Epos Corporation", "The Glob (set 3)", 0)
-GAME(1984, igmo, 0, epos, igmo, 0, ROT270, "Epos Corporation", "IGMO", 0)
-GAME(1983, eeekk, 0, epos, eeekk, 0, ROT270, "Epos Corporation", "Eeekk!", 0)
-GAME(1984, revngr84, 0, dealer, beastf, dealer, ROT270, "Epos Corporation", "Revenger '84 (newer)", 0)
+GAME(1983, suprglob, 0, epos, suprglob, 0, ROT270, "Epos Corporation", "Super Glob", GAME_SUPPORTS_SAVE)
+GAME(1983, theglob, suprglob, epos, suprglob, 0, ROT270, "Epos Corporation", "The Glob", GAME_SUPPORTS_SAVE)
+GAME(1983, theglob2, suprglob, epos, suprglob, 0, ROT270, "Epos Corporation", "The Glob (earlier)", GAME_SUPPORTS_SAVE)
+GAME(1983, theglob3, suprglob, epos, suprglob, 0, ROT270, "Epos Corporation", "The Glob (set 3)", GAME_SUPPORTS_SAVE)
+GAME(1984, igmo, 0, epos, igmo, 0, ROT270, "Epos Corporation", "IGMO", GAME_SUPPORTS_SAVE)
+GAME(1983, eeekk, 0, epos, eeekk, 0, ROT270, "Epos Corporation", "Eeekk!", GAME_SUPPORTS_SAVE)
+GAME(1984, revngr84, 0, dealer, beastf, dealer, ROT270, "Epos Corporation", "Revenger '84 (newer)", GAME_SUPPORTS_SAVE)
 GAME(1984, revenger, revngr84, dealer, beastf, dealer, ROT270, "Epos Corporation", "Revenger '84 (older)", GAME_NOT_WORKING)
 

@@ -3878,6 +3878,6 @@ GAME(2002, gtsupreme, gt2k, gt3dt, gt98s, aamat, ROT0, "Incredible Technologies"
 GAME(2001, gtclassc, 0, gt3d, aama, aama, ROT0, "Incredible Technologies", "Golden Tee Classic (v1.00)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGFCL */
 GAME(2001, gtclasscp, gtclassc, gt3d, aama, gtclassp, ROT0, "Incredible Technologies", "Golden Tee Classic (v1.00) (alt protection)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGFCL */
 GAME(2001, gtclasscs, gtclassc, gt3d, s_ver, s_ver, ROT0, "Incredible Technologies", "Golden Tee Classic (v1.00S)", GAME_SUPPORTS_SAVE) /* PIC 16C54 labeled as ITGFCL-M */
-GAME(199 ? , shoottv, 0, shoottv, shoottv, shoottv, ROT0, "Incredible Technologies", "Must Shoot TV (prototype)", 0)
+GAME(199 ? , shoottv, 0, shoottv, shoottv, shoottv, ROT0, "Incredible Technologies", "Must Shoot TV (prototype)", GAME_SUPPORTS_SAVE)
 GAME(1996, pubball, 0, pubball, pubball, pubball, ROT0, "Midway / Incredible Technologies", "Power Up Baseball (prototype)", GAME_SUPPORTS_SAVE)
 

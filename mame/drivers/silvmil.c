@@ -528,7 +528,7 @@ ROM_START(puzzlovek)
 	ROM_LOAD16_BYTE("8.u56", 0x100001, 0x80000, CRC(95b5f049) SHA1(1104dac1fbf6a894b7d8294b3f44a0edbf363157))
 ROM_END
 
-GAME(1995, silvmil, 0, silvmil, silvmil, silvmil, ROT270, "Para", "Silver Millennium", 0)
-GAME(1994, puzzlove, 0, puzzlove, puzzlove, puzzlove, ROT0, "Para", "PuzzLove", 0)
-GAME(1994, puzzlovek, puzzlove, puzzlovek, puzzlovek, puzzlove, ROT0, "Para", "PuzzLove (Korea)", 0)
+GAME(1995, silvmil, 0, silvmil, silvmil, silvmil, ROT270, "Para", "Silver Millennium", GAME_SUPPORTS_SAVE)
+GAME(1994, puzzlove, 0, puzzlove, puzzlove, puzzlove, ROT0, "Para", "PuzzLove", GAME_SUPPORTS_SAVE)
+GAME(1994, puzzlovek, puzzlove, puzzlovek, puzzlovek, puzzlove, ROT0, "Para", "PuzzLove (Korea)", GAME_SUPPORTS_SAVE)
 

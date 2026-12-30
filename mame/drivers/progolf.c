@@ -336,5 +336,5 @@ static DRIVER_INIT(progolf)
 	memory_set_decrypted_region(0, 0xb000, 0xffff, decrypted);
 }
 
-GAME(1981, progolf, 0, progolf, progolf, progolf, ROT270, "Data East Corporation", "18 Holes Pro Golf (set 1)", GAME_NO_COCKTAIL)
+GAME(1981, progolf, 0, progolf, progolf, progolf, ROT270, "Data East Corporation", "18 Holes Pro Golf (set 1)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

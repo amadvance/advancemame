@@ -2133,17 +2133,17 @@ static DRIVER_INIT(twinactn)
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xf902a, 0xf902b, 0, 0, test_2a_mustang_w);
 }
 
-GAME(1995, twinactn, 0, twinactn, twinactn, twinactn, ROT0, "Afega", "Twin Action", 0)
-GAME(1998, stagger1, 0, stagger1_working, stagger1, 0, ROT270, "Afega", "Stagger I (Japan)", 0)
-GAME(1997, redhawk, stagger1, stagger1_working, stagger1, redhawk, ROT270, "Afega (New Vision Ent. license)", "Red Hawk (USA, Canada & South America)", 0)
-GAME(1997, redhawkb, stagger1, redhawkb, redhawkb, 0, ROT0, "bootleg (Vince)", "Red Hawk (horizontal, bootleg)", 0)
-GAME(1998, grdnstrm, 0, grdnstrm, grdnstrm, 0, ORIENTATION_FLIP_Y, "Afega (Apples Industries license)", "Guardian Storm (horizontal, not encrypted)", 0)
-GAME(1998, grdnstrmk, grdnstrm, grdnstrmk, grdnstrk, grdnstrm, ROT270, "Afega", "Jeon Sin - Guardian Storm (Korea)", 0)
-GAME(1998, bubl2000, 0, bubl2000, bubl2000, bubl2000, ROT0, "Afega (Tuning license)", "Bubble 2000", 0) /* on a tuning board */
-GAME(1998, hotbubl, bubl2000, bubl2000, bubl2000, bubl2000, ROT0, "Afega (Pandora license)", "Hot Bubble (Korea, with adult pictures)", 0) /* on an afega board .. */
-GAME(1999, popspops, 0, popspops, popspops, grdnstrm, ROT0, "Afega", "Pop's Pop's", 0)
-GAME(2000, mangchi, 0, bubl2000, mangchi, bubl2000, ROT0, "Afega", "Mang-Chi", 0)
-GAME(2000, spec2k, 0, spec2k, spec2k, spec2k, ROT270, "Yona Tech", "Spectrum 2000 (vertical, Korea)", GAME_IMPERFECT_GRAPHICS)
-GAME(2000, spec2kh, spec2k, spec2k, spec2k, spec2k, ORIENTATION_FLIP_Y, "Yona Tech", "Spectrum 2000 (horizontal, buggy) (Europe)", 0)
-GAME(2001, firehawk, spec2k, firehawk, firehawk, 0, ORIENTATION_FLIP_Y, "ESD", "Fire Hawk (World) / Huohu Chuanshuo (China) (horizontal)", 0)
+GAME(1995, twinactn, 0, twinactn, twinactn, twinactn, ROT0, "Afega", "Twin Action", GAME_SUPPORTS_SAVE)
+GAME(1998, stagger1, 0, stagger1_working, stagger1, 0, ROT270, "Afega", "Stagger I (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1997, redhawk, stagger1, stagger1_working, stagger1, redhawk, ROT270, "Afega (New Vision Ent. license)", "Red Hawk (USA, Canada & South America)", GAME_SUPPORTS_SAVE)
+GAME(1997, redhawkb, stagger1, redhawkb, redhawkb, 0, ROT0, "bootleg (Vince)", "Red Hawk (horizontal, bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1998, grdnstrm, 0, grdnstrm, grdnstrm, 0, ORIENTATION_FLIP_Y, "Afega (Apples Industries license)", "Guardian Storm (horizontal, not encrypted)", GAME_SUPPORTS_SAVE)
+GAME(1998, grdnstrmk, grdnstrm, grdnstrmk, grdnstrk, grdnstrm, ROT270, "Afega", "Jeon Sin - Guardian Storm (Korea)", GAME_SUPPORTS_SAVE)
+GAME(1998, bubl2000, 0, bubl2000, bubl2000, bubl2000, ROT0, "Afega (Tuning license)", "Bubble 2000", GAME_SUPPORTS_SAVE) /* on a tuning board */
+GAME(1998, hotbubl, bubl2000, bubl2000, bubl2000, bubl2000, ROT0, "Afega (Pandora license)", "Hot Bubble (Korea, with adult pictures)", GAME_SUPPORTS_SAVE) /* on an afega board .. */
+GAME(1999, popspops, 0, popspops, popspops, grdnstrm, ROT0, "Afega", "Pop's Pop's", GAME_SUPPORTS_SAVE)
+GAME(2000, mangchi, 0, bubl2000, mangchi, bubl2000, ROT0, "Afega", "Mang-Chi", GAME_SUPPORTS_SAVE)
+GAME(2000, spec2k, 0, spec2k, spec2k, spec2k, ROT270, "Yona Tech", "Spectrum 2000 (vertical, Korea)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(2000, spec2kh, spec2k, spec2k, spec2k, spec2k, ORIENTATION_FLIP_Y, "Yona Tech", "Spectrum 2000 (horizontal, buggy) (Europe)", GAME_SUPPORTS_SAVE)
+GAME(2001, firehawk, spec2k, firehawk, firehawk, 0, ORIENTATION_FLIP_Y, "ESD", "Fire Hawk (World) / Huohu Chuanshuo (China) (horizontal)", GAME_SUPPORTS_SAVE)
 

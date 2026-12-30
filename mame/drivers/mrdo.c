@@ -381,11 +381,11 @@ ROM_START(yankeedo)
 	ROM_LOAD("j10--4.bin", 0x0060, 0x0020, CRC(ff7fe284) SHA1(3ac8e30011c1fcba0ee8f4dc932f82296c3ba143)) /* timing (not used) */
 ROM_END
 
-GAME(1982, mrdo, 0, mrdo, mrdo, 0, ROT270, "Universal", "Mr. Do!", 0)
-GAME(1982, mrdoy, mrdo, mrdo, mrdo, 0, ROT270, "Universal", "Mr. Do! (prototype)", 0) /* aka "Yukidaruma" */
-GAME(1982, mrdot, mrdo, mrdo, mrdo, 0, ROT270, "Universal (Taito license)", "Mr. Do! (Taito)", 0)
-GAME(1982, mrdofix, mrdo, mrdo, mrdo, 0, ROT270, "Universal (Taito license)", "Mr. Do! (bugfixed)", 0)
-GAME(1982, mrlo, mrdo, mrdo, mrdo, 0, ROT270, "bootleg", "Mr. Lo!", 0)
-GAME(1982, mrdu, mrdo, mrdo, mrdo, 0, ROT270, "bootleg", "Mr. Du!", 0)
-GAME(1982, yankeedo, mrdo, mrdo, mrdo, 0, ROT270, "hack", "Yankee DO!", 0)
+GAME(1982, mrdo, 0, mrdo, mrdo, 0, ROT270, "Universal", "Mr. Do!", GAME_SUPPORTS_SAVE)
+GAME(1982, mrdoy, mrdo, mrdo, mrdo, 0, ROT270, "Universal", "Mr. Do! (prototype)", GAME_SUPPORTS_SAVE) /* aka "Yukidaruma" */
+GAME(1982, mrdot, mrdo, mrdo, mrdo, 0, ROT270, "Universal (Taito license)", "Mr. Do! (Taito)", GAME_SUPPORTS_SAVE)
+GAME(1982, mrdofix, mrdo, mrdo, mrdo, 0, ROT270, "Universal (Taito license)", "Mr. Do! (bugfixed)", GAME_SUPPORTS_SAVE)
+GAME(1982, mrlo, mrdo, mrdo, mrdo, 0, ROT270, "bootleg", "Mr. Lo!", GAME_SUPPORTS_SAVE)
+GAME(1982, mrdu, mrdo, mrdo, mrdo, 0, ROT270, "bootleg", "Mr. Du!", GAME_SUPPORTS_SAVE)
+GAME(1982, yankeedo, mrdo, mrdo, mrdo, 0, ROT270, "hack", "Yankee DO!", GAME_SUPPORTS_SAVE)
 

@@ -2232,16 +2232,16 @@ DRIVER_INIT(tengai)
 }
 
 /* Working Games */
-GAME(1993, samuraia, 0, sngkace, samuraia, sngkace, ROT270, "Psikyo (Banpresto license)", "Samurai Aces (World)", 0)
-GAME(1993, sngkace, samuraia, sngkace, sngkace, sngkace, ROT270, "Psikyo (Banpresto license)", "Sengoku Ace (Japan, set 1)", 0)
-GAME(1994, gunbird, 0, gunbird, gunbird, gunbird, ROT270, "Psikyo", "Gunbird (World)", 0)
-GAME(1994, gunbirdk, gunbird, gunbird, gunbirdj, gunbird, ROT270, "Psikyo", "Gunbird (Korea)", 0)
-GAME(1994, gunbirdj, gunbird, gunbird, gunbirdj, gunbird, ROT270, "Psikyo", "Gunbird (Japan)", 0)
-GAME(1994, btlkroad, 0, gunbird, btlkroad, gunbird, ROT0, "Psikyo", "Battle K-Road", 0)
-GAME(1995, s1945, 0, s1945, s1945, s1945, ROT270, "Psikyo", "Strikers 1945 (World)", 0)
-GAME(1995, s1945a, s1945, s1945, s1945a, s1945a, ROT270, "Psikyo", "Strikers 1945 (Japan / World)", 0) /* Region dip - 0x0f=Japan, anything else=World */
-GAME(1995, s1945j, s1945, s1945, s1945j, s1945j, ROT270, "Psikyo", "Strikers 1945 (Japan)", 0)
-GAME(1995, s1945nj, s1945, gunbird, s1945j, s1945nj, ROT270, "Psikyo", "Strikers 1945 (Japan, unprotected)", 0)
-GAME(1996, tengai, 0, s1945, tengai, tengai, ROT0, "Psikyo", "Tengai (World)", 0)
-GAME(1996, tengaij, tengai, s1945, tengaij, tengai, ROT0, "Psikyo", "Sengoku Blade: Sengoku Ace Episode II (Japan) / Tengai (World)", 0) /* Region dip - 0x0f=Japan, anything else=World */
+GAME(1993, samuraia, 0, sngkace, samuraia, sngkace, ROT270, "Psikyo (Banpresto license)", "Samurai Aces (World)", GAME_SUPPORTS_SAVE)
+GAME(1993, sngkace, samuraia, sngkace, sngkace, sngkace, ROT270, "Psikyo (Banpresto license)", "Sengoku Ace (Japan, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1994, gunbird, 0, gunbird, gunbird, gunbird, ROT270, "Psikyo", "Gunbird (World)", GAME_SUPPORTS_SAVE)
+GAME(1994, gunbirdk, gunbird, gunbird, gunbirdj, gunbird, ROT270, "Psikyo", "Gunbird (Korea)", GAME_SUPPORTS_SAVE)
+GAME(1994, gunbirdj, gunbird, gunbird, gunbirdj, gunbird, ROT270, "Psikyo", "Gunbird (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1994, btlkroad, 0, gunbird, btlkroad, gunbird, ROT0, "Psikyo", "Battle K-Road", GAME_SUPPORTS_SAVE)
+GAME(1995, s1945, 0, s1945, s1945, s1945, ROT270, "Psikyo", "Strikers 1945 (World)", GAME_SUPPORTS_SAVE)
+GAME(1995, s1945a, s1945, s1945, s1945a, s1945a, ROT270, "Psikyo", "Strikers 1945 (Japan / World)", GAME_SUPPORTS_SAVE) /* Region dip - 0x0f=Japan, anything else=World */
+GAME(1995, s1945j, s1945, s1945, s1945j, s1945j, ROT270, "Psikyo", "Strikers 1945 (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1995, s1945nj, s1945, gunbird, s1945j, s1945nj, ROT270, "Psikyo", "Strikers 1945 (Japan, unprotected)", GAME_SUPPORTS_SAVE)
+GAME(1996, tengai, 0, s1945, tengai, tengai, ROT0, "Psikyo", "Tengai (World)", GAME_SUPPORTS_SAVE)
+GAME(1996, tengaij, tengai, s1945, tengaij, tengai, ROT0, "Psikyo", "Sengoku Blade: Sengoku Ace Episode II (Japan) / Tengai (World)", GAME_SUPPORTS_SAVE) /* Region dip - 0x0f=Japan, anything else=World */
 

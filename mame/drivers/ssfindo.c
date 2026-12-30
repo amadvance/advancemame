@@ -977,6 +977,6 @@ static DRIVER_INIT(ppcar)
 	sound_timer = timer_alloc(sound_tick);
 }
 
-GAME(1999, ssfindo, 0, ssfindo, ssfindo, ssfindo, ROT0, "Icarus", "See See Find Out", GAME_IMPERFECT_SOUND)
-GAME(1999, ppcar, 0, ppcar, ppcar, ppcar, ROT0, "Icarus", "Pang Pang Car", GAME_IMPERFECT_SOUND)
+GAME(1999, ssfindo, 0, ssfindo, ssfindo, ssfindo, ROT0, "Icarus", "See See Find Out", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, ppcar, 0, ppcar, ppcar, ppcar, ROT0, "Icarus", "Pang Pang Car", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

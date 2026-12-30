@@ -547,8 +547,8 @@ ROM_START(pettanp)
 	ROM_LOAD("tvg12-16.2", 0x0000, 0x1000, CRC(3abc6ba8) SHA1(15e0b0f9d068f6094e2be4f4f1dea0ff6e85686b))
 ROM_END
 
-GAME(1984, strnskil, 0, strnskil, strnskil, 0, ROT0, "Sun Electronics", "Strength & Skill", 0)
-GAME(1984, guiness, strnskil, strnskil, strnskil, 0, ROT0, "Sun Electronics", "The Guiness (Japan)", 0)
-GAME(1984, banbam, 0, strnskil, banbam, 0, ROT0, "Sun Electronics", "BanBam", GAME_UNEMULATED_PROTECTION)
-GAME(1984, pettanp, banbam, strnskil, banbam, 0, ROT0, "Sun Electronics", "Pettan Pyuu (Japan)", GAME_UNEMULATED_PROTECTION)
+GAME(1984, strnskil, 0, strnskil, strnskil, 0, ROT0, "Sun Electronics", "Strength & Skill", GAME_SUPPORTS_SAVE)
+GAME(1984, guiness, strnskil, strnskil, strnskil, 0, ROT0, "Sun Electronics", "The Guiness (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1984, banbam, 0, strnskil, banbam, 0, ROT0, "Sun Electronics", "BanBam", GAME_UNEMULATED_PROTECTION | GAME_SUPPORTS_SAVE)
+GAME(1984, pettanp, banbam, strnskil, banbam, 0, ROT0, "Sun Electronics", "Pettan Pyuu (Japan)", GAME_UNEMULATED_PROTECTION | GAME_SUPPORTS_SAVE)
 

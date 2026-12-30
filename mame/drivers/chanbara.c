@@ -342,5 +342,5 @@ static DRIVER_INIT(chanbara)
 	}
 }
 
-GAME(1985, chanbara, 0, chanbara, chanbara, chanbara, ROT270, "Data East Corporation", "Chanbara (Japan)", 0)
+GAME(1985, chanbara, 0, chanbara, chanbara, chanbara, ROT270, "Data East Corporation", "Chanbara (Japan)", GAME_SUPPORTS_SAVE)
 

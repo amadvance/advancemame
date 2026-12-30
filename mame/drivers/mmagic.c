@@ -278,5 +278,5 @@ ROM_START(mmagic)
 	ROM_LOAD("7j.7jk", 0x000, 0x200, CRC(b7eb8e1c) SHA1(b65a8efb88668dcf1c1d00e31a9b15a67c2972c8))
 ROM_END
 
-GAME(1979, mmagic, 0, mmagic, mmagic, 0, ROT90, "Nintendo", "Monkey Magic", GAME_IMPERFECT_SOUND)
+GAME(1979, mmagic, 0, mmagic, mmagic, 0, ROT90, "Nintendo", "Monkey Magic", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

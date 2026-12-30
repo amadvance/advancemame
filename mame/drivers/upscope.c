@@ -315,5 +315,5 @@ DRIVER_INIT(upscope)
 	memory_configure_bank(1, 1, 1, memory_region(REGION_USER1), 0);
 }
 
-GAME(1986, upscope, 0, upscope, upscope, upscope, ORIENTATION_FLIP_X, "Grand Products", "Up Scope", GAME_IMPERFECT_SOUND)
+GAME(1986, upscope, 0, upscope, upscope, upscope, ORIENTATION_FLIP_X, "Grand Products", "Up Scope", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

@@ -755,9 +755,9 @@ ROM_END
 
 /* Game Drivers */
 
-GAME(1990, ddragon3, 0, ddragon3, ddragon3, 0, ROT0, "East Technology / Technos Japan", "Double Dragon 3: The Rosetta Stone (US)", 0)
-GAME(1990, ddragon3j, ddragon3, ddragon3, ddragon3, 0, ROT0, "East Technology / Technos Japan", "Double Dragon 3: The Rosetta Stone (Japan)", 0)
-GAME(1990, ddragon3b, ddragon3, ddrago3b, ddrago3b, 0, ROT0, "bootleg", "Double Dragon 3: The Rosetta Stone (bootleg)", 0)
-GAME(1990, ctribe, 0, ctribe, ctribe, 0, ROT0, "Technos Japan", "The Combatribes (US, rev 2, set 1)", 0)
-GAME(1990, ctribeb, ctribe, ctribe, ctribe, 0, ROT0, "bootleg", "The Combatribes (bootleg set 1)", 0)
+GAME(1990, ddragon3, 0, ddragon3, ddragon3, 0, ROT0, "East Technology / Technos Japan", "Double Dragon 3: The Rosetta Stone (US)", GAME_SUPPORTS_SAVE)
+GAME(1990, ddragon3j, ddragon3, ddragon3, ddragon3, 0, ROT0, "East Technology / Technos Japan", "Double Dragon 3: The Rosetta Stone (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, ddragon3b, ddragon3, ddrago3b, ddrago3b, 0, ROT0, "bootleg", "Double Dragon 3: The Rosetta Stone (bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1990, ctribe, 0, ctribe, ctribe, 0, ROT0, "Technos Japan", "The Combatribes (US, rev 2, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1990, ctribeb, ctribe, ctribe, ctribe, 0, ROT0, "bootleg", "The Combatribes (bootleg set 1)", GAME_SUPPORTS_SAVE)
 

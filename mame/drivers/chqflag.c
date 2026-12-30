@@ -502,6 +502,6 @@ static DRIVER_INIT(chqflag)
 	paletteram = &RAM[0x58000];
 }
 
-GAME(1988, chqflag, 0, chqflag, chqflag, chqflag, ROT90, "Konami", "Chequered Flag", GAME_IMPERFECT_SOUND)
-GAME(1988, chqflagj, chqflag, chqflag, chqflag, chqflag, ROT90, "Konami", "Chequered Flag (Japan)", GAME_IMPERFECT_SOUND)
+GAME(1988, chqflag, 0, chqflag, chqflag, chqflag, ROT90, "Konami", "Chequered Flag", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1988, chqflagj, chqflag, chqflag, chqflag, chqflag, ROT90, "Konami", "Chequered Flag (Japan)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

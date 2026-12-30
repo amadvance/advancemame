@@ -489,6 +489,6 @@ ROM_START(rltennisa)
 
 ROM_END
 
-GAME(1993, rltennis, 0, rltennis, rltennis, 0, ROT0, "TCH", "Reality Tennis (set 1)", GAME_IMPERFECT_GRAPHICS)
-GAME(1993, rltennisa, rltennis, rltennis, rltennis, 0, ROT0, "TCH", "Reality Tennis (set 2)", GAME_IMPERFECT_GRAPHICS)
+GAME(1993, rltennis, 0, rltennis, rltennis, 0, ROT0, "TCH", "Reality Tennis (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1993, rltennisa, rltennis, rltennis, rltennis, 0, ROT0, "TCH", "Reality Tennis (set 2)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

@@ -225,5 +225,5 @@ DRIVER_INIT(bazooka)
 
 /* Game Driver */
 GAME(1976, bazooka, 0, bazooka, bazooka, bazooka, ROT0, "Project Support Engineering", "Bazooka", GAME_NOT_WORKING)
-GAME(1977, bazookabr, bazooka, bazooka, bazooka, bazooka, ROT0, "Taito do Brasil", "Bazooka (Brazil)", 0)
+GAME(1977, bazookabr, bazooka, bazooka, bazooka, bazooka, ROT0, "Taito do Brasil", "Bazooka (Brazil)", GAME_SUPPORTS_SAVE)
 

@@ -743,5 +743,5 @@ ROM_START(turrett)
 	DISK_IMAGE("turrett", 0, BAD_DUMP SHA1(b0c98c5876870dd8b3e37a38fe35846c9e011df4))
 ROM_END
 
-GAME(2001, turrett, 0, turrett, turrett, turrett, ROT0, "Dell Electronics (Namco license)", "Turret Tower - The Enemy Has Arrived", 0)
+GAME(2001, turrett, 0, turrett, turrett, turrett, ROT0, "Dell Electronics (Namco license)", "Turret Tower - The Enemy Has Arrived", GAME_SUPPORTS_SAVE)
 

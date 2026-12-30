@@ -289,5 +289,5 @@ static DRIVER_INIT(pokechmp)
 	memcpy(memory_region(REGION_SOUND1), memory_region(REGION_USER1), 0x38000);
 }
 
-GAME(1995, pokechmp, 0, pokechmp, pokechmp, pokechmp, ROT0, "D.G.R.M.", "Poke Champ (set 1)", 0)
+GAME(1995, pokechmp, 0, pokechmp, pokechmp, pokechmp, ROT0, "D.G.R.M.", "Poke Champ (set 1)", GAME_SUPPORTS_SAVE)
 

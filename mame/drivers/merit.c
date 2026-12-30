@@ -972,19 +972,19 @@ DRIVER_INIT(phrcraze)
 
 /* In MAME 0.287. */
 
-GAME(1985, trvwz, 0, trvwhiz, tictac, trvwhiz, ROT0, "Merit", "Trivia ? Whiz (6221-03, U5-0, Rev B question ROMs)", GAME_WRONG_COLORS)
-GAME(1985, trvwza, trvwz, trvwhiz, tictac, trvwhiz, ROT0, "Merit", "Trivia ? Whiz (6221-00, Rev A question ROMs)", GAME_WRONG_COLORS)
-GAME(1985, trvwzb, trvwz, trvwhiz, tictac, trvwhiz, ROT0, "Merit", "Trivia ? Whiz (6221-00, Original rev question ROMs)", GAME_WRONG_COLORS)
-GAME(1985, trvwzs, trvwz, trvwhiz, tictac, trvwhiz, ROT0, "Merit", "Trivia ? Whiz (6221-00, with Sex trivia)", GAME_WRONG_COLORS)
-GAME(1985, trvwzv, trvwz, trvwhiz, tictac, trvwhiz, ROT90, "Merit", "Trivia ? Whiz (6221-02, Vertical)", GAME_WRONG_COLORS)
-GAME(1985, trvwz2, 0, trvwhiz, tictac, trvwhzii, ROT90, "Merit", "Trivia ? Whiz Edition 2 (6221-05, Rev A question ROMs)", GAME_WRONG_COLORS | GAME_IMPERFECT_GRAPHICS)
-GAME(1985, trvwz4, 0, trvwhziv, tictac, trvwhziv, ROT90, "Merit", "Trivia ? Whiz Edition 4 (6221-10, U5-0A)", GAME_WRONG_COLORS | GAME_IMPERFECT_GRAPHICS)
-GAME(1985, trvwz4v, trvwz4, trvwhziv, tictac, trvwhziv, ROT90, "Merit", "Trivia ? Whiz Edition 4 (6221-13, U5-0B, vertical)", GAME_WRONG_COLORS | GAME_IMPERFECT_GRAPHICS)
-GAME(1985, tictac, 0, tictac, tictac, tictac, ROT0, "Merit", "Tic Tac Trivia (6221-23, U5-0C, 07/07/86)", GAME_WRONG_COLORS)
-GAME(1985, tictaca, tictac, tictac, tictac, tictac, ROT0, "Merit", "Tic Tac Trivia (6221-23, U5-0C, 02/11/86)", GAME_WRONG_COLORS)
-GAME(1986, phrcraze, 0, phrcraze, phrcraze, phrcraze, ROT0, "Merit", "Phraze Craze (6221-40, U5-3A, Expanded Questions)", GAME_WRONG_COLORS)
-GAME(1986, phrcrazeb, phrcraze, phrcraze, phrcraze, phrcraze, ROT0, "Merit", "Phraze Craze (6221-40, U5-0A)", GAME_WRONG_COLORS)
-GAME(1986, phrcrazev, phrcraze, phrcraze, phrcrazs, phrcraze, ROT90, "Merit", "Phraze Craze (6221-45, U5-2, Vertical)", GAME_WRONG_COLORS)
+GAME(1985, trvwz, 0, trvwhiz, tictac, trvwhiz, ROT0, "Merit", "Trivia ? Whiz (6221-03, U5-0, Rev B question ROMs)", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1985, trvwza, trvwz, trvwhiz, tictac, trvwhiz, ROT0, "Merit", "Trivia ? Whiz (6221-00, Rev A question ROMs)", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1985, trvwzb, trvwz, trvwhiz, tictac, trvwhiz, ROT0, "Merit", "Trivia ? Whiz (6221-00, Original rev question ROMs)", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1985, trvwzs, trvwz, trvwhiz, tictac, trvwhiz, ROT0, "Merit", "Trivia ? Whiz (6221-00, with Sex trivia)", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1985, trvwzv, trvwz, trvwhiz, tictac, trvwhiz, ROT90, "Merit", "Trivia ? Whiz (6221-02, Vertical)", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1985, trvwz2, 0, trvwhiz, tictac, trvwhzii, ROT90, "Merit", "Trivia ? Whiz Edition 2 (6221-05, Rev A question ROMs)", GAME_WRONG_COLORS | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1985, trvwz4, 0, trvwhziv, tictac, trvwhziv, ROT90, "Merit", "Trivia ? Whiz Edition 4 (6221-10, U5-0A)", GAME_WRONG_COLORS | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1985, trvwz4v, trvwz4, trvwhziv, tictac, trvwhziv, ROT90, "Merit", "Trivia ? Whiz Edition 4 (6221-13, U5-0B, vertical)", GAME_WRONG_COLORS | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1985, tictac, 0, tictac, tictac, tictac, ROT0, "Merit", "Tic Tac Trivia (6221-23, U5-0C, 07/07/86)", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1985, tictaca, tictac, tictac, tictac, tictac, ROT0, "Merit", "Tic Tac Trivia (6221-23, U5-0C, 02/11/86)", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1986, phrcraze, 0, phrcraze, phrcraze, phrcraze, ROT0, "Merit", "Phraze Craze (6221-40, U5-3A, Expanded Questions)", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1986, phrcrazeb, phrcraze, phrcraze, phrcraze, phrcraze, ROT0, "Merit", "Phraze Craze (6221-40, U5-0A)", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
+GAME(1986, phrcrazev, phrcraze, phrcraze, phrcrazs, phrcraze, ROT90, "Merit", "Phraze Craze (6221-45, U5-2, Vertical)", GAME_WRONG_COLORS | GAME_SUPPORTS_SAVE)
 
 /*
  * In MAME 0.287, but with a different set: other dumps, other CHDs, or

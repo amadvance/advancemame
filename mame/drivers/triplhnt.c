@@ -375,5 +375,5 @@ ROM_START(triplhnt)
 	ROM_LOAD_NIB_LOW("8410.m3", 0x0000, 0x200, CRC(f75a1b08) SHA1(81b4733194462cd4cef7f4221ecb7abd1556b871))
 ROM_END
 
-GAME(1977, triplhnt, 0, triplhnt, triplhnt, 0, 0, "Atari", "Triple Hunt", 0)
+GAME(1977, triplhnt, 0, triplhnt, triplhnt, 0, 0, "Atari", "Triple Hunt", GAME_SUPPORTS_SAVE)
 

@@ -235,5 +235,5 @@ ROM_START(micon2)
 	ROM_LOAD("ufo_no_3", 0x0c00, 0x0400, CRC(0e93b4f0) SHA1(9405e85a7e005edd0043cb43ce2ef283b4c1b341))
 ROM_END
 
-GAME(1978, micon2, 0, micon2, micon2, 0, ROT90, "SNK", "Micon-Kit Part II", 0)
+GAME(1978, micon2, 0, micon2, micon2, 0, ROT90, "SNK", "Micon-Kit Part II", GAME_SUPPORTS_SAVE)
 

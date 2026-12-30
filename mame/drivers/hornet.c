@@ -1744,10 +1744,10 @@ ROM_START(nbaatwa)
 ROM_END
 
 GAME(1998, gradius4, 0, hornet, hornet, gradius4, ROT0, "Konami", "Gradius IV: Fukkatsu (ver JAC)", GAME_IMPERFECT_SOUND)
-GAME(1998, nbapbp, 0, nbapbp, hornet, nbapbp, ROT0, "Konami", "NBA Play By Play (ver UAB)", GAME_IMPERFECT_SOUND)
-GAME(1998, nbaatwa, nbapbp, hornet, hornet, nbapbp, ROT0, "Konami", "NBA All The Way (ver EAA)", GAME_IMPERFECT_SOUND)
-GAME(1999, sscope, 0, hornet_2board, sscope, sscope, ROT0, "Konami", "Silent Scope (ver UAD, Ver 1.33)", GAME_IMPERFECT_SOUND)
-GAME(1999, sscopeab, sscope, hornet_2board, sscope, sscope, ROT0, "Konami", "Silent Scope (ver AAB, Ver 1.20)", GAME_IMPERFECT_SOUND)
-GAME(1999, sscopeaa, sscope, hornet_2board, sscope, sscopeaa, ROT0, "Konami", "Silent Scope (ver AAA, Ver 1.00)", GAME_IMPERFECT_SOUND)
-GAME(2000, sscope2, 0, hornet_2board, sscope, sscope2, ROT0, "Konami", "Silent Scope 2 : Dark Silhouette (ver UAD, Ver 1.03)", GAME_IMPERFECT_SOUND)
+GAME(1998, nbapbp, 0, nbapbp, hornet, nbapbp, ROT0, "Konami", "NBA Play By Play (ver UAB)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1998, nbaatwa, nbapbp, hornet, hornet, nbapbp, ROT0, "Konami", "NBA All The Way (ver EAA)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, sscope, 0, hornet_2board, sscope, sscope, ROT0, "Konami", "Silent Scope (ver UAD, Ver 1.33)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, sscopeab, sscope, hornet_2board, sscope, sscope, ROT0, "Konami", "Silent Scope (ver AAB, Ver 1.20)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1999, sscopeaa, sscope, hornet_2board, sscope, sscopeaa, ROT0, "Konami", "Silent Scope (ver AAA, Ver 1.00)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(2000, sscope2, 0, hornet_2board, sscope, sscope2, ROT0, "Konami", "Silent Scope 2 : Dark Silhouette (ver UAD, Ver 1.03)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

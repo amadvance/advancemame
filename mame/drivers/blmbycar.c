@@ -501,7 +501,7 @@ DRIVER_INIT(blmbycar)
 	}
 }
 
-GAME(1994, blmbycar, 0, blmbycar, blmbycar, blmbycar, ROT0, "ABM & Gecas", "Blomby Car (Version 1P0)", 0)
-GAME(1994, blmbycaru, blmbycar, blmbycar, blmbycar, 0, ROT0, "ABM & Gecas", "Blomby Car (Version 1P0, not encrypted)", 0)
-GAME(1996, watrball, 0, watrball, watrball, 0, ROT0, "ABM", "Water Balls", 0)
+GAME(1994, blmbycar, 0, blmbycar, blmbycar, blmbycar, ROT0, "ABM & Gecas", "Blomby Car (Version 1P0)", GAME_SUPPORTS_SAVE)
+GAME(1994, blmbycaru, blmbycar, blmbycar, blmbycar, 0, ROT0, "ABM & Gecas", "Blomby Car (Version 1P0, not encrypted)", GAME_SUPPORTS_SAVE)
+GAME(1996, watrball, 0, watrball, watrball, 0, ROT0, "ABM", "Water Balls", GAME_SUPPORTS_SAVE)
 

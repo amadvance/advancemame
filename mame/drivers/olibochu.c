@@ -491,5 +491,5 @@ ROM_START(olibochu)
 	ROM_LOAD("c-3", 0x0120, 0x0100, CRC(efc4e408) SHA1(f0796426cf324791853aa2ae6d0c3d1f8108d5c2)) /* char lookup table */
 ROM_END
 
-GAME(1981, olibochu, 0, olibochu, olibochu, 0, ROT270, "Irem (GDI license)", "Oli-Boo-Chu (USA)", GAME_IMPERFECT_SOUND)
+GAME(1981, olibochu, 0, olibochu, olibochu, 0, ROT270, "Irem (GDI license)", "Oli-Boo-Chu (USA)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

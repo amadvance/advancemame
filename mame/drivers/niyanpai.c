@@ -1053,8 +1053,8 @@ ROM_START(mhhonban)
 	ROM_LOAD("u107.bin", 0x280000, 0x80000, CRC(efc85912) SHA1(b9d523fd5f9ce879e2ed6916c89940be1d738a1c))
 ROM_END
 
-GAME(1996, nyanpai, 0, niyanpai, niyanpai, niyanpai, ROT0, "Nichibutsu", "Nyanpai (Japan)", 0)
-GAME(1995, musobana, 0, musobana, musobana, musobana, ROT0, "Nichibutsu / Yubis", "Musoubana (Japan)", 0)
-GAME(1994, 4psimasy, 0, musobana, 4psimasy, 4psimasy, ROT0, "Sphinx / AV Japan", "Mahjong 4P Shimasho (Japan)", 0)
-GAME(1994, mhhonban, 0, mhhonban, mhhonban, mhhonban, ROT0, "Nichibutsu", "Mahjong Housoukyoku Honbanchuu (Japan)", 0)
+GAME(1996, nyanpai, 0, niyanpai, niyanpai, niyanpai, ROT0, "Nichibutsu", "Nyanpai (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1995, musobana, 0, musobana, musobana, musobana, ROT0, "Nichibutsu / Yubis", "Musoubana (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1994, 4psimasy, 0, musobana, 4psimasy, 4psimasy, ROT0, "Sphinx / AV Japan", "Mahjong 4P Shimasho (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1994, mhhonban, 0, mhhonban, mhhonban, mhhonban, ROT0, "Nichibutsu", "Mahjong Housoukyoku Honbanchuu (Japan)", GAME_SUPPORTS_SAVE)
 

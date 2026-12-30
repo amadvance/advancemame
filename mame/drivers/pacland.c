@@ -563,8 +563,8 @@ ROM_START(paclandm)
 	ROM_LOAD("pl1-3.6l", 0x1000, 0x0400, CRC(80558da8) SHA1(7e1483467817295f36d1e2bdb32934c4f2617d52)) /* sprites lookup table */
 ROM_END
 
-GAME(1984, pacland, 0, pacland, pacland, 0, ROT0, "Namco", "Pac-Land (World)", 0)
-GAME(1984, paclandj, pacland, pacland, pacland, 0, ROT0, "Namco", "Pac-Land (Japan new)", 0)
-GAME(1984, paclandjo, pacland, pacland, pacland, 0, ROT0, "Namco", "Pac-Land (Japan old)", 0)
-GAME(1984, paclandm, pacland, pacland, pacland, 0, ROT0, "Namco (Bally Midway license)", "Pac-Land (Midway)", 0)
+GAME(1984, pacland, 0, pacland, pacland, 0, ROT0, "Namco", "Pac-Land (World)", GAME_SUPPORTS_SAVE)
+GAME(1984, paclandj, pacland, pacland, pacland, 0, ROT0, "Namco", "Pac-Land (Japan new)", GAME_SUPPORTS_SAVE)
+GAME(1984, paclandjo, pacland, pacland, pacland, 0, ROT0, "Namco", "Pac-Land (Japan old)", GAME_SUPPORTS_SAVE)
+GAME(1984, paclandm, pacland, pacland, pacland, 0, ROT0, "Namco (Bally Midway license)", "Pac-Land (Midway)", GAME_SUPPORTS_SAVE)
 

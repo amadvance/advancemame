@@ -462,6 +462,6 @@ ROM_START(taotaidoa)
 	ROM_LOAD("u15.bin", 0x000000, 0x200000, CRC(e95823e9) SHA1(362583944ad4fdde4f9e29928cf34376c7ad931f))
 ROM_END
 
-GAME(1993, taotaido, 0, taotaido, taotaido, 0, ROT0, "Video System Co.", "Tao Taido (2 button version)", GAME_NO_COCKTAIL)
-GAME(1993, taotaidoa, taotaido, taotaido, taotaida, 0, ROT0, "Video System Co.", "Tao Taido (6 button version)", GAME_NO_COCKTAIL)
+GAME(1993, taotaido, 0, taotaido, taotaido, 0, ROT0, "Video System Co.", "Tao Taido (2 button version)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1993, taotaidoa, taotaido, taotaido, taotaida, 0, ROT0, "Video System Co.", "Tao Taido (6 button version)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

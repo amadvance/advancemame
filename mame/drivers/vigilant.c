@@ -1178,13 +1178,13 @@ ROM_START(bowmen)
 
 ROM_END
 
-GAME(1988, vigilant, 0, vigilant, vigilant, 0, ROT0, "Irem", "Vigilante (World, Rev E)", GAME_NO_COCKTAIL)
-GAME(1988, vigilantbl, vigilant, vigilant, vigilant, 0, ROT0, "bootleg", "Vigilante (bootleg)", GAME_NO_COCKTAIL)
-GAME(1988, vigilanto, vigilant, vigilant, vigilant, 0, ROT0, "Irem (Data East license)", "Vigilante (US)", GAME_NO_COCKTAIL)
-GAME(1988, vigilantd, vigilant, vigilant, vigilant, 0, ROT0, "Irem", "Vigilante (Japan, Rev D)", GAME_NO_COCKTAIL)
-GAME(1988, kikcubic, 0, kikcubic, kikcubic, 0, ROT0, "Irem", "Meikyu Jima (Japan)", GAME_NO_COCKTAIL) /* English title is Kickle Cubicle */
-GAME(1988, kikcubicb, kikcubic, kikcubic, kikcubic, 0, ROT0, "bootleg", "Kickle Cubele", GAME_NO_COCKTAIL)
-GAME(1989, buccanrs, 0, buccanrs, buccanrs, 0, ROT0, "Duintronic", "Buccaneers (set 1)", GAME_NO_COCKTAIL)
-GAME(1989, buccanrsa, buccanrs, buccanrs, buccanra, 0, ROT0, "Duintronic", "Buccaneers (set 2)", GAME_NO_COCKTAIL)
-GAME(1994, bowmen, 0, bowmen, bowmen, bowmen, ROT0, "Ten-Level", "Bowmen", GAME_NO_COCKTAIL)
+GAME(1988, vigilant, 0, vigilant, vigilant, 0, ROT0, "Irem", "Vigilante (World, Rev E)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1988, vigilantbl, vigilant, vigilant, vigilant, 0, ROT0, "bootleg", "Vigilante (bootleg)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1988, vigilanto, vigilant, vigilant, vigilant, 0, ROT0, "Irem (Data East license)", "Vigilante (US)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1988, vigilantd, vigilant, vigilant, vigilant, 0, ROT0, "Irem", "Vigilante (Japan, Rev D)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1988, kikcubic, 0, kikcubic, kikcubic, 0, ROT0, "Irem", "Meikyu Jima (Japan)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE) /* English title is Kickle Cubicle */
+GAME(1988, kikcubicb, kikcubic, kikcubic, kikcubic, 0, ROT0, "bootleg", "Kickle Cubele", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1989, buccanrs, 0, buccanrs, buccanrs, 0, ROT0, "Duintronic", "Buccaneers (set 1)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1989, buccanrsa, buccanrs, buccanrs, buccanra, 0, ROT0, "Duintronic", "Buccaneers (set 2)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1994, bowmen, 0, bowmen, bowmen, bowmen, ROT0, "Ten-Level", "Bowmen", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

@@ -698,7 +698,7 @@ static DRIVER_INIT(kickgoal)
 	kickgoal_default_eeprom_length = memory_region_length(REGION_USER1);
 }
 
-GAME(1995, kickgoal, 0, kickgoal, kickgoal, kickgoal, ROT0, "TCH / Proyesel", "Kick Goal (set 1)", 0)
-GAME(1995, actionhw, 0, actionhw, kickgoal, actionhw, ROT0, "TCH / Proyesel", "Action Hollywood", GAME_IMPERFECT_SOUND)
-GAME(1995, topdrive, 0, topdrive, topdrive, actionhw, ROT0, "Proyesel", "Top Driving (version 1.1)", GAME_IMPERFECT_SOUND)
+GAME(1995, kickgoal, 0, kickgoal, kickgoal, kickgoal, ROT0, "TCH / Proyesel", "Kick Goal (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1995, actionhw, 0, actionhw, kickgoal, actionhw, ROT0, "TCH / Proyesel", "Action Hollywood", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1995, topdrive, 0, topdrive, topdrive, actionhw, ROT0, "Proyesel", "Top Driving (version 1.1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

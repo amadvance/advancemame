@@ -836,12 +836,12 @@ ROM_START(redclashs)
 	ROM_LOAD("3.11e", 0x0040, 0x0020, CRC(27fa3a50) SHA1(7cf59b7a37c156640d6ea91554d1c4276c1780e0))
 ROM_END
 
-GAME(1980, zerohour, 0, zerohour, zerohour, zerohour, ROT270, "Universal", "Zero Hour (set 1)", GAME_IMPERFECT_SOUND)
-GAME(1980, zerohoura, zerohour, zerohour, zerohour, zerohour, ROT270, "Universal", "Zero Hour (set 2)", GAME_IMPERFECT_SOUND)
-GAME(1980, zerohouri, zerohour, zerohour, zerohour, zerohour, ROT270, "bootleg (Inder SA)", "Zero Hour (bootleg)", GAME_IMPERFECT_SOUND)
+GAME(1980, zerohour, 0, zerohour, zerohour, zerohour, ROT270, "Universal", "Zero Hour (set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1980, zerohoura, zerohour, zerohour, zerohour, zerohour, ROT270, "Universal", "Zero Hour (set 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1980, zerohouri, zerohour, zerohour, zerohour, zerohour, ROT270, "bootleg (Inder SA)", "Zero Hour (bootleg)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
-GAME(1981, redclash, 0, redclash, redclash, zerohour, ROT270, "Kaneko", "Red Clash", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1981, redclasht, redclash, redclash, redclash, zerohour, ROT270, "Kaneko (Tehkan license)", "Red Clash (Tehkan, set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1981, redclashta, redclash, redclash, redclash, zerohour, ROT270, "Kaneko (Tehkan license)", "Red Clash (Tehkan, set 2)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
-GAME(1982, redclashs, redclash, redclash, redclash, zerohour, ROT270, "Kaneko (Suntronics license)", "Red Clash (Suntronics)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+GAME(1981, redclash, 0, redclash, redclash, zerohour, ROT270, "Kaneko", "Red Clash", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1981, redclasht, redclash, redclash, redclash, zerohour, ROT270, "Kaneko (Tehkan license)", "Red Clash (Tehkan, set 1)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1981, redclashta, redclash, redclash, redclash, zerohour, ROT270, "Kaneko (Tehkan license)", "Red Clash (Tehkan, set 2)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1982, redclashs, redclash, redclash, redclash, zerohour, ROT270, "Kaneko (Suntronics license)", "Red Clash (Suntronics)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

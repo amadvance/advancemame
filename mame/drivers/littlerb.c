@@ -365,5 +365,5 @@ ROM_START(littlerb)
 	ROM_LOAD("tch_4.u32", 0x00000, 0x40000, CRC(d6b81583) SHA1(b7a63d18a41ccac4d3db9211de0b0cdbc914317a))
 ROM_END
 
-GAME(1994, littlerb, 0, littlerb, littlerb, 0, ROT0, "TCH", "Little Robin", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1994, littlerb, 0, littlerb, littlerb, 0, ROT0, "TCH", "Little Robin", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

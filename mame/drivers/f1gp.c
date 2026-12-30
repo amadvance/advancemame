@@ -666,7 +666,7 @@ ROM_START(f1gp2)
 	ROM_LOAD("rom3", 0x000000, 0x100000, CRC(7f8f066f) SHA1(5e051d5feb327ac818e9c7f7ac721dada3a102b6))
 ROM_END
 
-GAME(1991, f1gp, 0, f1gp, f1gp, 0, ROT90, "Video System Co.", "F-1 Grand Prix (set 1)", GAME_NO_COCKTAIL)
-GAME(1991, f1gpa, f1gp, f1gp, f1gp, 0, ROT90, "Video System Co.", "F-1 Grand Prix (set 2)", GAME_NO_COCKTAIL)
-GAME(1992, f1gp2, 0, f1gp2, f1gp2, 0, ROT90, "Video System Co.", "F-1 Grand Prix Part II", GAME_NO_COCKTAIL)
+GAME(1991, f1gp, 0, f1gp, f1gp, 0, ROT90, "Video System Co.", "F-1 Grand Prix (set 1)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1991, f1gpa, f1gp, f1gp, f1gp, 0, ROT90, "Video System Co.", "F-1 Grand Prix (set 2)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1992, f1gp2, 0, f1gp2, f1gp2, 0, ROT90, "Video System Co.", "F-1 Grand Prix Part II", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

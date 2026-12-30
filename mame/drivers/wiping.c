@@ -397,6 +397,6 @@ ROM_START(rugrats)
 	ROM_LOAD("wip-e9.bin", 0x0100, 0x0100, CRC(4017a2a6) SHA1(dadef2de7a1119758c8e6d397aa42815b0218889)) /* high 4 bits */
 ROM_END
 
-GAME(1982, wiping, 0, wiping, wiping, 0, ROT90, "Nichibutsu", "Wiping", 0)
-GAME(1983, rugrats, wiping, wiping, rugrats, 0, ROT90, "Nichibutsu", "Rug Rats", 0)
+GAME(1982, wiping, 0, wiping, wiping, 0, ROT90, "Nichibutsu", "Wiping", GAME_SUPPORTS_SAVE)
+GAME(1983, rugrats, wiping, wiping, rugrats, 0, ROT90, "Nichibutsu", "Rug Rats", GAME_SUPPORTS_SAVE)
 

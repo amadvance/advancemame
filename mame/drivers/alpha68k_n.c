@@ -787,9 +787,9 @@ static DRIVER_INIT(jongbou2)
 	microcontroller_id = 0x0012;
 }
 
-GAME(1986, sstingry, 0, sstingry, sstingry, sstingry, ROT90, "Alpha Denshi Co.", "Super Stingray (Japan)", 0)
-GAME(1987, kyros, 0, kyros, kyros, kyros, ROT90, "Alpha Denshi Co. (World Games Inc. license)", "Kyros", 0)
-GAME(1986, kyrosj, kyros, kyros, kyros, kyros, ROT90, "Alpha Denshi Co.", "Kyros no Yakata (Japan)", 0)
-GAME(1987, jongbou, 0, jongbou, jongbou, jongbou, ROT90, "SNK", "Mahjong Block Jongbou (Japan)", 0)
-GAME(1987, jongbou2, 0, jongbou, jongbou, jongbou2, ROT90, "SNK", "Mahjong Block Jongbou 2 (Japan)", 0)
+GAME(1986, sstingry, 0, sstingry, sstingry, sstingry, ROT90, "Alpha Denshi Co.", "Super Stingray (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1987, kyros, 0, kyros, kyros, kyros, ROT90, "Alpha Denshi Co. (World Games Inc. license)", "Kyros", GAME_SUPPORTS_SAVE)
+GAME(1986, kyrosj, kyros, kyros, kyros, kyros, ROT90, "Alpha Denshi Co.", "Kyros no Yakata (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1987, jongbou, 0, jongbou, jongbou, jongbou, ROT90, "SNK", "Mahjong Block Jongbou (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1987, jongbou2, 0, jongbou, jongbou, jongbou2, ROT90, "SNK", "Mahjong Block Jongbou 2 (Japan)", GAME_SUPPORTS_SAVE)
 

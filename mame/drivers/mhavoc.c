@@ -895,15 +895,15 @@ ROM_END
 
 /* In MAME 0.287. */
 
-GAME(1983, mhavoc, 0, mhavoc, mhavoc, 0, ROT0, "Atari", "Major Havoc (rev 3)", 0)
-GAME(1983, mhavoc2, mhavoc, mhavoc, mhavoc, 0, ROT0, "Atari", "Major Havoc (rev 2)", 0)
-GAME(2006, mhavocrv, mhavoc, mhavoc, mhavoc, 0, ROT0, "hack (JMA)", "Major Havoc - Return to Vax", 0)
-GAME(1983, mhavocp, mhavoc, mhavoc, mhavocp, 0, ROT0, "Atari", "Major Havoc (prototype)", 0)
-GAME(1983, alphaone, mhavoc, alphaone, alphaone, 0, ROT0, "Atari", "Alpha One (prototype, 3 lives)", 0)
-GAME(1983, alphaonea, mhavoc, alphaone, alphaone, 0, ROT0, "Atari", "Alpha One (prototype, 5 lives)", 0)
+GAME(1983, mhavoc, 0, mhavoc, mhavoc, 0, ROT0, "Atari", "Major Havoc (rev 3)", GAME_SUPPORTS_SAVE)
+GAME(1983, mhavoc2, mhavoc, mhavoc, mhavoc, 0, ROT0, "Atari", "Major Havoc (rev 2)", GAME_SUPPORTS_SAVE)
+GAME(2006, mhavocrv, mhavoc, mhavoc, mhavoc, 0, ROT0, "hack (JMA)", "Major Havoc - Return to Vax", GAME_SUPPORTS_SAVE)
+GAME(1983, mhavocp, mhavoc, mhavoc, mhavocp, 0, ROT0, "Atari", "Major Havoc (prototype)", GAME_SUPPORTS_SAVE)
+GAME(1983, alphaone, mhavoc, alphaone, alphaone, 0, ROT0, "Atari", "Alpha One (prototype, 3 lives)", GAME_SUPPORTS_SAVE)
+GAME(1983, alphaonea, mhavoc, alphaone, alphaone, 0, ROT0, "Atari", "Alpha One (prototype, 5 lives)", GAME_SUPPORTS_SAVE)
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 
-GAME(2021, mhavocpex7, mhavocpe, mhavocpe, mhavocpe, 0, ROT0, "JMA", "Major Havoc-The Promised End (BETA 0.78)", 0)
-GAME(2023, mhavocpe, mhavoc, mhavocpe, mhavocpe, 0, ROT0, "JMA", "Major Havoc - The Promised End (v1.01)", GAME_STANDALONE)
+GAME(2021, mhavocpex7, mhavocpe, mhavocpe, mhavocpe, 0, ROT0, "JMA", "Major Havoc-The Promised End (BETA 0.78)", GAME_SUPPORTS_SAVE)
+GAME(2023, mhavocpe, mhavoc, mhavocpe, mhavocpe, 0, ROT0, "JMA", "Major Havoc - The Promised End (v1.01)", GAME_STANDALONE | GAME_SUPPORTS_SAVE)
 

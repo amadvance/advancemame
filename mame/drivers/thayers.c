@@ -515,6 +515,6 @@ ROM_START(thayersa)
 	DISK_IMAGE_READONLY("thayers", 0, SHA1(cfc517b1cc6f756ef76ae18e84092435b9af0511))
 ROM_END
 
-GAME(1984, thayers, 0, thayers, thayers, 0, ROT0, "RDI Video Systems", "Thayer's Quest (set 1)", GAME_IMPERFECT_SOUND)
-GAME(1984, thayersa, thayers, thayers, thayers, 0, ROT0, "RDI Video Systems", "Thayer's Quest (set 2)", GAME_IMPERFECT_SOUND)
+GAME(1984, thayers, 0, thayers, thayers, 0, ROT0, "RDI Video Systems", "Thayer's Quest (set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1984, thayersa, thayers, thayers, thayers, 0, ROT0, "RDI Video Systems", "Thayer's Quest (set 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

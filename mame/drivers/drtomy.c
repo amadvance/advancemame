@@ -308,5 +308,5 @@ ROM_START(drtomy)
 	ROM_COPY(REGION_USER1, 0x60000, 0xe0000, 0x20000)
 ROM_END
 
-GAME(1993, drtomy, 0, drtomy, drtomy, 0, ROT0, "Playmark", "Dr. Tomy", 0)
+GAME(1993, drtomy, 0, drtomy, drtomy, 0, ROT0, "Playmark", "Dr. Tomy", GAME_SUPPORTS_SAVE)
 

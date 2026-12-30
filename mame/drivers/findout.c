@@ -510,25 +510,25 @@ ROM_END
 
 /* In MAME 0.287. */
 
-GAME(1986, gt507uk, 0, findout, gt507uk, 0, ROT0, "Grayhound Electronics", "Trivia (UK Version 5.07)", GAME_IMPERFECT_SOUND)
+GAME(1986, gt507uk, 0, findout, gt507uk, 0, ROT0, "Grayhound Electronics", "Trivia (UK Version 5.07)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
-GAME(1984, gtsers8, 0, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Questions Series 8)", GAME_IMPERFECT_SOUND)
-GAME(1984, gt103a1, gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Unsorted question ROMs)", GAME_IMPERFECT_SOUND)
-GAME(1984, gtsers10, gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Questions Series 10)", GAME_IMPERFECT_SOUND)
-GAME(1984, gt103aa, gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a, alt questions 1)", GAME_IMPERFECT_SOUND)
-GAME(1984, gt103ab, gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a, alt questions 2)", GAME_IMPERFECT_SOUND)
-GAME(1984, gt103asx, gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a, sex questions)", GAME_IMPERFECT_SOUND)
+GAME(1984, gtsers8, 0, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Questions Series 8)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1984, gt103a1, gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Unsorted question ROMs)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1984, gtsers10, gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Questions Series 10)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1984, gt103aa, gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a, alt questions 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1984, gt103ab, gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a, alt questions 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1984, gt103asx, gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Version 1.03a, sex questions)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
-GAME(1986, quiz, 0, findout, quiz, 0, ROT0, "Elettronolo", "Quiz (Revision 2)", GAME_IMPERFECT_SOUND)
+GAME(1986, quiz, 0, findout, quiz, 0, ROT0, "Elettronolo", "Quiz (Revision 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
-GAME(1987, findout, 0, findout, findout, 0, ROT0, "Elettronolo", "Find Out (Version 4.04, set 1)", GAME_IMPERFECT_SOUND)
+GAME(1987, findout, 0, findout, findout, 0, ROT0, "Elettronolo", "Find Out (Version 4.04, set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
-GAME(1991, quiz211, 0, findout, quiz, 0, ROT0, "Elettronolo", "Quiz (Revision 2.11)", GAME_IMPERFECT_SOUND)
+GAME(1991, quiz211, 0, findout, quiz, 0, ROT0, "Elettronolo", "Quiz (Revision 2.11)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
 /*
  * In MAME 0.287, but with a different set: other dumps, other CHDs, or
  * the MAME ROMs combined differently. Same game and version as in MAME.
  */
 
-GAME(1984, gtsers11, gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Questions Series 11)", GAME_IMPERFECT_SOUND)
+GAME(1984, gtsers11, gtsers8, findout, findout, 0, ROT0, "Greyhound Electronics", "Trivia (Questions Series 11)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

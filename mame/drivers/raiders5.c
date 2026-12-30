@@ -320,6 +320,6 @@ ROM_START(raiders5t)
 	ROM_LOAD("raiders5.11n", 0x8000, 0x4000, CRC(c0895090) SHA1(a3a1ae57ed66bc095ea9bfb26470290f67aab1fe))
 ROM_END
 
-GAME(1985, raiders5, 0, raiders5, raiders5, 0, ROT0, "UPL", "Raiders5", 0)
-GAME(1985, raiders5t, raiders5, raiders5, raiders5, 0, ROT0, "UPL (Taito license)", "Raiders5 (Japan, set 1)", 0)
+GAME(1985, raiders5, 0, raiders5, raiders5, 0, ROT0, "UPL", "Raiders5", GAME_SUPPORTS_SAVE)
+GAME(1985, raiders5t, raiders5, raiders5, raiders5, 0, ROT0, "UPL (Taito license)", "Raiders5 (Japan, set 1)", GAME_SUPPORTS_SAVE)
 

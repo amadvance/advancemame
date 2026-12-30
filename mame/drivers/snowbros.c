@@ -2206,31 +2206,31 @@ DRIVER_INIT(toto)
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x500006, 0x500007, 0, 0, toto_read);
 }
 
-GAME(1990, snowbros, 0, snowbros, snowbros, 0, ROT0, "Toaplan", "Snow Bros. - Nick & Tom (set 1)", 0)
-GAME(1990, snowbrosa, snowbros, snowbros, snowbros, 0, ROT0, "Toaplan", "Snow Bros. - Nick & Tom (set 2)", 0)
-GAME(1990, snowbrosb, snowbros, snowbros, snowbros, 0, ROT0, "Toaplan", "Snow Bros. - Nick & Tom (set 3)", 0)
-GAME(1990, snowbrosc, snowbros, snowbros, snowbros, 0, ROT0, "Toaplan", "Snow Bros. - Nick & Tom (set 4)", 0)
-GAME(1990, snowbrosj, snowbros, snowbros, snowbrosj, 0, ROT0, "Toaplan", "Snow Bros. - Nick & Tom (Japan)", 0)
-GAME(1990, wintbob, snowbros, wintbob, snowbros, 0, ROT0, "bootleg (Sakowa Project Korea)", "The Winter Bobble (bootleg of Snow Bros.)", 0)
+GAME(1990, snowbros, 0, snowbros, snowbros, 0, ROT0, "Toaplan", "Snow Bros. - Nick & Tom (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1990, snowbrosa, snowbros, snowbros, snowbros, 0, ROT0, "Toaplan", "Snow Bros. - Nick & Tom (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1990, snowbrosb, snowbros, snowbros, snowbros, 0, ROT0, "Toaplan", "Snow Bros. - Nick & Tom (set 3)", GAME_SUPPORTS_SAVE)
+GAME(1990, snowbrosc, snowbros, snowbros, snowbros, 0, ROT0, "Toaplan", "Snow Bros. - Nick & Tom (set 4)", GAME_SUPPORTS_SAVE)
+GAME(1990, snowbrosj, snowbros, snowbros, snowbrosj, 0, ROT0, "Toaplan", "Snow Bros. - Nick & Tom (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, wintbob, snowbros, wintbob, snowbros, 0, ROT0, "bootleg (Sakowa Project Korea)", "The Winter Bobble (bootleg of Snow Bros.)", GAME_SUPPORTS_SAVE)
 
 /* Cloned snow bros hardware */
-GAME(1995, honeydol, 0, honeydol, honeydol, 0, ROT0, "Barko Corp.", "Honey Doll", GAME_IMPERFECT_GRAPHICS) /* based on snowbros code.. */
-GAME(1996, toto, 0, snowbros, snowbros, toto, ROT0, "SoftClub", "Come Back Toto", 0) /* modified from 'snowbros' code */
-GAME(2002, snowbro3, 0, snowbro3, snowbrosj, snowbro3, ROT0, "Syrmex", "Snow Brothers 3 - Magical Adventure", GAME_IMPERFECT_SOUND) /* its basically snowbros code?... */
+GAME(1995, honeydol, 0, honeydol, honeydol, 0, ROT0, "Barko Corp.", "Honey Doll", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* based on snowbros code.. */
+GAME(1996, toto, 0, snowbros, snowbros, toto, ROT0, "SoftClub", "Come Back Toto", GAME_SUPPORTS_SAVE) /* modified from 'snowbros' code */
+GAME(2002, snowbro3, 0, snowbro3, snowbrosj, snowbro3, ROT0, "Syrmex", "Snow Brothers 3 - Magical Adventure", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* its basically snowbros code?... */
 
 /* SemiCom Games */
-GAME(1995, hyperpac, 0, semicom, hyperpac, hyperpac, ROT0, "SemiCom", "Hyper Pacman", 0)
-GAME(1995, hyperpacb, hyperpac, semicom, hyperpac, 0, ROT0, "bootleg", "Hyper Pacman (bootleg)", 0)
-GAME(1996, cookbib2, 0, cookbib2, cookbib2, cookbib2, ROT0, "SemiCom", "Cookie & Bibi 2 (English, set 1)", 0)
-GAME(1996, toppyrap, 0, semiprot, toppyrap, 0, ROT0, "SemiCom", "Toppy & Rappy", 0)
-GAME(1997, cookbib3, 0, semiprot, cookbib3, cookbib3, ROT0, "SemiCom", "Cookie & Bibi 3", 0)
-GAME(1998, 3in1semi, 0, semiprot, moremore, 3in1semi, ROT0, "SemiCom / XESS", "New HyperMan (3-in-1 with Cookie & Bibi & HyperMan) (set 1)", 0)
-GAME(1997, twinkle, 0, semiprot, moremore, 0, ROT0, "SemiCom / Tirano", "Twinkle (set 1)", 0)
-GAME(1997, pzlbreak, 0, semiprot, moremore, 0, ROT0, "SemiCom / Tirano", "Puzzle Break (set 1)", 0)
-GAME(1999, moremore, 0, semiprot, moremore, moremorp, ROT0, "SemiCom / Exit", "Puzzle Express More More (Korea)", 0)
-GAME(1999, moremorp, 0, semiprot, moremore, moremorp, ROT0, "SemiCom / Exit", "Puzzle Express More More Plus", 0)
+GAME(1995, hyperpac, 0, semicom, hyperpac, hyperpac, ROT0, "SemiCom", "Hyper Pacman", GAME_SUPPORTS_SAVE)
+GAME(1995, hyperpacb, hyperpac, semicom, hyperpac, 0, ROT0, "bootleg", "Hyper Pacman (bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1996, cookbib2, 0, cookbib2, cookbib2, cookbib2, ROT0, "SemiCom", "Cookie & Bibi 2 (English, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1996, toppyrap, 0, semiprot, toppyrap, 0, ROT0, "SemiCom", "Toppy & Rappy", GAME_SUPPORTS_SAVE)
+GAME(1997, cookbib3, 0, semiprot, cookbib3, cookbib3, ROT0, "SemiCom", "Cookie & Bibi 3", GAME_SUPPORTS_SAVE)
+GAME(1998, 3in1semi, 0, semiprot, moremore, 3in1semi, ROT0, "SemiCom / XESS", "New HyperMan (3-in-1 with Cookie & Bibi & HyperMan) (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1997, twinkle, 0, semiprot, moremore, 0, ROT0, "SemiCom / Tirano", "Twinkle (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1997, pzlbreak, 0, semiprot, moremore, 0, ROT0, "SemiCom / Tirano", "Puzzle Break (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1999, moremore, 0, semiprot, moremore, moremorp, ROT0, "SemiCom / Exit", "Puzzle Express More More (Korea)", GAME_SUPPORTS_SAVE)
+GAME(1999, moremorp, 0, semiprot, moremore, moremorp, ROT0, "SemiCom / Exit", "Puzzle Express More More Plus", GAME_SUPPORTS_SAVE)
 
 /* These are very similar to the SemiCom titles */
-GAME(2002, 4in1boot, 0, _4in1, 4in1boot, 4in1boot, ROT0, "K1 Soft", "Puzzle King (PacMan 2, Tetris, HyperMan 2, Snow Bros.)", 0)
-GAME(1993, finalttr, 0, finalttr, finalttr, 0, ROT0, "Jeil Computer System", "Final Tetris", 0)
+GAME(2002, 4in1boot, 0, _4in1, 4in1boot, 4in1boot, ROT0, "K1 Soft", "Puzzle King (PacMan 2, Tetris, HyperMan 2, Snow Bros.)", GAME_SUPPORTS_SAVE)
+GAME(1993, finalttr, 0, finalttr, finalttr, 0, ROT0, "Jeil Computer System", "Final Tetris", GAME_SUPPORTS_SAVE)
 

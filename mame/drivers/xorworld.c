@@ -247,5 +247,5 @@ static DRIVER_INIT(xorworld)
 	PATCH(0x31ff); /* adjust checksum */
 }
 
-GAME(1990, xorworld, 0, xorworld, xorworld, xorworld, ROT0, "Gaelco", "Xor World (ver 1.2, checksum DB5D0F, prototype)", 0)
+GAME(1990, xorworld, 0, xorworld, xorworld, xorworld, ROT0, "Gaelco", "Xor World (ver 1.2, checksum DB5D0F, prototype)", GAME_SUPPORTS_SAVE)
 

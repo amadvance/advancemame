@@ -437,7 +437,7 @@ static DRIVER_INIT(gijoe)
 	konami_rom_deinterleave_4(REGION_GFX2);
 }
 
-GAME(1992, gijoe, 0, gijoe, gijoe, gijoe, ROT0, "Konami", "G.I. Joe (World, EAB)", 0)
-GAME(1992, gijoeu, gijoe, gijoe, gijoe, gijoe, ROT0, "Konami", "G.I. Joe (US, UAB)", 0)
-GAME(1992, gijoej, gijoe, gijoe, gijoe, gijoe, ROT0, "Konami", "G.I. Joe (Japan, JAA)", 0)
+GAME(1992, gijoe, 0, gijoe, gijoe, gijoe, ROT0, "Konami", "G.I. Joe (World, EAB)", GAME_SUPPORTS_SAVE)
+GAME(1992, gijoeu, gijoe, gijoe, gijoe, gijoe, ROT0, "Konami", "G.I. Joe (US, UAB)", GAME_SUPPORTS_SAVE)
+GAME(1992, gijoej, gijoe, gijoe, gijoe, gijoe, ROT0, "Konami", "G.I. Joe (Japan, JAA)", GAME_SUPPORTS_SAVE)
 

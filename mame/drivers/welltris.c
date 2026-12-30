@@ -855,7 +855,7 @@ ROM_START(quiz18k)
 	ROM_LOAD("ic124.bin", 0x80000, 0x40000, CRC(076f58c3) SHA1(bd78f39b85b2697e733896705355e21b8d2a141d))
 ROM_END
 
-GAME(1991, welltris, 0, welltris, welltris, welltris, ROT0, "Video System Co.", "Welltris (World?, 2 players)", GAME_NO_COCKTAIL)
-GAME(1991, welltrisj, welltris, welltris, welltris, welltris, ROT0, "Video System Co.", "Welltris (Japan, 2 players)", GAME_NO_COCKTAIL)
-GAME(1992, quiz18k, 0, quiz18k, quiz18k, quiz18k, ROT0, "EIM", "Miyasu Nonki no Quiz 18-Kin", GAME_NO_COCKTAIL)
+GAME(1991, welltris, 0, welltris, welltris, welltris, ROT0, "Video System Co.", "Welltris (World?, 2 players)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1991, welltrisj, welltris, welltris, welltris, welltris, ROT0, "Video System Co.", "Welltris (Japan, 2 players)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1992, quiz18k, 0, quiz18k, quiz18k, quiz18k, ROT0, "EIM", "Miyasu Nonki no Quiz 18-Kin", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

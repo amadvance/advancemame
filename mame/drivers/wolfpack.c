@@ -431,5 +431,5 @@ ROM_START(wolfpack)
 	ROM_LOAD_NIB_HIGH("30864.r3", 0x0000, 0x0800, CRC(c4a58d1d) SHA1(a2ba9354b99c739bbfa94458d671c109be163ca0))
 ROM_END
 
-GAME(1978, wolfpack, 0, wolfpack, wolfpack, 0, ORIENTATION_FLIP_Y, "Atari", "Wolf Pack (prototype)", GAME_IMPERFECT_SOUND)
+GAME(1978, wolfpack, 0, wolfpack, wolfpack, 0, ORIENTATION_FLIP_Y, "Atari", "Wolf Pack (prototype)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

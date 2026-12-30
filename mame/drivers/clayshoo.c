@@ -125,5 +125,5 @@ ROM_START(clayshoo)
 	ROM_LOAD("4.d4", 0x4000, 0x0800, CRC(3da16196) SHA1(eb0c0cf0c8fc3db05ac0c469fb20fe92ae6f27ce))
 ROM_END
 
-GAME(1979, clayshoo, 0, clayshoo, clayshoo, 0, ROT0, "Allied Leisure", "Clay Shoot", GAME_IMPERFECT_SOUND)
+GAME(1979, clayshoo, 0, clayshoo, clayshoo, 0, ROT0, "Allied Leisure", "Clay Shoot", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

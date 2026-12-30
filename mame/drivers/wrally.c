@@ -344,7 +344,7 @@ ROM_START(wrallyc)
 	ROM_LOAD("worldr15.c03", 0x0c0000, 0x080000, CRC(11f0fe2c) SHA1(96c2a04874fa036576b7cfc5559bb0e33582ffd2))
 ROM_END
 
-GAME(1993, wrally, 0, wrally, wrally, wrally, ROT0, "Gaelco", "World Rally Championship (version 1.0, checksum DE0D, 08 Nov 1993)", 0)
-GAME(1993, wrallyd, wrally, wrally, wrally, wrally, ROT0, "Gaelco", "World Rally Championship (version 1.0, checksum 0E56, 06 Apr 1993)", 0)
-GAME(1993, wrallyc, wrally, wrally, wrally, wrally, ROT0, "Gaelco", "World Rally Championship (version 1.0, checksum 3873, 06 Apr 1993)", 0)
+GAME(1993, wrally, 0, wrally, wrally, wrally, ROT0, "Gaelco", "World Rally Championship (version 1.0, checksum DE0D, 08 Nov 1993)", GAME_SUPPORTS_SAVE)
+GAME(1993, wrallyd, wrally, wrally, wrally, wrally, ROT0, "Gaelco", "World Rally Championship (version 1.0, checksum 0E56, 06 Apr 1993)", GAME_SUPPORTS_SAVE)
+GAME(1993, wrallyc, wrally, wrally, wrally, wrally, ROT0, "Gaelco", "World Rally Championship (version 1.0, checksum 3873, 06 Apr 1993)", GAME_SUPPORTS_SAVE)
 

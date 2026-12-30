@@ -259,6 +259,6 @@ ROM_START(lvgirl94)
 	ROM_LOAD("rom3", 0x20000, 0x20000, CRC(e348ff5e) SHA1(6d2755d9b31366f4c2ddd296790234deb8f821c8))
 ROM_END
 
-GAME(1993, zerozone, 0, zerozone, zerozone, 0, ROT0, "Comad", "Zero Zone", 0)
-GAME(1994, lvgirl94, 0, zerozone, zerozone, 0, ROT0, "Comad", "Las Vegas Girl (Girl '94)", 0)
+GAME(1993, zerozone, 0, zerozone, zerozone, 0, ROT0, "Comad", "Zero Zone", GAME_SUPPORTS_SAVE)
+GAME(1994, lvgirl94, 0, zerozone, zerozone, 0, ROT0, "Comad", "Las Vegas Girl (Girl '94)", GAME_SUPPORTS_SAVE)
 

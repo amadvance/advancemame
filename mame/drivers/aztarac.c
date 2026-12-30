@@ -206,5 +206,5 @@ ROM_START(aztarac)
 	ROM_LOAD("j3_d.bin", 0x1000, 0x1000, CRC(4016de77) SHA1(7232ec003f1b9d3623d762f3270108a1d1837846))
 ROM_END
 
-GAME(1983, aztarac, 0, aztarac, aztarac, 0, ROT0, "Centuri", "Aztarac", 0)
+GAME(1983, aztarac, 0, aztarac, aztarac, 0, ROT0, "Centuri", "Aztarac", GAME_SUPPORTS_SAVE)
 

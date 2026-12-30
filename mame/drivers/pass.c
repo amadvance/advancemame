@@ -321,5 +321,5 @@ ROM_START(pass)
 	ROM_LOAD16_BYTE("40", 0x00001, 0x20000, CRC(80e0a71d) SHA1(e62c855f357e7492a59f8719c62a16d418dfa60b))
 ROM_END
 
-GAME(1992, pass, 0, pass, pass, 0, ROT0, "Oksan", "Pass", 0)
+GAME(1992, pass, 0, pass, pass, 0, ROT0, "Oksan", "Pass", GAME_SUPPORTS_SAVE)
 

@@ -394,6 +394,6 @@ static DRIVER_INIT(relief2)
 	init_common(default_eeprom);
 }
 
-GAME(1992, relief, 0, relief, relief, relief, ROT0, "Atari Games", "Relief Pitcher (Rev D, 07 Jun 1992 / 28 May 1992)", 0)
-GAME(1992, relief3, relief, relief, relief, relief2, ROT0, "Atari Games", "Relief Pitcher (Rev B, 10 Apr 1992 / 08 Apr 1992)", 0)
+GAME(1992, relief, 0, relief, relief, relief, ROT0, "Atari Games", "Relief Pitcher (Rev D, 07 Jun 1992 / 28 May 1992)", GAME_SUPPORTS_SAVE)
+GAME(1992, relief3, relief, relief, relief, relief2, ROT0, "Atari Games", "Relief Pitcher (Rev B, 10 Apr 1992 / 08 Apr 1992)", GAME_SUPPORTS_SAVE)
 

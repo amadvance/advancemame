@@ -438,5 +438,5 @@ ROM_START(istreb)
 	ROM_LOAD("003-w3.bin", 0x000, 0x200, CRC(54eb4893) SHA1(c7a4724045c645ab728074ed7fef1882d9776005))
 ROM_END
 
-GAME(198 ? , istreb, 0, istreb, istreb, istreb, ROT0, "Terminal", "Istrebiteli", GAME_IMPERFECT_SOUND)
+GAME(198 ? , istreb, 0, istreb, istreb, istreb, ROT0, "Terminal", "Istrebiteli", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

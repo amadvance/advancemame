@@ -313,5 +313,5 @@ ROM_START(orbit)
 	ROM_LOAD("033688.p6", 0x0000, 0x100, CRC(ee66ddba) SHA1(5b9ae4cbf019375c8d54528b69280413c641c4f2))
 ROM_END
 
-GAME(1978, orbit, 0, orbit, orbit, 0, 0, "Atari", "Orbit", 0)
+GAME(1978, orbit, 0, orbit, orbit, 0, 0, "Atari", "Orbit", GAME_SUPPORTS_SAVE)
 

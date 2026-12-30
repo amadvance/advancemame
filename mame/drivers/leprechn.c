@@ -324,8 +324,8 @@ ROM_START(piratetr)
 	ROM_LOAD("su31.bin", 0xf000, 0x1000, CRC(2fe86a11) SHA1(aaafe411b9cb3d0221cc2af73d34ad8bb74f8327))
 ROM_END
 
-GAME(1982, leprechn, 0, leprechn, leprechn, leprechn, ROT0, "Pacific Polytechnical Corp.", "Leprechaun (set 1)", 0)
-GAME(1982, leprechna, leprechn, leprechn, leprechn, leprechn, ROT0, "Pacific Polytechnical Corp. (Tong Electronic license)", "Leprechaun (set 2)", 0)
-GAME(1982, potogold, leprechn, leprechn, leprechn, leprechn, ROT0, "Pacific Polytechnical Corp. (Game Plan license)", "Pot of Gold", 0)
-GAME(1982, piratetr, 0, leprechn, piratetr, leprechn, ROT0, "Pacific Polytechnical Corp. (Tong Electronic license)", "Pirate Treasure", 0)
+GAME(1982, leprechn, 0, leprechn, leprechn, leprechn, ROT0, "Pacific Polytechnical Corp.", "Leprechaun (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1982, leprechna, leprechn, leprechn, leprechn, leprechn, ROT0, "Pacific Polytechnical Corp. (Tong Electronic license)", "Leprechaun (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1982, potogold, leprechn, leprechn, leprechn, leprechn, ROT0, "Pacific Polytechnical Corp. (Game Plan license)", "Pot of Gold", GAME_SUPPORTS_SAVE)
+GAME(1982, piratetr, 0, leprechn, piratetr, leprechn, ROT0, "Pacific Polytechnical Corp. (Tong Electronic license)", "Pirate Treasure", GAME_SUPPORTS_SAVE)
 

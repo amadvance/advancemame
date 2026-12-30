@@ -435,8 +435,8 @@ ROM_START(kangaroob)
 	ROM_LOAD("k9.ic53", 0x3000, 0x1000, CRC(9e6a599f) SHA1(76b4eddb4efcd8189d8cc5962d8497e82885f212))
 ROM_END
 
-GAME(1981, fnkyfish, 0, kangaroo, fnkyfish, 0, ROT90, "Sun Electronics", "Funky Fish", 0)
-GAME(1982, kangaroo, 0, kangaroo, kangaroo, 0, ROT90, "Sun Electronics", "Kangaroo", 0)
-GAME(1982, kangarooa, kangaroo, kangaroo, kangaroo, 0, ROT90, "Sun Electronics (Atari license)", "Kangaroo (Atari)", 0)
-GAME(1982, kangaroob, kangaroo, kangaroo, kangaroo, 0, ROT90, "bootleg", "Kangaroo (bootleg)", 0)
+GAME(1981, fnkyfish, 0, kangaroo, fnkyfish, 0, ROT90, "Sun Electronics", "Funky Fish", GAME_SUPPORTS_SAVE)
+GAME(1982, kangaroo, 0, kangaroo, kangaroo, 0, ROT90, "Sun Electronics", "Kangaroo", GAME_SUPPORTS_SAVE)
+GAME(1982, kangarooa, kangaroo, kangaroo, kangaroo, 0, ROT90, "Sun Electronics (Atari license)", "Kangaroo (Atari)", GAME_SUPPORTS_SAVE)
+GAME(1982, kangaroob, kangaroo, kangaroo, kangaroo, 0, ROT90, "bootleg", "Kangaroo (bootleg)", GAME_SUPPORTS_SAVE)
 

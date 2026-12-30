@@ -693,9 +693,9 @@ DRIVER_INIT(popeye)
 	}
 }
 
-GAME(1981, skyskipr, 0, skyskipr, skyskipr, skyskipr, ROT0, "Nintendo", "Sky Skipper", 0)
-GAME(1982, popeye, 0, popeye, popeye, popeye, ROT0, "Nintendo", "Popeye (revision D)", 0)
-GAME(1982, popeyeu, popeye, popeye, popeye, popeye, ROT0, "Nintendo", "Popeye (revision D not protected)", 0)
-GAME(1982, popeyef, popeye, popeye, popeyef, popeye, ROT0, "Nintendo", "Popeye (revision F)", 0)
-GAME(1982, popeyeb2, popeye, popeyebl, popeye, popeyeb2, ROT0, "bootleg", "Popeye (bootleg set 2)", 0)
+GAME(1981, skyskipr, 0, skyskipr, skyskipr, skyskipr, ROT0, "Nintendo", "Sky Skipper", GAME_SUPPORTS_SAVE)
+GAME(1982, popeye, 0, popeye, popeye, popeye, ROT0, "Nintendo", "Popeye (revision D)", GAME_SUPPORTS_SAVE)
+GAME(1982, popeyeu, popeye, popeye, popeye, popeye, ROT0, "Nintendo", "Popeye (revision D not protected)", GAME_SUPPORTS_SAVE)
+GAME(1982, popeyef, popeye, popeye, popeyef, popeye, ROT0, "Nintendo", "Popeye (revision F)", GAME_SUPPORTS_SAVE)
+GAME(1982, popeyeb2, popeye, popeyebl, popeye, popeyeb2, ROT0, "bootleg", "Popeye (bootleg set 2)", GAME_SUPPORTS_SAVE)
 

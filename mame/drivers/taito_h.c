@@ -763,8 +763,8 @@ ROM_START(dleaguej)
 ROM_END
 
 /* ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT     MONITOR  COMPANY  FULLNAME */
-GAME(1988, syvalion, 0, syvalion, syvalion, 0, ROT0, "Taito", "Syvalion (Japan)", 0)
-GAME(1988, recordbr, 0, recordbr, recordbr, 0, ROT0, "Taito", "Recordbreaker (World)", 0)
-GAME(1990, dleague, 0, dleague, dleague, 0, ROT0, "Taito America", "Dynamite League (US)", 0)
-GAME(1990, dleaguej, dleague, dleague, dleague, 0, ROT0, "Taito", "Dynamite League (Japan)", 0)
+GAME(1988, syvalion, 0, syvalion, syvalion, 0, ROT0, "Taito", "Syvalion (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1988, recordbr, 0, recordbr, recordbr, 0, ROT0, "Taito", "Recordbreaker (World)", GAME_SUPPORTS_SAVE)
+GAME(1990, dleague, 0, dleague, dleague, 0, ROT0, "Taito America", "Dynamite League (US)", GAME_SUPPORTS_SAVE)
+GAME(1990, dleaguej, dleague, dleague, dleague, 0, ROT0, "Taito", "Dynamite League (Japan)", GAME_SUPPORTS_SAVE)
 

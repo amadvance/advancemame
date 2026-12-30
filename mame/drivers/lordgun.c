@@ -1018,8 +1018,8 @@ ROM_START(alienchac)
 	ROM_LOAD("yrw801-m", 0x000000, 0x200000, CRC(2a9d8d43) SHA1(32760893ce06dbe3930627755ba065cc3d8ec6ca)) /* Not dumped from PCB, but is a standard samples rom */
 ROM_END
 
-GAME(1994, lordgun, 0, lordgun, lordgun, lordgun, ROT0, "IGS", "Lord of Gun (World)", GAME_IMPERFECT_GRAPHICS) /* Excludes USA, Canada, Mexico, Japan & Taiwan */
-GAME(1994, lordgunu, lordgun, lordgun, lordgun, lordgun, ROT0, "IGS", "Lord of Gun (USA)", GAME_IMPERFECT_GRAPHICS) /* USA, Canada & Mexico */
-GAME(1994, aliencha, 0, aliencha, aliencha, 0, ROT0, "IGS", "Alien Challenge (World)", 0)
-GAME(1994, alienchac, aliencha, aliencha, aliencha, 0, ROT0, "IGS", "Alien Challenge (China)", 0)
+GAME(1994, lordgun, 0, lordgun, lordgun, lordgun, ROT0, "IGS", "Lord of Gun (World)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* Excludes USA, Canada, Mexico, Japan & Taiwan */
+GAME(1994, lordgunu, lordgun, lordgun, lordgun, lordgun, ROT0, "IGS", "Lord of Gun (USA)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* USA, Canada & Mexico */
+GAME(1994, aliencha, 0, aliencha, aliencha, 0, ROT0, "IGS", "Alien Challenge (World)", GAME_SUPPORTS_SAVE)
+GAME(1994, alienchac, aliencha, aliencha, aliencha, 0, ROT0, "IGS", "Alien Challenge (China)", GAME_SUPPORTS_SAVE)
 

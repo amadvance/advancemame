@@ -344,6 +344,6 @@ static DRIVER_INIT(arabian)
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xd400, 0xd401, 0, 0, custom_cocktail_w);
 }
 
-GAME(1983, arabian, 0, arabian, arabian, arabian, ROT270, "Sun Electronics", "Arabian", 0)
-GAME(1983, arabiana, arabian, arabian, arabian, arabian, ROT270, "Sun Electronics (Atari license)", "Arabian (Atari)", 0)
+GAME(1983, arabian, 0, arabian, arabian, arabian, ROT270, "Sun Electronics", "Arabian", GAME_SUPPORTS_SAVE)
+GAME(1983, arabiana, arabian, arabian, arabian, arabian, ROT270, "Sun Electronics (Atari license)", "Arabian (Atari)", GAME_SUPPORTS_SAVE)
 

@@ -140,5 +140,5 @@ ROM_START(calcune)
 	ROM_LOAD("sound4.4b.27c4001", 0x180000, 0x080000, CRC(61a8510b) SHA1(177e56c374aa5697545ede28140cb42b5a4b737b))
 ROM_END
 
-GAME(1996, calcune, 0, calcune, calcune, 0, ROT0, "Yuvo", "Calcune (Japan, prototype)", 0)
+GAME(1996, calcune, 0, calcune, calcune, 0, ROT0, "Yuvo", "Calcune (Japan, prototype)", GAME_SUPPORTS_SAVE)
 

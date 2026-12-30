@@ -591,5 +591,5 @@ ROM_START(firefox)
 	DISK_IMAGE_READONLY("firefox", 0, SHA1(3c4be40f55b44d0352b64c0861b6d1b650451ce7))
 ROM_END
 
-GAME(1984, firefox, 0, firefox, firefox, 0, ROT0, "Atari", "Fire Fox (set 1)", 0)
+GAME(1984, firefox, 0, firefox, firefox, 0, ROT0, "Atari", "Fire Fox (set 1)", GAME_SUPPORTS_SAVE)
 

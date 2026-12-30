@@ -477,7 +477,7 @@ ROM_START(twcup90t)
 	ROM_LOAD("ic82_06.bin", 0x00000, 0x20000, CRC(2fd692ed) SHA1(0273dc39181504320bec0187d074b2f86c821508))
 ROM_END
 
-GAME(1989, twcup90, 0, wc90, wc90, 0, ROT0, "Tecmo", "Tecmo World Cup '90 (World set 1)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL)
-GAME(1989, twcup90a, twcup90, wc90, wc90, 0, ROT0, "Tecmo", "Tecmo World Cup '90 (Europe set 1)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL)
-GAME(1989, twcup90t, twcup90, wc90t, wc90, 0, ROT0, "Tecmo", "Tecmo World Cup '90 (trackball set 1)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL)
+GAME(1989, twcup90, 0, wc90, wc90, 0, ROT0, "Tecmo", "Tecmo World Cup '90 (World set 1)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1989, twcup90a, twcup90, wc90, wc90, 0, ROT0, "Tecmo", "Tecmo World Cup '90 (Europe set 1)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1989, twcup90t, twcup90, wc90t, wc90, 0, ROT0, "Tecmo", "Tecmo World Cup '90 (trackball set 1)", GAME_IMPERFECT_SOUND | GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 

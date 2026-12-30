@@ -408,6 +408,6 @@ static DRIVER_INIT(offtwalc)
 	unknown_verify_base = memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x3fdf24, 0x3fdf25, 0, 0, unknown_verify_r);
 }
 
-GAME(1991, offtwall, 0, offtwall, offtwall, offtwall, ROT0, "Atari Games", "Off the Wall (2/3-player upright)", 0)
-GAME(1991, offtwallc, offtwall, offtwall, offtwall, offtwalc, ROT0, "Atari Games", "Off the Wall (2-player cocktail)", 0)
+GAME(1991, offtwall, 0, offtwall, offtwall, offtwall, ROT0, "Atari Games", "Off the Wall (2/3-player upright)", GAME_SUPPORTS_SAVE)
+GAME(1991, offtwallc, offtwall, offtwall, offtwall, offtwalc, ROT0, "Atari Games", "Off the Wall (2-player cocktail)", GAME_SUPPORTS_SAVE)
 

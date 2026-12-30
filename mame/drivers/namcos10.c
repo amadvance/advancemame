@@ -1144,5 +1144,5 @@ ROM_START(g13jnr)
 	ROM_LOAD("glt1vera_5.1f", 0x5280000, 0x1080000, CRC(0cb2df20) SHA1(b0e10b6d00f3cc20103177faca0c14d98b10994d))
 ROM_END
 
-GAME(2001, g13jnr, 0, ns10, g13jnr, g13jnr, ROT0, "Eighting / Raizing / Namco", "Golgo 13: Juusei no Requiem (Japan, GLT1 VER.A)", GAME_IMPERFECT_SOUND)
+GAME(2001, g13jnr, 0, ns10, g13jnr, g13jnr, ROT0, "Eighting / Raizing / Namco", "Golgo 13: Juusei no Requiem (Japan, GLT1 VER.A)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

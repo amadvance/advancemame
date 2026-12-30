@@ -496,10 +496,10 @@ ROM_START(gryzor1)
 	ROM_LOAD("633f11.20g", 0x0300, 0x0100, CRC(14ca5e19) SHA1(eeee2f8b3d1e4acf47de1e74c4e507ff924591e7)) /* 007121 #1 char lookup table */
 ROM_END
 
-GAME(1987, contra, 0, contra, contra, 0, ROT90, "Konami", "Contra (US / Asia, set 1)", 0)
-GAME(1987, contra1, contra, contra, contra, 0, ROT90, "Konami", "Contra (US / Asia, set 2)", 0)
-GAME(1987, contrab, contra, contra, contra, 0, ROT90, "bootleg", "Contra (bootleg)", 0)
-GAME(1987, contraj, contra, contra, contra, 0, ROT90, "Konami", "Contra (Japan, set 1)", 0)
-GAME(1987, contraj1, contra, contra, contra, 0, ROT90, "Konami", "Contra (Japan, set 2)", 0)
-GAME(1987, gryzor1, contra, contra, contra, 0, ROT90, "Konami", "Gryzor (set 2)", 0)
+GAME(1987, contra, 0, contra, contra, 0, ROT90, "Konami", "Contra (US / Asia, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1987, contra1, contra, contra, contra, 0, ROT90, "Konami", "Contra (US / Asia, set 2)", GAME_SUPPORTS_SAVE)
+GAME(1987, contrab, contra, contra, contra, 0, ROT90, "bootleg", "Contra (bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1987, contraj, contra, contra, contra, 0, ROT90, "Konami", "Contra (Japan, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1987, contraj1, contra, contra, contra, 0, ROT90, "Konami", "Contra (Japan, set 2)", GAME_SUPPORTS_SAVE)
+GAME(1987, gryzor1, contra, contra, contra, 0, ROT90, "Konami", "Gryzor (set 2)", GAME_SUPPORTS_SAVE)
 

@@ -1219,6 +1219,6 @@ ROM_START(tmmjprd)
 	ROM_LOAD16_BYTE("21.bin", 0x0000001, 0x400000, CRC(bb5fa8da) SHA1(620e609b3e2524d06d58844625f186fd4682205f))
 ROM_END
 
-GAME(1997, rabbit, 0, rabbit, rabbit, rabbit, ROT0, "Aorn / Electronic Arts", "Rabbit (Asia 3/6)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* somewhat playable */
+GAME(1997, rabbit, 0, rabbit, rabbit, rabbit, ROT0, "Aorn / Electronic Arts", "Rabbit (Asia 3/6)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* somewhat playable */
 GAME(1997, tmmjprd, 0, tmmjprd, tmmjprd, tmmjprd, ROT0, "Media / Sonnet", "Tokimeki Mahjong Paradise - Dear My Love", GAME_NOT_WORKING | GAME_NO_SOUND)
 

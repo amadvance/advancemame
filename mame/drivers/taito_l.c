@@ -2930,38 +2930,38 @@ static DRIVER_INIT(evilston)
 
 /* In MAME 0.287. */
 
-GAME(1988, raimais, 0, raimais, raimais, 0, ROT0, "Taito", "Raimais (World, rev 1)", 0)
-GAME(1988, raimaisj, raimais, raimais, raimaisj, 0, ROT0, "Taito", "Raimais (Japan, rev 1)", 0)
-GAME(1988, fhawk, 0, fhawk, fhawk, 0, ROT270, "Taito", "Fighting Hawk (World)", 0)
-GAME(1988, fhawkj, fhawk, fhawk, fhawkj, 0, ROT270, "Taito", "Fighting Hawk (Japan)", 0)
-GAME(1989, champwr, 0, champwr, champwr, 0, ROT0, "Taito", "Champion Wrestler (World)", GAME_IMPERFECT_SOUND)
-GAME(1989, champwru, champwr, champwr, champwru, 0, ROT0, "Taito America", "Champion Wrestler (US)", GAME_IMPERFECT_SOUND)
-GAME(1989, champwrj, champwr, champwr, champwrj, 0, ROT0, "Taito", "Champion Wrestler (Japan)", GAME_IMPERFECT_SOUND)
-GAME(1988, kurikint, 0, kurikint, kurikint, 0, ROT0, "Taito", "Kuri Kinton (World)", 0)
-GAME(1988, kurikintu, kurikint, kurikint, kurikinj, 0, ROT0, "Taito America", "Kuri Kinton (US)", 0)
-GAME(1988, kurikintj, kurikint, kurikint, kurikinj, 0, ROT0, "Taito", "Kuri Kinton (Japan)", 0)
-GAME(1988, kurikinta, kurikint, kurikina, kurikina, 0, ROT0, "Taito", "Kuri Kinton (World, prototype)", 0)
-GAME(1989, plotting, 0, plotting, plotting, 0, ROT0, "Taito", "Plotting (World set 1)", 0)
-GAME(1989, plottinga, plotting, plotting, plotting, plotting, ROT0, "Taito", "Plotting (World set 2, protected)", 0)
-GAME(1989, plottingu, plotting, plotting, plotting, 0, ROT0, "Taito America", "Plotting (US)", 0)
-GAME(1989, puzznic, 0, puzznic, puzznic, 0, ROT0, "Taito", "Puzznic (World)", 0)
-GAME(1989, puzznicj, puzznic, puzznic, puzznic, 0, ROT0, "Taito / Animation 20", "Puzznic (Japan)", 0)
-GAME(1990, horshoes, 0, horshoes, horshoes, 0, ROT270, "Taito America", "American Horseshoes (US)", 0)
-GAME(1990, palamed, 0, palamed, palamed, 0, ROT0, "Hot-B Co.", "Palamedes (US)", 0)
-GAME(1990, palamedj, palamed, palamed, palamed, 0, ROT0, "Taito", "Palamedes (Japan)", 0)
-GAME(1993, cachat, 0, cachat, cachat, 0, ROT0, "Taito", "Cachat (Japan)", 0)
-GAME(1993, tubeit, cachat, cachat, tubeit, 0, ROT0, "bootleg", "Tube-It", 0) /* No (c) message */
-GAME(199 ? , cubybop, 0, cachat, cubybop, 0, ROT0, "Hot-B Co.", "Cuby Bop (Japan, location test)", 0) /* No (c) message */
+GAME(1988, raimais, 0, raimais, raimais, 0, ROT0, "Taito", "Raimais (World, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1988, raimaisj, raimais, raimais, raimaisj, 0, ROT0, "Taito", "Raimais (Japan, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1988, fhawk, 0, fhawk, fhawk, 0, ROT270, "Taito", "Fighting Hawk (World)", GAME_SUPPORTS_SAVE)
+GAME(1988, fhawkj, fhawk, fhawk, fhawkj, 0, ROT270, "Taito", "Fighting Hawk (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1989, champwr, 0, champwr, champwr, 0, ROT0, "Taito", "Champion Wrestler (World)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1989, champwru, champwr, champwr, champwru, 0, ROT0, "Taito America", "Champion Wrestler (US)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1989, champwrj, champwr, champwr, champwrj, 0, ROT0, "Taito", "Champion Wrestler (Japan)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1988, kurikint, 0, kurikint, kurikint, 0, ROT0, "Taito", "Kuri Kinton (World)", GAME_SUPPORTS_SAVE)
+GAME(1988, kurikintu, kurikint, kurikint, kurikinj, 0, ROT0, "Taito America", "Kuri Kinton (US)", GAME_SUPPORTS_SAVE)
+GAME(1988, kurikintj, kurikint, kurikint, kurikinj, 0, ROT0, "Taito", "Kuri Kinton (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1988, kurikinta, kurikint, kurikina, kurikina, 0, ROT0, "Taito", "Kuri Kinton (World, prototype)", GAME_SUPPORTS_SAVE)
+GAME(1989, plotting, 0, plotting, plotting, 0, ROT0, "Taito", "Plotting (World set 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, plottinga, plotting, plotting, plotting, plotting, ROT0, "Taito", "Plotting (World set 2, protected)", GAME_SUPPORTS_SAVE)
+GAME(1989, plottingu, plotting, plotting, plotting, 0, ROT0, "Taito America", "Plotting (US)", GAME_SUPPORTS_SAVE)
+GAME(1989, puzznic, 0, puzznic, puzznic, 0, ROT0, "Taito", "Puzznic (World)", GAME_SUPPORTS_SAVE)
+GAME(1989, puzznicj, puzznic, puzznic, puzznic, 0, ROT0, "Taito / Animation 20", "Puzznic (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1990, horshoes, 0, horshoes, horshoes, 0, ROT270, "Taito America", "American Horseshoes (US)", GAME_SUPPORTS_SAVE)
+GAME(1990, palamed, 0, palamed, palamed, 0, ROT0, "Hot-B Co.", "Palamedes (US)", GAME_SUPPORTS_SAVE)
+GAME(1990, palamedj, palamed, palamed, palamed, 0, ROT0, "Taito", "Palamedes (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1993, cachat, 0, cachat, cachat, 0, ROT0, "Taito", "Cachat (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1993, tubeit, cachat, cachat, tubeit, 0, ROT0, "bootleg", "Tube-It", GAME_SUPPORTS_SAVE) /* No (c) message */
+GAME(199 ? , cubybop, 0, cachat, cubybop, 0, ROT0, "Hot-B Co.", "Cuby Bop (Japan, location test)", GAME_SUPPORTS_SAVE) /* No (c) message */
 
-GAME(1992, plgirls, 0, cachat, plgirls, 0, ROT270, "Hot-B Co.", "Play Girls", 0)
-GAME(1993, plgirls2, 0, cachat, plgirls2, 0, ROT270, "Hot-B Co.", "Play Girls 2 (Europe)", 0)
-GAME(1993, plgirls2j, plgirls2, cachat, plgirls2, 0, ROT270, "Hot-B Co.", "Play Girls 2 (Japan)", 0)
+GAME(1992, plgirls, 0, cachat, plgirls, 0, ROT270, "Hot-B Co.", "Play Girls", GAME_SUPPORTS_SAVE)
+GAME(1993, plgirls2, 0, cachat, plgirls2, 0, ROT270, "Hot-B Co.", "Play Girls 2 (Europe)", GAME_SUPPORTS_SAVE)
+GAME(1993, plgirls2j, plgirls2, cachat, plgirls2, 0, ROT270, "Hot-B Co.", "Play Girls 2 (Japan)", GAME_SUPPORTS_SAVE)
 
-GAME(1990, evilston, 0, evilston, evilston, evilston, ROT270, "Spacy Industrial", "Evil Stone", 0)
+GAME(1990, evilston, 0, evilston, evilston, evilston, ROT270, "Spacy Industrial", "Evil Stone", GAME_SUPPORTS_SAVE)
 
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 
-GAME(2015, sokoban, 0, plotting, plotting, 0, ROT0, "cmonkey", "Sokoban LE", 0)
-GAME(2015, speccies, 0, plotting, plotting, 0, ROT0, "Sokurah", "Speccies 2", 0)
-GAME(2018, sqij, 0, plotting, plotting, 0, ROT0, "Sokurah", "SQIJ!", 0)
+GAME(2015, sokoban, 0, plotting, plotting, 0, ROT0, "cmonkey", "Sokoban LE", GAME_SUPPORTS_SAVE)
+GAME(2015, speccies, 0, plotting, plotting, 0, ROT0, "Sokurah", "Speccies 2", GAME_SUPPORTS_SAVE)
+GAME(2018, sqij, 0, plotting, plotting, 0, ROT0, "Sokurah", "SQIJ!", GAME_SUPPORTS_SAVE)
 

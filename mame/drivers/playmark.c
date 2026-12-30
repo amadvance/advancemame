@@ -1547,10 +1547,10 @@ ROM_START(hrdtimes)
 	ROM_LOAD("30.io13", 0x00000, 0x80000, CRC(fa5e50ae) SHA1(f3bd87c83fca9269cc2f19db1fbf55540c96f931))
 ROM_END
 
-GAME(1995, bigtwin, 0, bigtwin, bigtwin, bigtwin, ROT0, "Playmark", "Big Twin", GAME_NO_COCKTAIL)
-GAME(1995, wbeachvl, 0, wbeachvl_pic, wbeachvl, dumped_pic, ROT0, "Playmark", "World Beach Volley (set 1, PIC16C57 audio CPU)", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND)
-GAME(1995, wbeachvl2, wbeachvl, wbeachvl, wbeachvl, 0, ROT0, "Playmark", "World Beach Volley (set 2)", GAME_NO_COCKTAIL | GAME_NO_SOUND)
-GAME(1996, excelsr, 0, excelsr, excelsr, bigtwin, ROT0, "Playmark", "Excelsior (set 1)", 0)
-GAME(1994, hrdtimes, 0, hrdtimes, hrdtimes, dumped_pic, ROT0, "Playmark", "Hard Times (set 1)", 0)
-GAME(1995, hotmind, 0, hotmind, hotmind, hotmind, ROT0, "Playmark", "Hot Mind (Hard Times hardware, set 1)", 0)
+GAME(1995, bigtwin, 0, bigtwin, bigtwin, bigtwin, ROT0, "Playmark", "Big Twin", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1995, wbeachvl, 0, wbeachvl_pic, wbeachvl, dumped_pic, ROT0, "Playmark", "World Beach Volley (set 1, PIC16C57 audio CPU)", GAME_NO_COCKTAIL | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1995, wbeachvl2, wbeachvl, wbeachvl, wbeachvl, 0, ROT0, "Playmark", "World Beach Volley (set 2)", GAME_NO_COCKTAIL | GAME_NO_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1996, excelsr, 0, excelsr, excelsr, bigtwin, ROT0, "Playmark", "Excelsior (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1994, hrdtimes, 0, hrdtimes, hrdtimes, dumped_pic, ROT0, "Playmark", "Hard Times (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1995, hotmind, 0, hotmind, hotmind, hotmind, ROT0, "Playmark", "Hot Mind (Hard Times hardware, set 1)", GAME_SUPPORTS_SAVE)
 

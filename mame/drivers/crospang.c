@@ -463,6 +463,6 @@ ROM_START(pitapat)
 	ROM_LOAD16_BYTE("ud17", 0x080001, 0x40000, CRC(d4c67e2e) SHA1(e684b58333d64f5961983b42f56c61bb0bea2e5c))
 ROM_END
 
-GAME(1998, crospang, 0, crospang, crospang, 0, ROT0, "F2 System", "Cross Pang", 0)
-GAME(1997, pitapat, 0, pitapat, pitapat, 0, ROT0, "F2 System", "Pitapat Puzzle (set 1)", 0)
+GAME(1998, crospang, 0, crospang, crospang, 0, ROT0, "F2 System", "Cross Pang", GAME_SUPPORTS_SAVE)
+GAME(1997, pitapat, 0, pitapat, pitapat, 0, ROT0, "F2 System", "Pitapat Puzzle (set 1)", GAME_SUPPORTS_SAVE)
 

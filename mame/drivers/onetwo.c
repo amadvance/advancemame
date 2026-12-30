@@ -270,5 +270,5 @@ ROM_START(onetwo)
 	ROM_LOAD("tm27c020.1", 0x000000, 0x40000, CRC(b10d3132) SHA1(42613e17b6a1300063b8355596a2dc7bcd903777))
 ROM_END
 
-GAME(1997, onetwo, 0, onetwo, onetwo, 0, ROT0, "Barko", "One + Two", 0)
+GAME(1997, onetwo, 0, onetwo, onetwo, 0, ROT0, "Barko", "One + Two", GAME_SUPPORTS_SAVE)
 

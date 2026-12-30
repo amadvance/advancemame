@@ -696,14 +696,14 @@ static DRIVER_INIT(sshoot11)
 	speedup_pc = 0x1fc032f8;
 }
 
-GAME(1996, policetr, 0, policetr, policetr, policetr, ROT0, "P&P Marketing", "Police Trainer (Rev 1.3B, Rev 0.3 PCB)", 0)
-GAME(1996, policetr13, policetr, policetr, policetr, policetr, ROT0, "P&P Marketing", "Police Trainer (Rev 1.3)", 0)
-GAME(1996, policetr11, policetr, policetr, policetr, policetr, ROT0, "P&P Marketing", "Police Trainer (Rev 1.1)", 0)
-GAME(1996, policetr10, policetr, policetr, policetr, polict10, ROT0, "P&P Marketing", "Police Trainer (Rev 1.0)", 0)
-GAME(1996, policetr13a, policetr, sshooter, policetr, plctr13b, ROT0, "P&P Marketing", "Police Trainer (Rev 1.3B Newer, Rev 0.5B PCB)", 0)
-GAME(1996, policetr13b, policetr, sshooter, policetr, plctr13b, ROT0, "P&P Marketing", "Police Trainer (Rev 1.3B, Rev 0.5B PCB)", 0)
-GAME(1998, sshooter, 0, sshooter, policetr, sshooter, ROT0, "P&P Marketing", "Sharpshooter (Rev 1.9)", 0)
+GAME(1996, policetr, 0, policetr, policetr, policetr, ROT0, "P&P Marketing", "Police Trainer (Rev 1.3B, Rev 0.3 PCB)", GAME_SUPPORTS_SAVE)
+GAME(1996, policetr13, policetr, policetr, policetr, policetr, ROT0, "P&P Marketing", "Police Trainer (Rev 1.3)", GAME_SUPPORTS_SAVE)
+GAME(1996, policetr11, policetr, policetr, policetr, policetr, ROT0, "P&P Marketing", "Police Trainer (Rev 1.1)", GAME_SUPPORTS_SAVE)
+GAME(1996, policetr10, policetr, policetr, policetr, polict10, ROT0, "P&P Marketing", "Police Trainer (Rev 1.0)", GAME_SUPPORTS_SAVE)
+GAME(1996, policetr13a, policetr, sshooter, policetr, plctr13b, ROT0, "P&P Marketing", "Police Trainer (Rev 1.3B Newer, Rev 0.5B PCB)", GAME_SUPPORTS_SAVE)
+GAME(1996, policetr13b, policetr, sshooter, policetr, plctr13b, ROT0, "P&P Marketing", "Police Trainer (Rev 1.3B, Rev 0.5B PCB)", GAME_SUPPORTS_SAVE)
+GAME(1998, sshooter, 0, sshooter, policetr, sshooter, ROT0, "P&P Marketing", "Sharpshooter (Rev 1.9)", GAME_SUPPORTS_SAVE)
 GAME(1998, sshooter17, sshooter, sshooter, policetr, sshoot17, ROT0, "P&P Marketing", "Sharpshooter (Rev 1.7)", 0)
-GAME(1998, sshooter12, sshooter, sshooter, policetr, sshoot12, ROT0, "P&P Marketing", "Sharpshooter (Rev 1.2)", 0)
-GAME(1998, sshooter11, sshooter, sshooter, policetr, sshoot11, ROT0, "P&P Marketing", "Sharpshooter (Rev 1.1)", 0)
+GAME(1998, sshooter12, sshooter, sshooter, policetr, sshoot12, ROT0, "P&P Marketing", "Sharpshooter (Rev 1.2)", GAME_SUPPORTS_SAVE)
+GAME(1998, sshooter11, sshooter, sshooter, policetr, sshoot11, ROT0, "P&P Marketing", "Sharpshooter (Rev 1.1)", GAME_SUPPORTS_SAVE)
 

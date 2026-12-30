@@ -397,7 +397,7 @@ static void timer_callback(int param)
 }
 
 /* game driver */
-GAME(1986, polyplay, 0, polyplay, polyplay, 0, ROT0, "VEB Polytechnik Karl-Marx-Stadt", "Poly-Play (ZRE)", 0)
+GAME(1986, polyplay, 0, polyplay, polyplay, 0, ROT0, "VEB Polytechnik Karl-Marx-Stadt", "Poly-Play (ZRE)", GAME_SUPPORTS_SAVE)
 
 ROM_START(polyplay2)
 	ROM_REGION(0x10000, REGION_CPU1, 0)
@@ -548,7 +548,7 @@ static MACHINE_DRIVER_START(polyplay2)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.5)
 MACHINE_DRIVER_END
 
-GAME(1989, polyplay2, 0, polyplay2, polyplay2, 0, ROT0, "VEB Polytechnik Karl-Marx-Stadt", "Poly-Play (ZRE-PP)", 0)
+GAME(1989, polyplay2, 0, polyplay2, polyplay2, 0, ROT0, "VEB Polytechnik Karl-Marx-Stadt", "Poly-Play (ZRE-PP)", GAME_SUPPORTS_SAVE)
 
 ROM_START(polyplay2c)
 	ROM_REGION(0x10000, REGION_CPU1, 0)
@@ -562,5 +562,5 @@ ROM_START(polyplay2c)
 	ROM_LOAD("1_1.bin", 0xd000, 0x0800, CRC(4f028af9) SHA1(319537234069b43cfffafe567cc599ae05f24e23))
 ROM_END
 
-GAME(1989, polyplay2c, polyplay2, polyplay2, polyplay2, 0, ROT0, "VEB Polytechnik Karl-Marx-Stadt", "Poly-Play (ZRE-PP - Czech)", 0)
+GAME(1989, polyplay2c, polyplay2, polyplay2, polyplay2, 0, ROT0, "VEB Polytechnik Karl-Marx-Stadt", "Poly-Play (ZRE-PP - Czech)", GAME_SUPPORTS_SAVE)
 

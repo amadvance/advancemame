@@ -453,6 +453,6 @@ DRIVER_INIT(ginganin)
 	memset(memory_region(REGION_CPU2), 0, 0x800);
 }
 
-GAME(1987, ginganin, 0, ginganin, ginganin, ginganin, ROT0, "Jaleco", "Ginga Ninkyouden (set 1)", 0)
-GAME(1987, ginganina, ginganin, ginganin, ginganin, ginganin, ROT0, "Jaleco", "Ginga Ninkyouden (set 2)", 0)
+GAME(1987, ginganin, 0, ginganin, ginganin, ginganin, ROT0, "Jaleco", "Ginga Ninkyouden (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1987, ginganina, ginganin, ginganin, ginganin, ginganin, ROT0, "Jaleco", "Ginga Ninkyouden (set 2)", GAME_SUPPORTS_SAVE)
 

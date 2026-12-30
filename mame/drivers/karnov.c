@@ -1044,11 +1044,11 @@ static DRIVER_INIT(chelnovj)
 	RAM[0x062a / 2] = 0x4E71; /* hangs waiting on i8751 int */
 }
 
-GAME(1987, karnov, 0, karnov, karnov, karnov, ROT0, "Data East USA", "Karnov (US, rev 6)", 0)
-GAME(1987, karnov5u, karnov, karnov, karnov, karnov, ROT0, "Data East USA", "Karnov (US, rev 5)", 0)
-GAME(1987, karnovj, karnov, karnov, karnov, karnovj, ROT0, "Data East Corporation", "Karnov (Japan)", 0)
-GAME(1987, wndrplnt, 0, wndrplnt, wndrplnt, wndrplnt, ROT270, "Data East Corporation", "Wonder Planet (Japan)", 0)
-GAME(1988, chelnov, 0, karnov, chelnov, chelnovw, ROT0, "Data East Corporation", "Atomic Runner Chelnov (World)", 0)
-GAME(1988, chelnovu, chelnov, karnov, chelnov, chelnov, ROT0, "Data East USA", "Atomic Runner Chelnov (US)", 0)
-GAME(1988, chelnovj, chelnov, karnov, chelnov, chelnovj, ROT0, "Data East Corporation", "Atomic Runner Chelnov (Japan)", 0)
+GAME(1987, karnov, 0, karnov, karnov, karnov, ROT0, "Data East USA", "Karnov (US, rev 6)", GAME_SUPPORTS_SAVE)
+GAME(1987, karnov5u, karnov, karnov, karnov, karnov, ROT0, "Data East USA", "Karnov (US, rev 5)", GAME_SUPPORTS_SAVE)
+GAME(1987, karnovj, karnov, karnov, karnov, karnovj, ROT0, "Data East Corporation", "Karnov (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1987, wndrplnt, 0, wndrplnt, wndrplnt, wndrplnt, ROT270, "Data East Corporation", "Wonder Planet (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1988, chelnov, 0, karnov, chelnov, chelnovw, ROT0, "Data East Corporation", "Atomic Runner Chelnov (World)", GAME_SUPPORTS_SAVE)
+GAME(1988, chelnovu, chelnov, karnov, chelnov, chelnov, ROT0, "Data East USA", "Atomic Runner Chelnov (US)", GAME_SUPPORTS_SAVE)
+GAME(1988, chelnovj, chelnov, karnov, chelnov, chelnovj, ROT0, "Data East Corporation", "Atomic Runner Chelnov (Japan)", GAME_SUPPORTS_SAVE)
 

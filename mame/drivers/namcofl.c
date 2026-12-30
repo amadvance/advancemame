@@ -760,9 +760,9 @@ static DRIVER_INIT(finalapr)
 	fl_wheel_port = 7;
 }
 
-GAME(1995, speedrcr, 0, sysfl, speedrcr, speedrcr, ROT0, "Namco", "Speed Racer", GAME_IMPERFECT_GRAPHICS)
-GAME(1994, finalapr, 0, sysfl, finalapr, finalapr, ROT0, "Namco", "Final Lap R (Rev. B)", 0)
-GAME(1994, finalapr1, finalapr, sysfl, finalapr, finalapr, ROT0, "Namco", "Final Lap R", 0)
-GAME(1994, finalaprj, finalapr, sysfl, finalapr, finalapr, ROT0, "Namco", "Final Lap R (Japan Rev. C)", 0)
-GAME(1994, finalaprj1, finalapr, sysfl, finalapr, finalapr, ROT0, "Namco", "Final Lap R (Japan Rev. B)", 0)
+GAME(1995, speedrcr, 0, sysfl, speedrcr, speedrcr, ROT0, "Namco", "Speed Racer", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1994, finalapr, 0, sysfl, finalapr, finalapr, ROT0, "Namco", "Final Lap R (Rev. B)", GAME_SUPPORTS_SAVE)
+GAME(1994, finalapr1, finalapr, sysfl, finalapr, finalapr, ROT0, "Namco", "Final Lap R", GAME_SUPPORTS_SAVE)
+GAME(1994, finalaprj, finalapr, sysfl, finalapr, finalapr, ROT0, "Namco", "Final Lap R (Japan Rev. C)", GAME_SUPPORTS_SAVE)
+GAME(1994, finalaprj1, finalapr, sysfl, finalapr, finalapr, ROT0, "Namco", "Final Lap R (Japan Rev. B)", GAME_SUPPORTS_SAVE)
 

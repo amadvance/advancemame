@@ -1868,21 +1868,21 @@ ROM_END
  * and graphics. The main program is the same.
  */
 
-GAME(1990, lastday, 0, lastday, lastday, 0, ROT270, "Dooyong", "The Last Day (set 1)", GAME_IMPERFECT_GRAPHICS)
-GAME(1990, lastdaya, lastday, lastday, lastday, 0, ROT270, "Dooyong", "The Last Day (set 2)", GAME_IMPERFECT_GRAPHICS)
-GAME(1991, gulfstrm, 0, gulfstrm, gulfstrm, 0, ROT270, "Dooyong", "Gulf Storm (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1991, gulfstrmm, gulfstrm, gulfstrm, gulfstrm, 0, ROT270, "Dooyong (Media Shoji license)", "Gulf Storm (Japan, Media Shoji license)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
-GAME(1991, pollux, 0, pollux, pollux, 0, ROT270, "Dooyong", "Pollux (set 1)", GAME_IMPERFECT_SOUND)
-GAME(1991, polluxa, pollux, pollux, pollux, 0, ROT270, "Dooyong", "Pollux (set 2)", GAME_IMPERFECT_SOUND)
-GAME(1991, polluxa2, pollux, pollux, pollux, 0, ROT270, "Dooyong", "Pollux (set 3)", GAME_IMPERFECT_SOUND) /* Original Dooyong Board distributed by TCH */
-GAME(1992, flytiger, 0, flytiger, flytiger, 0, ROT270, "Dooyong", "Flying Tiger (set 1)", 0)
-GAME(1993, bluehawk, 0, bluehawk, bluehawk, 0, ROT270, "Dooyong", "Blue Hawk", GAME_IMPERFECT_GRAPHICS)
-GAME(1993, bluehawkn, bluehawk, bluehawk, bluehawk, 0, ROT270, "Dooyong (NTC license)", "Blue Hawk (Japan, NTC license, set 1)", GAME_IMPERFECT_GRAPHICS)
-GAME(1993, sadari, 0, primella, primella, 0, ROT0, "Dooyong (NTC license)", "Sadari (Japan, NTC license)", 0)
-GAME(1994, gundl94, 0, primella, primella, 0, ROT0, "Dooyong", "Gun Dealer '94", 0)
-GAME(1994, primella, gundl94, primella, primella, 0, ROT0, "Dooyong (NTC license)", "Primella (Japan, NTC license)", 0)
-GAME(1994, superx, 0, superx, superx, 0, ROT270, "Dooyong (NTC license)", "Super-X (NTC)", GAME_IMPERFECT_GRAPHICS)
-GAME(1994, superxm, superx, superx, superx, 0, ROT270, "Dooyong (Mitchell license)", "Super-X (Mitchell)", GAME_IMPERFECT_GRAPHICS)
-GAME(1995, rshark, 0, rshark, rshark, 0, ROT270, "Dooyong", "R-Shark (set 1)", GAME_IMPERFECT_GRAPHICS)
-GAME(1996, popbingo, 0, popbingo, popbingo, 0, ROT0, "Dooyong", "Pop Bingo", 0)
+GAME(1990, lastday, 0, lastday, lastday, 0, ROT270, "Dooyong", "The Last Day (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1990, lastdaya, lastday, lastday, lastday, 0, ROT270, "Dooyong", "The Last Day (set 2)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1991, gulfstrm, 0, gulfstrm, gulfstrm, 0, ROT270, "Dooyong", "Gulf Storm (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1991, gulfstrmm, gulfstrm, gulfstrm, gulfstrm, 0, ROT270, "Dooyong (Media Shoji license)", "Gulf Storm (Japan, Media Shoji license)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1991, pollux, 0, pollux, pollux, 0, ROT270, "Dooyong", "Pollux (set 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1991, polluxa, pollux, pollux, pollux, 0, ROT270, "Dooyong", "Pollux (set 2)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1991, polluxa2, pollux, pollux, pollux, 0, ROT270, "Dooyong", "Pollux (set 3)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Original Dooyong Board distributed by TCH */
+GAME(1992, flytiger, 0, flytiger, flytiger, 0, ROT270, "Dooyong", "Flying Tiger (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1993, bluehawk, 0, bluehawk, bluehawk, 0, ROT270, "Dooyong", "Blue Hawk", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1993, bluehawkn, bluehawk, bluehawk, bluehawk, 0, ROT270, "Dooyong (NTC license)", "Blue Hawk (Japan, NTC license, set 1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1993, sadari, 0, primella, primella, 0, ROT0, "Dooyong (NTC license)", "Sadari (Japan, NTC license)", GAME_SUPPORTS_SAVE)
+GAME(1994, gundl94, 0, primella, primella, 0, ROT0, "Dooyong", "Gun Dealer '94", GAME_SUPPORTS_SAVE)
+GAME(1994, primella, gundl94, primella, primella, 0, ROT0, "Dooyong (NTC license)", "Primella (Japan, NTC license)", GAME_SUPPORTS_SAVE)
+GAME(1994, superx, 0, superx, superx, 0, ROT270, "Dooyong (NTC license)", "Super-X (NTC)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1994, superxm, superx, superx, superx, 0, ROT270, "Dooyong (Mitchell license)", "Super-X (Mitchell)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1995, rshark, 0, rshark, rshark, 0, ROT270, "Dooyong", "R-Shark (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, popbingo, 0, popbingo, popbingo, 0, ROT0, "Dooyong", "Pop Bingo", GAME_SUPPORTS_SAVE)
 

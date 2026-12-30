@@ -391,7 +391,7 @@ static DRIVER_INIT(tumblep)
 #endif
 }
 
-GAME(1991, tumblep, 0, tumblep, tumblep, tumblep, ROT0, "Data East Corporation", "Tumble Pop (World)", 0)
-GAME(1991, tumblepj, tumblep, tumblep, tumblep, tumblep, ROT0, "Data East Corporation", "Tumble Pop (Japan)", 0)
+GAME(1991, tumblep, 0, tumblep, tumblep, tumblep, ROT0, "Data East Corporation", "Tumble Pop (World)", GAME_SUPPORTS_SAVE)
+GAME(1991, tumblepj, tumblep, tumblep, tumblep, tumblep, ROT0, "Data East Corporation", "Tumble Pop (Japan)", GAME_SUPPORTS_SAVE)
 /* for bootlegs and games on similar hardware see tumbleb.c */
 

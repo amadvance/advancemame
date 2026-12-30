@@ -359,7 +359,7 @@ ROM_START(gfire2)
 	ROM_LOAD("goldf2_h.1a", 0x60000, 0x20000, CRC(a3519259) SHA1(9e1edb50ade4a4ddcd628a897f6fa712075a888b))
 ROM_END
 
-GAME(1990, mosaic, 0, mosaic, mosaic, 0, ROT0, "Space", "Mosaic", 0)
-GAME(1990, mosaica, mosaic, mosaic, mosaic, 0, ROT0, "Space (Fuuki license)", "Mosaic (Fuuki)", 0)
-GAME(1992, gfire2, 0, gfire2, gfire2, 0, ROT0, "Topis Corp", "Golden Fire II", 0)
+GAME(1990, mosaic, 0, mosaic, mosaic, 0, ROT0, "Space", "Mosaic", GAME_SUPPORTS_SAVE)
+GAME(1990, mosaica, mosaic, mosaic, mosaic, 0, ROT0, "Space (Fuuki license)", "Mosaic (Fuuki)", GAME_SUPPORTS_SAVE)
+GAME(1992, gfire2, 0, gfire2, gfire2, 0, ROT0, "Topis Corp", "Golden Fire II", GAME_SUPPORTS_SAVE)
 

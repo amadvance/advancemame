@@ -391,7 +391,7 @@ static DRIVER_INIT(gensitou)
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x70024, 0x70025, 0, 0, jap_cycle_r);
 }
 
-GAME(1989, prehisle, 0, prehisle, prehisle, prehisle, ROT0, "SNK", "Prehistoric Isle in 1930 (World)", 0)
-GAME(1989, prehisleu, prehisle, prehisle, prehisle, prehislu, ROT0, "SNK", "Prehistoric Isle in 1930 (US)", 0)
-GAME(1989, gensitou, prehisle, prehisle, prehisle, gensitou, ROT0, "SNK", "Genshitou 1930's (Japan)", 0)
+GAME(1989, prehisle, 0, prehisle, prehisle, prehisle, ROT0, "SNK", "Prehistoric Isle in 1930 (World)", GAME_SUPPORTS_SAVE)
+GAME(1989, prehisleu, prehisle, prehisle, prehisle, prehislu, ROT0, "SNK", "Prehistoric Isle in 1930 (US)", GAME_SUPPORTS_SAVE)
+GAME(1989, gensitou, prehisle, prehisle, prehisle, gensitou, ROT0, "SNK", "Genshitou 1930's (Japan)", GAME_SUPPORTS_SAVE)
 

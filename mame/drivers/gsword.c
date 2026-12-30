@@ -879,7 +879,7 @@ static DRIVER_INIT(josvolly)
 {
 }
 
-GAME(1984, gsword, 0, gsword, gsword, gsword, ROT0, "Allumer / Taito", "Great Swordsman (World?)", 0)
-GAME(1984, gsword2, gsword, gsword, gsword, gsword2, ROT0, "Allumer / Taito", "Great Swordsman (Japan?)", 0)
-GAME(1983, josvolly, 0, josvolly, josvolly, josvolly, ROT90, "Allumer / Taito", "Joshi Volleyball", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+GAME(1984, gsword, 0, gsword, gsword, gsword, ROT0, "Allumer / Taito", "Great Swordsman (World?)", GAME_SUPPORTS_SAVE)
+GAME(1984, gsword2, gsword, gsword, gsword, gsword2, ROT0, "Allumer / Taito", "Great Swordsman (Japan?)", GAME_SUPPORTS_SAVE)
+GAME(1983, josvolly, 0, josvolly, josvolly, josvolly, ROT90, "Allumer / Taito", "Joshi Volleyball", GAME_UNEMULATED_PROTECTION | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

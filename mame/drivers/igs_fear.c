@@ -487,5 +487,5 @@ ROM_START(fearless)
 	ROM_LOAD("fearlessp_u26_music1.u26", 0x400000, 0x400000, CRC(9d5f18da) SHA1(42e5224c1af0898cc2e02b2e051ea8b629d5fb6d))
 ROM_END
 
-GAME(2006, fearless, 0, igs_fear, fear, fearless, ROT0, "IGS (American Alpha license)", "Fearless Pinocchio (V101US)", 0)
+GAME(2006, fearless, 0, igs_fear, fear, fearless, ROT0, "IGS (American Alpha license)", "Fearless Pinocchio (V101US)", GAME_SUPPORTS_SAVE)
 

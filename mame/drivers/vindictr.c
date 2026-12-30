@@ -475,12 +475,12 @@ static DRIVER_INIT(vindictr)
 	atarijsa_init(1, 3, 1, 0x0002);
 }
 
-GAME(1988, vindictr, 0, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (rev 5)", 0)
-GAME(1988, vindictre, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (Europe, rev 5)", 0)
-GAME(1988, vindictrg, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (German, rev 1)", 0)
-GAME(1988, vindictre4, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (Europe, rev 4)", 0)
-GAME(1988, vindictr4, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (rev 4)", 0)
-GAME(1988, vindictre3, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (Europe, rev 3)", 0)
-GAME(1988, vindictr2, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (rev 2)", 0)
-GAME(1988, vindictr1, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (rev 1)", 0)
+GAME(1988, vindictr, 0, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (rev 5)", GAME_SUPPORTS_SAVE)
+GAME(1988, vindictre, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (Europe, rev 5)", GAME_SUPPORTS_SAVE)
+GAME(1988, vindictrg, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (German, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1988, vindictre4, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (Europe, rev 4)", GAME_SUPPORTS_SAVE)
+GAME(1988, vindictr4, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (rev 4)", GAME_SUPPORTS_SAVE)
+GAME(1988, vindictre3, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (Europe, rev 3)", GAME_SUPPORTS_SAVE)
+GAME(1988, vindictr2, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (rev 2)", GAME_SUPPORTS_SAVE)
+GAME(1988, vindictr1, vindictr, vindictr, vindictr, vindictr, ROT0, "Atari Games", "Vindicators (rev 1)", GAME_SUPPORTS_SAVE)
 

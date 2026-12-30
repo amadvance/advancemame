@@ -815,11 +815,11 @@ ROM_START(spacduel)
 	ROM_LOAD("136002-125.n4", 0x0000, 0x0100, CRC(5903af03) SHA1(24bc0366f394ad0ec486919212e38be0f08d0239))
 ROM_END
 
-GAME(1980, spacduel, 0, spacduel, spacduel, 0, ROT0, "Atari", "Space Duel (version 2)", 0)
-GAME(1982, bwidow, 0, bwidow, bwidow, 0, ROT0, "Atari", "Black Widow", 0)
-GAME(1982, gravitar, 0, gravitar, gravitar, 0, ROT0, "Atari", "Gravitar (version 3)", 0)
-GAME(1982, gravitar2, gravitar, gravitar, gravitar, 0, ROT0, "Atari", "Gravitar (version 2)", 0)
-GAME(1982, gravitar1, gravitar, gravitar, gravitar, 0, ROT0, "Atari", "Gravitar (version 1)", 0)
-GAME(1982, lunarbat, gravitar, gravitar, gravitar, 0, ROT0, "Atari", "Lunar Battle (prototype, later)", 0)
-GAME(1982, lunarba1, gravitar, lunarbat, lunarbat, 0, ROT0, "Atari", "Lunar Battle (prototype, earlier)", 0)
+GAME(1980, spacduel, 0, spacduel, spacduel, 0, ROT0, "Atari", "Space Duel (version 2)", GAME_SUPPORTS_SAVE)
+GAME(1982, bwidow, 0, bwidow, bwidow, 0, ROT0, "Atari", "Black Widow", GAME_SUPPORTS_SAVE)
+GAME(1982, gravitar, 0, gravitar, gravitar, 0, ROT0, "Atari", "Gravitar (version 3)", GAME_SUPPORTS_SAVE)
+GAME(1982, gravitar2, gravitar, gravitar, gravitar, 0, ROT0, "Atari", "Gravitar (version 2)", GAME_SUPPORTS_SAVE)
+GAME(1982, gravitar1, gravitar, gravitar, gravitar, 0, ROT0, "Atari", "Gravitar (version 1)", GAME_SUPPORTS_SAVE)
+GAME(1982, lunarbat, gravitar, gravitar, gravitar, 0, ROT0, "Atari", "Lunar Battle (prototype, later)", GAME_SUPPORTS_SAVE)
+GAME(1982, lunarba1, gravitar, lunarbat, lunarbat, 0, ROT0, "Atari", "Lunar Battle (prototype, earlier)", GAME_SUPPORTS_SAVE)
 

@@ -746,10 +746,10 @@ ROM_START(darwin)
 	ROM_LOAD("darwin4078_df00-.h9", 0x8000, 0x8000, CRC(6b580d58) SHA1(a70aebc6b4a291b4adddbb41d092b2682fc2d421))
 ROM_END
 
-GAME(1986, brkthru, 0, brkthru, brkthru, 0, ROT0, "Data East Corporation", "Break Thru (World)", 0)
-GAME(1986, brkthruu, brkthru, brkthru, brkthru, 0, ROT0, "Data East USA", "Break Thru (US)", 0)
-GAME(1986, brkthruj, brkthru, brkthru, brkthruj, 0, ROT0, "Data East Corporation", "Kyoukou Toppa (Japan)", 0)
-GAME(1986, forcebrk, brkthru, brkthru, brkthruj, 0, ROT0, "bootleg", "Force Break (bootleg)", 0)
-GAME(1986, evolution, 0, darwin, darwin, 0, ROT270, "Data East USA", "Evolution (US)", 0)
-GAME(1986, darwin, evolution, darwin, darwin, 0, ROT270, "Data East Corporation", "Darwin 4078 (Japan)", 0)
+GAME(1986, brkthru, 0, brkthru, brkthru, 0, ROT0, "Data East Corporation", "Break Thru (World)", GAME_SUPPORTS_SAVE)
+GAME(1986, brkthruu, brkthru, brkthru, brkthru, 0, ROT0, "Data East USA", "Break Thru (US)", GAME_SUPPORTS_SAVE)
+GAME(1986, brkthruj, brkthru, brkthru, brkthruj, 0, ROT0, "Data East Corporation", "Kyoukou Toppa (Japan)", GAME_SUPPORTS_SAVE)
+GAME(1986, forcebrk, brkthru, brkthru, brkthruj, 0, ROT0, "bootleg", "Force Break (bootleg)", GAME_SUPPORTS_SAVE)
+GAME(1986, evolution, 0, darwin, darwin, 0, ROT270, "Data East USA", "Evolution (US)", GAME_SUPPORTS_SAVE)
+GAME(1986, darwin, evolution, darwin, darwin, 0, ROT270, "Data East Corporation", "Darwin 4078 (Japan)", GAME_SUPPORTS_SAVE)
 

@@ -1115,18 +1115,18 @@ ROM_START(swatpolc) /* SWAT Police */
 ROM_END
 
 /* ESD 11-09-98 */
-GAME(1999, multchmp, 0, multchmp, multchmp, 0, ROT0, "ESD", "Multi Champ (World, ver. 9.6)", 0)
-GAME(1999, multchmp25, multchmp, multchmp, multchmp, 0, ROT0, "ESD", "Multi Champ (World, ver. 2.5)", 0)
-GAME(1998, multchmpk, multchmp, multchmp, multchmp, 0, ROT0, "ESD", "Multi Champ (Korea, older)", 0)
+GAME(1999, multchmp, 0, multchmp, multchmp, 0, ROT0, "ESD", "Multi Champ (World, ver. 9.6)", GAME_SUPPORTS_SAVE)
+GAME(1999, multchmp25, multchmp, multchmp, multchmp, 0, ROT0, "ESD", "Multi Champ (World, ver. 2.5)", GAME_SUPPORTS_SAVE)
+GAME(1998, multchmpk, multchmp, multchmp, multchmp, 0, ROT0, "ESD", "Multi Champ (Korea, older)", GAME_SUPPORTS_SAVE)
 
 /* ESD 08-26-1999 */
-GAME(2000, mchampdx, 0, mchampdx, hedpanic, 0, ROT0, "ESD", "Multi Champ Deluxe (ver. 0106, 06/01/2000)", 0)
-GAME(1999, mchampdxa, mchampdx, mchampdx, hedpanic, 0, ROT0, "ESD", "Multi Champ Deluxe (ver. 1126, 26/11/1999)", 0)
-GAME(2000, hedpanic, 0, hedpanic, hedpanic, 0, ROT0, "ESD", "Head Panic (ver. 0117, 17/01/2000)", 0) /* 15/03/2000 ? */
-GAME(2000, hedpanicf, hedpanic, hedpanic, hedpanic, 0, ROT0, "ESD / Fuuki", "Head Panic (ver. 0315, 15/03/2000)", 0) /* 15/03/2000 ? */
+GAME(2000, mchampdx, 0, mchampdx, hedpanic, 0, ROT0, "ESD", "Multi Champ Deluxe (ver. 0106, 06/01/2000)", GAME_SUPPORTS_SAVE)
+GAME(1999, mchampdxa, mchampdx, mchampdx, hedpanic, 0, ROT0, "ESD", "Multi Champ Deluxe (ver. 1126, 26/11/1999)", GAME_SUPPORTS_SAVE)
+GAME(2000, hedpanic, 0, hedpanic, hedpanic, 0, ROT0, "ESD", "Head Panic (ver. 0117, 17/01/2000)", GAME_SUPPORTS_SAVE) /* 15/03/2000 ? */
+GAME(2000, hedpanicf, hedpanic, hedpanic, hedpanic, 0, ROT0, "ESD / Fuuki", "Head Panic (ver. 0315, 15/03/2000)", GAME_SUPPORTS_SAVE) /* 15/03/2000 ? */
 
 /* ESD */
-GAME(2000, deluxe5, 0, tangtang, hedpanic, 0, ROT0, "ESD", "Deluxe 5 (ver. 0107, 07/01/2000, set 1)", 0)
-GAME(2000, tangtang, 0, tangtang, hedpanic, 0, ROT0, "ESD", "Tang Tang (ver. 0526, 26/05/2000, set 1)", 0) /* 26/05/2000 ? */
-GAME(2001, swatpolc, 0, swatpolc, swatpolc, 0, ROT0, "ESD", "SWAT Police", 0)
+GAME(2000, deluxe5, 0, tangtang, hedpanic, 0, ROT0, "ESD", "Deluxe 5 (ver. 0107, 07/01/2000, set 1)", GAME_SUPPORTS_SAVE)
+GAME(2000, tangtang, 0, tangtang, hedpanic, 0, ROT0, "ESD", "Tang Tang (ver. 0526, 26/05/2000, set 1)", GAME_SUPPORTS_SAVE) /* 26/05/2000 ? */
+GAME(2001, swatpolc, 0, swatpolc, swatpolc, 0, ROT0, "ESD", "SWAT Police", GAME_SUPPORTS_SAVE)
 

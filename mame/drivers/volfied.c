@@ -579,10 +579,10 @@ ROM_START(volfiedjo)
 	ROM_LOAD("c04-5.75", 0x00200, 0x00200, CRC(2763ec89) SHA1(1e8339e21ee35b526d8604a21cfed9a1ac6455e8)) /* PROM type is a MB7124E or compatible */
 ROM_END
 
-GAME(1989, volfied, 0, volfied, volfied, volfied, ROT270, "Taito", "Volfied (World, rev 1)", 0)
-GAME(1989, volfiedu, volfied, volfied, volfiedu, volfied, ROT270, "Taito America", "Volfied (US, rev 1)", 0)
-GAME(1989, volfiedj, volfied, volfied, volfiedj, volfied, ROT270, "Taito", "Volfied (Japan, rev 1)", 0)
-GAME(1989, volfiedo, volfied, volfied, volfiedj, volfied, ROT270, "Taito", "Volfied (World)", 0)
-GAME(1989, volfieduo, volfied, volfied, volfiedj, volfied, ROT270, "Taito America", "Volfied (US)", 0)
-GAME(1989, volfiedjo, volfied, volfied, volfiedj, volfied, ROT270, "Taito", "Volfied (Japan)", 0)
+GAME(1989, volfied, 0, volfied, volfied, volfied, ROT270, "Taito", "Volfied (World, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, volfiedu, volfied, volfied, volfiedu, volfied, ROT270, "Taito America", "Volfied (US, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, volfiedj, volfied, volfied, volfiedj, volfied, ROT270, "Taito", "Volfied (Japan, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, volfiedo, volfied, volfied, volfiedj, volfied, ROT270, "Taito", "Volfied (World)", GAME_SUPPORTS_SAVE)
+GAME(1989, volfieduo, volfied, volfied, volfiedj, volfied, ROT270, "Taito America", "Volfied (US)", GAME_SUPPORTS_SAVE)
+GAME(1989, volfiedjo, volfied, volfied, volfiedj, volfied, ROT270, "Taito", "Volfied (Japan)", GAME_SUPPORTS_SAVE)
 

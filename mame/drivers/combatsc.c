@@ -923,9 +923,9 @@ static DRIVER_INIT(combascb)
 	memory_set_bankptr(2, memory_region(REGION_CPU2) + 0x8000);
 }
 
-GAME(1988, combatsc, 0, combasc, combasc, combasc, ROT0, "Konami", "Combat School (joystick)", 0)
-GAME(1987, combatsct, combatsc, combasc, combasct, combasct, ROT0, "Konami", "Combat School (trackball)", 0)
-GAME(1987, combatscj, combatsc, combasc, combasct, combasct, ROT0, "Konami", "Combat School (Japan trackball)", 0)
-GAME(1987, bootcamp, combatsc, combasc, combasct, combasct, ROT0, "Konami", "Boot Camp (set 1)", 0)
-GAME(1988, combatscb, combatsc, combascb, combascb, combascb, ROT0, "bootleg (Datsu)", "Combat School (bootleg)", GAME_IMPERFECT_COLORS)
+GAME(1988, combatsc, 0, combasc, combasc, combasc, ROT0, "Konami", "Combat School (joystick)", GAME_SUPPORTS_SAVE)
+GAME(1987, combatsct, combatsc, combasc, combasct, combasct, ROT0, "Konami", "Combat School (trackball)", GAME_SUPPORTS_SAVE)
+GAME(1987, combatscj, combatsc, combasc, combasct, combasct, ROT0, "Konami", "Combat School (Japan trackball)", GAME_SUPPORTS_SAVE)
+GAME(1987, bootcamp, combatsc, combasc, combasct, combasct, ROT0, "Konami", "Boot Camp (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1988, combatscb, combatsc, combascb, combascb, combascb, ROT0, "bootleg (Datsu)", "Combat School (bootleg)", GAME_IMPERFECT_COLORS | GAME_SUPPORTS_SAVE)
 

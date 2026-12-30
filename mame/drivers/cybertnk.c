@@ -638,5 +638,5 @@ DRIVER_INIT(cybertnk)
 
 }
 
-GAME(1988, cybertnk, 0, cybertnk, cybertnk, cybertnk, ROT0, "Coreland", "Cyber Tank (v1.4)", GAME_IMPERFECT_GRAPHICS)
+GAME(1988, cybertnk, 0, cybertnk, cybertnk, cybertnk, ROT0, "Coreland", "Cyber Tank (v1.4)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

@@ -492,6 +492,6 @@ ROM_START(canvas)
 	ROM_LOAD("cc_bprom1.j10", 0x001000, 0x000400, CRC(fbbbf911) SHA1(86394a7f67bc4f89f72b9607ca3733ab3d690289))
 ROM_END
 
-GAME(1984, mainsnk, 0, mainsnk, mainsnk, 0, ROT0, "SNK", "Main Event (1984)", 0)
-GAME(1985, canvas, 0, canvas, canvas, canvas, ROT0, "SNK", "Canvas Croquis", GAME_IMPERFECT_GRAPHICS) /* some gfx banks might be wrong... */
+GAME(1984, mainsnk, 0, mainsnk, mainsnk, 0, ROT0, "SNK", "Main Event (1984)", GAME_SUPPORTS_SAVE)
+GAME(1985, canvas, 0, canvas, canvas, canvas, ROT0, "SNK", "Canvas Croquis", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* some gfx banks might be wrong... */
 

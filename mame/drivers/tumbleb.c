@@ -3810,24 +3810,24 @@ static DRIVER_INIT(magipur)
 	tumblepb_gfx1_rearrange();
 }
 
-GAME(1991, tumbleb, tumblep, tumblepb, tumblepb, tumblepb, ROT0, "bootleg", "Tumble Pop (bootleg)", GAME_IMPERFECT_SOUND)
-GAME(1991, tumbleb2, tumblep, tumbleb2, tumblepb, tumbleb2, ROT0, "bootleg", "Tumble Pop (bootleg with PIC)", GAME_IMPERFECT_SOUND) /* PIC is protected, sound simulation not 100% */
-GAME(1993, jumpkids, 0, jumpkids, tumblepb, jumpkids, ROT0, "Comad", "Jump Kids", 0)
-GAME(1994, pangpang, 0, pangpang, tumblepb, tumbleb2, ROT0, "Dong Gue La Mi Ltd.", "Pang Pang", GAME_IMPERFECT_SOUND) /* PIC is protected, sound simulation not 100% */
-GAME(1994, suprtrio, 0, suprtrio, suprtrio, suprtrio, ROT0, "Gameace", "Super Trio", 0)
-GAME(1996, fncywld, 0, fncywld, fncywld, fncywld, ROT0, "Unico", "Fancy World - Earth of Crisis (set 1)", 0) /* game says 1996, testmode 1995? */
-GAME(1996, magipur, 0, magipur, magipur, magipur, ROT0, "Unico", "Magic Purple", 0)
-GAME(1994, metlsavr, 0, metlsavr, metlsavr, chokchok, ROT0, "First Amusement", "Metal Saver", 0)
-GAME(1994, magicbal, 0, metlsavr, magicbal, chokchok, ROT0, "SemiCom", "Magicball Fighting (Korea)", 0)
-GAME(1995, chokchok, 0, htchctch_mcu, chokchok, chokchok, ROT0, "SemiCom", "Choky! Choky!", GAME_IMPERFECT_GRAPHICS) /* corruption during attract mode (tmap disable?) */
-GAME(1995, wlstar, 0, cookbib_mcu, wlstar, wlstar, ROT0, "Mijin", "Wonder League Star - Sok-Magicball Fighting (Korea)", 0)
-GAME(1995, htchctch, 0, htchctch_mcu, htchctch, htchctch, ROT0, "SemiCom", "Hatch Catch", 0) /* not 100% sure about gfx offsets */
-GAME(1995, cookbib, 0, cookbib, cookbib, htchctch, ROT0, "SemiCom", "Cookie & Bibi (set 1)", 0) /* not 100% sure about gfx offsets */
-GAME(1996, carket, 0, htchctch, carket, carket, ROT0, "SemiCom", "Carket Ball", 0)
-GAME(1996, wondl96, 0, cookbib_mcu, wondl96, wondl96, ROT0, "SemiCom", "Wonder League '96 (Korea)", 0)
-GAME(1996, sdfight, 0, sdfight, sdfight, bcstory, ROT0, "SemiCom / Tirano", "SD Fighters (Korea)", 0)
-GAME(1997, bcstry, 0, bcstory, bcstory, bcstory, ROT0, "SemiCom / Tirano", "B.C. Story (set 1)", GAME_IMPERFECT_GRAPHICS) /* gfx offsets? */
-GAME(1997, bcstrya, bcstry, bcstory, bcstory, bcstory, ROT0, "SemiCom / Tirano", "B.C. Story (set 2)", GAME_IMPERFECT_GRAPHICS) /* gfx offsets? */
-GAME(1997, semibase, 0, semibase, semibase, bcstory, ROT0, "SemiCom / DMD", "MuHanSeungBu (SemiCom Baseball) (Korea)", GAME_IMPERFECT_GRAPHICS) /* sprite offsets.. */
-GAME(2001, jumppop, 0, jumppop, jumppop, 0, ORIENTATION_FLIP_X, "ESD", "Jumping Pop (set 1)", 0)
+GAME(1991, tumbleb, tumblep, tumblepb, tumblepb, tumblepb, ROT0, "bootleg", "Tumble Pop (bootleg)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1991, tumbleb2, tumblep, tumbleb2, tumblepb, tumbleb2, ROT0, "bootleg", "Tumble Pop (bootleg with PIC)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* PIC is protected, sound simulation not 100% */
+GAME(1993, jumpkids, 0, jumpkids, tumblepb, jumpkids, ROT0, "Comad", "Jump Kids", GAME_SUPPORTS_SAVE)
+GAME(1994, pangpang, 0, pangpang, tumblepb, tumbleb2, ROT0, "Dong Gue La Mi Ltd.", "Pang Pang", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* PIC is protected, sound simulation not 100% */
+GAME(1994, suprtrio, 0, suprtrio, suprtrio, suprtrio, ROT0, "Gameace", "Super Trio", GAME_SUPPORTS_SAVE)
+GAME(1996, fncywld, 0, fncywld, fncywld, fncywld, ROT0, "Unico", "Fancy World - Earth of Crisis (set 1)", GAME_SUPPORTS_SAVE) /* game says 1996, testmode 1995? */
+GAME(1996, magipur, 0, magipur, magipur, magipur, ROT0, "Unico", "Magic Purple", GAME_SUPPORTS_SAVE)
+GAME(1994, metlsavr, 0, metlsavr, metlsavr, chokchok, ROT0, "First Amusement", "Metal Saver", GAME_SUPPORTS_SAVE)
+GAME(1994, magicbal, 0, metlsavr, magicbal, chokchok, ROT0, "SemiCom", "Magicball Fighting (Korea)", GAME_SUPPORTS_SAVE)
+GAME(1995, chokchok, 0, htchctch_mcu, chokchok, chokchok, ROT0, "SemiCom", "Choky! Choky!", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* corruption during attract mode (tmap disable?) */
+GAME(1995, wlstar, 0, cookbib_mcu, wlstar, wlstar, ROT0, "Mijin", "Wonder League Star - Sok-Magicball Fighting (Korea)", GAME_SUPPORTS_SAVE)
+GAME(1995, htchctch, 0, htchctch_mcu, htchctch, htchctch, ROT0, "SemiCom", "Hatch Catch", GAME_SUPPORTS_SAVE) /* not 100% sure about gfx offsets */
+GAME(1995, cookbib, 0, cookbib, cookbib, htchctch, ROT0, "SemiCom", "Cookie & Bibi (set 1)", GAME_SUPPORTS_SAVE) /* not 100% sure about gfx offsets */
+GAME(1996, carket, 0, htchctch, carket, carket, ROT0, "SemiCom", "Carket Ball", GAME_SUPPORTS_SAVE)
+GAME(1996, wondl96, 0, cookbib_mcu, wondl96, wondl96, ROT0, "SemiCom", "Wonder League '96 (Korea)", GAME_SUPPORTS_SAVE)
+GAME(1996, sdfight, 0, sdfight, sdfight, bcstory, ROT0, "SemiCom / Tirano", "SD Fighters (Korea)", GAME_SUPPORTS_SAVE)
+GAME(1997, bcstry, 0, bcstory, bcstory, bcstory, ROT0, "SemiCom / Tirano", "B.C. Story (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* gfx offsets? */
+GAME(1997, bcstrya, bcstry, bcstory, bcstory, bcstory, ROT0, "SemiCom / Tirano", "B.C. Story (set 2)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* gfx offsets? */
+GAME(1997, semibase, 0, semibase, semibase, bcstory, ROT0, "SemiCom / DMD", "MuHanSeungBu (SemiCom Baseball) (Korea)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* sprite offsets.. */
+GAME(2001, jumppop, 0, jumppop, jumppop, 0, ORIENTATION_FLIP_X, "ESD", "Jumping Pop (set 1)", GAME_SUPPORTS_SAVE)
 

@@ -2197,40 +2197,40 @@ static DRIVER_INIT(rimrockn)
 }
 
 /* Wheel of Fortune-style PCB */
-GAME(1989, wfortune, 0, wfortune, wfortune, 0, ROT0, "GameTek", "Wheel Of Fortune (set 1)", 0)
-GAME(1989, wfortunea, wfortune, wfortune, wfortune, 0, ROT0, "GameTek", "Wheel Of Fortune (set 2)", 0)
-GAME(1989, grmatch, 0, grmatch, grmatch, 0, ROT0, "Yankee Game Technology", "Grudge Match (Yankee Game Technology)", 0)
+GAME(1989, wfortune, 0, wfortune, wfortune, 0, ROT0, "GameTek", "Wheel Of Fortune (set 1)", GAME_SUPPORTS_SAVE)
+GAME(1989, wfortunea, wfortune, wfortune, wfortune, 0, ROT0, "GameTek", "Wheel Of Fortune (set 2)", GAME_SUPPORTS_SAVE)
+GAME(1989, grmatch, 0, grmatch, grmatch, 0, ROT0, "Yankee Game Technology", "Grudge Match (Yankee Game Technology)", GAME_SUPPORTS_SAVE)
 
 /* Strata Bowling-style PCB */
-GAME(1990, stratab, 0, stratab_hi, stratab, 0, ROT270, "Strata / Incredible Technologies", "Strata Bowling (v3)", 0)
-GAME(1990, stratab1, stratab, stratab_hi, stratab, 0, ROT270, "Strata / Incredible Technologies", "Strata Bowling (v1)", 0)
-GAME(1990, gtg, 0, stratab_hi, gtg, 0, ROT0, "Strata / Incredible Technologies", "Golden Tee Golf (Joystick, v3.3)", 0)
-GAME(1990, gtgj31, gtg, stratab_hi, gtg, 0, ROT0, "Strata / Incredible Technologies", "Golden Tee Golf (Joystick, v3.1)", 0)
-GAME(1989, gtgt10, gtg, stratab_hi, gtgt, 0, ROT0, "Strata / Incredible Technologies", "Golden Tee Golf (Trackball, v1.0)", 0)
-GAME(1989, gtg2t, gtg2, stratab_hi, gtg2t, 0, ROT0, "Strata / Incredible Technologies", "Golden Tee Golf II (Trackball, v1.1)", 0)
-GAME(1991, gtg2j, gtg2, stratab_lo, gtg, 0, ROT0, "Strata / Incredible Technologies", "Golden Tee Golf II (Joystick, v1.0)", 0)
+GAME(1990, stratab, 0, stratab_hi, stratab, 0, ROT270, "Strata / Incredible Technologies", "Strata Bowling (v3)", GAME_SUPPORTS_SAVE)
+GAME(1990, stratab1, stratab, stratab_hi, stratab, 0, ROT270, "Strata / Incredible Technologies", "Strata Bowling (v1)", GAME_SUPPORTS_SAVE)
+GAME(1990, gtg, 0, stratab_hi, gtg, 0, ROT0, "Strata / Incredible Technologies", "Golden Tee Golf (Joystick, v3.3)", GAME_SUPPORTS_SAVE)
+GAME(1990, gtgj31, gtg, stratab_hi, gtg, 0, ROT0, "Strata / Incredible Technologies", "Golden Tee Golf (Joystick, v3.1)", GAME_SUPPORTS_SAVE)
+GAME(1989, gtgt10, gtg, stratab_hi, gtgt, 0, ROT0, "Strata / Incredible Technologies", "Golden Tee Golf (Trackball, v1.0)", GAME_SUPPORTS_SAVE)
+GAME(1989, gtg2t, gtg2, stratab_hi, gtg2t, 0, ROT0, "Strata / Incredible Technologies", "Golden Tee Golf II (Trackball, v1.1)", GAME_SUPPORTS_SAVE)
+GAME(1991, gtg2j, gtg2, stratab_lo, gtg, 0, ROT0, "Strata / Incredible Technologies", "Golden Tee Golf II (Joystick, v1.0)", GAME_SUPPORTS_SAVE)
 
 /* Slick Shot-style PCB */
 
 /* Hot Shots Tennis-style PCB */
-GAME(1990, hstennis, 0, hstennis_hi, hstennis, hstennis, ROT90, "Strata / Incredible Technologies", "Hot Shots Tennis (v1.1)", 0)
-GAME(1990, hstennis10, hstennis, hstennis_hi, hstennis, hstennis, ROT90, "Strata / Incredible Technologies", "Hot Shots Tennis (v1.0)", 0)
-GAME(1991, arlingtn, 0, arlingtn, arlingtn, arligntn, ROT0, "Strata / Incredible Technologies", "Arlington Horse Racing (v1.40-D)", 0)
-GAME(1991, arlingtna, arlingtn, arlingtn, arlingtn, arligntn, ROT0, "Strata / Incredible Technologies", "Arlington Horse Racing (v1.21-D)", 0)
-GAME(1991, peggle, 0, hstennis_lo, peggle, peggle, ROT90, "Strata / Incredible Technologies", "Peggle (Joystick, v1.0)", 0)
-GAME(1991, pegglet, peggle, hstennis_lo, pegglet, peggle, ROT90, "Strata / Incredible Technologies", "Peggle (Trackball, v1.0)", 0)
-GAME(1992, neckneck, 0, neckneck, neckneck, neckneck, ROT0, "Bundra Games / Incredible Technologies", "Neck-N-Neck (v1.2)", 0)
+GAME(1990, hstennis, 0, hstennis_hi, hstennis, hstennis, ROT90, "Strata / Incredible Technologies", "Hot Shots Tennis (v1.1)", GAME_SUPPORTS_SAVE)
+GAME(1990, hstennis10, hstennis, hstennis_hi, hstennis, hstennis, ROT90, "Strata / Incredible Technologies", "Hot Shots Tennis (v1.0)", GAME_SUPPORTS_SAVE)
+GAME(1991, arlingtn, 0, arlingtn, arlingtn, arligntn, ROT0, "Strata / Incredible Technologies", "Arlington Horse Racing (v1.40-D)", GAME_SUPPORTS_SAVE)
+GAME(1991, arlingtna, arlingtn, arlingtn, arlingtn, arligntn, ROT0, "Strata / Incredible Technologies", "Arlington Horse Racing (v1.21-D)", GAME_SUPPORTS_SAVE)
+GAME(1991, peggle, 0, hstennis_lo, peggle, peggle, ROT90, "Strata / Incredible Technologies", "Peggle (Joystick, v1.0)", GAME_SUPPORTS_SAVE)
+GAME(1991, pegglet, peggle, hstennis_lo, pegglet, peggle, ROT90, "Strata / Incredible Technologies", "Peggle (Trackball, v1.0)", GAME_SUPPORTS_SAVE)
+GAME(1992, neckneck, 0, neckneck, neckneck, neckneck, ROT0, "Bundra Games / Incredible Technologies", "Neck-N-Neck (v1.2)", GAME_SUPPORTS_SAVE)
 
 /* Rim Rockin' Basketball-style PCB */
-GAME(1991, rimrockn, 0, rimrockn, rimrockn, rimrockn, ROT0, "Strata / Incredible Technologies", "Rim Rockin' Basketball (v2.2)", 0)
-GAME(1991, rimrockn20, rimrockn, rimrockn, rimrockn, rimrockn, ROT0, "Strata / Incredible Technologies", "Rim Rockin' Basketball (v2.0)", 0)
-GAME(1991, rimrockn16, rimrockn, rimrockn, rimrockn, rimrockn, ROT0, "Strata / Incredible Technologies", "Rim Rockin' Basketball (v1.6)", 0)
-GAME(1991, rimrockn12, rimrockn, rimrockn, rimrockn, rimrockn, ROT0, "Strata / Incredible Technologies", "Rim Rockin' Basketball (v1.2)", 0)
+GAME(1991, rimrockn, 0, rimrockn, rimrockn, rimrockn, ROT0, "Strata / Incredible Technologies", "Rim Rockin' Basketball (v2.2)", GAME_SUPPORTS_SAVE)
+GAME(1991, rimrockn20, rimrockn, rimrockn, rimrockn, rimrockn, ROT0, "Strata / Incredible Technologies", "Rim Rockin' Basketball (v2.0)", GAME_SUPPORTS_SAVE)
+GAME(1991, rimrockn16, rimrockn, rimrockn, rimrockn, rimrockn, ROT0, "Strata / Incredible Technologies", "Rim Rockin' Basketball (v1.6)", GAME_SUPPORTS_SAVE)
+GAME(1991, rimrockn12, rimrockn, rimrockn, rimrockn, rimrockn, ROT0, "Strata / Incredible Technologies", "Rim Rockin' Basketball (v1.2)", GAME_SUPPORTS_SAVE)
 
 /* Ninja Clowns-style PCB */
-GAME(1991, ninclown, 0, ninclown, ninclown, 0, ROT0, "Strata / Incredible Technologies", "Ninja Clowns (27 oct 91)", 0)
+GAME(1991, ninclown, 0, ninclown, ninclown, 0, ROT0, "Strata / Incredible Technologies", "Ninja Clowns (27 oct 91)", GAME_SUPPORTS_SAVE)
 
 /* Golden Tee Golf II-style PCB */
-GAME(1992, gpgolf, 0, gtg2, gpgolf, 0, ROT0, "Strata / Incredible Technologies", "Golden Par Golf (Joystick, v1.1)", 0)
-GAME(1992, gtg2, 0, gtg2, gtg2, 0, ROT0, "Strata / Incredible Technologies", "Golden Tee Golf II (Trackball, v2.2)", 0)
+GAME(1992, gpgolf, 0, gtg2, gpgolf, 0, ROT0, "Strata / Incredible Technologies", "Golden Par Golf (Joystick, v1.1)", GAME_SUPPORTS_SAVE)
+GAME(1992, gtg2, 0, gtg2, gtg2, 0, ROT0, "Strata / Incredible Technologies", "Golden Tee Golf II (Trackball, v2.2)", GAME_SUPPORTS_SAVE)
 

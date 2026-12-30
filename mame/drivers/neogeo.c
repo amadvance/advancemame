@@ -8641,10 +8641,10 @@ GAMEB(2004, kf2k5uni, kof2002, neogeo, neogeo, neogeo, kf2k5uni, ROT0, "bootleg"
 GAMEB(2005, kf10thep, kof2002, neogeo, neogeo, neogeo, kf10thep, ROT0, "bootleg", "The King of Fighters 10th Anniversary Extra Plus (bootleg of The King of Fighters 2002)", GAME_SUPPORTS_SAVE) /* fake SNK copyright */
 GAMEB(2004, kof2k4se, kof2002, neogeo, neogeo, neogeo, kof2k4se, ROT0, "bootleg", "The King of Fighters Special Edition 2004 (bootleg of The King of Fighters 2002)", GAME_SUPPORTS_SAVE) /* Hack / Bootleg of kof2002 */
 GAMEB(2003, mslug5, neogeo, neogeo, neogeo, neogeo, mslug5, ROT0, "SNK Playmore", "Metal Slug 5 (NGM-2680)", GAME_SUPPORTS_SAVE)
-GAMEO(2003, ms5pcb, mslug5, 0, neogeo, neogeo, ms5pcb, ROT0, "SNK Playmore", "Metal Slug 5 (JAMMA PCB)", 0) /* clone of mslug5 even if it runs on a different hardware (JAMMA PCB), because it is the same game */
+GAMEO(2003, ms5pcb, mslug5, 0, neogeo, neogeo, ms5pcb, ROT0, "SNK Playmore", "Metal Slug 5 (JAMMA PCB)", GAME_SUPPORTS_SAVE) /* clone of mslug5 even if it runs on a different hardware (JAMMA PCB), because it is the same game */
 GAMEB(2003, ms5plus, mslug5, neogeo, neogeo, neogeo, ms5plus, ROT0, "bootleg", "Metal Slug 5 Plus (bootleg)", GAME_SUPPORTS_SAVE)
-GAMEO(2003, svcpcb, svc, 0, neogeo, svcpcb, svcpcb, ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (JAMMA PCB, NEO-MVH MVO PCB)", 0) /* not a clone of neogeo because it's NOT a neogeo cart. */ /* Dedicated JAMMA PCB edition of the MVS cartridge game */
-GAMEO(2003, svcpcba, svc, svcpcb, neogeo, svcpcb, svcpcb, ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (JAMMA PCB, NEO-MVH MVOB PCB)", 0) /* Encrypted Code */ /* Alternate JAMMA PCB edition; flatten under the MVS parent */
+GAMEO(2003, svcpcb, svc, 0, neogeo, svcpcb, svcpcb, ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (JAMMA PCB, NEO-MVH MVO PCB)", GAME_SUPPORTS_SAVE) /* not a clone of neogeo because it's NOT a neogeo cart. */ /* Dedicated JAMMA PCB edition of the MVS cartridge game */
+GAMEO(2003, svcpcba, svc, svcpcb, neogeo, svcpcb, svcpcb, ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (JAMMA PCB, NEO-MVH MVOB PCB)", GAME_SUPPORTS_SAVE) /* Encrypted Code */ /* Alternate JAMMA PCB edition; flatten under the MVS parent */
 GAMEB(2003, svc, neogeo, neogeo, neogeo, neogeo, svchaosa, ROT0, "Playmore / Capcom", "SNK vs. Capcom - SVC Chaos (NGM-2690 ~ NGH-2690)", GAME_SUPPORTS_SAVE)
 GAMEB(2003, svcboot, svc, neogeo, neogeo, neogeo, svcboot, ROT0, "bootleg", "SNK vs. Capcom - SVC Chaos (bootleg)", GAME_SUPPORTS_SAVE)
 GAMEB(2003, svcplus, svc, neogeo, neogeo, neogeo, svcplus, ROT0, "bootleg", "SNK vs. Capcom - SVC Chaos Plus (bootleg set 1)", GAME_SUPPORTS_SAVE)
@@ -8653,7 +8653,7 @@ GAMEB(2003, svcsplus, svc, neogeo, neogeo, neogeo, svcsplus, ROT0, "bootleg", "S
 GAMEB(2003, samsho5, neogeo, neogeo, neogeo, neogeo, samsho5, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V / Samurai Spirits Zero (NGM-2700, set 1)", GAME_SUPPORTS_SAVE)
 GAMEB(2003, samsho5h, samsho5, neogeo, neogeo, neogeo, samsho5, ROT0, "Yuki Enterprise / SNK Playmore", "Samurai Shodown V / Samurai Spirits Zero (NGH-2700)", GAME_SUPPORTS_SAVE)
 GAMEB(2003, samsho5b, samsho5, neogeo, neogeo, neogeo, samsho5b, ROT0, "bootleg", "Samurai Shodown V / Samurai Spirits Zero (bootleg)", GAME_SUPPORTS_SAVE) /* different program scrambling */
-GAMEO(2003, kf2k3pcb, kof2003, 0, neogeo, neogeo, kf2k3pcb, ROT0, "SNK Playmore", "The King of Fighters 2003 (Japan, JAMMA PCB)", 0) /* not a clone of neogeo because it's NOT a neogeo cart. */ /* Dedicated JAMMA PCB edition of the MVS cartridge game */
+GAMEO(2003, kf2k3pcb, kof2003, 0, neogeo, neogeo, kf2k3pcb, ROT0, "SNK Playmore", "The King of Fighters 2003 (Japan, JAMMA PCB)", GAME_SUPPORTS_SAVE) /* not a clone of neogeo because it's NOT a neogeo cart. */ /* Dedicated JAMMA PCB edition of the MVS cartridge game */
 GAMEB(2003, kof2003, neogeo, neogeo, neogeo, neogeo, kof2003, ROT0, "SNK Playmore", "The King of Fighters 2003 (NGM-2710, Export)", GAME_SUPPORTS_SAVE)
 GAMEB(2003, kf2k3bl, kof2003, neogeo, neogeo, neogeo, kof2003b, ROT0, "bootleg", "The King of Fighters 2003 (bootleg set 1)", GAME_SUPPORTS_SAVE) /* zooming is wrong because its a bootleg of the pcb version on a cart (unless it was a bootleg pcb with the new bios?) */
 GAMEB(2003, kf2k3bla, kof2003, neogeo, neogeo, neogeo, kof2k3pl, ROT0, "bootleg", "The King of Fighters 2003 (bootleg set 2)", GAME_SUPPORTS_SAVE) /* zooming is wrong because its a bootleg of the pcb version on a cart */
@@ -8746,9 +8746,9 @@ GAMEB(1995, galaxyfg, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Sunsoft", "
 GAMEB(1996, wakuwak7, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Sunsoft", "Waku Waku 7", GAME_SUPPORTS_SAVE)
 
 /* Taito */
-GAMEOB(1994, pbobblen, pbobble, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Taito", "Puzzle Bobble / Bust-A-Move (Neo-Geo, NGM-083)", 0) /* Official Neo Geo adaptation of the Taito B System original */
-GAMEOB(1994, pbobblenb, pbobble, pbobblen, neogeo, neogeo_full, neogeo, neogeo, ROT0, "bootleg", "Puzzle Bobble / Bust-A-Move (Neo-Geo, bootleg)", 0) /* Bootleg of the MVS port; flatten under the Taito original */
-GAMEOB(1999, pbobbl2n, pbobble2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Taito (SNK license)", "Puzzle Bobble 2 / Bust-A-Move Again (Neo-Geo)", 0) /* Official Neo Geo adaptation of the Taito F3 original */
+GAMEOB(1994, pbobblen, pbobble, neogeo, neogeo, neogeo_full, neogeo, neogeo, ROT0, "Taito", "Puzzle Bobble / Bust-A-Move (Neo-Geo, NGM-083)", GAME_SUPPORTS_SAVE) /* Official Neo Geo adaptation of the Taito B System original */
+GAMEOB(1994, pbobblenb, pbobble, pbobblen, neogeo, neogeo_full, neogeo, neogeo, ROT0, "bootleg", "Puzzle Bobble / Bust-A-Move (Neo-Geo, bootleg)", GAME_SUPPORTS_SAVE) /* Bootleg of the MVS port; flatten under the Taito original */
+GAMEOB(1999, pbobbl2n, pbobble2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Taito (SNK license)", "Puzzle Bobble 2 / Bust-A-Move Again (Neo-Geo)", GAME_SUPPORTS_SAVE) /* Official Neo Geo adaptation of the Taito F3 original */
 GAMEB(2003, pnyaa, neogeo, neogeo, neogeo, neogeo, pnyaa, ROT0, "Aiky / Taito", "Pochi and Nyaa (Ver 2.02)", GAME_SUPPORTS_SAVE)
 
 /* Takara */
@@ -8779,12 +8779,12 @@ GAMEB(1997, popbounc, neogeo, neogeo, neogeo, popbounc, popbounc, ROT0, "Video S
 /* Visco */
 GAMEB(1992, androdun, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Andro Dunos (NGM-049 ~ NGH-049)", GAME_SUPPORTS_SAVE)
 GAMEB(1995, puzzledp, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Puzzle De Pon!", GAME_SUPPORTS_SAVE)
-GAMEOB(1996, neomrdo, mrdo, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Neo Mr. Do!", 0) /* Enhanced Neo Geo remake of the original Mr. Do! */
+GAMEOB(1996, neomrdo, mrdo, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Neo Mr. Do!", GAME_SUPPORTS_SAVE) /* Enhanced Neo Geo remake of the original Mr. Do! */
 GAMEB(1995, goalx3, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Goal! Goal! Goal!", GAME_SUPPORTS_SAVE)
 GAMEB(1996, neodrift, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Neo Drift Out - New Technology", GAME_SUPPORTS_SAVE)
 GAMEB(1996, breakers, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Breakers", GAME_SUPPORTS_SAVE)
-GAMEOB(1997, puzzldpr, puzzledp, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Puzzle De Pon! R!", 0) /* Revised edition of Puzzle De Pon! with new puzzles and gameplay adjustments */
-GAMEOB(1998, breakrev, breakers, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Breakers Revenge", 0) /* Enhanced revision of Breakers with additional content and balance changes */
+GAMEOB(1997, puzzldpr, puzzledp, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Puzzle De Pon! R!", GAME_SUPPORTS_SAVE) /* Revised edition of Puzzle De Pon! with new puzzles and gameplay adjustments */
+GAMEOB(1998, breakrev, breakers, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Breakers Revenge", GAME_SUPPORTS_SAVE) /* Enhanced revision of Breakers with additional content and balance changes */
 GAMEB(1998, flipshot, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Flip Shot", GAME_SUPPORTS_SAVE)
 GAMEB(1999, ctomaday, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Visco", "Captain Tomaday", GAME_SUPPORTS_SAVE)
 GAMEB(1999, ganryu, neogeo, neogeo, neogeo, neogeo, ganryu, ROT0, "Visco", "Ganryu / Musashi Ganryuki", GAME_SUPPORTS_SAVE) /* Encrypted GFX */
@@ -8804,7 +8804,7 @@ GAMEB(2003, matrim, neogeo, neogeo, neogeo_full, neogeo, matrim, ROT0, "Noise Fa
 /* Breezasoft */
 
 /* Bootleg NeoCD to MVS conversion */
-GAMEOB(1996, crswd2bl, csw2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "bootleg (Razoola)", "Crossed Swords 2 (bootleg of CD version)", 0) /* grouped with csw2, the full CD music version of the same game */
+GAMEOB(1996, crswd2bl, csw2, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "bootleg (Razoola)", "Crossed Swords 2 (bootleg of CD version)", GAME_SUPPORTS_SAVE) /* grouped with csw2, the full CD music version of the same game */
 
 /* Kyle Hodgetts */
 GAMEB(2000, diggerma, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Kyle Hodgetts", "Digger Man (prototype)", GAME_SUPPORTS_SAVE)
@@ -8822,21 +8822,21 @@ GAMEB(2021, hypernoi, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "M.Priewe", 
 GAMEB(2023, cyborg, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Neo Byte Force", "Cyborg Force", GAME_SUPPORTS_SAVE)
 GAMEB(2024, cbarrel, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Neo Byte Force Ltd", "Captain Barrel", GAME_SUPPORTS_SAVE)
 GAMEB(2024, gladmort, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Pixelheart / ChipsOnSteroids", "Gladmort", GAME_SUPPORTS_SAVE)
-GAMEOB(2025, doubled1, ddragon, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "La Casa De Ruivo / Neo Byte Force", "Double Dragon One (Beta)", 0) /* Unofficial Neo Geo reimagining of the original Double Dragon */
+GAMEOB(2025, doubled1, ddragon, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "La Casa De Ruivo / Neo Byte Force", "Double Dragon One (Beta)", GAME_SUPPORTS_SAVE) /* Unofficial Neo Geo reimagining of the original Double Dragon */
 GAMEB(2022, 19yy, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Ichikyu Wai Wai/EKORZ/Elrayzeur", "19YY", GAME_SUPPORTS_SAVE)
 GAMEB(2025, bpanicdx, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Block Panic DX (2025-01-01)", GAME_SUPPORTS_SAVE)
-GAMEOB(1990, columnsn, columns, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Jeff Kurtz", "Columns (NeoGeo)(Homebrew)", 0) /* Jeff Kurtz's Neo Geo adaptation of Sega's puzzle game */
-GAMEOB(1990, columnsncd, columns, columnsn, neogeo, neogeo, neogeo, neogeo, ROT0, "Jeff Kurtz", "Columns (CD conversion)", 0) /* CD-derived edition of the homebrew port; flatten under Columns */
+GAMEOB(1990, columnsn, columns, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Jeff Kurtz", "Columns (NeoGeo)(Homebrew)", GAME_SUPPORTS_SAVE) /* Jeff Kurtz's Neo Geo adaptation of Sega's puzzle game */
+GAMEOB(1990, columnsncd, columns, columnsn, neogeo, neogeo, neogeo, neogeo, ROT0, "Jeff Kurtz", "Columns (CD conversion)", GAME_SUPPORTS_SAVE) /* CD-derived edition of the homebrew port; flatten under Columns */
 GAMEB(2011, totc, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "FACE Corporation / N.C.I - Le Cortex", "Treasure of the Caribbean", GAME_SUPPORTS_SAVE)
 GAMEB(2022, teot, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "OzzyOuzo", "The Eye of Typhoon (Tsunami Edition, beta 7, 2022-07-31)", GAME_SUPPORTS_SAVE)
 GAMEB(2023, flapchck, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Flappy Chicken (2023-04-30)", GAME_SUPPORTS_SAVE)
 GAMEB(2006, ffeast, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Rastersoft", "Frog Feast (NeoGeo)", GAME_SUPPORTS_SAVE)
-GAMEOB(2025, karnovn, karnov, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "iq132", "Karnov (Neo-Geo port)", 0) /* iq132's Neo Geo port; review curated standalone record */
+GAMEOB(2025, karnovn, karnov, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "iq132", "Karnov (Neo-Geo port)", GAME_SUPPORTS_SAVE) /* iq132's Neo Geo port; review curated standalone record */
 GAMEB(2021, looptris, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Looptris (2021-12-26)", GAME_SUPPORTS_SAVE)
 GAMEB(2022, looptrsp, looptris, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Looptris Plus (2022-12-24)", GAME_SUPPORTS_SAVE)
-GAMEOB(2010, neopang, pang, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "CeL", "Neo Pang", 0) /* Homebrew Neo Geo adaptation of Mitchell's arcade game */
+GAMEOB(2010, neopang, pang, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "CeL", "Neo Pang", GAME_SUPPORTS_SAVE) /* Homebrew Neo Geo adaptation of Mitchell's arcade game */
 GAMEB(2002, neopong, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Neodev", "Neo Pong (v1.1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAMEOB(2008, ngtetris, tetris, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Crim/Stephen", "NeoGeo 2-Player Tetris", 0) /* Homebrew two-player Neo Geo implementation of Tetris */
+GAMEOB(2008, ngtetris, tetris, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Crim/Stephen", "NeoGeo 2-Player Tetris", GAME_SUPPORTS_SAVE) /* Homebrew two-player Neo Geo implementation of Tetris */
 GAMEB(2020, nsmb, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "OzzyOuzo", "New! Super Mario Bros.", GAME_SUPPORTS_SAVE)
 GAMEB(2012, timesup, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "NGF Dev. Inc", "Time's Up!", GAME_SUPPORTS_SAVE)
 GAMEB(2018, cnbe2018, neogeo, neogeo, neogeo, neogeo, neogeo, ROT0, "Blastar", "Codename: Blut Engel (2018-09-05)", GAME_SUPPORTS_SAVE)

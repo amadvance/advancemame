@@ -318,5 +318,5 @@ ROM_START(skyraid)
 	ROM_LOAD("006559.c4", 0x0200, 0x100, CRC(5a8d0e42) SHA1(772220c4c24f18769696ddba26db2bc2e5b0909d)) /* sync */
 ROM_END
 
-GAME(1978, skyraid, 0, skyraid, skyraid, 0, ORIENTATION_FLIP_Y, "Atari", "Sky Raider", GAME_IMPERFECT_COLORS)
+GAME(1978, skyraid, 0, skyraid, skyraid, 0, ORIENTATION_FLIP_Y, "Atari", "Sky Raider", GAME_IMPERFECT_COLORS | GAME_SUPPORTS_SAVE)
 

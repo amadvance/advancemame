@@ -557,7 +557,7 @@ static DRIVER_INIT(jchan)
 	memset(jchan_mcu_com, 0, 4 * sizeof(UINT16));
 }
 
-GAME(1995, jchan, 0, jchan, jchan, jchan, ROT0, "Kaneko", "Jackie Chan - The Kung-Fu Master (rev 4?)", GAME_IMPERFECT_GRAPHICS)
-GAME(1995, jchana, jchan, jchan, jchan, jchan, ROT0, "Kaneko", "Jackie Chan - The Kung-Fu Master (rev 3?)", GAME_IMPERFECT_GRAPHICS)
-GAME(1995, jchan2, 0, jchan, jchan2, jchan, ROT0, "Kaneko", "Jackie Chan in Fists of Fire", GAME_IMPERFECT_GRAPHICS)
+GAME(1995, jchan, 0, jchan, jchan, jchan, ROT0, "Kaneko", "Jackie Chan - The Kung-Fu Master (rev 4?)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1995, jchana, jchan, jchan, jchan, jchan, ROT0, "Kaneko", "Jackie Chan - The Kung-Fu Master (rev 3?)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1995, jchan2, 0, jchan, jchan2, jchan, ROT0, "Kaneko", "Jackie Chan in Fists of Fire", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

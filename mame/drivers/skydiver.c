@@ -349,5 +349,5 @@ ROM_START(skydiver)
 	ROM_LOAD("33177-01.k5", 0x0400, 0x0400, CRC(f5541af0) SHA1(0967269518b6eac3c4e9ddaee39303086476c580))
 ROM_END
 
-GAME(1978, skydiver, 0, skydiver, skydiver, 0, ROT0, "Atari", "Sky Diver", 0)
+GAME(1978, skydiver, 0, skydiver, skydiver, 0, ROT0, "Atari", "Sky Diver", GAME_SUPPORTS_SAVE)
 

@@ -1852,10 +1852,10 @@ ROM_START(stankatk)
 	ROM_LOAD("sound.u17", 0x000000, 0x40000, CRC(d033ef6c) SHA1(0404473c87b5b52e39ab3824b159a2d98159bbea))
 ROM_END
 
-GAME(1991, f15se, 0, micro3d, f15se, micro3d, ROT0, "Microprose Games Inc.", "F-15 Strike Eagle (rev. 2.2 02/25/91, 29K ver. 3.1f)", GAME_IMPERFECT_SOUND)
-GAME(1991, f15se21, f15se, micro3d, f15se, micro3d, ROT0, "Microprose Games Inc.", "F-15 Strike Eagle (rev. 2.1 02/04/91)", GAME_IMPERFECT_SOUND)
-GAME(1992, botss, 0, botss, botss, botss, ROT0, "Microprose Games Inc.", "Battle of the Solar System (rev. 1.1a 7/23/92)", GAME_IMPERFECT_SOUND)
-GAME(1992, botss11, botss, micro3d, botss11, micro3d, ROT0, "Microprose Games Inc.", "Battle of the Solar System (rev. 1.1 3/24/92)", GAME_IMPERFECT_SOUND)
-GAME(1992, tankbatl, 0, micro3d, tankbatl, micro3d, ROT0, "Microprose Games Inc.", "Tank Battle (prototype rev. 4/21/92)", GAME_IMPERFECT_SOUND)
-GAME(1992, stankatk, 0, micro3d, tankbatl, micro3d, ROT0, "Microprose Games Inc.", "Super Tank Attack (prototype rev. 1.12)", GAME_IMPERFECT_SOUND)
+GAME(1991, f15se, 0, micro3d, f15se, micro3d, ROT0, "Microprose Games Inc.", "F-15 Strike Eagle (rev. 2.2 02/25/91, 29K ver. 3.1f)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1991, f15se21, f15se, micro3d, f15se, micro3d, ROT0, "Microprose Games Inc.", "F-15 Strike Eagle (rev. 2.1 02/04/91)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1992, botss, 0, botss, botss, botss, ROT0, "Microprose Games Inc.", "Battle of the Solar System (rev. 1.1a 7/23/92)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1992, botss11, botss, micro3d, botss11, micro3d, ROT0, "Microprose Games Inc.", "Battle of the Solar System (rev. 1.1 3/24/92)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1992, tankbatl, 0, micro3d, tankbatl, micro3d, ROT0, "Microprose Games Inc.", "Tank Battle (prototype rev. 4/21/92)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1992, stankatk, 0, micro3d, tankbatl, micro3d, ROT0, "Microprose Games Inc.", "Super Tank Attack (prototype rev. 1.12)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 

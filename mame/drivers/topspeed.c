@@ -965,7 +965,7 @@ DRIVER_INIT(topspeed)
 	cpua_ctrl = 0xff;
 }
 
-GAME(1987, topspeed, 0, topspeed, topspeed, topspeed, ROT0, "Taito", "Top Speed (World, rev 1)", 0)
-GAME(1987, topspeedu, topspeed, topspeed, topspedu, topspeed, ROT0, "Taito America (Romstar license)", "Top Speed (US)", 0)
-GAME(1987, fullthrl, topspeed, topspeed, fullthrl, topspeed, ROT0, "Taito", "Full Throttle (Japan)", 0)
+GAME(1987, topspeed, 0, topspeed, topspeed, topspeed, ROT0, "Taito", "Top Speed (World, rev 1)", GAME_SUPPORTS_SAVE)
+GAME(1987, topspeedu, topspeed, topspeed, topspedu, topspeed, ROT0, "Taito America (Romstar license)", "Top Speed (US)", GAME_SUPPORTS_SAVE)
+GAME(1987, fullthrl, topspeed, topspeed, fullthrl, topspeed, ROT0, "Taito", "Full Throttle (Japan)", GAME_SUPPORTS_SAVE)
 

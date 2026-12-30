@@ -498,5 +498,5 @@ static DRIVER_INIT(livequiz)
 	rom[0x13345a / 2] = 0x4e75;
 }
 
-GAME(1999, livequiz, 0, livequiz, livequiz, livequiz, ROT0, "Andamiro", "Live Quiz Show", GAME_IMPERFECT_GRAPHICS)
+GAME(1999, livequiz, 0, livequiz, livequiz, livequiz, ROT0, "Andamiro", "Live Quiz Show", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

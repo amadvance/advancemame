@@ -274,5 +274,5 @@ static DRIVER_INIT(copsnrob)
 	artwork_set_overlay(copsnrob_overlay);
 }
 
-GAME(1976, copsnrob, 0, copsnrob, copsnrob, copsnrob, ROT0, "Atari", "Cops'n Robbers", GAME_IMPERFECT_SOUND)
+GAME(1976, copsnrob, 0, copsnrob, copsnrob, copsnrob, ROT0, "Atari", "Cops'n Robbers", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
