@@ -19,8 +19,7 @@
  * they learn its range from the positions seen since the reset, and otherwise
  * the centered control steers to one side until both ends are reached.
  * The PowerVR 250 renderer uses a separate PMX1 CPU, whose polling loop is
- * fast forwarded. Cabinet link is unimplemented, and save states are
- * unsupported by the legacy CPUs.
+ * fast forwarded. Cabinet link is unimplemented.
  */
 
 #include "driver.h"

@@ -8,7 +8,8 @@
  * Differences from MAME:
  * Use the legacy timer and video interfaces and a separate PMX1 CPU.
  * Run the renderer synchronously and keep decoded textures in a page-
- * invalidated cache.
+ * invalidated cache. Clear the accumulation buffer at each scene, because
+ * its old content is not in the save states.
  */
 
 #include "driver.h"
@@ -1435,6 +1436,13 @@ static void render(void)
 		m_depth = calloc(m_width * m_height, sizeof(float));
 		if (!m_accumulation[0] || !m_accumulation[1] || !m_depth) fatalerror("PowerVR 250 renderer allocation failed");
 	}
+
+	/*
+	 * In the chip this buffer holds only the tile in progress. Without clearing
+	 * it, the pixels that the scene never draws would show the previous frame,
+	 * that is not in the save states.
+	 */
+	memset(m_accumulation[0], 0, m_width * m_height * sizeof(u32));
 
 	for (size_t i = 0; i < m_passes_count; ++i) {
 		const tile_pass* tile = &m_passes[i];
