@@ -2321,6 +2321,34 @@ void mc8123_decrypt_fixed(int length)
 }
 
 /**
+ * Decrypt the Perfect Billiard main CPU ROMs using the key ROM loaded in REGION_USER2
+ *
+ * The first 32 KB are the fixed ROM, and at 0x10000 there are the 2 banks of
+ * 16 KB mapped at 0x8000.
+ */
+void mc8123_decrypt_pbillrds(void)
+{
+	UINT8* rom = memory_region(REGION_CPU1);
+	const UINT8* key = memory_region(REGION_USER2);
+	UINT8* decrypted = auto_malloc(0x18000);
+	int i;
+
+	for (i = 0; i < 0x18000; ++i) {
+		int addr = i >= 0x10000 ? (i & 0x3fff) | 0x8000 : i;
+		UINT8 src = rom[i];
+
+		/* decode the opcodes */
+		decrypted[i] = key_mc8123_decrypt(addr, src, key, 1);
+
+		/* decode the data */
+		rom[i] = key_mc8123_decrypt(addr, src, key, 0);
+	}
+
+	memory_set_decrypted_region(0, 0x0000, 0x7fff, decrypted);
+	memory_configure_bank_decrypted(1, 0, 2, decrypted + 0x10000, 0x4000);
+}
+
+/**
  * Decrypt a fixed 32 KB main CPU ROM using the key ROM loaded in REGION_USER2
  */
 void mc8123_decrypt_blockgal(void)

@@ -37,6 +37,7 @@
 #include "sound/sn76496.h"
 
 void mc8123_decrypt_fixed(int length);
+void mc8123_decrypt_pbillrds(void);
 
 extern UINT8* freek_videoram;
 
@@ -83,7 +84,7 @@ static READ8_HANDLER(gigas_spinner_r)
 
 static WRITE8_HANDLER(pbillrd_bankswitch_w)
 {
-	memory_set_bankptr(1, memory_region(REGION_CPU1) + 0x10000 + 0x4000 * (data & 1));
+	memory_set_bank(1, data & 1);
 }
 
 static WRITE8_HANDLER(nmi_enable_w)
@@ -756,6 +757,13 @@ static MACHINE_DRIVER_START(pbillrd)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(pbillrds)
+	MDRV_IMPORT_FROM(pbillrd)
+
+	MDRV_CPU_REPLACE("main", Z80, 12000000 / 4)
+	MDRV_CPU_PERIODIC_INT(irq0_line_pulse, TIME_IN_HZ(120)) /* measured on PCB */
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(freekckb)
 	MDRV_IMPORT_FROM(pbillrd)
 
@@ -838,10 +846,13 @@ ROM_END
 
 ROM_START(pbillrds)
 	ROM_REGION(0x18000, REGION_CPU1, 0) /* Z80 Code */
-	ROM_LOAD("10627.10n", 0x00000, 0x4000, CRC(2335e6dd) SHA1(82352b6f4abea88aad3a96ca63cccccb6e278f48)) /* encrypted */
+	ROM_LOAD("10626.8n", 0x00000, 0x4000, CRC(51d725e6) SHA1(d7007c983530780e7fa3686cb7a6d7c382c802fa)) /* encrypted */
 	ROM_LOAD("10625.8r", 0x04000, 0x4000, CRC(8977c724) SHA1(f00835a04dc6fa7d8c1e382dace515f2aa7d6f44)) /* encrypted */
 	ROM_CONTINUE(0x10000, 0x4000)
-	ROM_LOAD("10626.8n", 0x14000, 0x4000, CRC(51d725e6) SHA1(d7007c983530780e7fa3686cb7a6d7c382c802fa)) /* encrypted */
+	ROM_LOAD("10627.10n", 0x14000, 0x4000, CRC(2335e6dd) SHA1(82352b6f4abea88aad3a96ca63cccccb6e278f48)) /* encrypted */
+
+	ROM_REGION(0x2000, REGION_USER2, 0) /* MC-8123 key */
+	ROM_LOAD("317-0030.key", 0x0000, 0x2000, CRC(9223f06d) SHA1(51a22a4c80fe273526bde68918c13c6476cec383))
 
 	ROM_REGION(0xc000, REGION_GFX1, ROMREGION_DISPOSE) /* GFX */
 	ROM_LOAD("10622.3h", 0x000000, 0x04000, CRC(23b864ac) SHA1(5a13ad6f2278761967269eed8c07077293c921d6))
@@ -1193,6 +1204,17 @@ ROM_START(omegaa)
 	ROM_LOAD("tbp24s10n.4e", 0x0500, 0x100, CRC(28321dd8) SHA1(4ba0f6c381ef929a476d4d7aa71b1397c48a644e))
 ROM_END
 
+static DRIVER_INIT(pbillrd)
+{
+	memory_configure_bank(1, 0, 2, memory_region(REGION_CPU1) + 0x10000, 0x4000);
+}
+
+static DRIVER_INIT(pbillrds)
+{
+	init_pbillrd();
+	mc8123_decrypt_pbillrds();
+}
+
 static DRIVER_INIT(gigas)
 {
 	mc8123_decrypt_fixed(0xc000);
@@ -1216,8 +1238,8 @@ GAME(1986, gigasm2, 0, gigas, gigasm2, gigas, ROT270, "Sega", "Gigas Mark II (MC
 GAME(1986, gigasm2b, gigasm2, gigas, gigasm2, gigasb, ROT270, "bootleg", "Gigas Mark II (bootleg)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 GAME(1986, omega, 0, omega, omega, omega, ROT270, "Nihon System", "Omega", GAME_SUPPORTS_SAVE)
 GAME(1986, omegaa, omega, omega, omega, omega, ROT270, "Nihon System", "Omega (earlier)", GAME_SUPPORTS_SAVE)
-GAME(1987, pbillrd, 0, pbillrd, pbillrd, 0, ROT0, "Nihon System (United Artists license)", "Perfect Billiard", GAME_SUPPORTS_SAVE)
-GAME(1987, pbillrds, pbillrd, pbillrd, pbillrd, 0, ROT0, "Nihon System (Sega license)", "Perfect Billiard (MC-8123, 317-0030)", GAME_UNEMULATED_PROTECTION) /* encrypted */
+GAME(1987, pbillrd, 0, pbillrd, pbillrd, pbillrd, ROT0, "Nihon System (United Artists license)", "Perfect Billiard", GAME_SUPPORTS_SAVE)
+GAME(1987, pbillrds, pbillrd, pbillrds, pbillrd, pbillrds, ROT0, "Nihon System (Sega license)", "Perfect Billiard (MC-8123, 317-0030)", GAME_SUPPORTS_SAVE)
 GAME(1987, freekick, 0, freekckb, freekck, 0, ROT270, "Nihon System (Merit license)", "Free Kick (NS6201-A 1987.10)", GAME_SUPPORTS_SAVE)
 GAME(1987, freekickb1, freekick, freekckb, freekck, 0, ROT270, "bootleg", "Free Kick (bootleg set 1)", GAME_SUPPORTS_SAVE)
 GAME(1988, countrun, 0, freekckb, countrun, 0, ROT0, "Nihon System (Sega license)", "Counter Run (NS6201-A 1988.3)", GAME_NOT_WORKING)
