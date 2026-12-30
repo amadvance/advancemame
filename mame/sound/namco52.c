@@ -92,7 +92,7 @@ static void namco_52xx_stream_update_one(void* param, stream_sample_t** inputs, 
 
 		if (chip->n52_pos > chip->n52_length) {
 			/* sample done */
-			memset(&buffer[i], 0, (length - i) * sizeof(INT16));
+			memset(&buffer[i], 0, (length - i) * sizeof(*buffer));
 			i = length;
 			namco_52xx_reset(chip);
 		} else {
