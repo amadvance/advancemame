@@ -467,6 +467,7 @@ VIDEO_UPDATE(prosoccr)
 				decodegfx(Machine->gfx[0], dynamic_gfx, offs, 1);
 				prosoccr_char_dirty[offs] = 0;
 			}
+		tilemap_mark_all_tiles_dirty(fix_tilemap); /* some characters are changed */
 		prosoccr_gfx_dirty = 0;
 	}
 
