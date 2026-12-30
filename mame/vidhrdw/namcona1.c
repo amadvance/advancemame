@@ -562,6 +562,10 @@ VIDEO_UPDATE(namcona1)
 	int priority;
 	/* int flipscreen = namcona1_vreg[0x98/2]; (TBA) */
 
+	/* the screen is blank when the graphics are disabled */
+	fillbitmap(priority_bitmap, 0, cliprect);
+	fillbitmap(bitmap, 0, cliprect);
+
 	if (namcona1_vreg[0x8e / 2]) { /* gfx enabled */
 		if (palette_is_dirty) {
 			/* palette updates are delayed when graphics are disabled */
@@ -578,8 +582,6 @@ VIDEO_UPDATE(namcona1)
 				tilemap_palette_bank[which] = tilemap_color;
 			}
 		} /* next tilemap */
-		fillbitmap(priority_bitmap, 0, cliprect);
-		fillbitmap(bitmap, 0, cliprect);
 		for ( priority = 0; priority < 8; priority++ ) {
 			for ( which = NAMCONA1_NUM_TILEMAPS - 1; which >= 0; which-- ) {
 				if ((namcona1_vreg[0x50 + which] & 0x7) == priority) {
