@@ -272,6 +272,9 @@
 
 #define VERBOSE_LEVEL (0)
 
+/* state of the functions */
+static UINT16 n_oldcoin = 0;
+
 INLINE void verboselog(int n_level, const char* s_fmt, ...)
 {
 	if (VERBOSE_LEVEL >= n_level) {
@@ -556,7 +559,6 @@ static INTERRUPT_GEN(namcos11_vblank)
 {
 	UINT16 n_coin;
 	UINT32 n_input;
-	static UINT16 n_oldcoin = 0;
 
 	n_input = readinputport(0) | (readinputport(1) << 16);
 	SHRAM(0xbd00) = n_input | ((n_input & ~SHRAM(0xbd00)) >> 8);
@@ -835,6 +837,14 @@ MACHINE_RESET(namcos11)
 
 NAMCO_C7X_HARDWARE
 
+static MACHINE_START(namcos11)
+{
+	state_save_register_global(n_oldcoin);
+	namcoc7x_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(coh100ns)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", PSXCPU, 33868800 / 2) /* 33MHz ?? */
@@ -844,6 +854,7 @@ static MACHINE_DRIVER_START(coh100ns)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
 
+	MDRV_MACHINE_START(namcos11)
 	MDRV_MACHINE_RESET(namcos11)
 	MDRV_NVRAM_HANDLER(at28c16_0)
 

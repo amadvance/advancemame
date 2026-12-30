@@ -1886,6 +1886,14 @@ static struct YM3812interface ym3812_interface =
 	irqhandler
 };
 
+static MACHINE_START(toaplan1)
+{
+	state_save_register_global(to_mcu);
+	state_save_register_global(cmdavailable);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(rallybik)
 
 	/* basic machine hardware */
@@ -1901,6 +1909,7 @@ static MACHINE_DRIVER_START(rallybik)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan1)
 	MDRV_MACHINE_RESET(toaplan1)
 
 	/* video hardware */
@@ -1937,6 +1946,7 @@ static MACHINE_DRIVER_START(truxton)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan1)
 	MDRV_MACHINE_RESET(toaplan1)
 
 	/* video hardware */
@@ -1973,6 +1983,7 @@ static MACHINE_DRIVER_START(hellfire)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan1)
 	MDRV_MACHINE_RESET(toaplan1)
 
 	/* video hardware */
@@ -2009,6 +2020,7 @@ static MACHINE_DRIVER_START(zerowing)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan1)
 	MDRV_MACHINE_RESET(zerozone)
 
 	/* video hardware */
@@ -2049,6 +2061,7 @@ static MACHINE_DRIVER_START(demonwld)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan1)
 	MDRV_MACHINE_RESET(demonwld)
 
 	/* video hardware */
@@ -2085,6 +2098,7 @@ static MACHINE_DRIVER_START(samesame)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan1)
 	MDRV_MACHINE_RESET(toaplan1)
 
 	/* video hardware */
@@ -2122,6 +2136,7 @@ static MACHINE_DRIVER_START(outzone)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan1)
 	MDRV_MACHINE_RESET(zerozone)
 
 	/* video hardware */
@@ -2170,6 +2185,7 @@ static MACHINE_DRIVER_START(vimana)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan1)
 	MDRV_MACHINE_RESET(vimana)
 
 	/* video hardware */

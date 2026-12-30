@@ -27,6 +27,9 @@ extern PALETTE_INIT(mikie);
 extern VIDEO_START(mikie);
 extern VIDEO_UPDATE(mikie);
 
+/* state of the functions */
+static int mikie_sh_irqtrigger_last;
+
 /**
  * Read/Write Handlers
  */
@@ -43,14 +46,12 @@ static READ8_HANDLER(mikie_sh_timer_r)
 
 static WRITE8_HANDLER(mikie_sh_irqtrigger_w)
 {
-	static int last;
-
-	if (last == 0 && data == 1) {
+	if (mikie_sh_irqtrigger_last == 0 && data == 1) {
 		/* setting bit 0 low then high triggers IRQ on the sound CPU */
 		cpunum_set_input_line_and_vector(1, 0, HOLD_LINE, 0xff);
 	}
 
-	last = data;
+	mikie_sh_irqtrigger_last = data;
 }
 
 static WRITE8_HANDLER(mikie_coin_counter_w)
@@ -242,6 +243,13 @@ static const gfx_decode gfxdecodeinfo[] =
 
 /* Machine Driver */
 
+static MACHINE_START(mikie)
+{
+	state_save_register_global(mikie_sh_irqtrigger_last);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mikie)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6809, 1250000) /* ??? MC68A09E */
@@ -254,6 +262,8 @@ static MACHINE_DRIVER_START(mikie)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(mikie)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

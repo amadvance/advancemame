@@ -78,3 +78,12 @@ VIDEO_UPDATE(destroyr)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void destroyr_video_state_save_register(void)
+{
+	state_save_register_global(destroyr_wavemod);
+	state_save_register_global(destroyr_cursor);
+}
+

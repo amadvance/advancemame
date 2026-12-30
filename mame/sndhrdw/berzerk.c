@@ -70,7 +70,7 @@ static int lastvoice = 0;
 /* sound controls */
 static int berzerknoisemulate = 0;
 static float voicevolume = 1.0;
-static long samplefrequency = 22320;
+static int samplefrequency = 22320;
 static int voice_playing;
 static int deathsound = 0; /* trigger for playing collision sound */
 static int nextdata5 = -1;
@@ -291,5 +291,20 @@ READ8_HANDLER(moonwarp_sound_r)
 	if (offset == 6)
 		return 0;
 	return exidy_sh6840_r(offset);
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void berzerk_sound_state_save_register(void)
+{
+	state_save_register_global(lastnoise);
+	state_save_register_global(lastvoice);
+	state_save_register_global(berzerknoisemulate);
+	state_save_register_global(voicevolume);
+	state_save_register_global(samplefrequency);
+	state_save_register_global(voice_playing);
+	state_save_register_global(deathsound);
+	state_save_register_global(nextdata5);
 }
 

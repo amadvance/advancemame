@@ -317,6 +317,20 @@ static struct Y8950interface y8950_interface =
 	REGION_SOUND1 /* ROM region */
 };
 
+static MACHINE_START(ginganin)
+{
+	state_save_register_global(MC6840_index0);
+	state_save_register_global(MC6840_register0);
+	state_save_register_global(MC6840_index1);
+	state_save_register_global(MC6840_register1);
+	state_save_register_global(S_TEMPO);
+	state_save_register_global(S_TEMPO_OLD);
+	state_save_register_global(MC6809_CTR);
+	state_save_register_global(MC6809_FLAG);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ginganin)
 
 	/* basic machine hardware */
@@ -331,6 +345,8 @@ static MACHINE_DRIVER_START(ginganin)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(ginganin)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

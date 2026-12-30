@@ -48,3 +48,5 @@ READ8_HANDLER(survival_protection_r);
 PALETTE_INIT(survival);
 MACHINE_RESET(survival);
 
+void phoenix_sound_state_save_register(void);
+

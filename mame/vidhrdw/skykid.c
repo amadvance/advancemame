@@ -126,6 +126,10 @@ VIDEO_START(skykid)
 	spriteram_2 = spriteram + 0x0800;
 	spriteram_3 = spriteram_2 + 0x0800;
 
+	state_save_register_global(priority);
+	state_save_register_global(scroll_x);
+	state_save_register_global(scroll_y);
+
 	return 0;
 }
 

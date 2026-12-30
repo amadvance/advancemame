@@ -157,6 +157,10 @@ VIDEO_START(stadhero)
 
 	tilemap_set_transparent_pen(pf1_tilemap, 0);
 
+	state_save_register_global(flipscreen);
+	state_save_register_global_array(stadhero_pf2_control_0);
+	state_save_register_global_array(stadhero_pf2_control_1);
+
 	return 0;
 }
 

@@ -271,6 +271,17 @@ static struct Samplesinterface tattack_samples_interface =
 	tattack_sample_names
 };
 
+static MACHINE_START(tattack)
+{
+	state_save_register_global_array(ball_regs);
+	state_save_register_global(paddle_reg);
+	state_save_register_global(paddle_ysize);
+	state_save_register_global(bottom_edge_enable);
+	state_save_register_global(bricks_color_bank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tattack)
 
 	/* basic machine hardware */
@@ -280,6 +291,7 @@ static MACHINE_DRIVER_START(tattack)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
+	MDRV_MACHINE_START(tattack)
 	MDRV_MACHINE_RESET(tattack)
 
 	/* video hardware */

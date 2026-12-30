@@ -77,6 +77,9 @@ VIDEO_START(quizpani)
 	if (!bg_tilemap || !txt_tilemap)
 		return 1;
 
+	state_save_register_global(quizpani_bgbank);
+	state_save_register_global(quizpani_txtbank);
+
 	return 0;
 }
 

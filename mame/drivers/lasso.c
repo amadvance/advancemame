@@ -24,12 +24,13 @@
 #include "sound/sn76496.h"
 #include "sound/ay8910.h"
 
+static int coin_old;
+
 /**
  * IRQ = VBlank, NMI = Coin Insertion
  */
 static INTERRUPT_GEN(lasso_interrupt)
 {
-	static int old;
 	int new;
 
 	/* VBlank */
@@ -41,11 +42,11 @@ static INTERRUPT_GEN(lasso_interrupt)
 	/* Coins */
 	new = ~readinputport(3) & 0x30;
 
-	if (((new & 0x10) && !(old & 0x10)) ||
-		((new & 0x20) && !(old & 0x20)))
+	if (((new & 0x10) && !(coin_old & 0x10)) ||
+		((new & 0x20) && !(coin_old & 0x20)))
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 
-	old = new;
+	coin_old = new;
 }
 
 /* Shared RAM between Main CPU and sub CPU */
@@ -580,6 +581,14 @@ static const gfx_decode pinbo_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(lasso)
+{
+	state_save_register_global(lasso_chip_data);
+	state_save_register_global(coin_old);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(lasso)
 
 	/* basic machine hardware */
@@ -597,6 +606,8 @@ static MACHINE_DRIVER_START(lasso)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(lasso)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

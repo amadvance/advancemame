@@ -1271,9 +1271,9 @@ void snes_sound_state_save_register(void)
 	state_save_register_global(keys);
 	for (i = 0; i < 8; ++i) {
 		state_save_register_item("voice_state", i, voice_state[i].mem_ptr);
-		state_save_register_item_pointer("voice_state", i, ((UINT8*)&voice_state[i].envstate), sizeof(voice_state[i].envstate));
-		state_save_register_item_pointer("voice_state", i, ((UINT8*)&voice_state[i].smp1), sizeof(voice_state[i].smp1));
-		state_save_register_item_pointer("voice_state", i, ((UINT8*)&voice_state[i].smp2), sizeof(voice_state[i].smp2));
+		state_save_register_memory("voice_state", i, "voice_state[i].envstate", &voice_state[i].envstate, sizeof(voice_state[i].envstate), 1);
+		state_save_register_memory("voice_state", i, "voice_state[i].smp1", &voice_state[i].smp1, sizeof(voice_state[i].smp1), 1);
+		state_save_register_memory("voice_state", i, "voice_state[i].smp2", &voice_state[i].smp2, sizeof(voice_state[i].smp2), 1);
 		state_save_register_item("voice_state", i, voice_state[i].end);
 		state_save_register_item("voice_state", i, voice_state[i].envcnt);
 		state_save_register_item("voice_state", i, voice_state[i].envx);

@@ -65,9 +65,19 @@ static void qwak_get_tile_info(int tile_index)
 	SET_TILE_INFO(0, ((code & 0x7f) << 1) | ((code & 0x80) >> 7), 0, 0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void runaway_video_state_save_register(void)
+{
+	state_save_register_global(tile_bank);
+}
+
 VIDEO_START(runaway)
 {
 	bg_tilemap = tilemap_create(runaway_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 30);
+
+	runaway_video_state_save_register();
 
 	return bg_tilemap == NULL;
 }
@@ -75,6 +85,8 @@ VIDEO_START(runaway)
 VIDEO_START(qwak)
 {
 	bg_tilemap = tilemap_create(qwak_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 30);
+
+	runaway_video_state_save_register();
 
 	return bg_tilemap == NULL;
 }

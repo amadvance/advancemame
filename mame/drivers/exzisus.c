@@ -46,10 +46,13 @@ WRITE8_HANDLER(exzisus_objectram_1_w);
 
 VIDEO_UPDATE(exzisus);
 
+/* state of the functions */
+static int exzisus_cpua_bank = 0;
+static int exzisus_cpub_bank = 0;
+
 static WRITE8_HANDLER(exzisus_cpua_bankswitch_w)
 {
 	UINT8* RAM = memory_region(REGION_CPU1);
-	static int exzisus_cpua_bank = 0;
 
 	if ((data & 0x0f) != exzisus_cpua_bank) {
 		exzisus_cpua_bank = data & 0x0f;
@@ -64,7 +67,6 @@ static WRITE8_HANDLER(exzisus_cpua_bankswitch_w)
 static WRITE8_HANDLER(exzisus_cpub_bankswitch_w)
 {
 	UINT8* RAM = memory_region(REGION_CPU3);
-	static int exzisus_cpub_bank = 0;
 
 	if ((data & 0x0f) != exzisus_cpub_bank) {
 		exzisus_cpub_bank = data & 0x0f;
@@ -299,6 +301,15 @@ static struct YM2151interface ym2151_interface =
 	irqhandler
 };
 
+static MACHINE_START(exzisus)
+{
+	taitosound_state_register();
+	state_save_register_global(exzisus_cpua_bank);
+	state_save_register_global(exzisus_cpub_bank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(exzisus)
 
 	/* basic machine hardware */
@@ -320,6 +331,8 @@ static MACHINE_DRIVER_START(exzisus)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10) /* 10 CPU slices per frame - enough for the sound CPU to read all commands */
+
+	MDRV_MACHINE_START(exzisus)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

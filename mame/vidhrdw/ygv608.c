@@ -427,9 +427,21 @@ static void ygv608_postload(void)
 	ygv608.screen_resize = 1;
 	ygv608.tilemap_resize = 1;
 
-	for (i = 0; i < 50; i++)
+	/*
+	 * The positions of the registers 0 and 1 are already limited to the page,
+	 * and its size is not yet computed.
+	 */
+	for (i = 2; i < 50; i++)
 		SetPostShortcuts(i);
 }
+
+/* position of the accesses at the data ports */
+static int read_p0_state;
+static int read_p3_state;
+static int read_pattern_name_base; /* pattern name table base address */
+static int write_p0_state;
+static int write_p3_state;
+static int write_pattern_name_base; /* pattern name table base address */
 
 static void ygv608_register_state_save(void)
 {
@@ -440,6 +452,12 @@ static void ygv608_register_state_save(void)
 	state_save_register_item_array("ygv608", 0, ygv608.sprite_attribute_table.b);
 	state_save_register_item_2d_array("ygv608", 0, ygv608.scroll_data_table);
 	state_save_register_item_2d_array("ygv608", 0, ygv608.colour_palette);
+	state_save_register_item("ygv608", 0, read_p0_state);
+	state_save_register_item("ygv608", 0, read_p3_state);
+	state_save_register_item("ygv608", 0, read_pattern_name_base);
+	state_save_register_item("ygv608", 0, write_p0_state);
+	state_save_register_item("ygv608", 0, write_p3_state);
+	state_save_register_item("ygv608", 0, write_pattern_name_base);
 
 	state_save_register_func_postload(ygv608_postload);
 }
@@ -898,9 +916,6 @@ VIDEO_UPDATE(ygv608)
 
 READ16_HANDLER(ygv608_r)
 {
-	static int p0_state = 0;
-	static int p3_state = 0;
-	static int pattern_name_base = 0; /* pattern name table base address */
 	int pn = 0;
 	UINT16 data = 0;
 
@@ -910,19 +925,19 @@ READ16_HANDLER(ygv608_r)
 		UINT8 xTile = ygv608.regs.s.r1 & r1_pnx;
 		UINT8 yTile = ygv608.regs.s.r0 & r0_pny;
 
-		switch (p0_state) {
+		switch (read_p0_state) {
 		case 0 :
 			/* Are we reading from plane B? */
 			if (!((ygv608.regs.s.r7 & r7_md) & MD_1PLANE) && (ygv608.regs.s.r0 & r0_b_a))
-				pattern_name_base = ((ygv608.page_y << ygv608.pny_shift) << ygv608.bits16);
+				read_pattern_name_base = ((ygv608.page_y << ygv608.pny_shift) << ygv608.bits16);
 
 			/* read character from ram */
-			pn = pattern_name_base + (((yTile << ygv608.pny_shift) + xTile) << ygv608.bits16);
+			pn = read_pattern_name_base + (((yTile << ygv608.pny_shift) + xTile) << ygv608.bits16);
 			break;
 
 		case 1 :
 			/* read character from ram */
-			pn = pattern_name_base + (((yTile << ygv608.pny_shift) + xTile) << ygv608.bits16) + 1;
+			pn = read_pattern_name_base + (((yTile << ygv608.pny_shift) + xTile) << ygv608.bits16) + 1;
 			break;
 		}
 
@@ -931,21 +946,21 @@ READ16_HANDLER(ygv608_r)
 				"mode = %d, pgs = %d (%dx%d)\n"
 				"pattern_name_base = %d\n"
 				"pnx = %d, pny = %d, pny_shift = %d, bits16 = %d\n",
-				p0_state,
+				read_p0_state,
 				pn, ygv608.regs.s.r7 & r7_md, ygv608.regs.s.r8 & r8_pgs,
 				ygv608.page_x, ygv608.page_y,
-				pattern_name_base,
+				read_pattern_name_base,
 				xTile, yTile, ygv608.pny_shift,
 				ygv608.bits16);
 			pn = 0;
 		}
 		data = ygv608.pattern_name_table[pn];
 
-		p0_state++;
+		read_p0_state++;
 		if ((ygv608.regs.s.r7 & r7_md) == MD_2PLANE_8BIT)
-			p0_state++;
+			read_p0_state++;
 
-		if (p0_state == 2) {
+		if (read_p0_state == 2) {
 			if (ygv608.regs.s.r0 & r0_pnya) {
 				if (yTile++ == (ygv608.page_y - 1)) {
 					yTile = 0;
@@ -973,8 +988,8 @@ READ16_HANDLER(ygv608_r)
 				ygv608.regs.s.r1 &= ~r1_pnx;
 				ygv608.regs.s.r1 |= xTile;
 			}
-			p0_state = 0;
-			pattern_name_base = 0;
+			read_p0_state = 0;
+			read_pattern_name_base = 0;
 		}
 		return data << 8;
 	}
@@ -999,9 +1014,9 @@ READ16_HANDLER(ygv608_r)
 		break;
 
 	case 0x03 : /* P#3 - color palette data port */
-		data = ygv608.colour_palette[ygv608.regs.s.cc][p3_state];
-		if (++p3_state == 3) {
-			p3_state = 0;
+		data = ygv608.colour_palette[ygv608.regs.s.cc][read_p3_state];
+		if (++read_p3_state == 3) {
+			read_p3_state = 0;
 			if (ygv608.regs.s.r2 & r2_cpar)
 				ygv608.regs.s.cc++;
 		}
@@ -1042,9 +1057,6 @@ READ16_HANDLER(ygv608_r)
 
 WRITE16_HANDLER(ygv608_w)
 {
-	static int p0_state = 0;
-	static int p3_state = 0;
-	static int pattern_name_base = 0; /* pattern name table base address */
 	int pn = 0;
 
 	data = (data >> 8) & 0xff;
@@ -1055,19 +1067,19 @@ WRITE16_HANDLER(ygv608_w)
 		UINT8 xTile = ygv608.regs.s.r1 & r1_pnx;
 		UINT8 yTile = ygv608.regs.s.r0 & r0_pny;
 
-		switch (p0_state) {
+		switch (write_p0_state) {
 		case 0 :
 			/* Are we reading from plane B? */
 			if (!((ygv608.regs.s.r7 & r7_md) & MD_1PLANE) && (ygv608.regs.s.r0 & r0_b_a))
-				pattern_name_base = ((ygv608.page_y << ygv608.pny_shift) << ygv608.bits16);
+				write_pattern_name_base = ((ygv608.page_y << ygv608.pny_shift) << ygv608.bits16);
 
 			/* read character from ram */
-			pn = pattern_name_base + (((yTile << ygv608.pny_shift) + xTile) << ygv608.bits16);
+			pn = write_pattern_name_base + (((yTile << ygv608.pny_shift) + xTile) << ygv608.bits16);
 			break;
 
 		case 1 :
 			/* read character from ram */
-			pn = pattern_name_base + (((yTile << ygv608.pny_shift) + xTile) << ygv608.bits16) + 1;
+			pn = write_pattern_name_base + (((yTile << ygv608.pny_shift) + xTile) << ygv608.bits16) + 1;
 			break;
 		}
 
@@ -1076,21 +1088,21 @@ WRITE16_HANDLER(ygv608_w)
 				"mode = %d, pgs = %d (%dx%d)\n"
 				"pattern_name_base = %d\n"
 				"pnx = %d, pny = %d, pny_shift = %d, bits16 = %d\n",
-				p0_state,
+				write_p0_state,
 				pn, ygv608.regs.s.r7 & r7_md, ygv608.regs.s.r8 & r8_pgs,
 				ygv608.page_x, ygv608.page_y,
-				pattern_name_base,
+				write_pattern_name_base,
 				xTile, yTile, ygv608.pny_shift,
 				ygv608.bits16);
 			pn = 0;
 		}
 		ygv608.pattern_name_table[pn] = data;
 
-		p0_state++;
+		write_p0_state++;
 		if ((ygv608.regs.s.r7 & r7_md) == MD_2PLANE_8BIT)
-			p0_state++;
+			write_p0_state++;
 
-		if (p0_state == 2) {
+		if (write_p0_state == 2) {
 			if (ygv608.regs.s.r0 & r0_pnya) {
 				if (yTile++ == (ygv608.page_y - 1)) {
 					yTile = 0;
@@ -1116,8 +1128,8 @@ WRITE16_HANDLER(ygv608_w)
 				ygv608.regs.s.r1 &= ~r1_pnx;
 				ygv608.regs.s.r1 |= xTile;
 			}
-			p0_state = 0;
-			pattern_name_base = 0;
+			write_p0_state = 0;
+			write_pattern_name_base = 0;
 		}
 	}
 	break;
@@ -1139,9 +1151,9 @@ WRITE16_HANDLER(ygv608_w)
 		break;
 
 	case 0x03 : /* P#3 - colour palette data port */
-		ygv608.colour_palette[ygv608.regs.s.cc][p3_state] = data;
-		if (++p3_state == 3) {
-			p3_state = 0;
+		ygv608.colour_palette[ygv608.regs.s.cc][write_p3_state] = data;
+		if (++write_p3_state == 3) {
+			write_p3_state = 0;
 			palette_set_color(ygv608.regs.s.cc,
 				ygv608.colour_palette[ygv608.regs.s.cc][0] << 2,
 				ygv608.colour_palette[ygv608.regs.s.cc][1] << 2,

@@ -23,6 +23,12 @@ static int es_tmp = 1;
 
 enum { TIMER_SINGLESHOT, TIMER_PULSE };
 
+/* state of the functions */
+static UINT16 f3_volume_channel[8];
+static UINT16 last_l;
+static UINT16 last_r;
+static int f3_volume_latch;
+
 READ16_HANDLER(f3_68000_share_r)
 {
 	if ((offset & 3) == 0) return (f3_shared_ram[offset / 4] & 0xff000000) >> 16;
@@ -50,14 +56,11 @@ WRITE16_HANDLER(f3_es5505_bank_w)
 
 WRITE16_HANDLER(f3_volume_w)
 {
-	static UINT16 channel[8], last_l, last_r;
-	static int latch;
+	if (offset == 0) f3_volume_latch = (data >> 8) & 0x7;
+	if (offset == 1) f3_volume_channel[f3_volume_latch] = data >> 8;
 
-	if (offset == 0) latch = (data >> 8) & 0x7;
-	if (offset == 1) channel[latch] = data >> 8;
-
-	last_l = channel[7];
-	last_r = channel[6];
+	last_l = f3_volume_channel[7];
+	last_r = f3_volume_channel[6];
 
 	/* Channel 5 - Left Aux?  Always set to volume, but never used for panning */
 	/* Channel 4 - Right Aux?  Always set to volume, but never used for panning */
@@ -233,5 +236,30 @@ WRITE16_HANDLER(es5510_dsp_w)
 	case 0xe0 : /* Write select - GPR + INSTR */
 		break;
 	}
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void taito_f3_sound_state_save_register(void)
+{
+	state_save_register_global(counter);
+	state_save_register_global(vector_reg);
+	state_save_register_global(imr_status);
+	state_save_register_global_array(es5510_dsp_ram);
+	state_save_register_global_array(es5510_gpr);
+	state_save_register_global_array(es5510_dram);
+	state_save_register_global(es5510_dol_latch);
+	state_save_register_global(es5510_dil_latch);
+	state_save_register_global(es5510_dadr_latch);
+	state_save_register_global(es5510_gpr_latch);
+	state_save_register_global(es5510_ram_sel);
+	state_save_register_global(timer_mode);
+	state_save_register_global(m68681_imr);
+	state_save_register_global(es_tmp);
+	state_save_register_global_array(f3_volume_channel);
+	state_save_register_global(last_l);
+	state_save_register_global(last_r);
+	state_save_register_global(f3_volume_latch);
 }
 

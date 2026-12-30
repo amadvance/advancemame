@@ -152,8 +152,14 @@ VIDEO_START(yunsung8)
 
 	if (tilemap_0 && tilemap_1) {
 		tilemap_set_transparent_pen(tilemap_1, 0);
+		state_save_register_global_ptr(yunsung8_videoram_0);
+		state_save_register_global_ptr(yunsung8_videoram_1);
+		state_save_register_global(yunsung8_layers_ctrl);
+		state_save_register_global(yunsung8_videobank);
+
 		return 0;
 	} else return 1;
+
 }
 
 VIDEO_UPDATE(yunsung8)

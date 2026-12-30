@@ -204,6 +204,13 @@ static struct CustomSound_interface custom_interface =
 	flower_sh_start
 };
 
+static MACHINE_START(flower)
+{
+	state_save_register_global(audio_nmi_mask);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(flower)
 
 	/* basic machine hardware */
@@ -221,6 +228,7 @@ static MACHINE_DRIVER_START(flower)
 
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(flower)
 	MDRV_MACHINE_RESET(flower)
 
 	MDRV_FRAMES_PER_SECOND(60.606060)

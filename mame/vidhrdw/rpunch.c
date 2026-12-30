@@ -75,6 +75,12 @@ VIDEO_START(rpunch)
 
 	/* reset the timer */
 	crtc_timer = timer_alloc(crtc_interrupt_gen);
+
+	state_save_register_global(videoflags);
+	state_save_register_global(crtc_register);
+	state_save_register_global(bins);
+	state_save_register_global(gins);
+
 	return 0;
 }
 

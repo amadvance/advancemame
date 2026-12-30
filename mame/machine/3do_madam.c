@@ -2174,18 +2174,18 @@ void m3do_madam_machine_state_save_register(void)
 	state_save_register_item_array("m_regis", 0, m_regis.fb_pitch);
 	state_save_register_item("m_regis", 0, m_regis.xclip);
 	state_save_register_item("m_regis", 0, m_regis.yclip);
-	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_vdlp.fetch), sizeof(m_vdlp.fetch));
-	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_vdlp.video_dma), sizeof(m_vdlp.video_dma));
-	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel_master_sw.ascall), sizeof(m_cel_master_sw.ascall));
-	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.state), sizeof(m_cel.state));
-	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.skip), sizeof(m_cel.skip));
-	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.last), sizeof(m_cel.last));
-	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.ccbpre), sizeof(m_cel.ccbpre));
-	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.packed), sizeof(m_cel.packed));
-	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.bgnd), sizeof(m_cel.bgnd));
-	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.useav), sizeof(m_cel.useav));
-	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.pxor), sizeof(m_cel.pxor));
-	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_cel.plutpos), sizeof(m_cel.plutpos));
-	state_save_register_item_pointer("3do_madam", 0, ((UINT8*)&m_dma_exp_enable), sizeof(m_dma_exp_enable));
+	state_save_register_memory("3do_madam", 0, "m_vdlp.fetch", &m_vdlp.fetch, sizeof(m_vdlp.fetch), 1);
+	state_save_register_memory("3do_madam", 0, "m_vdlp.video_dma", &m_vdlp.video_dma, sizeof(m_vdlp.video_dma), 1);
+	state_save_register_memory("3do_madam", 0, "m_cel_master_sw.ascall", &m_cel_master_sw.ascall, sizeof(m_cel_master_sw.ascall), 1);
+	state_save_register_memory("3do_madam", 0, "m_cel.state", &m_cel.state, sizeof(m_cel.state), 1);
+	state_save_register_memory("3do_madam", 0, "m_cel.skip", &m_cel.skip, sizeof(m_cel.skip), 1);
+	state_save_register_memory("3do_madam", 0, "m_cel.last", &m_cel.last, sizeof(m_cel.last), 1);
+	state_save_register_memory("3do_madam", 0, "m_cel.ccbpre", &m_cel.ccbpre, sizeof(m_cel.ccbpre), 1);
+	state_save_register_memory("3do_madam", 0, "m_cel.packed", &m_cel.packed, sizeof(m_cel.packed), 1);
+	state_save_register_memory("3do_madam", 0, "m_cel.bgnd", &m_cel.bgnd, sizeof(m_cel.bgnd), 1);
+	state_save_register_memory("3do_madam", 0, "m_cel.useav", &m_cel.useav, sizeof(m_cel.useav), 1);
+	state_save_register_memory("3do_madam", 0, "m_cel.pxor", &m_cel.pxor, sizeof(m_cel.pxor), 1);
+	state_save_register_memory("3do_madam", 0, "m_cel.plutpos", &m_cel.plutpos, sizeof(m_cel.plutpos), 1);
+	state_save_register_memory("3do_madam", 0, "m_dma_exp_enable", &m_dma_exp_enable, sizeof(m_dma_exp_enable), 1);
 }
 

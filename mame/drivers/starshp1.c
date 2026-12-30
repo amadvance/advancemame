@@ -343,6 +343,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(starshp1)
+{
+	state_save_register_global(starshp1_attract);
+	state_save_register_global(starshp1_analog_in_select);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(starshp1)
 
 	/* basic machine hardware */
@@ -353,6 +361,8 @@ static MACHINE_DRIVER_START(starshp1)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(22 * 1000000 / 15750)
+
+	MDRV_MACHINE_START(starshp1)
 
 	/* video hardware */
 

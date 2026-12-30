@@ -26,6 +26,9 @@ static unsigned char* dirtybuffer2 = 0;
 static mame_bitmap* background_bitmap;
 static int lnc_sound_interrupt_enabled = 0;
 
+/* state of the functions */
+static unsigned char btime_tilemap[4];
+
 /**
  * Burger Time doesn't have a color PROM. It uses RAM to dynamically
  * create the palette.
@@ -117,6 +120,21 @@ MACHINE_RESET(lnc)
 	*lnc_charbank = 1;
 }
 
+static void btime_video_postload(void);
+
+/**
+ * Register the state of the video hardware
+ */
+static void btime_video_state_save_register(void)
+{
+	state_save_register_global(btime_palette);
+	state_save_register_global(bnj_scroll1);
+	state_save_register_global(bnj_scroll2);
+	state_save_register_global(lnc_sound_interrupt_enabled);
+	state_save_register_global_array(btime_tilemap);
+	state_save_register_func_postload(btime_video_postload);
+}
+
 /**
  * Start the video hardware emulation.
  */
@@ -135,6 +153,12 @@ VIDEO_START(bnj)
 	bnj_scroll1 = 0;
 	bnj_scroll2 = 0;
 
+	/* the graphics in RAM never written is not marked */
+	btime_video_postload();
+
+	btime_video_state_save_register();
+	state_save_register_global_bitmap(background_bitmap);
+
 	return 0;
 }
 
@@ -142,6 +166,11 @@ VIDEO_START(btime)
 {
 	bnj_scroll1 = 0;
 	bnj_scroll2 = 0;
+
+	/* the graphics in RAM never written is not marked */
+	btime_video_postload();
+
+	btime_video_state_save_register();
 
 	return video_start_generic();
 }
@@ -502,7 +531,6 @@ VIDEO_UPDATE(btime)
 		int i, start;
 
 		/* Generate tile map */
-		static unsigned char btime_tilemap[4];
 
 		if (flip_screen)
 			start = 0;
@@ -683,5 +711,20 @@ VIDEO_UPDATE(disco)
 	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 
 	drawsprites(bitmap, btime_palette, 0, 0, spriteram, 1);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void btime_video_postload(void)
+{
+	int i;
+
+	if (dirtybuffer2)
+		memset(dirtybuffer2, 1, bnj_backgroundram_size);
+	for (i = 0; i < sizeof(sprite_dirty) / sizeof(sprite_dirty[0]); ++i)
+		sprite_dirty[i] = 1;
+	for (i = 0; i < sizeof(char_dirty) / sizeof(char_dirty[0]); ++i)
+		char_dirty[i] = 1;
 }
 

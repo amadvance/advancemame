@@ -294,6 +294,7 @@ static MACHINE_START(opwolf)
 {
 	int x;
 
+	taitosound_state_register();
 	for (x = 0; x < 256; ++x)
 		dca_atten_table[x] = 1.0 / (1.0 + exp(-10 * ((x / 256.0) - 0.6)));
 	dca_gain[0][0] = dca_gain[0][1] = dca_gain[1][0] = dca_gain[1][1] = dca_atten_table[0xff];

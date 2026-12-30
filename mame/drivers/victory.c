@@ -242,6 +242,17 @@ static struct CustomSound_interface custom_interface =
 	0
 };
 
+static MACHINE_START(victory)
+{
+	state_save_register_global(sound_response);
+	state_save_register_global(sound_response_ack_clk);
+	timer_register_callback(delayed_command_w);
+
+	exidy_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(victory)
 
 	/* basic machine hardware */
@@ -257,6 +268,7 @@ static MACHINE_DRIVER_START(victory)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(victory)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	/* video hardware */

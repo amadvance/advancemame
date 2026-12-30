@@ -134,17 +134,29 @@ static int dynax_transparency_pen[8], dynax_transparency_mask[8];
 static int dynax_blit_reg;
 static int dynax_blit_pen_mask = 0xff; /* not implemented */
 
+/* state of the functions */
+static int blitter_dynax_blit_reg[2];
+static UINT8 hanakanz_gfxrom_romdata[2];
+static int hanakanz_palette_palette_index;
+static int mjchuuka_palette_palette_index;
+static int quizchq_irq_count;
+static int hanakanz_irq_count;
+static int mjchuuka_irq_count;
+
 VIDEO_START(ddenlovr)
 {
 	int i;
-	for (i = 0; i < 4; i++)
+	for (i = 0; i < 4; i++) {
 		pixmap[i] = auto_malloc(512 * 512);
+		state_save_register_item_pointer("pixmap", i, pixmap[i], 512 * 512);
+	}
 
 	if (!(framebuffer = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height))) return 1;
 
 	/* older games do not set these !? */
 	dynax_clip_width = 0x400;
 	dynax_clip_height = 0x400;
+	state_save_register_global_bitmap(framebuffer);
 
 	return 0;
 }
@@ -545,20 +557,19 @@ INLINE void log_blit(int data)
 
 static void blitter_w(int blitter, offs_t offset, UINT8 data, int irq_vector)
 {
-	static int dynax_blit_reg[2];
 	int hi_bits;
 
 	profiler_mark(PROFILER_VIDEO);
 
 	switch (offset) {
 	case 0 :
-		dynax_blit_reg[blitter] = data;
+		blitter_dynax_blit_reg[blitter] = data;
 		break;
 
 	case 1 :
-		hi_bits = (dynax_blit_reg[blitter] & 0xc0) << 2;
+		hi_bits = (blitter_dynax_blit_reg[blitter] & 0xc0) << 2;
 
-		switch (dynax_blit_reg[blitter] & 0x3f) {
+		switch (blitter_dynax_blit_reg[blitter] & 0x3f) {
 		case 0x00 :
 			if (blitter) dynax_dest_layer = (dynax_dest_layer & 0x00ff) | (data << 8);
 			else dynax_dest_layer = (dynax_dest_layer & 0xff00) | (data << 0);
@@ -635,7 +646,7 @@ static void blitter_w(int blitter, offs_t offset, UINT8 data, int irq_vector)
 		case 0x1d :
 		case 0x1e :
 		case 0x1f :
-			dynax_scroll[blitter * 8 + (dynax_blit_reg[blitter] & 7)] = data | hi_bits;
+			dynax_scroll[blitter * 8 + (blitter_dynax_blit_reg[blitter] & 7)] = data | hi_bits;
 			break;
 
 		case 0x20 :
@@ -693,7 +704,7 @@ static void blitter_w(int blitter, offs_t offset, UINT8 data, int irq_vector)
 			break;
 
 		default :
-			logerror("%06x: Blitter %d reg %02x = %02x\n", activecpu_get_pc(), blitter, dynax_blit_reg[blitter], data);
+			logerror("%06x: Blitter %d reg %02x = %02x\n", activecpu_get_pc(), blitter, blitter_dynax_blit_reg[blitter], data);
 			break;
 		}
 	}
@@ -1724,22 +1735,20 @@ static READ8_HANDLER(hanakanz_gfxrom_r)
 	size_t size = memory_region_length(REGION_GFX1);
 	int address = (dynax_blit_address & 0xffffff) * 2;
 
-	static UINT8 romdata[2];
-
 	if (address >= size) {
 		logerror("CPU#0 PC %06X: Error, Blitter address %06X out of range\n", activecpu_get_pc(), address);
 		address %= size;
 	}
 
 	if (offset == 0) {
-		romdata[0] = rom[address + 0];
-		romdata[1] = rom[address + 1];
+		hanakanz_gfxrom_romdata[0] = rom[address + 0];
+		hanakanz_gfxrom_romdata[1] = rom[address + 1];
 
 		dynax_blit_address++;
 
-		return romdata[0];
+		return hanakanz_gfxrom_romdata[0];
 	} else {
-		return romdata[1];
+		return hanakanz_gfxrom_romdata[1];
 	}
 }
 
@@ -1763,10 +1772,8 @@ static WRITE8_HANDLER(hanakanz_coincounter_w)
 
 static WRITE8_HANDLER(hanakanz_palette_w)
 {
-	static int palette_index;
-
 	if (dynax_blit_reg & 0x80) {
-		palette_index = data | ((dynax_blit_reg & 1) << 8);
+		hanakanz_palette_palette_index = data | ((dynax_blit_reg & 1) << 8);
 	} else {
 		/*
 		 * 0bbggggg bbbrrrrr
@@ -1780,7 +1787,7 @@ static WRITE8_HANDLER(hanakanz_palette_w)
 		g = (g << 3) | (g >> 2);
 		b = (b << 3) | (b >> 2);
 
-		palette_set_color((palette_index++) & 0x1ff, r, g, b);
+		palette_set_color((hanakanz_palette_palette_index++) & 0x1ff, r, g, b);
 	}
 }
 
@@ -1937,11 +1944,10 @@ static READ8_HANDLER(mjchuuka_gfxrom_1_r)
 
 static WRITE8_HANDLER(mjchuuka_palette_w)
 {
-	static int palette_index;
 	UINT16 rgb = (offset & 0xff00) | data;
 
 	if (rgb & 0x8000) {
-		palette_index = rgb & 0x1ff;
+		mjchuuka_palette_palette_index = rgb & 0x1ff;
 	} else {
 		/*
 		 * 0bbggggg bbbrrrrr
@@ -1955,7 +1961,7 @@ static WRITE8_HANDLER(mjchuuka_palette_w)
 		g = (g << 3) | (g >> 2);
 		b = (b << 3) | (b >> 2);
 
-		palette_set_color((palette_index++) & 0x1ff, r, g, b);
+		palette_set_color((mjchuuka_palette_palette_index++) & 0x1ff, r, g, b);
 	}
 }
 
@@ -3781,6 +3787,63 @@ INPUT_PORTS_START(mjmyster)
 	PORT_DIPSETTING(0x80, DEF_STR(On))
 INPUT_PORTS_END
 
+static MACHINE_START(ddenlovr)
+{
+	int i;
+
+	state_save_register_global(dynax_dest_layer);
+	state_save_register_global(dynax_blit_flip);
+	state_save_register_global(dynax_blit_x);
+	state_save_register_global(dynax_blit_y);
+	state_save_register_global(dynax_blit_address);
+	state_save_register_global(dynax_blit_pen);
+	state_save_register_global(dynax_blit_pen_mode);
+	state_save_register_global(dynax_blitter_irq_flag);
+	state_save_register_global(dynax_blitter_irq_enable);
+	state_save_register_global(dynax_rect_width);
+	state_save_register_global(dynax_rect_height);
+	state_save_register_global(dynax_clip_width);
+	state_save_register_global(dynax_clip_height);
+	state_save_register_global(dynax_line_length);
+	state_save_register_global(dynax_clip_ctrl);
+	state_save_register_global(dynax_clip_x);
+	state_save_register_global(dynax_clip_y);
+	state_save_register_global_array(dynax_scroll);
+	state_save_register_global(dynax_priority);
+	state_save_register_global(dynax_bgcolor);
+	state_save_register_global(dynax_layer_enable);
+	state_save_register_global_array(dynax_palette_base);
+	state_save_register_global_array(dynax_palette_mask);
+	state_save_register_global_array(dynax_transparency_pen);
+	state_save_register_global_array(dynax_transparency_mask);
+	state_save_register_global(dynax_blit_reg);
+	state_save_register_global(dynax_blit_pen_mask);
+	state_save_register_global_array(blitter_dynax_blit_reg);
+	state_save_register_global_array(palram);
+	state_save_register_global(okibank);
+	state_save_register_global(dynax_select);
+	state_save_register_global(dynax_select2);
+	state_save_register_global(rongrong_blitter_busy_select);
+	state_save_register_global_array(quiz365_protection);
+	state_save_register_global(keyb);
+	state_save_register_global(dsw);
+	state_save_register_global_array(hanakanz_gfxrom_romdata);
+	state_save_register_global(hanakanz_palette_palette_index);
+	state_save_register_global(mjreach1_protection_val);
+	state_save_register_global_array(mjchuuka_romdata);
+	state_save_register_global(mjchuuka_palette_palette_index);
+	state_save_register_global(quizchq_irq_count);
+	state_save_register_global(hanakanz_irq_count);
+	state_save_register_global(mjchuuka_irq_count);
+	/* the RAM mapped by the bank 2 is after the ROM */
+	if (memory_region_length(REGION_CPU1) == 0x90000 + 0x1000 * 8 || memory_region_length(REGION_CPU1) == 0x90000 + 0x1000 * 16)
+		state_save_register_item_pointer("region_ram", 0, (memory_region(REGION_CPU1) + 0x90000), memory_region_length(REGION_CPU1) - 0x90000);
+	else if (memory_region_length(REGION_CPU1) > 0x110000)
+		state_save_register_item_pointer("region_ram", 0, (memory_region(REGION_CPU1) + 0x110000), memory_region_length(REGION_CPU1) - 0x110000);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ddenlovr)
 
 	/* basic machine hardware */
@@ -3790,6 +3853,8 @@ static MACHINE_DRIVER_START(ddenlovr)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(ddenlovr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -3858,8 +3923,6 @@ MACHINE_DRIVER_END
  */
 static INTERRUPT_GEN(quizchq_irq)
 {
-	static int count;
-
 	/*
 	 * I haven't found a irq ack register, so I need this kludge to
 	 * make sure I don't lose any interrupt generated by the blitter,
@@ -3868,7 +3931,7 @@ static INTERRUPT_GEN(quizchq_irq)
 	if (cpunum_get_info_int(0, CPUINFO_INT_INPUT_STATE + 0))
 		return;
 
-	if ((++count % 60) == 0)
+	if ((++quizchq_irq_count % 60) == 0)
 		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xfc);
 	else
 		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xee);
@@ -3884,6 +3947,8 @@ static MACHINE_DRIVER_START(quizchq)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(ddenlovr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -3924,8 +3989,6 @@ MACHINE_DRIVER_END
  */
 static INTERRUPT_GEN(hanakanz_irq)
 {
-	static int count;
-
 	/*
 	 * I haven't found a irq ack register, so I need this kludge to
 	 * make sure I don't lose any interrupt generated by the blitter,
@@ -3934,7 +3997,7 @@ static INTERRUPT_GEN(hanakanz_irq)
 	if (cpunum_get_info_int(0, CPUINFO_INT_INPUT_STATE + 0))
 		return;
 
-	if ((++count % 60) == 0)
+	if ((++hanakanz_irq_count % 60) == 0)
 		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xe2);
 	else
 		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xe0);
@@ -3950,6 +4013,8 @@ static MACHINE_DRIVER_START(hanakanz)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(ddenlovr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -3994,8 +4059,6 @@ MACHINE_DRIVER_END
  */
 static INTERRUPT_GEN(mjchuuka_irq)
 {
-	static int count;
-
 	/*
 	 * I haven't found a irq ack register, so I need this kludge to
 	 * make sure I don't lose any interrupt generated by the blitter,
@@ -4004,7 +4067,7 @@ static INTERRUPT_GEN(mjchuuka_irq)
 	if (cpunum_get_info_int(0, CPUINFO_INT_INPUT_STATE + 0))
 		return;
 
-	if ((++count % 60) == 0)
+	if ((++mjchuuka_irq_count % 60) == 0)
 		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xfa);
 	else
 		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xf8);

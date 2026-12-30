@@ -156,7 +156,7 @@ static WRITE16_HANDLER(galpanic_6295_bankswitch_w)
 	if (ACCESSING_MSB) {
 		UINT8* rom = memory_region(REGION_SOUND1);
 
-		memcpy(&rom[0x30000], &rom[0x40000 + ((data >> 8) & 0x0f) * 0x10000], 0x10000);
+		memory_region_copy(&rom[0x30000], &rom[0x40000 + ((data >> 8) & 0x0f) * 0x10000], 0x10000);
 
 		galpanic_clear_sprites = data & 0x8000;
 	}
@@ -167,7 +167,7 @@ static WRITE16_HANDLER(galpania_6295_bankswitch_w)
 	if (ACCESSING_MSB) {
 		UINT8* rom = memory_region(REGION_SOUND1);
 
-		memcpy(&rom[0x30000], &rom[0x40000 + ((data >> 8) & 0x0f) * 0x10000], 0x10000);
+		memory_region_copy(&rom[0x30000], &rom[0x40000 + ((data >> 8) & 0x0f) * 0x10000], 0x10000);
 	}
 }
 
@@ -1106,6 +1106,15 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void kaneko16_machine_state_save_register(void);
+
+static MACHINE_START(galpanic)
+{
+	kaneko16_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(galpanic)
 
 	/* basic machine hardware */
@@ -1115,6 +1124,8 @@ static MACHINE_DRIVER_START(galpanic)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION) /* frames per second, vblank duration */
+
+	MDRV_MACHINE_START(galpanic)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

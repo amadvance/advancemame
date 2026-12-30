@@ -9,6 +9,7 @@
 
 extern UINT8 galaxian_stars_on;
 extern void galaxian_init_stars(int colors_offset);
+extern void galaxian_stars_state_save_register(void);
 extern void galaxian_draw_stars(mame_bitmap* bitmap);
 
 UINT8* fastfred_videoram;
@@ -102,6 +103,15 @@ static void get_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void fastfred_video_state_save_register(void)
+{
+	state_save_register_global(charbank);
+	state_save_register_global(colorbank);
+}
+
 VIDEO_START(fastfred)
 {
 	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
@@ -110,6 +120,8 @@ VIDEO_START(fastfred)
 		return 1;
 
 	tilemap_set_scroll_cols(bg_tilemap, 32);
+
+	fastfred_video_state_save_register();
 
 	return 0;
 }
@@ -331,11 +343,14 @@ VIDEO_START(imago)
 
 	/* the game has a galaxian starfield */
 	galaxian_init_stars(256);
+	galaxian_stars_state_save_register();
 	galaxian_stars_on = 1;
 
 	/* web colors */
 	palette_set_color(256 + 64 + 0, 0x50, 0x00, 0x00);
 	palette_set_color(256 + 64 + 1, 0x00, 0x00, 0x00);
+
+	fastfred_video_state_save_register();
 
 	return 0;
 }

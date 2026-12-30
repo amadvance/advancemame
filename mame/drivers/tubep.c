@@ -641,6 +641,16 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B /* 8 KHz (changes at run time) */
 };
 
+static MACHINE_START(tubep)
+{
+	state_save_register_global(sound_latch);
+	state_save_register_global(ls74);
+	state_save_register_global(ls377);
+	timer_register_callback(scanline_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tubep)
 
 	/* basic machine hardware */
@@ -666,6 +676,7 @@ static MACHINE_DRIVER_START(tubep)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(tubep)
 	MDRV_MACHINE_RESET(tubep)
 
 	/* video hardware */
@@ -722,6 +733,8 @@ static MACHINE_DRIVER_START(rjammer)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(tubep)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

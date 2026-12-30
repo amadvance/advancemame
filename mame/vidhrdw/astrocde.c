@@ -257,13 +257,13 @@ WRITE8_HANDLER(astrocde_colour_register_w)
 #endif
 }
 
+static int color_block_register = 7;
+
 WRITE8_HANDLER(astrocde_colour_block_w)
 {
-	static int color_reg_num = 7;
+	astrocde_colour_register_w(color_block_register, data);
 
-	astrocde_colour_register_w(color_reg_num, data);
-
-	color_reg_num = (color_reg_num - 1) & 7;
+	color_block_register = (color_block_register - 1) & 7;
 }
 
 READ8_HANDLER(wow_videoram_r)
@@ -806,6 +806,8 @@ void astrocade_state_save_register(void)
 	state_save_register_global(magic_shift_leftover);
 	state_save_register_global_2d_array(colors);
 	state_save_register_global_array(colorsplit);
+	state_save_register_global(color_block_register);
+	state_save_register_global(collision);
 	state_save_register_global(BackgroundData);
 	state_save_register_global(VerticalBlank);
 	state_save_register_global_2d_array(sparkle);

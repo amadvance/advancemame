@@ -180,6 +180,16 @@ static void assert_irq(void)
 	 */
 }
 
+static MACHINE_START(mustache)
+{
+	state_save_register_global(read_coins);
+	timer_register_callback(clear_irq_cb);
+	seibu_sound_state_save_register();
+	t5182_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mustache)
 
 	/* basic machine hardware */
@@ -193,6 +203,8 @@ static MACHINE_DRIVER_START(mustache)
 
 	MDRV_FRAMES_PER_SECOND(56.747)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(mustache)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

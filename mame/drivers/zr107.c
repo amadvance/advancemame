@@ -672,6 +672,22 @@ static INTERRUPT_GEN(zr107_vblank)
 static MACHINE_START(zr107)
 {
 	sound_timer = timer_alloc(k054539_irq_gen);
+
+	state_save_register_global(led_reg0);
+	state_save_register_global(led_reg1);
+	state_save_register_global_array(lanc_ram);
+	state_save_register_global(lanc_status);
+	state_save_register_global(lanc_irq);
+	state_save_register_global(ccu_vcth);
+	state_save_register_global(ccu_vctl);
+	state_save_register_global_array(host_to_snd_regs);
+	state_save_register_global_array(snd_to_host_regs);
+	state_save_register_global(snd_int_pending);
+	state_save_register_global(snd_int_enabled);
+	state_save_register_global(sound_ctrl);
+	state_save_register_global(sound_irq_pending);
+	state_save_register_global(sound_timer_state);
+
 	return 0;
 }
 
@@ -759,6 +775,8 @@ static DRIVER_INIT(zr107)
 	sharc_dataram = auto_malloc(0x100000 * sizeof(UINT32));
 	memset(sharc_dataram, 0, 0x100000 * sizeof(UINT32));
 	adc083x_init(0, ADC0838, adc0838_callback);
+
+	state_save_register_global_pointer(sharc_dataram, 0x100000);
 }
 
 static DRIVER_INIT(jetwave)
@@ -769,6 +787,8 @@ static DRIVER_INIT(jetwave)
 	sharc_dataram = auto_malloc(0x100000 * sizeof(UINT32));
 	memset(sharc_dataram, 0, 0x100000 * sizeof(UINT32));
 	adc083x_init(0, ADC0838, adc0838_callback);
+
+	state_save_register_global_pointer(sharc_dataram, 0x100000);
 }
 
 #define ROM_LOAD64_WORD(name, offset, length, hash) ROMX_LOAD(name, offset, length, hash, ROM_GROUPWORD | ROM_SKIP(6))

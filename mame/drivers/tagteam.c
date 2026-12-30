@@ -42,6 +42,9 @@ extern PALETTE_INIT(tagteam);
 extern VIDEO_START(tagteam);
 extern VIDEO_UPDATE(tagteam);
 
+/* state of the functions */
+static int tagteam_interrupt_coin;
+
 static WRITE8_HANDLER(sound_command_w)
 {
 	soundlatch_w(offset, data);
@@ -90,17 +93,16 @@ ADDRESS_MAP_END
 
 static INTERRUPT_GEN(tagteam_interrupt)
 {
-	static int coin;
 	int port;
 
 	port = readinputportbytag("IN0") & 0xc0;
 
 	if (port != 0xc0) { /* Coin */
-		if (coin == 0) {
-			coin = 1;
+		if (tagteam_interrupt_coin == 0) {
+			tagteam_interrupt_coin = 1;
 			cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 		}
-	} else coin = 0;
+	} else tagteam_interrupt_coin = 0;
 }
 
 #define TAGTEAM_PLAYERS \
@@ -254,6 +256,13 @@ static const gfx_decode tagteam_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(tagteam)
+{
+	state_save_register_global(tagteam_interrupt_coin);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tagteam)
 
 	/* basic machine hardware */
@@ -268,6 +277,8 @@ static MACHINE_DRIVER_START(tagteam)
 
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(3072)
+
+	MDRV_MACHINE_START(tagteam)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

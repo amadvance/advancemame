@@ -497,3 +497,19 @@ WRITE16_HANDLER(midtunit_sound_w)
 		}
 }
 
+/**
+ * Register the state of the machine
+ */
+void midtunit_machine_state_save_register(void)
+{
+	state_save_register_global(cmos_write_enable);
+	state_save_register_global(fake_sound_state);
+	state_save_register_global(mk_prot_index);
+	state_save_register_global(mk2_prot_data);
+	state_save_register_global_array(nbajam_prot_queue);
+	state_save_register_global(nbajam_prot_index);
+	state_save_register_global_ptr(jdredd_prot_table);
+	state_save_register_global(jdredd_prot_index);
+	state_save_register_global(jdredd_prot_max);
+}
+

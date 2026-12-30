@@ -427,6 +427,21 @@ static int filetto_irq_callback(int irqline)
 static MACHINE_START(filetto)
 {
 	voice_timer = mame_timer_alloc(voice_tick);
+
+	state_save_register_global(cga_mode);
+	state_save_register_global(cga_color);
+	state_save_register_global(cga_index);
+	state_save_register_global(cga_frame);
+	state_save_register_global_array(cga_regs);
+	state_save_register_global(bank_last);
+	state_save_register_global_array(disk_data);
+	state_save_register_global(port_b_data);
+	state_save_register_global(fdc_status);
+	state_save_register_global(fdc_clr_status);
+	state_save_register_global(voice);
+	state_save_register_global(voice_bit);
+	state_save_register_global(voice_addr);
+
 	return 0;
 }
 

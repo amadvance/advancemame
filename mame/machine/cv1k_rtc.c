@@ -384,6 +384,6 @@ void cv1k_rtc_machine_state_save_register(void)
 	state_save_register_item("m_rtc", 0, m_rtc.wday);
 	state_save_register_item("m_rtc", 0, m_rtc.month);
 	state_save_register_item("m_rtc", 0, m_rtc.year);
-	state_save_register_item_pointer("cv1k_rtc", 0, ((UINT8*)&rtc_state), sizeof(rtc_state));
+	state_save_register_memory("cv1k_rtc", 0, "rtc_state", &rtc_state, sizeof(rtc_state), 1);
 }
 

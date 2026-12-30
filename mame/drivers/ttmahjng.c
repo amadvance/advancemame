@@ -194,6 +194,13 @@ INPUT_PORTS_START(ttmahjng)
 	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_COIN1)
 INPUT_PORTS_END
 
+static MACHINE_START(ttmahjng)
+{
+	state_save_register_global(psel);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ttmahjng)
 
 	/* basic machine hardware */
@@ -206,6 +213,8 @@ static MACHINE_DRIVER_START(ttmahjng)
 
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(ttmahjng)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

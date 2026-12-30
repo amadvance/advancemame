@@ -35,16 +35,19 @@
 
 static UINT8* drawctrl;
 
+/* state of the functions */
+static int getrivia_bitmap_prevoffset;
+static int getrivia_bitmap_yadd;
+
 static WRITE8_HANDLER(getrivia_bitmap_w)
 {
 	int sx, sy;
 	int fg, bg, mask, bits;
-	static int prevoffset, yadd;
 
 	videoram[offset] = data;
 
-	yadd = (offset == prevoffset) ? (yadd + 1) : 0;
-	prevoffset = offset;
+	getrivia_bitmap_yadd = (offset == getrivia_bitmap_prevoffset) ? (getrivia_bitmap_yadd + 1) : 0;
+	getrivia_bitmap_prevoffset = offset;
 
 	fg = drawctrl[0] & 7;
 	bg = 2;
@@ -53,7 +56,7 @@ static WRITE8_HANDLER(getrivia_bitmap_w)
 
 	sx = 8 * (offset % 64);
 	sy = offset / 64;
-	sy = (sy + yadd) & 0xff;
+	sy = (sy + getrivia_bitmap_yadd) & 0xff;
 
 	if (mask & 0x80) plot_pixel(tmpbitmap, sx + 0, sy, (bits & 0x80) ? fg : bg);
 	if (mask & 0x40) plot_pixel(tmpbitmap, sx + 1, sy, (bits & 0x40) ? fg : bg);
@@ -211,6 +214,14 @@ static MACHINE_RESET(getrivia)
 	ppi8255_init(&getrivia_ppi8255_intf);
 }
 
+static MACHINE_START(getrivia)
+{
+	state_save_register_global(getrivia_bitmap_prevoffset);
+	state_save_register_global(getrivia_bitmap_yadd);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(getrivia)
 	MDRV_CPU_ADD_TAG("cpu", Z80, 4000000) /* 4 MHz */
 	MDRV_CPU_PROGRAM_MAP(getrivia_map, 0)
@@ -218,6 +229,8 @@ static MACHINE_DRIVER_START(getrivia)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(getrivia)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_PIXEL_ASPECT_RATIO_1_2)

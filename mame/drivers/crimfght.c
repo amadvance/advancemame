@@ -322,6 +322,8 @@ static struct K007232_interface k007232_interface =
 	volume_callback /* external port callback */
 };
 
+static MACHINE_START(crimfght);
+
 static MACHINE_DRIVER_START(crimfght)
 
 	/* basic machine hardware */
@@ -336,6 +338,7 @@ static MACHINE_DRIVER_START(crimfght)
 	MDRV_FRAMES_PER_SECOND(54) /* adjusted - compared with PCB speed */
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(crimfght)
 	MDRV_MACHINE_RESET(crimfght)
 
 	/* video hardware */
@@ -432,25 +435,44 @@ ROM_START(crimfght)
 	ROM_LOAD("821k03.e5", 0x00000, 0x40000, CRC(fef8505a) SHA1(5c5121609f69001838963e961cb227d6b64e4f5f))
 ROM_END
 
-static void crimfght_banking(int lines)
-{
-	unsigned char* RAM = memory_region(REGION_CPU1);
-	int offs = 0;
+static int crimfght_palette_bank;
 
-	/* bit 5 = select work RAM or palette */
-	if (lines & 0x20) {
+/**
+ * Install the handlers of the bank selected, also after loading a state
+ */
+static void crimfght_install_bank(void)
+{
+	if (crimfght_palette_bank) {
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0000, 0x03ff, 0, 0, paletteram_r); /* palette */
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0000, 0x03ff, 0, 0, paletteram_xBBBBBGGGGGRRRRR_be_w); /* palette */
 	} else {
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0000, 0x03ff, 0, 0, MRA8_BANK1); /* RAM */
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0000, 0x03ff, 0, 0, MWA8_BANK1); /* RAM */
 	}
+}
+
+static void crimfght_banking(int lines)
+{
+	unsigned char* RAM = memory_region(REGION_CPU1);
+	int offs = 0;
+
+	/* bit 5 = select work RAM or palette */
+	crimfght_palette_bank = lines & 0x20;
+	crimfght_install_bank();
 
 	/* bit 6 = enable char ROM reading through the video RAM */
 	K052109_set_RMRD_line((lines & 0x40) ? ASSERT_LINE : CLEAR_LINE);
 
 	offs = 0x10000 + ((lines & 0x0f) * 0x2000);
 	memory_set_bankptr(2, &RAM[offs]);
+}
+
+static MACHINE_START(crimfght)
+{
+	state_save_register_global(crimfght_palette_bank);
+	state_save_register_func_postload(crimfght_install_bank);
+
+	return 0;
 }
 
 static MACHINE_RESET(crimfght)

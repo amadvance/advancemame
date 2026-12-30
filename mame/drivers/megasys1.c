@@ -122,6 +122,9 @@ WRITE16_HANDLER(megasys1_vregs_A_w);
 WRITE16_HANDLER(megasys1_vregs_C_w);
 WRITE16_HANDLER(megasys1_vregs_D_w);
 
+/* state of the functions */
+static int protection_peekaboo_bank;
+
 MACHINE_RESET(megasys1)
 {
 	megasys1_ignore_oki_status = 1; /* ignore oki status due 'protection' */
@@ -554,6 +557,15 @@ static struct YM2151interface ym2151_interface =
 	megasys1_sound_irq
 };
 
+static void megasys1_driver_state_save_register(void);
+
+static MACHINE_START(megasys1)
+{
+	megasys1_driver_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(system_A)
 
 	/* basic machine hardware */
@@ -570,6 +582,7 @@ static MACHINE_DRIVER_START(system_A)
 
 	MDRV_INTERLEAVE(2000)
 
+	MDRV_MACHINE_START(megasys1)
 	MDRV_MACHINE_RESET(megasys1)
 
 	/* video hardware */
@@ -658,6 +671,7 @@ static MACHINE_DRIVER_START(system_D)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(megasys1)
 	MDRV_MACHINE_RESET(megasys1)
 
 	/* video hardware */
@@ -715,6 +729,8 @@ static MACHINE_DRIVER_START(system_Z)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(megasys1)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -2513,17 +2529,15 @@ static READ16_HANDLER(protection_peekaboo_r)
 
 static WRITE16_HANDLER(protection_peekaboo_w)
 {
-	static int bank;
-
 	COMBINE_DATA(&protection_val);
 
 	if ((protection_val & 0x90) == 0x90) {
 		unsigned char* RAM = memory_region(okim6295_interface_region_1.region);
 		int new_bank = (protection_val & 0x7) % 7;
 
-		if (bank != new_bank) {
-			memcpy(&RAM[0x20000], &RAM[0x40000 + 0x20000 * new_bank], 0x20000);
-			bank = new_bank;
+		if (protection_peekaboo_bank != new_bank) {
+			memory_region_copy(&RAM[0x20000], &RAM[0x40000 + 0x20000 * new_bank], 0x20000);
+			protection_peekaboo_bank = new_bank;
 		}
 	}
 
@@ -2538,6 +2552,17 @@ static WRITE16_HANDLER(protection_peekaboo_w)
  * f309e.w     *** lives       ***
  * f30a4.l     *** score (BCD) ***
  */
+
+/**
+ * Register the state of the driver
+ */
+static void megasys1_driver_state_save_register(void)
+{
+	state_save_register_global(ip_select);
+	state_save_register_global(megasys1_ignore_oki_status);
+	state_save_register_global(protection_val);
+	state_save_register_global(protection_peekaboo_bank);
+}
 
 ROM_START(plusalph)
 	ROM_REGION(0x60000, REGION_CPU1, 0) /* Main CPU Code */

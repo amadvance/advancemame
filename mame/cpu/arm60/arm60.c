@@ -421,9 +421,9 @@ static void arm60_state_save_register(int index)
 	state_save_register_item_array("arm60", index, cpu.spsr);
 	state_save_register_item("arm60", index, cpu.cpsr);
 	state_save_register_item("arm60", index, cpu.ppc);
-	state_save_register_item_pointer("arm60", index, ((UINT8*)&cpu.irq), sizeof(cpu.irq));
-	state_save_register_item_pointer("arm60", index, ((UINT8*)&cpu.fiq_line), sizeof(cpu.fiq_line));
-	state_save_register_item_pointer("arm60", index, ((UINT8*)&cpu.abort), sizeof(cpu.abort));
+	state_save_register_memory("arm60", index, "cpu.irq", &cpu.irq, sizeof(cpu.irq), 1);
+	state_save_register_memory("arm60", index, "cpu.fiq_line", &cpu.fiq_line, sizeof(cpu.fiq_line), 1);
+	state_save_register_memory("arm60", index, "cpu.abort", &cpu.abort, sizeof(cpu.abort), 1);
 }
 
 static void arm60_init(int index, int clock, const void* config, int (*callback)(int))

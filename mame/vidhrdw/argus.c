@@ -263,6 +263,20 @@ static void butasan_get_bg1_tile_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void argus_video_state_save_register(void)
+{
+	state_save_register_global(argus_bg_status);
+	state_save_register_global(butasan_bg1_status);
+	state_save_register_global(argus_bg_purple);
+	state_save_register_global(argus_flipscreen);
+	state_save_register_global(argus_palette_intensity);
+	state_save_register_global(lowbitscroll);
+	state_save_register_global(prvscrollx);
+}
+
+/**
  * Initialize and destroy video hardware emulation
  */
 VIDEO_START(argus)
@@ -288,6 +302,11 @@ VIDEO_START(argus)
 
 	jal_blend_table = auto_malloc(0xc00);
 	memset(jal_blend_table, 0, 0xc00);
+	state_save_register_global_pointer(jal_blend_table, 0xc00);
+
+	state_save_register_global_pointer(argus_dummy_bg0ram, 0x800);
+
+	argus_video_state_save_register();
 
 	return 0;
 }
@@ -306,6 +325,9 @@ VIDEO_START(valtric)
 
 	jal_blend_table = auto_malloc(0xc00);
 	memset(jal_blend_table, 0, 0xc00);
+	state_save_register_global_pointer(jal_blend_table, 0xc00);
+
+	argus_video_state_save_register();
 
 	return 0;
 }
@@ -334,6 +356,17 @@ VIDEO_START(butasan)
 
 	jal_blend_table = auto_malloc(0xc00);
 	memset(jal_blend_table, 0, 0xc00);
+	state_save_register_global_pointer(jal_blend_table, 0xc00);
+
+	state_save_register_global_pointer(butasan_txram, BUTASAN_TEXT_RAMSIZE);
+
+	state_save_register_global_pointer(butasan_bg0ram, BUTASAN_BG0_RAMSIZE);
+
+	state_save_register_global_pointer(butasan_bg0backram, BUTASAN_BG0BACK_RAMSIZE);
+
+	state_save_register_global_pointer(butasan_txbackram, BUTASAN_TXBACK_RAMSIZE);
+
+	argus_video_state_save_register();
 
 	return 0;
 }

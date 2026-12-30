@@ -54,6 +54,8 @@ static void get_txt_tile_info(int tile_index)
 		0);
 }
 
+static void tankbust_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -69,6 +71,8 @@ VIDEO_START(tankbust)
 		return 1;
 
 	tilemap_set_transparent_pen(txt_tilemap, 0);
+
+	tankbust_video_state_save_register();
 
 	return 0;
 }
@@ -198,5 +202,14 @@ VIDEO_UPDATE(tankbust)
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 1, 0);
 
 	tilemap_draw(bitmap, cliprect, txt_tilemap, 0, 0);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void tankbust_video_state_save_register(void)
+{
+	state_save_register_global_array(xscroll);
+	state_save_register_global_array(yscroll);
 }
 

@@ -325,6 +325,15 @@ INPUT_PORTS_START(tutankhm)
 /* 0x00 not commented out since the game makes the usual sound if you insert the coin */
 INPUT_PORTS_END
 
+void tutankhm_video_state_save_register(void);
+
+static MACHINE_START(tutankhm)
+{
+	tutankhm_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tutankhm)
 
 	/* basic machine hardware */
@@ -338,6 +347,8 @@ static MACHINE_DRIVER_START(tutankhm)
 
 	MDRV_FRAMES_PER_SECOND(30)
 	MDRV_VBLANK_DURATION(DEFAULT_30HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(tutankhm)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

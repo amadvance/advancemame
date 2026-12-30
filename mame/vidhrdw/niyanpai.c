@@ -33,6 +33,9 @@ static UINT8* niyanpai_clut[VRAM_MAX];
 static void niyanpai_vramflip(int vram);
 static void niyanpai_gfxdraw(int vram);
 
+/* state of the functions */
+static int niyanpai_flipscreen_old[VRAM_MAX] = { 0, 0, 0 };
+
 READ16_HANDLER(niyanpai_palette_r)
 {
 	return niyanpai_palette[offset];
@@ -126,7 +129,6 @@ void niyanpai_clut_w(int vram, int offset, int data)
 
 static void niyanpai_vramflip(int vram)
 {
-	static int niyanpai_flipscreen_old[VRAM_MAX] = { 0, 0, 0 };
 	int x, y;
 	unsigned short color1, color2;
 
@@ -345,17 +347,56 @@ WRITE16_HANDLER(niyanpai_clutsel_2_w)
 	niyanpai_clutsel_w(2, data);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void niyanpai_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global_array(niyanpai_scrollx);
+	state_save_register_global_array(niyanpai_scrolly);
+	state_save_register_global_array(blitter_destx);
+	state_save_register_global_array(blitter_desty);
+	state_save_register_global_array(blitter_sizex);
+	state_save_register_global_array(blitter_sizey);
+	state_save_register_global_array(blitter_src_addr);
+	state_save_register_global_array(blitter_direction_x);
+	state_save_register_global_array(blitter_direction_y);
+	state_save_register_global_array(niyanpai_dispflag);
+	state_save_register_global_array(niyanpai_flipscreen);
+	state_save_register_global_array(niyanpai_clutmode);
+	state_save_register_global_array(niyanpai_transparency);
+	state_save_register_global_array(niyanpai_clutsel);
+	state_save_register_global(niyanpai_screen_refresh);
+	state_save_register_global(nb19010_busyctr);
+	state_save_register_global(nb19010_busyflag);
+	state_save_register_global_array(niyanpai_flipscreen_old);
+	timer_register_callback(blitter_timer_callback);
+
+	for (i = 0; i < sizeof(niyanpai_clut) / sizeof(niyanpai_clut[0]); ++i) {
+		if (niyanpai_clut[i])
+			state_save_register_item_pointer("niyanpai_clut", i, niyanpai_clut[i], 0x1000);
+	}
+}
+
 VIDEO_START(niyanpai)
 {
 	if ((niyanpai_tmpbitmap[0] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0) return 1;
 	if ((niyanpai_tmpbitmap[1] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0) return 1;
 	if ((niyanpai_tmpbitmap[2] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0) return 1;
 	niyanpai_videoram[0] = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(short));
+	state_save_register_item_pointer("niyanpai_videoram", 0, niyanpai_videoram[0], Machine->drv->screen_width * Machine->drv->screen_height);
 	niyanpai_videoram[1] = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(short));
+	state_save_register_item_pointer("niyanpai_videoram", 1, niyanpai_videoram[1], Machine->drv->screen_width * Machine->drv->screen_height);
 	niyanpai_videoram[2] = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(short));
+	state_save_register_item_pointer("niyanpai_videoram", 2, niyanpai_videoram[2], Machine->drv->screen_width * Machine->drv->screen_height);
 	niyanpai_videoworkram[0] = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(short));
+	state_save_register_item_pointer("niyanpai_videoworkram", 0, niyanpai_videoworkram[0], Machine->drv->screen_width * Machine->drv->screen_height);
 	niyanpai_videoworkram[1] = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(short));
+	state_save_register_item_pointer("niyanpai_videoworkram", 1, niyanpai_videoworkram[1], Machine->drv->screen_width * Machine->drv->screen_height);
 	niyanpai_videoworkram[2] = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(short));
+	state_save_register_item_pointer("niyanpai_videoworkram", 2, niyanpai_videoworkram[2], Machine->drv->screen_width * Machine->drv->screen_height);
 	niyanpai_palette = auto_malloc(0x480 * sizeof(short));
 	niyanpai_clut[0] = auto_malloc(0x1000 * sizeof(char));
 	niyanpai_clut[1] = auto_malloc(0x1000 * sizeof(char));
@@ -367,6 +408,15 @@ VIDEO_START(niyanpai)
 	memset(niyanpai_videoworkram[1], 0x0000, (Machine->drv->screen_width * Machine->drv->screen_height * sizeof(short)));
 	memset(niyanpai_videoworkram[2], 0x0000, (Machine->drv->screen_width * Machine->drv->screen_height * sizeof(short)));
 	nb19010_busyflag = 1;
+
+	state_save_register_global_pointer(niyanpai_palette, 0x480);
+
+	niyanpai_video_state_save_register();
+
+	state_save_register_bitmap("niyanpai_tmpbitmap", 0, "bitmap", niyanpai_tmpbitmap[0]);
+	state_save_register_bitmap("niyanpai_tmpbitmap", 1, "bitmap", niyanpai_tmpbitmap[1]);
+	state_save_register_bitmap("niyanpai_tmpbitmap", 2, "bitmap", niyanpai_tmpbitmap[2]);
+
 	return 0;
 }
 

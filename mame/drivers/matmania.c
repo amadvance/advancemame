@@ -327,6 +327,15 @@ static const gfx_decode maniach_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void maniach_machine_state_save_register(void);
+
+static MACHINE_START(matmania)
+{
+	maniach_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(matmania)
 
 	/* basic machine hardware */
@@ -342,6 +351,8 @@ static MACHINE_DRIVER_START(matmania)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(matmania)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -398,6 +409,8 @@ static MACHINE_DRIVER_START(maniach)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slice per frame - high interleaving to sync main and mcu */
+
+	MDRV_MACHINE_START(matmania)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

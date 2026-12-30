@@ -152,6 +152,10 @@ WRITE16_HANDLER(gaiden_fgoffsety_w);
 WRITE16_HANDLER(gaiden_bgoffsety_w);
 WRITE16_HANDLER(gaiden_sproffsety_w);
 
+/* state of the functions */
+static int wildfang_protection_jumpcode;
+static int raiga_protection_jumpcode;
+
 static WRITE16_HANDLER(gaiden_sound_command_w)
 {
 	if (ACCESSING_LSB) soundlatch_w(0, data & 0xff); /* Ninja Gaiden */
@@ -176,7 +180,6 @@ static int prot;
 static WRITE16_HANDLER(wildfang_protection_w)
 {
 	if (ACCESSING_MSB) {
-		static int jumpcode;
 		static int jumppoints[] =
 		{
 			0x0c0c, 0x0cac, 0x0d42, 0x0da2, 0x0eea, 0x112e, 0x1300, 0x13fa,
@@ -191,28 +194,28 @@ static WRITE16_HANDLER(wildfang_protection_w)
 			prot = 0x00;
 			break;
 		case 0x10 : /* high 4 bits of jump code */
-			jumpcode = (data & 0x0f) << 4;
+			wildfang_protection_jumpcode = (data & 0x0f) << 4;
 			prot = 0x10;
 			break;
 		case 0x20 : /* low 4 bits of jump code */
-			jumpcode |= data & 0x0f;
-			if (jumpcode >= sizeof(jumppoints) / sizeof(jumppoints[0])) {
-				logerror("unknown jumpcode %02x\n", jumpcode);
-				jumpcode = 0;
+			wildfang_protection_jumpcode |= data & 0x0f;
+			if (wildfang_protection_jumpcode >= sizeof(jumppoints) / sizeof(jumppoints[0])) {
+				logerror("unknown wildfang_protection_jumpcode %02x\n", wildfang_protection_jumpcode);
+				wildfang_protection_jumpcode = 0;
 			}
 			prot = 0x20;
 			break;
 		case 0x30 : /* ask for bits 12-15 of function address */
-			prot = 0x40 | ((jumppoints[jumpcode] >> 12) & 0x0f);
+			prot = 0x40 | ((jumppoints[wildfang_protection_jumpcode] >> 12) & 0x0f);
 			break;
 		case 0x40 : /* ask for bits 8-11 of function address */
-			prot = 0x50 | ((jumppoints[jumpcode] >> 8) & 0x0f);
+			prot = 0x50 | ((jumppoints[wildfang_protection_jumpcode] >> 8) & 0x0f);
 			break;
 		case 0x50 : /* ask for bits 4-7 of function address */
-			prot = 0x60 | ((jumppoints[jumpcode] >> 4) & 0x0f);
+			prot = 0x60 | ((jumppoints[wildfang_protection_jumpcode] >> 4) & 0x0f);
 			break;
 		case 0x60 : /* ask for bits 0-3 of function address */
-			prot = 0x70 | ((jumppoints[jumpcode] >> 0) & 0x0f);
+			prot = 0x70 | ((jumppoints[wildfang_protection_jumpcode] >> 0) & 0x0f);
 			break;
 		}
 	}
@@ -299,7 +302,6 @@ static MACHINE_RESET(raiga)
 static WRITE16_HANDLER(raiga_protection_w)
 {
 	if (ACCESSING_MSB) {
-		static int jumpcode;
 
 		data >>= 8;
 
@@ -308,34 +310,34 @@ static WRITE16_HANDLER(raiga_protection_w)
 			prot = 0x00;
 			break;
 		case 0x10 : /* high 4 bits of jump code */
-			jumpcode = (data & 0x0f) << 4;
+			raiga_protection_jumpcode = (data & 0x0f) << 4;
 			prot = 0x10;
 			break;
 		case 0x20 : /* low 4 bits of jump code */
-			jumpcode |= data & 0x0f;
-			logerror("requested protection jumpcode %02x\n", jumpcode);
-			if (raiga_jumppoints[jumpcode] == -2) {
+			raiga_protection_jumpcode |= data & 0x0f;
+			logerror("requested protection raiga_protection_jumpcode %02x\n", raiga_protection_jumpcode);
+			if (raiga_jumppoints[raiga_protection_jumpcode] == -2) {
 				raiga_jumppoints = jumppoints_other;
 			}
 
-			if (raiga_jumppoints[jumpcode] == -1) {
-				logerror("unknown jumpcode %02x\n", jumpcode);
-				ui_popup("unknown jumpcode %02x", jumpcode);
-				jumpcode = 0;
+			if (raiga_jumppoints[raiga_protection_jumpcode] == -1) {
+				logerror("unknown raiga_protection_jumpcode %02x\n", raiga_protection_jumpcode);
+				ui_popup("unknown raiga_protection_jumpcode %02x", raiga_protection_jumpcode);
+				raiga_protection_jumpcode = 0;
 			}
 			prot = 0x20;
 			break;
 		case 0x30 : /* ask for bits 12-15 of function address */
-			prot = 0x40 | ((raiga_jumppoints[jumpcode] >> 12) & 0x0f);
+			prot = 0x40 | ((raiga_jumppoints[raiga_protection_jumpcode] >> 12) & 0x0f);
 			break;
 		case 0x40 : /* ask for bits 8-11 of function address */
-			prot = 0x50 | ((raiga_jumppoints[jumpcode] >> 8) & 0x0f);
+			prot = 0x50 | ((raiga_jumppoints[raiga_protection_jumpcode] >> 8) & 0x0f);
 			break;
 		case 0x50 : /* ask for bits 4-7 of function address */
-			prot = 0x60 | ((raiga_jumppoints[jumpcode] >> 4) & 0x0f);
+			prot = 0x60 | ((raiga_jumppoints[raiga_protection_jumpcode] >> 4) & 0x0f);
 			break;
 		case 0x60 : /* ask for bits 0-3 of function address */
-			prot = 0x70 | ((raiga_jumppoints[jumpcode] >> 0) & 0x0f);
+			prot = 0x70 | ((raiga_jumppoints[raiga_protection_jumpcode] >> 0) & 0x0f);
 			break;
 		}
 	}
@@ -934,6 +936,30 @@ static struct YM2203interface ym2203_interface =
 	0, 0, 0, 0, irqhandler
 };
 
+static int raiga_jumppoints_state;
+
+static void raiga_jumppoints_presave(void)
+{
+	raiga_jumppoints_state = raiga_jumppoints == jumppoints_other;
+}
+
+static void raiga_jumppoints_postload(void)
+{
+	raiga_jumppoints = raiga_jumppoints_state ? jumppoints_other : jumppoints_00;
+}
+
+static MACHINE_START(gaiden)
+{
+	state_save_register_global(prot);
+	state_save_register_global(wildfang_protection_jumpcode);
+	state_save_register_global(raiga_jumppoints_state);
+	state_save_register_func_presave(raiga_jumppoints_presave);
+	state_save_register_func_postload(raiga_jumppoints_postload);
+	state_save_register_global(raiga_protection_jumpcode);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(shadoww)
 
 	/* basic machine hardware */
@@ -948,6 +974,7 @@ static MACHINE_DRIVER_START(shadoww)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(gaiden)
 	MDRV_MACHINE_RESET(raiga)
 
 	/* video hardware */
@@ -1004,6 +1031,8 @@ static MACHINE_DRIVER_START(drgnbowl)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(gaiden)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

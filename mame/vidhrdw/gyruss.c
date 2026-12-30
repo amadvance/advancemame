@@ -75,6 +75,11 @@ VIDEO_START(gyruss)
 {
 	sprite_mux_buffer = auto_malloc(256 * spriteram_size);
 
+	state_save_register_global_pointer(sprite_mux_buffer, 256 * spriteram_size);
+
+	state_save_register_global(flipscreen);
+	state_save_register_global(scanline);
+
 	return video_start_generic();
 }
 

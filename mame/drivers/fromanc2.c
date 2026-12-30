@@ -72,6 +72,10 @@ static UINT8 fromanc2_subcpu_int_flag;
 static UINT8 fromanc2_subcpu_nmi_flag;
 static UINT8 fromanc2_sndcpu_nmi_flag;
 
+/* state of the functions */
+static int fromanc2_playerside_old = -1;
+static int key_F1_old = 0;
+
 static MACHINE_RESET(fromanc2)
 {
 }
@@ -111,9 +115,6 @@ static DRIVER_INIT(fromanc4)
 
 static INTERRUPT_GEN(fromanc2_interrupt)
 {
-	static int fromanc2_playerside_old = -1;
-	static int key_F1_old = 0;
-
 	if (code_pressed(KEYCODE_F1)) {
 		if (key_F1_old != 1) {
 			key_F1_old = 1;
@@ -670,6 +671,24 @@ static struct YM2610interface ym2610_interface =
 	REGION_SOUND1
 };
 
+static MACHINE_START(fromanc2)
+{
+	state_save_register_global(fromanc2_playerside);
+	state_save_register_global(fromanc2_portselect);
+	state_save_register_global(fromanc2_datalatch1);
+	state_save_register_global(fromanc2_datalatch_2h);
+	state_save_register_global(fromanc2_datalatch_2l);
+	state_save_register_global(fromanc2_subcpu_int_flag);
+	state_save_register_global(fromanc2_subcpu_nmi_flag);
+	state_save_register_global(fromanc2_sndcpu_nmi_flag);
+	state_save_register_global(fromanc2_playerside_old);
+	state_save_register_global(key_F1_old);
+	if (memory_region(REGION_CPU3))
+		state_save_register_item_pointer("region_ram", 0, (memory_region(REGION_CPU3) + 0x14000), 0xc000);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(fromanc2)
 
 	/* basic machine hardware */
@@ -689,6 +708,7 @@ static MACHINE_DRIVER_START(fromanc2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(fromanc2)
 	MDRV_MACHINE_RESET(fromanc2)
 	MDRV_NVRAM_HANDLER(93C46)
 
@@ -731,6 +751,7 @@ static MACHINE_DRIVER_START(fromancr)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(fromanc2)
 	MDRV_MACHINE_RESET(fromancr)
 	MDRV_NVRAM_HANDLER(93C46)
 
@@ -769,6 +790,7 @@ static MACHINE_DRIVER_START(fromanc4)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(fromanc2)
 	MDRV_MACHINE_RESET(fromanc4)
 	MDRV_NVRAM_HANDLER(93C46)
 

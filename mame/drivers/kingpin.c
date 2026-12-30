@@ -182,7 +182,6 @@ static MACHINE_START(kingpin)
 	hopper_timer = timer_alloc(hopper_tick);
 	state_save_register_global(hopper_motor);
 	state_save_register_global(hopper_sensor);
-	state_save_register_func_postload(TMS9928A_post_load);
 	return 0;
 }
 

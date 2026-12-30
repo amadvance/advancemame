@@ -855,6 +855,14 @@ static NVRAM_HANDLER(wheelfir)
 	}
 }
 
+static MACHINE_START(wheelfir)
+{
+	state_save_register_global(current_line);
+	timer_register_callback(adc_done);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(wheelfir)
 	MDRV_CPU_ADD(M68000, MASTER_CLOCK / 2)
 	MDRV_CPU_PROGRAM_MAP(wheelfir_main, 0)
@@ -867,6 +875,7 @@ static MACHINE_DRIVER_START(wheelfir)
 	MDRV_FRAMES_PER_SECOND((double)MASTER_CLOCK / 4 / PIXELS_PER_LINE / TOTAL_LINES)
 	MDRV_VBLANK_DURATION(1000000.0 * PIXELS_PER_LINE / (MASTER_CLOCK / 4) * NUM_VBLANK_LINES)
 
+	MDRV_MACHINE_START(wheelfir)
 	MDRV_MACHINE_RESET(wheelfir)
 	MDRV_NVRAM_HANDLER(wheelfir)
 

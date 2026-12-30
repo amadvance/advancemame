@@ -333,3 +333,13 @@ WRITE8_HANDLER(exctscc2_mcu_control_w)
 	}
 }
 
+/**
+ * Register the state of the machine
+ */
+void exctsccr_machine_state_save_register(void)
+{
+	state_save_register_global(mcu_code_latch);
+	state_save_register_global_array(mcu_table3);
+	state_save_register_global_array(exctscc2_mcu_table3);
+}
+

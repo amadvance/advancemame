@@ -297,6 +297,7 @@ int ide_controller_init_custom(int which, struct ide_interface* intf, chd_file* 
 
 	state_save_register_item("ide", which, ide->block_count);
 	state_save_register_item("ide", which, ide->sectors_until_int);
+	state_save_register_item("ide", which, ide->verify_only);
 
 	state_save_register_item("ide", which, ide->dma_active);
 	state_save_register_item("ide", which, ide->dma_cpu);

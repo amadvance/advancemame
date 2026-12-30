@@ -82,6 +82,8 @@ static void get_tile_info(int tile_index)
 		0);
 }
 
+static void lemmings_video_postload(void);
+
 VIDEO_START(lemmings)
 {
 	bitmap0 = auto_bitmap_alloc(2048, 256);
@@ -94,6 +96,15 @@ VIDEO_START(lemmings)
 
 	tilemap_set_transparent_pen(vram_tilemap, 0);
 	fillbitmap(bitmap0, 0x100, 0);
+
+	state_save_register_global_pointer(sprite_triple_buffer_0, (0x800) / 2);
+
+	state_save_register_global_pointer(sprite_triple_buffer_1, (0x800) / 2);
+
+	state_save_register_global_pointer(vram_buffer, 2048 * 64);
+
+	state_save_register_func_postload(lemmings_video_postload);
+	state_save_register_global_bitmap(bitmap0);
 
 	return 0;
 }
@@ -184,5 +195,14 @@ VIDEO_UPDATE(lemmings)
 	lemmings_drawsprites(bitmap, sprite_triple_buffer_1, 1, 0x2000);
 	tilemap_draw(bitmap, cliprect, vram_tilemap, 0, 0);
 	lemmings_drawsprites(bitmap, sprite_triple_buffer_0, 0, 0x2000);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void lemmings_video_postload(void)
+{
+	if (vram_dirty)
+		memset(vram_dirty, 1, 2048);
 }
 

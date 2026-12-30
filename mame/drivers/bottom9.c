@@ -384,6 +384,15 @@ static struct K007232_interface k007232_interface_2 =
 	volume_callback1
 };
 
+static MACHINE_START(bottom9)
+{
+	state_save_register_global(zoomreadroms);
+	state_save_register_global(K052109_selected);
+	state_save_register_global(nmienable);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bottom9)
 
 	/* basic machine hardware */
@@ -398,6 +407,8 @@ static MACHINE_DRIVER_START(bottom9)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(bottom9)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)

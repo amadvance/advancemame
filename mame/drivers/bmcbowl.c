@@ -472,12 +472,22 @@ INTERRUPT_GEN(bmc_interrupt)
 		cpunum_set_input_line(0, 2, HOLD_LINE);
 }
 
+static MACHINE_START(bmcbowl)
+{
+	state_save_register_global(clr_offset);
+	state_save_register_global(bmc_input);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bmcbowl)
 	MDRV_CPU_ADD_TAG("main", M68000, 21477270 / 2)
 	MDRV_CPU_PROGRAM_MAP(bmcbowl_mem, 0)
 	MDRV_CPU_VBLANK_INT(bmc_interrupt, 2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(bmcbowl)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(35 * 8, 30 * 8)
@@ -526,6 +536,7 @@ static DRIVER_INIT(bmcbowl)
 	via_config(0, &via_interface);
 	via_set_clock(0, 1000000); /* 1 MHz ? */
 	colorram = auto_malloc(768);
+	state_save_register_global_pointer(colorram, 768);
 }
 
 GAME(1994, bmcbowl, 0, bmcbowl, bmcbowl, bmcbowl, ROT0, "BMC", "Konkyuu no Hoshi", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)

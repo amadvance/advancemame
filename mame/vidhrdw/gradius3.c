@@ -37,6 +37,8 @@ static void gradius3_sprite_callback(int* code, int* color, int* priority_mask, 
 	*color = sprite_colorbase + ((*color & 0x1e) >> 1);
 }
 
+static void gradius3_video_postload(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -76,6 +78,10 @@ VIDEO_START(gradius3)
 
 	dirtychar = auto_malloc(TOTAL_CHARS);
 	memset(dirtychar, 1, TOTAL_CHARS);
+
+	state_save_register_global(gradius3_priority);
+	state_save_register_global(dirtygfx);
+	state_save_register_func_postload(gradius3_video_postload);
 
 	return 0;
 }
@@ -152,5 +158,15 @@ VIDEO_UPDATE(gradius3)
 	}
 
 	K051960_sprites_draw(bitmap, cliprect, -1, -1);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void gradius3_video_postload(void)
+{
+	if (dirtychar)
+		memset(dirtychar, 1, TOTAL_CHARS);
+	dirtygfx = 1;
 }
 

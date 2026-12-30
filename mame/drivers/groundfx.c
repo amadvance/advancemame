@@ -396,6 +396,18 @@ static INTERRUPT_GEN(groundfx_interrupt)
 	cpunum_set_input_line(0, 4, HOLD_LINE);
 }
 
+static MACHINE_START(groundfx)
+{
+	state_save_register_global(coin_word);
+	state_save_register_global(frame_counter);
+	state_save_register_global(port_sel);
+	timer_register_callback(groundfx_interrupt5);
+
+	taito_f3_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(groundfx)
 
 	/* basic machine hardware */
@@ -410,6 +422,7 @@ static MACHINE_DRIVER_START(groundfx)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(groundfx)
 	MDRV_MACHINE_RESET(groundfx)
 	MDRV_NVRAM_HANDLER(groundfx)
 

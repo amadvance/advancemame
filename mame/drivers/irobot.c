@@ -235,6 +235,13 @@ static struct POKEYinterface pokey_interface =
 	input_port_4_r
 };
 
+static MACHINE_START(irobot)
+{
+	irobot_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(irobot)
 
 	/* basic machine hardware */
@@ -244,6 +251,7 @@ static MACHINE_DRIVER_START(irobot)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(irobot)
 	MDRV_MACHINE_RESET(irobot)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

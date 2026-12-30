@@ -94,6 +94,9 @@ VIDEO_START(gauntlet)
 
 	/* set up the base color for the playfield */
 	playfield_color_bank = vindctr2_screen_refresh ? 0 : 1;
+
+	state_save_register_global(playfield_tile_bank);
+
 	return 0;
 }
 

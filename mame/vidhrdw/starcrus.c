@@ -99,6 +99,34 @@ VIDEO_START(starcrus)
 	if ((proj2_vid = auto_bitmap_alloc(16, 16)) == 0)
 		return 1;
 
+	state_save_register_global(s1_x);
+	state_save_register_global(s1_y);
+	state_save_register_global(s2_x);
+	state_save_register_global(s2_y);
+	state_save_register_global(p1_x);
+	state_save_register_global(p1_y);
+	state_save_register_global(p2_x);
+	state_save_register_global(p2_y);
+	state_save_register_global(p1_sprite);
+	state_save_register_global(p2_sprite);
+	state_save_register_global(s1_sprite);
+	state_save_register_global(s2_sprite);
+	state_save_register_global(engine1_on);
+	state_save_register_global(engine2_on);
+	state_save_register_global(explode1_on);
+	state_save_register_global(explode2_on);
+	state_save_register_global(launch1_on);
+	state_save_register_global(launch2_on);
+	state_save_register_global(collision_reg);
+	state_save_register_global(starcrus_engine_sound_playing);
+	state_save_register_global(starcrus_explode_sound_playing);
+	state_save_register_global(starcrus_launch1_sound_playing);
+	state_save_register_global(starcrus_launch2_sound_playing);
+	state_save_register_global_bitmap(ship1_vid);
+	state_save_register_global_bitmap(ship2_vid);
+	state_save_register_global_bitmap(proj1_vid);
+	state_save_register_global_bitmap(proj2_vid);
+
 	return 0;
 }
 

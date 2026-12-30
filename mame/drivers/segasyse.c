@@ -996,6 +996,14 @@ static MACHINE_START(segasyse)
 	state_save_register_global(hintpending);
 	state_save_register_global(rombank);
 	state_save_register_func_postload(segae_bankswitch);
+
+	state_save_register_global(hintcount);
+	state_save_register_global(port_to_read);
+	state_save_register_global(last1);
+	state_save_register_global(last2);
+	state_save_register_global(diff1);
+	state_save_register_global(diff2);
+
 	return 0;
 }
 

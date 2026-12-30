@@ -69,6 +69,8 @@ static VIDEO_START(midas)
 
 	tilemap_set_transparent_pen(tmap, 0);
 
+	state_save_register_global_pointer(midas_gfxram, (0x20000) / 2);
+
 	return 0;
 }
 

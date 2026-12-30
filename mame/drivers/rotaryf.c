@@ -184,6 +184,14 @@ INPUT_PORTS_START(rotaryf)
 	PORT_DIPSETTING(0x01, DEF_STR(Cocktail))
 INPUT_PORTS_END
 
+static MACHINE_START(rotaryf)
+{
+	state_save_register_global(sound_last);
+	state_save_register_global(rotaryf_flip);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(rotaryf)
 
 	/* basic machine hardware */
@@ -191,6 +199,7 @@ static MACHINE_DRIVER_START(rotaryf)
 	MDRV_CPU_PROGRAM_MAP(rotaryf_map, 0)
 	MDRV_CPU_IO_MAP(rotaryf_io, 0)
 	MDRV_CPU_VBLANK_INT(rotaryf_interrupt, 262)
+	MDRV_MACHINE_START(rotaryf)
 	MDRV_MACHINE_RESET(rotaryf)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)

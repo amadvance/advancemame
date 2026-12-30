@@ -1304,6 +1304,8 @@ static void system11gun_install(void)
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x1f780000, 0x1f78000f, 0, 0, system11gun_r);
 }
 
+static void namcos12_state_save_register(void);
+
 static MACHINE_START(namcos12)
 {
 	state_save_register_global(m_n_dmaoffset);
@@ -1327,6 +1329,9 @@ static MACHINE_START(namcos12)
 	state_save_register_global_array(s12_jvs_coins);
 	state_save_register_global_array(s12_jvs_coin_last);
 	state_save_register_func_postload(s12_resetbank);
+
+	namcos12_state_save_register();
+
 	return 0;
 }
 
@@ -1404,6 +1409,7 @@ static MACHINE_START(truckk)
 {
 	machine_start_namcos12();
 	namcos12_cdxa_start();
+
 	return 0;
 }
 
@@ -1631,6 +1637,20 @@ static READ8_HANDLER(s12_mcu_gun_v_r)
 
 	/* if game has no lightgun ports, return 0 */
 	return 0;
+}
+
+/**
+ * Register the state of the driver
+ */
+static void namcos12_state_save_register(void)
+{
+	state_save_register_global_array(kcram);
+	state_save_register_global(s12_porta);
+	state_save_register_global(s12_rtcstate);
+	state_save_register_global(s12_lastpB);
+	state_save_register_global(s12_setstate);
+	state_save_register_global(s12_setnum);
+	state_save_register_global_array(s12_settings);
 }
 
 static ADDRESS_MAP_START(s12h8iomap, ADDRESS_SPACE_IO, 8)

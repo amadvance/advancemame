@@ -50,7 +50,7 @@
 
 static UINT8 amuzy_port6;
 static UINT8 amuzy_portb;
-static time_t amuzy_rtc_base;
+static INT64 amuzy_rtc_base;
 
 /* 93C46 serial EEPROM: port 6 bit 1 = CLK, bit 2 = DI, bit 7 = DO; port 8 bit 0 = CS */
 static READ8_HANDLER(amuzy_port6_r)
@@ -213,6 +213,15 @@ static struct OKIM9810interface amuzy_okim9810_intf =
 	REGION_SOUND1
 };
 
+static MACHINE_START(amuzy)
+{
+	state_save_register_global(amuzy_port6);
+	state_save_register_global(amuzy_portb);
+	state_save_register_global(amuzy_rtc_base);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(amuzy)
 	MDRV_CPU_ADD_TAG("main", H83007, 20000000)
 	MDRV_CPU_PROGRAM_MAP(amuzy_map, 0)
@@ -222,6 +231,7 @@ static MACHINE_DRIVER_START(amuzy)
 	MDRV_FRAMES_PER_SECOND(6422000.0 / (407 * 263))
 	MDRV_VBLANK_DURATION(1000000.0 * 23 * 407 / 6422000)
 
+	MDRV_MACHINE_START(amuzy)
 	MDRV_MACHINE_RESET(amuzy)
 	MDRV_NVRAM_HANDLER(amuzy)
 

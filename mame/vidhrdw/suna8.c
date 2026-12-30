@@ -195,7 +195,9 @@ int suna8_vh_start_common(int dim)
 	suna8_gfxbank = 0;
 	if (!(suna8_text_dim > 0)) {
 		paletteram = auto_malloc(0x200 * 2);
+		state_save_register_global_pointer(paletteram, 0x200 * 2);
 		spriteram = auto_malloc(0x2000 * 2);
+		state_save_register_global_pointer(spriteram, 0x2000 * 2);
 		suna8_spritebank = 0;
 		suna8_palettebank = 0;
 	}
@@ -212,16 +214,38 @@ int suna8_vh_start_common(int dim)
 	return 0;
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void suna8_video_state_save_register(void)
+{
+	state_save_register_global(suna8_gfxbank);
+	state_save_register_global(suna8_video_type);
+	state_save_register_global(suna8_text_dim);
+	state_save_register_global(suna8_rombank);
+	state_save_register_global(suna8_spritebank);
+	state_save_register_global(suna8_palettebank);
+	state_save_register_global(brickzn_paletteram_enab);
+	state_save_register_global(brickzn_prot2);
+	state_save_register_global(brickzn_prot2_prev);
+}
+
 VIDEO_START(suna8_textdim0)
 {
+	suna8_video_state_save_register();
+
 	return suna8_vh_start_common(0);
 }
 VIDEO_START(suna8_textdim8)
 {
+	suna8_video_state_save_register();
+
 	return suna8_vh_start_common(8);
 }
 VIDEO_START(suna8_textdim12)
 {
+	suna8_video_state_save_register();
+
 	return suna8_vh_start_common(12);
 }
 
@@ -231,7 +255,11 @@ VIDEO_START(suna8_sparkman)
 	suna8_video_type = 1;
 	/* two sprite chips each retain two banks of RAM */
 	spriteram = auto_malloc(0x8000);
+	state_save_register_item_pointer("sparkman", 0, spriteram, 0x8000);
 	memset(spriteram, 0, 0x8000);
+
+	suna8_video_state_save_register();
+
 	return result;
 }
 
@@ -239,6 +267,9 @@ VIDEO_START(suna8_starfigh)
 {
 	int result = suna8_vh_start_common(0);
 	suna8_video_type = 2;
+
+	suna8_video_state_save_register();
+
 	return result;
 }
 
@@ -246,6 +277,9 @@ VIDEO_START(suna8_brickzn)
 {
 	int result = suna8_vh_start_common(0);
 	suna8_video_type = 3;
+
+	suna8_video_state_save_register();
+
 	return result;
 }
 

@@ -66,6 +66,27 @@ static UINT8 eeprom_data[128 * 2];
 static void leland_interrupt_callback(int scanline);
 static void ataxx_interrupt_callback(int scanline);
 
+/* state of the functions */
+static struct EEPROM_interface leland_init_eeprom_eeprom_interface =
+{
+	6,
+	16,
+	"110",
+	"101",
+	"111"
+};
+static struct EEPROM_interface ataxx_init_eeprom_eeprom_interface =
+{
+	7,
+	16,
+	"000001100",
+	"000001010",
+	0,
+	"0000010000000000",
+	"0000010011000000",
+	1
+};
+
 static int dial_compute_value(int new_val, int indx)
 {
 	int delta = new_val - (int)dial_last_input[indx];
@@ -251,6 +272,40 @@ WRITE8_HANDLER(indyheat_analog_w)
 	}
 }
 
+/**
+ * Register the state of the machine
+ */
+static void leland_machine_state_save_register(void)
+{
+	state_save_register_global(leland_dac_control);
+	state_save_register_global(leland_gfx_control);
+	state_save_register_global(wcol_enable);
+	state_save_register_global_ptr(master_base);
+	state_save_register_global_ptr(slave_base);
+	state_save_register_global_ptr(xrom_base);
+	state_save_register_global(master_length);
+	state_save_register_global(slave_length);
+	state_save_register_global(xrom_length);
+	state_save_register_global(dangerz_x);
+	state_save_register_global(dangerz_y);
+	state_save_register_global(analog_result);
+	state_save_register_global_array(dial_last_input);
+	state_save_register_global_array(dial_last_result);
+	state_save_register_global(keycard_shift);
+	state_save_register_global(keycard_bit);
+	state_save_register_global(keycard_state);
+	state_save_register_global(keycard_clock);
+	state_save_register_global_array(keycard_command);
+	state_save_register_global(top_board_bank);
+	state_save_register_global(sound_port_bank);
+	state_save_register_global(alternate_bank);
+	state_save_register_global(master_bank);
+	state_save_register_global(xrom1_addr);
+	state_save_register_global(xrom2_addr);
+	state_save_register_global(battery_ram_enable);
+	state_save_register_item_array("leland", 0, eeprom_data);
+}
+
 MACHINE_START(leland)
 {
 	/* allocate extra stuff */
@@ -258,6 +313,10 @@ MACHINE_START(leland)
 
 	/* start scanline interrupts going */
 	master_int_timer = timer_alloc(leland_interrupt_callback);
+
+	state_save_register_global_pointer(battery_ram, LELAND_BATTERY_RAM_SIZE);
+
+	leland_machine_state_save_register();
 
 	return 0;
 }
@@ -311,6 +370,12 @@ MACHINE_START(ataxx)
 
 	/* start scanline interrupts going */
 	master_int_timer = timer_alloc(ataxx_interrupt_callback);
+
+	state_save_register_global_pointer(battery_ram, LELAND_BATTERY_RAM_SIZE);
+
+	state_save_register_global_pointer(extra_tram, ATAXX_EXTRA_TRAM_SIZE);
+
+	leland_machine_state_save_register();
 
 	return 0;
 }
@@ -559,14 +624,6 @@ void ataxx_bankswitch(void)
 
 void leland_init_eeprom(UINT8 default_val, const UINT16* data, UINT8 serial_offset, UINT8 serial_type)
 {
-	static struct EEPROM_interface eeprom_interface =
-	{
-		6,
-		16,
-		"110",
-		"101",
-		"111"
-	};
 	UINT8 xorval = (serial_type == SERIAL_TYPE_ADD_XOR || serial_type == SERIAL_TYPE_ENCRYPT_XOR) ? 0xff : 0x00;
 	UINT32 serial;
 
@@ -637,22 +694,11 @@ void leland_init_eeprom(UINT8 default_val, const UINT16* data, UINT8 serial_offs
 	}
 	}
 
-	EEPROM_init(&eeprom_interface);
+	EEPROM_init(&leland_init_eeprom_eeprom_interface);
 }
 
 void ataxx_init_eeprom(UINT8 default_val, const UINT16* data, UINT8 serial_offset)
 {
-	static struct EEPROM_interface eeprom_interface =
-	{
-		7,
-		16,
-		"000001100",
-		"000001010",
-		0,
-		"0000010000000000",
-		"0000010011000000",
-		1
-	};
 	UINT32 serial;
 
 	/* initialize everything to the default value */
@@ -706,7 +752,7 @@ void ataxx_init_eeprom(UINT8 default_val, const UINT16* data, UINT8 serial_offse
 		eeprom_data[0x7f * 2 + 0] = (sum >> 8) & 0xff;
 		eeprom_data[0x7f * 2 + 1] = sum & 0xff;
 
-		EEPROM_init(&eeprom_interface);
+		EEPROM_init(&ataxx_init_eeprom_eeprom_interface);
 	}
 }
 

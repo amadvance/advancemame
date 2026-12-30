@@ -217,6 +217,17 @@ VIDEO_START(sspeedr)
 {
 	toggle = 0;
 
+	state_save_register_global(toggle);
+	state_save_register_global(driver_horz);
+	state_save_register_global(driver_vert);
+	state_save_register_global(driver_pic);
+	state_save_register_global(drones_horz);
+	state_save_register_global_array(drones_vert);
+	state_save_register_global(drones_mask);
+	state_save_register_global(track_horz);
+	state_save_register_global_array(track_vert);
+	state_save_register_global(track_ice);
+
 	return 0;
 }
 

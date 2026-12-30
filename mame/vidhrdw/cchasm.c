@@ -126,6 +126,8 @@ VIDEO_START(cchasm)
 	xcenter = ((xmax + xmin) / 2) << 16;
 	ycenter = ((ymax + ymin) / 2) << 16;
 
+	timer_register_callback(cchasm_refresh_end);
+
 	return video_start_vector();
 }
 

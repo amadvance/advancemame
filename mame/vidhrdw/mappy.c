@@ -225,6 +225,14 @@ static void mappy_get_tile_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void mappy_video_state_save_register(void)
+{
+	state_save_register_global(mappy_scroll);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(superpac)
@@ -240,6 +248,9 @@ VIDEO_START(superpac)
 	spriteram = mappy_spriteram + 0x780;
 	spriteram_2 = spriteram + 0x800;
 	spriteram_3 = spriteram_2 + 0x800;
+
+	mappy_video_state_save_register();
+	state_save_register_global_bitmap(sprite_bitmap);
 
 	return 0;
 }
@@ -257,6 +268,8 @@ VIDEO_START(phozon)
 	spriteram_2 = spriteram + 0x800;
 	spriteram_3 = spriteram_2 + 0x800;
 
+	mappy_video_state_save_register();
+
 	return 0;
 }
 
@@ -273,6 +286,8 @@ VIDEO_START(mappy)
 	spriteram = mappy_spriteram + 0x780;
 	spriteram_2 = spriteram + 0x800;
 	spriteram_3 = spriteram_2 + 0x800;
+
+	mappy_video_state_save_register();
 
 	return 0;
 }

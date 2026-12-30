@@ -18,6 +18,9 @@ static unsigned char* dirtychar;
 static tilemap* fg_tilemap, * roz_tilemap;
 static int f1gp2_roz_bank;
 
+/* state of the functions */
+static int f1gp_fgscroll_scroll[2];
+
 static void f1gp_get_roz_tile_info(int tile_index)
 {
 	int code = f1gp_rozvideoram[tile_index];
@@ -37,6 +40,20 @@ static void get_fg_tile_info(int tile_index)
 	int code = f1gp_fgvideoram[tile_index];
 
 	SET_TILE_INFO(0, code & 0x7fff, 0, (code & 0x8000) ? TILE_FLIPY : 0);
+}
+
+static void f1gp_video_postload(void);
+
+/**
+ * Register the state of the video hardware
+ */
+static void f1gp_video_state_save_register(void)
+{
+	state_save_register_global(flipscreen);
+	state_save_register_global(gfxctrl);
+	state_save_register_global(f1gp2_roz_bank);
+	state_save_register_global_array(f1gp_fgscroll_scroll);
+	state_save_register_func_postload(f1gp_video_postload);
 }
 
 /**
@@ -59,6 +76,9 @@ VIDEO_START(f1gp)
 	memset(dirtychar, 1, TOTAL_CHARS);
 
 	zoomdata = (UINT16*)memory_region(REGION_GFX4);
+
+	f1gp_video_state_save_register();
+	state_save_register_global_pointer(zoomdata, memory_region_length(REGION_GFX4) / 2);
 
 	return 0;
 }
@@ -84,6 +104,8 @@ VIDEO_START(f1gp2)
 	memset(dirtychar, 1, TOTAL_CHARS);
 
 	zoomdata = (UINT16*)memory_region(REGION_GFX4);
+
+	f1gp_video_state_save_register();
 
 	return 0;
 }
@@ -126,12 +148,10 @@ WRITE16_HANDLER(f1gp_fgvideoram_w)
 
 WRITE16_HANDLER(f1gp_fgscroll_w)
 {
-	static int scroll[2];
+	COMBINE_DATA(&f1gp_fgscroll_scroll[offset]);
 
-	COMBINE_DATA(&scroll[offset]);
-
-	tilemap_set_scrollx(fg_tilemap, 0, scroll[0]);
-	tilemap_set_scrolly(fg_tilemap, 0, scroll[1]);
+	tilemap_set_scrollx(fg_tilemap, 0, f1gp_fgscroll_scroll[0]);
+	tilemap_set_scrolly(fg_tilemap, 0, f1gp_fgscroll_scroll[1]);
 }
 
 WRITE16_HANDLER(f1gp_gfxctrl_w)
@@ -370,5 +390,15 @@ VIDEO_UPDATE(f1gp2)
 #endif
 		}
 	}
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void f1gp_video_postload(void)
+{
+	if (dirtychar)
+		memset(dirtychar, 1, TOTAL_CHARS);
+	dirtygfx = 1;
 }
 

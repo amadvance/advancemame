@@ -1176,6 +1176,20 @@ static const gfx_decode lemnangl_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(homedata)
+{
+	state_save_register_global(vblank);
+	state_save_register_global(keyb);
+	state_save_register_global(sndbank);
+	state_save_register_global(upd7807_porta);
+	state_save_register_global(upd7807_portc);
+	state_save_register_global(snd_command);
+	state_save_register_global(to_cpu);
+	state_save_register_global(from_cpu);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mrokumei)
 
 	/* basic machine hardware */
@@ -1190,6 +1204,8 @@ static MACHINE_DRIVER_START(mrokumei)
 
 	MDRV_FRAMES_PER_SECOND(59)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(homedata)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1255,6 +1271,7 @@ static MACHINE_DRIVER_START(reikaids)
 	MDRV_FRAMES_PER_SECOND(59)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(homedata)
 	MDRV_MACHINE_RESET(reikaids_upd7807)
 
 	/* video hardware */
@@ -1301,6 +1318,7 @@ static MACHINE_DRIVER_START(pteacher)
 	MDRV_FRAMES_PER_SECOND(59)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(homedata)
 	MDRV_MACHINE_RESET(pteacher_upd7807)
 
 	/* video hardware */

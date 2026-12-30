@@ -59,6 +59,10 @@ static int gl_active;
 static int polygons;
 static int lastscan;
 
+/* state of the functions */
+static int gaelco3d_xv = 0;
+static int gaelco3d_yv = 0x1000;
+
 static void gaelco3d_exit(void)
 {
 	poly_free(poly);
@@ -89,6 +93,20 @@ VIDEO_START(gaelco3d)
 	add_exit_callback(gaelco3d_exit);
 	bilinear_filter = options.render_accurate;
 	options.render_supported = 1;
+
+	state_save_register_global_pointer(palette, 32768);
+
+	state_save_register_global_pointer(polydata_buffer, MAX_POLYDATA);
+
+	state_save_register_global(polydata_count);
+	state_save_register_global(render_pending);
+	state_save_register_global(bilinear_filter);
+	state_save_register_global(polygons);
+	state_save_register_global(lastscan);
+	state_save_register_global(gaelco3d_xv);
+	state_save_register_global(gaelco3d_yv);
+
+	state_save_register_global_bitmap(screenbits);
 
 	return 0;
 }
@@ -436,7 +454,6 @@ VIDEO_UPDATE(gaelco3d)
 	}
 
 	if (DISPLAY_TEXTURE && (code_pressed(KEYCODE_Z) || code_pressed(KEYCODE_X))) {
-		static int xv = 0, yv = 0x1000;
 		UINT8* base = gaelco3d_texture;
 		int length = gaelco3d_texture_size;
 
@@ -445,27 +462,27 @@ VIDEO_UPDATE(gaelco3d)
 			length = gaelco3d_texmask_size;
 		}
 
-		if (code_pressed(KEYCODE_LEFT) && xv >= 4)
-			xv -= 4;
-		if (code_pressed(KEYCODE_RIGHT) && xv < 4096 - 4)
-			xv += 4;
+		if (code_pressed(KEYCODE_LEFT) && gaelco3d_xv >= 4)
+			gaelco3d_xv -= 4;
+		if (code_pressed(KEYCODE_RIGHT) && gaelco3d_xv < 4096 - 4)
+			gaelco3d_xv += 4;
 
-		if (code_pressed(KEYCODE_UP) && yv >= 4)
-			yv -= 4;
-		if (code_pressed(KEYCODE_DOWN) && yv < 0x40000)
-			yv += 4;
+		if (code_pressed(KEYCODE_UP) && gaelco3d_yv >= 4)
+			gaelco3d_yv -= 4;
+		if (code_pressed(KEYCODE_DOWN) && gaelco3d_yv < 0x40000)
+			gaelco3d_yv += 4;
 
 		for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
 			UINT16* dest = bitmap->line[y];
 			for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
-				int offs = (yv + y - cliprect->min_y) * 4096 + xv + x - cliprect->min_x;
+				int offs = (gaelco3d_yv + y - cliprect->min_y) * 4096 + gaelco3d_xv + x - cliprect->min_x;
 				if (offs < length)
 					dest[x] = base[offs];
 				else
 					dest[x] = 0;
 			}
 		}
-		ui_popup("(%04X,%04X)", xv, yv);
+		ui_popup("(%04X,%04X)", gaelco3d_xv, gaelco3d_yv);
 	} else
 		copybitmap(bitmap, screenbits, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
 

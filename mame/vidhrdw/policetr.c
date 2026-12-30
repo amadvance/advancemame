@@ -40,6 +40,21 @@ VIDEO_START(policetr)
 	/* the destination bitmap is not directly accessible to the CPU */
 	dstbitmap = auto_malloc(DSTBITMAP_WIDTH * DSTBITMAP_HEIGHT);
 
+	state_save_register_global_pointer(dstbitmap, DSTBITMAP_WIDTH * DSTBITMAP_HEIGHT);
+
+	state_save_register_global(palette_offset);
+	state_save_register_global(palette_index);
+	state_save_register_global_array(palette_data);
+	state_save_register_item("render_clip", 0, render_clip.min_x);
+	state_save_register_item("render_clip", 0, render_clip.max_x);
+	state_save_register_item("render_clip", 0, render_clip.min_y);
+	state_save_register_item("render_clip", 0, render_clip.max_y);
+	state_save_register_global(src_xoffs);
+	state_save_register_global(src_yoffs);
+	state_save_register_global(dst_xoffs);
+	state_save_register_global(dst_yoffs);
+	state_save_register_global(video_latch);
+
 	return 0;
 }
 

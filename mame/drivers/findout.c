@@ -12,6 +12,10 @@
 #include "machine/8255ppi.h"
 #include "sound/dac.h"
 
+/* state of the functions */
+static int findout_bitmap_prevoffset;
+static int findout_bitmap_yadd;
+
 VIDEO_UPDATE(findout)
 {
 	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
@@ -46,16 +50,15 @@ static WRITE8_HANDLER(findout_drawctrl_w)
 static WRITE8_HANDLER(findout_bitmap_w)
 {
 	int sx, sy, i;
-	static int prevoffset, yadd;
 
 	videoram[offset] = data;
 
-	yadd = (offset == prevoffset) ? (yadd + 1) : 0;
-	prevoffset = offset;
+	findout_bitmap_yadd = (offset == findout_bitmap_prevoffset) ? (findout_bitmap_yadd + 1) : 0;
+	findout_bitmap_prevoffset = offset;
 
 	sx = 8 * (offset % 64);
 	sy = offset / 64;
-	sy = (sy + yadd) & 0xff;
+	sy = (sy + findout_bitmap_yadd) & 0xff;
 
 	for (i = 0; i < 8; i++)
 		plot_pixel(tmpbitmap, sx + i, sy, pixcolor[7 - i]);
@@ -329,6 +332,18 @@ INPUT_PORTS_START(quiz)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 INPUT_PORTS_END
 
+static MACHINE_START(findout)
+{
+	state_save_register_global_array(drawctrl);
+	state_save_register_global_array(pixcolor);
+	state_save_register_global(findout_bitmap_prevoffset);
+	state_save_register_global(findout_bitmap_yadd);
+	state_save_register_global(signature_answer);
+	state_save_register_global(signature_pos);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(findout)
 
 	/* basic machine hardware */
@@ -339,6 +354,7 @@ static MACHINE_DRIVER_START(findout)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(findout)
 	MDRV_MACHINE_RESET(findout)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

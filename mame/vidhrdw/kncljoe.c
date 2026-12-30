@@ -103,6 +103,10 @@ VIDEO_START(kncljoe)
 
 	tile_bank = sprite_bank = flipscreen = 0;
 
+	state_save_register_global(tile_bank);
+	state_save_register_global(sprite_bank);
+	state_save_register_global(flipscreen);
+
 	return 0;
 }
 

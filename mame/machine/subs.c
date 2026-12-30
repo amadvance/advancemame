@@ -12,6 +12,10 @@ static int subs_steering_buf2;
 static int subs_steering_val1;
 static int subs_steering_val2;
 
+/* state of the functions */
+static int subs_steering_1_last_val = 0;
+static int subs_steering_2_last_val = 0;
+
 MACHINE_RESET(subs)
 {
 	subs_steering_buf1 = 0;
@@ -36,14 +40,13 @@ INTERRUPT_GEN(subs_interrupt)
  */
 static int subs_steering_1(void)
 {
-	static int last_val = 0;
 	int this_val;
 	int delta;
 
 	this_val = input_port_3_r(0);
 
-	delta = this_val - last_val;
-	last_val = this_val;
+	delta = this_val - subs_steering_1_last_val;
+	subs_steering_1_last_val = this_val;
 	if (delta > 128) delta -= 256;
 	else if (delta < -128) delta += 256;
 	/* Divide by four to make our steering less sensitive */
@@ -62,14 +65,13 @@ static int subs_steering_1(void)
 
 static int subs_steering_2(void)
 {
-	static int last_val = 0;
 	int this_val;
 	int delta;
 
 	this_val = input_port_4_r(0);
 
-	delta = this_val - last_val;
-	last_val = this_val;
+	delta = this_val - subs_steering_2_last_val;
+	subs_steering_2_last_val = this_val;
 	if (delta > 128) delta -= 256;
 	else if (delta < -128) delta += 256;
 	/* Divide by four to make our steering less sensitive */
@@ -150,5 +152,18 @@ WRITE8_HANDLER(subs_lamp1_w)
 WRITE8_HANDLER(subs_lamp2_w)
 {
 	set_led_status(1, ~offset & 1);
+}
+
+/**
+ * Register the state of the machine
+ */
+void subs_machine_state_save_register(void)
+{
+	state_save_register_global(subs_steering_buf1);
+	state_save_register_global(subs_steering_buf2);
+	state_save_register_global(subs_steering_val1);
+	state_save_register_global(subs_steering_val2);
+	state_save_register_global(subs_steering_1_last_val);
+	state_save_register_global(subs_steering_2_last_val);
 }
 

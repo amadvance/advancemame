@@ -36,6 +36,22 @@ static void fg_get_tile_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void gladiatr_video_state_save_register(void)
+{
+	state_save_register_global(video_attributes);
+	state_save_register_global(fg_scrollx);
+	state_save_register_global(fg_scrolly);
+	state_save_register_global(bg_scrollx);
+	state_save_register_global(bg_scrolly);
+	state_save_register_global(sprite_bank);
+	state_save_register_global(sprite_buffer);
+	state_save_register_global(fg_tile_bank);
+	state_save_register_global(bg_tile_bank);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(ppking)
@@ -51,6 +67,8 @@ VIDEO_START(ppking)
 	tilemap_set_scroll_cols(bg_tilemap, 0x10);
 
 	sprite_bank = 1;
+
+	gladiatr_video_state_save_register();
 
 	return 0;
 }
@@ -69,6 +87,8 @@ VIDEO_START(gladiatr)
 	tilemap_set_scrolldx(fg_tilemap, -0x30, 0x12f);
 
 	sprite_bank = 2;
+
+	gladiatr_video_state_save_register();
 
 	return 0;
 }

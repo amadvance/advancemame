@@ -193,6 +193,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(mouser)
+{
+	state_save_register_global(mouser_sound_byte);
+	state_save_register_global(mouser_nmi_enable);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mouser)
 
 	/* basic machine hardware */
@@ -208,6 +216,8 @@ static MACHINE_DRIVER_START(mouser)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(mouser)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

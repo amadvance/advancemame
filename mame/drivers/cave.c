@@ -1051,8 +1051,8 @@ WRITE8_HANDLER(hotdogst_okibank_w)
 	UINT8* RAM = memory_region(REGION_SOUND1);
 	int bank1 = (data >> 0) & 0x3;
 	int bank2 = (data >> 4) & 0x3;
-	memcpy(RAM + 0x20000 * 0, RAM + 0x40000 + 0x20000 * bank1, 0x20000);
-	memcpy(RAM + 0x20000 * 1, RAM + 0x40000 + 0x20000 * bank2, 0x20000);
+	memory_region_copy(RAM + 0x20000 * 0, RAM + 0x40000 + 0x20000 * bank1, 0x20000);
+	memory_region_copy(RAM + 0x20000 * 1, RAM + 0x40000 + 0x20000 * bank2, 0x20000);
 }
 
 static ADDRESS_MAP_START(hotdogst_sound_readmem, ADDRESS_SPACE_PROGRAM, 8)
@@ -1138,8 +1138,8 @@ WRITE8_HANDLER(metmqstr_okibank0_w)
 	UINT8* ROM = memory_region(REGION_SOUND1);
 	int bank1 = (data >> 0) & 0x7;
 	int bank2 = (data >> 4) & 0x7;
-	memcpy(ROM + 0x20000 * 0, ROM + 0x40000 + 0x20000 * bank1, 0x20000);
-	memcpy(ROM + 0x20000 * 1, ROM + 0x40000 + 0x20000 * bank2, 0x20000);
+	memory_region_copy(ROM + 0x20000 * 0, ROM + 0x40000 + 0x20000 * bank1, 0x20000);
+	memory_region_copy(ROM + 0x20000 * 1, ROM + 0x40000 + 0x20000 * bank2, 0x20000);
 }
 
 WRITE8_HANDLER(metmqstr_okibank1_w)
@@ -1147,8 +1147,8 @@ WRITE8_HANDLER(metmqstr_okibank1_w)
 	UINT8* ROM = memory_region(REGION_SOUND2);
 	int bank1 = (data >> 0) & 0x7;
 	int bank2 = (data >> 4) & 0x7;
-	memcpy(ROM + 0x20000 * 0, ROM + 0x40000 + 0x20000 * bank1, 0x20000);
-	memcpy(ROM + 0x20000 * 1, ROM + 0x40000 + 0x20000 * bank2, 0x20000);
+	memory_region_copy(ROM + 0x20000 * 0, ROM + 0x40000 + 0x20000 * bank1, 0x20000);
+	memory_region_copy(ROM + 0x20000 * 1, ROM + 0x40000 + 0x20000 * bank2, 0x20000);
 }
 
 static ADDRESS_MAP_START(metmqstr_sound_readmem, ADDRESS_SPACE_PROGRAM, 8)
@@ -1249,8 +1249,8 @@ WRITE8_HANDLER(sailormn_okibank0_w)
 	UINT8* RAM = memory_region(REGION_SOUND1);
 	int bank1 = (data >> 0) & 0xf;
 	int bank2 = (data >> 4) & 0xf;
-	memcpy(RAM + 0x20000 * 0, RAM + 0x40000 + 0x20000 * bank1, 0x20000);
-	memcpy(RAM + 0x20000 * 1, RAM + 0x40000 + 0x20000 * bank2, 0x20000);
+	memory_region_copy(RAM + 0x20000 * 0, RAM + 0x40000 + 0x20000 * bank1, 0x20000);
+	memory_region_copy(RAM + 0x20000 * 1, RAM + 0x40000 + 0x20000 * bank2, 0x20000);
 }
 
 WRITE8_HANDLER(sailormn_okibank1_w)
@@ -1258,8 +1258,8 @@ WRITE8_HANDLER(sailormn_okibank1_w)
 	UINT8* RAM = memory_region(REGION_SOUND2);
 	int bank1 = (data >> 0) & 0xf;
 	int bank2 = (data >> 4) & 0xf;
-	memcpy(RAM + 0x20000 * 0, RAM + 0x40000 + 0x20000 * bank1, 0x20000);
-	memcpy(RAM + 0x20000 * 1, RAM + 0x40000 + 0x20000 * bank2, 0x20000);
+	memory_region_copy(RAM + 0x20000 * 0, RAM + 0x40000 + 0x20000 * bank1, 0x20000);
+	memory_region_copy(RAM + 0x20000 * 1, RAM + 0x40000 + 0x20000 * bank2, 0x20000);
 }
 
 static ADDRESS_MAP_START(sailormn_sound_readmem, ADDRESS_SPACE_PROGRAM, 8)
@@ -1947,6 +1947,23 @@ static struct YM2203interface ym2203_interface =
 	0, 0, 0, 0, irqhandler
 };
 
+static MACHINE_START(cave)
+{
+	state_save_register_global(vblank_irq);
+	state_save_register_global(sound_irq);
+	state_save_register_global(unknown_irq);
+	state_save_register_global(agallet_vblank_irq);
+	state_save_register_item("soundbuf", 0, soundbuf.len);
+	state_save_register_item_array("soundbuf", 0, soundbuf.data);
+	state_save_register_global_array(leds);
+	state_save_register_global(hopper);
+	timer_register_callback(cave_vblank_start);
+	timer_register_callback(cave_vblank_end);
+	NMK112_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(dfeveron)
 
 	/* basic machine hardware */
@@ -1957,6 +1974,7 @@ static MACHINE_DRIVER_START(dfeveron)
 	MDRV_FRAMES_PER_SECOND(15625 / 271.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cave)
 	MDRV_MACHINE_RESET(cave)
 	MDRV_NVRAM_HANDLER(cave)
 
@@ -1991,6 +2009,7 @@ static MACHINE_DRIVER_START(ddonpach)
 	MDRV_FRAMES_PER_SECOND(15625 / 271.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cave)
 	MDRV_MACHINE_RESET(cave)
 	MDRV_NVRAM_HANDLER(cave)
 
@@ -2025,6 +2044,7 @@ static MACHINE_DRIVER_START(donpachi)
 	MDRV_FRAMES_PER_SECOND(15625 / 271.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cave)
 	MDRV_MACHINE_RESET(cave)
 	MDRV_NVRAM_HANDLER(cave)
 
@@ -2064,6 +2084,7 @@ static MACHINE_DRIVER_START(esprade)
 	MDRV_FRAMES_PER_SECOND(15625 / 271.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cave)
 	MDRV_MACHINE_RESET(cave)
 	MDRV_NVRAM_HANDLER(cave)
 
@@ -2096,6 +2117,7 @@ static MACHINE_DRIVER_START(gaia)
 	MDRV_FRAMES_PER_SECOND(15625 / 271.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cave)
 	MDRV_MACHINE_RESET(cave)
 
 	/* video hardware */
@@ -2127,6 +2149,7 @@ static MACHINE_DRIVER_START(guwange)
 	MDRV_FRAMES_PER_SECOND(15625 / 271.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cave)
 	MDRV_MACHINE_RESET(cave)
 	MDRV_NVRAM_HANDLER(cave)
 
@@ -2164,6 +2187,7 @@ static MACHINE_DRIVER_START(hotdogst)
 	MDRV_FRAMES_PER_SECOND(15625 / 271.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cave)
 	MDRV_MACHINE_RESET(cave)
 	MDRV_NVRAM_HANDLER(cave)
 
@@ -2208,6 +2232,7 @@ static MACHINE_DRIVER_START(crusherm)
 	MDRV_FRAMES_PER_SECOND(15625 / 271.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cave)
 	MDRV_MACHINE_RESET(cave)
 	MDRV_NVRAM_HANDLER(korokoro)
 
@@ -2246,6 +2271,7 @@ static MACHINE_DRIVER_START(mazinger)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_WATCHDOG_VBLANK_INIT(DEFAULT_60HZ_3S_VBLANK_WATCHDOG)
 
+	MDRV_MACHINE_START(cave)
 	MDRV_MACHINE_RESET(cave)
 	MDRV_NVRAM_HANDLER(cave)
 
@@ -2297,6 +2323,7 @@ static MACHINE_DRIVER_START(metmqstr)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_WATCHDOG_VBLANK_INIT(DEFAULT_60HZ_3S_VBLANK_WATCHDOG)
 
+	MDRV_MACHINE_START(cave)
 	MDRV_MACHINE_RESET(cave) /* start with the watchdog armed */
 	MDRV_NVRAM_HANDLER(cave)
 
@@ -2348,6 +2375,7 @@ static MACHINE_DRIVER_START(pwrinst2)
 	MDRV_FRAMES_PER_SECOND(15625 / 271.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cave)
 	MDRV_MACHINE_RESET(cave)
 	MDRV_NVRAM_HANDLER(cave)
 
@@ -2403,6 +2431,7 @@ static MACHINE_DRIVER_START(sailormn)
 	MDRV_FRAMES_PER_SECOND(15625 / 271.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cave)
 	MDRV_MACHINE_RESET(cave)
 	MDRV_NVRAM_HANDLER(cave)
 
@@ -2446,6 +2475,7 @@ static MACHINE_DRIVER_START(uopoko)
 	MDRV_FRAMES_PER_SECOND(15625 / 271.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cave)
 	MDRV_NVRAM_HANDLER(cave)
 
 	/* video hardware */

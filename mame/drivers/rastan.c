@@ -85,6 +85,9 @@ WRITE16_HANDLER(rastan_spritectrl_w);
 VIDEO_START(rastan);
 VIDEO_UPDATE(rastan);
 
+/* state of the functions */
+static int adpcm_data = -1;
+
 static WRITE8_HANDLER(rastan_bankswitch_w)
 {
 	int offs;
@@ -100,8 +103,6 @@ static int adpcm_pos;
 
 static void rastan_msm5205_vck(int chip)
 {
-	static int adpcm_data = -1;
-
 	if (adpcm_data != -1) {
 		MSM5205_data_w(0, adpcm_data & 0x0f);
 		adpcm_data = -1;
@@ -317,6 +318,15 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B /* 8 kHz */
 };
 
+static MACHINE_START(rastan)
+{
+	taitosound_state_register();
+	state_save_register_global(adpcm_pos);
+	state_save_register_global(adpcm_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(rastan)
 
 	/* basic machine hardware */
@@ -330,6 +340,8 @@ static MACHINE_DRIVER_START(rastan)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10) /* 10 CPU slices per frame - enough for the sound CPU to read all commands */
+
+	MDRV_MACHINE_START(rastan)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

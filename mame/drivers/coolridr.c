@@ -1908,6 +1908,14 @@ static READ32_HANDLER(in6_r)
 	return readinputportbytag_safe("IN6", 0xffffffff);
 }
 
+/**
+ * Draw again everything after loading a state
+ */
+static void coolridr_driver_postload(void)
+{
+	memset(pcg_dirty, 1, sizeof(pcg_dirty));
+}
+
 static ADDRESS_MAP_START(system_h1_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x00000000, 0x001fffff) AM_ROM AM_WRITENOP
 	AM_RANGE(0x01000000, 0x01ffffff) AM_ROM AM_REGION(REGION_USER1, 0)
@@ -2407,6 +2415,14 @@ VIDEO_START(coolridr)
 	coolridr_gfx->total_colors = 256;
 	memset(pcg_dirty, 1, sizeof(pcg_dirty));
 
+	state_save_register_global_bitmap(m_temp_bitmap_sprites);
+
+	state_save_register_global_bitmap(m_temp_bitmap_sprites2);
+
+	state_save_register_global_bitmap(m_screen1_bitmap);
+
+	state_save_register_global_bitmap(m_screen2_bitmap);
+
 	return 0;
 }
 
@@ -2521,6 +2537,52 @@ DRIVER_INIT(coolridr)
 	decode[1].current_object = 0;
 
 	debug_randompal = 9;
+
+	state_save_register_global_pointer(m_h1_vram, VRAM_SIZE);
+
+	state_save_register_global_pointer(m_h1_pcg, VRAM_SIZE);
+
+	state_save_register_global_pointer(m_h1_pal, VRAM_SIZE);
+}
+
+static MACHINE_START(coolridr)
+{
+	int i;
+
+	state_save_register_global_ptr(m_soundram);
+	state_save_register_global_ptr(m_soundram2);
+	state_save_register_global(m_textBytesToWrite);
+	state_save_register_global(m_blitterSerialCount);
+	state_save_register_global(m_blitterMode);
+	state_save_register_global(m_blittype);
+	state_save_register_global(m_blitterAddr);
+	state_save_register_global(m_textOffset);
+	state_save_register_global(m_blitterClearMode);
+	state_save_register_global(m_blitterClearCount);
+	state_save_register_global_array(m_tilepals);
+	state_save_register_global_2d_array(m_fadedpals);
+	state_save_register_global_array(m_spriteblit);
+	state_save_register_global_2d_array(m_clipvals);
+	state_save_register_global_array(m_clipblitterMode);
+	state_save_register_global(m_scsp_last_line);
+	state_save_register_global(an_mux_data);
+	state_save_register_global(sound_data);
+	state_save_register_global(sound_fifo);
+	state_save_register_global(m_listcount1);
+	state_save_register_global(m_listcount2);
+	state_save_register_global_array(m_pen_fill);
+	state_save_register_global(m_color_bank);
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("m_rgb_ctrl", i, m_rgb_ctrl[i].setting);
+		state_save_register_item("m_rgb_ctrl", i, m_rgb_ctrl[i].gradient);
+	}
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item_array("decode", i, decode[i].tempshape);
+	}
+	state_save_register_global(scanline_count);
+	state_save_register_func_postload(coolridr_driver_postload);
+
+	return 0;
 }
 
 static MACHINE_DRIVER_START(coolridr)
@@ -2536,6 +2598,7 @@ static MACHINE_DRIVER_START(coolridr)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(coolridr)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 	MDRV_MACHINE_RESET(coolridr)
 

@@ -6,6 +6,7 @@
 READ16_HANDLER(legioncop_r);
 WRITE16_HANDLER(legioncop_w);
 void legioncop_reset(void);
+void legioncop_state_save_register(void);
 
 #endif
 

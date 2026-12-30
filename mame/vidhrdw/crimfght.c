@@ -39,6 +39,7 @@ static void sprite_callback(int* code, int* color, int* priority, int* shadow)
 VIDEO_START(crimfght)
 {
 	paletteram = auto_malloc(0x400);
+	state_save_register_global_pointer(paletteram, 0x400);
 
 	layer_colorbase[0] = 0;
 	layer_colorbase[1] = 4;

@@ -23,6 +23,10 @@ extern int k88games_priority;
 VIDEO_START(88games);
 VIDEO_UPDATE(88games);
 
+/* state of the functions */
+static int cheat1_cheat = 0;
+static int cheat2_cheat = 0;
+
 static INTERRUPT_GEN(k88games_interrupt)
 {
 	if (K052109_is_IRQ_enabled())
@@ -73,15 +77,14 @@ static WRITE8_HANDLER(k88games_sh_irqtrigger_w)
 static READ8_HANDLER(cheat1_r)
 {
 	int res;
-	static int cheat = 0;
 	static int bits[] = { 0xee, 0xff, 0xbb, 0xaa };
 
 	res = readinputportbytag("IN1");
 
 	if ((readinputportbytag("IN0") & 0x08) == 0) {
 		res |= 0x55;
-		res &= bits[cheat];
-		cheat = (cheat + 1) % 4;
+		res &= bits[cheat1_cheat];
+		cheat1_cheat = (cheat1_cheat + 1) % 4;
 	}
 	return res;
 }
@@ -92,15 +95,14 @@ static READ8_HANDLER(cheat1_r)
 static READ8_HANDLER(cheat2_r)
 {
 	int res;
-	static int cheat = 0;
 	static int bits[] = { 0xee, 0xff, 0xbb, 0xaa };
 
 	res = readinputportbytag("IN2");
 
 	if ((readinputportbytag("IN0") & 0x08) == 0) {
 		res |= 0x55;
-		res &= bits[cheat];
-		cheat = (cheat + 1) % 4;
+		res &= bits[cheat2_cheat];
+		cheat2_cheat = (cheat2_cheat + 1) % 4;
 	}
 	return res;
 }
@@ -271,6 +273,19 @@ static struct upd7759_interface upd7759_interface_2 =
 	REGION_SOUND2 /* memory region */
 };
 
+static MACHINE_START(88games)
+{
+	state_save_register_memory("banked", 0, "ram", memory_region(REGION_CPU1) + 0x20000, 1, 0x1000);
+	state_save_register_global_ptr(paletteram);
+	state_save_register_global(videobank);
+	state_save_register_global(zoomreadroms);
+	state_save_register_global(cheat1_cheat);
+	state_save_register_global(cheat2_cheat);
+	state_save_register_global(speech_chip);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(88games)
 
 	/* basic machine hardware */
@@ -285,6 +300,7 @@ static MACHINE_DRIVER_START(88games)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(88games)
 	MDRV_MACHINE_RESET(88games)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

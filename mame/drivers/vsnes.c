@@ -2124,6 +2124,16 @@ static struct NESinterface nes_interface_2 =
 	REGION_CPU2
 };
 
+void vsnes_machine_state_save_register(void);
+
+static MACHINE_START(vsnes)
+{
+	state_save_register_global(coin);
+	vsnes_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(vsnes)
 
 	/* basic machine hardware */
@@ -2133,6 +2143,7 @@ static MACHINE_DRIVER_START(vsnes)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((((1.0 / 60.0) * 1000000.0) / 262) * (262 - 239))
 
+	MDRV_MACHINE_START(vsnes)
 	MDRV_MACHINE_RESET(vsnes)
 
 	/* video hardware */
@@ -2175,6 +2186,7 @@ static MACHINE_DRIVER_START(vsdual)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((((1.0 / 60.0) * 1000000.0) / 262) * (262 - 239))
 
+	MDRV_MACHINE_START(vsnes)
 	MDRV_MACHINE_RESET(vsdual)
 
 	/* video hardware */

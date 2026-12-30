@@ -27,6 +27,17 @@ static void xmen_sprite_callback(int* code, int* color, int* priority_mask)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void xmen_video_state_save_register(void)
+{
+	state_save_register_global_array(layer_colorbase);
+	state_save_register_global(sprite_colorbase);
+	state_save_register_global(bg_colorbase);
+	state_save_register_global_array(layerpri);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(xmen)
@@ -37,6 +48,9 @@ VIDEO_START(xmen)
 		return 1;
 	if (K053247_vh_start(REGION_GFX2, 53, -2, NORMAL_PLANE_ORDER, xmen_sprite_callback))
 		return 1;
+
+	xmen_video_state_save_register();
+
 	return 0;
 }
 
@@ -54,6 +68,12 @@ VIDEO_START(xmen6p)
 
 	screen_right = auto_bitmap_alloc_depth(128 * 8, 32 * 8, 16);
 	screen_left = auto_bitmap_alloc_depth(128 * 8, 32 * 8, 16);
+
+	/* each frame draws only one of the two screens */
+	state_save_register_global_bitmap(screen_right);
+	state_save_register_global_bitmap(screen_left);
+
+	xmen_video_state_save_register();
 
 	return 0;
 }

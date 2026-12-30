@@ -136,6 +136,14 @@ INPUT_PORTS_START(aztarac)
 	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(40) PORT_REVERSE PORT_NAME("Turret")
 INPUT_PORTS_END
 
+static MACHINE_START(aztarac)
+{
+	state_save_register_global(turret_position);
+	aztarac_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(aztarac)
 
 	/* basic machine hardware */
@@ -149,6 +157,7 @@ static MACHINE_DRIVER_START(aztarac)
 	MDRV_CPU_PERIODIC_INT(aztarac_snd_timed_irq, TIME_IN_HZ(100))
 
 	MDRV_FRAMES_PER_SECOND(40)
+	MDRV_MACHINE_START(aztarac)
 	MDRV_MACHINE_RESET(aztarac)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 

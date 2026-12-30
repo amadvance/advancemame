@@ -822,6 +822,16 @@ static struct AY8910interface ay8910_interface =
 	timer_r
 };
 
+static MACHINE_START(jack)
+{
+	state_save_register_global(joinem_nmi_enable);
+	state_save_register_global(question_address);
+	state_save_register_global(question_rom);
+	state_save_register_global_array(remap_address);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(jack)
 
 	/* basic machine hardware */
@@ -836,6 +846,8 @@ static MACHINE_DRIVER_START(jack)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(jack)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

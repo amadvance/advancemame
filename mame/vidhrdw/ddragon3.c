@@ -108,6 +108,13 @@ VIDEO_START(ddragon3)
 	tilemap_set_transparent_pen(bg_tilemap, 0);
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
+	state_save_register_global(ddragon3_vreg);
+	state_save_register_global(ddragon3_bg_scrollx);
+	state_save_register_global(ddragon3_bg_scrolly);
+	state_save_register_global(ddragon3_fg_scrollx);
+	state_save_register_global(ddragon3_fg_scrolly);
+	state_save_register_global(ddragon3_bg_tilebase);
+
 	return 0;
 }
 

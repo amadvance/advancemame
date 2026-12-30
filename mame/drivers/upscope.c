@@ -44,6 +44,23 @@ static void upscope_reset(void)
 	prev_cia1_porta = 0xff;
 }
 
+static int rom_overlay;
+
+/**
+ * Install the handlers of the ROM overlay, also after loading a state
+ */
+static void install_rom_overlay(void)
+{
+	/* swap the write handlers between ROM and bank 1 based on the bit */
+	if (!rom_overlay)
+		/* overlay disabled, map RAM on 0x000000 */
+		memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x000000, 0x07ffff, 0, 0, MWA16_BANK1);
+
+	else
+		/* overlay enabled, map Amiga system ROM on 0x000000 */
+		memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x000000, 0x07ffff, 0, 0, MWA16_ROM);
+}
+
 /**
  * CIA-A port A access:
  *
@@ -61,14 +78,8 @@ static void upscope_cia_0_porta_w(UINT8 data)
 	/* switch banks as appropriate */
 	memory_set_bank(1, data & 1);
 
-	/* swap the write handlers between ROM and bank 1 based on the bit */
-	if ((data & 1) == 0)
-		/* overlay disabled, map RAM on 0x000000 */
-		memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x000000, 0x07ffff, 0, 0, MWA16_BANK1);
-
-	else
-		/* overlay enabled, map Amiga system ROM on 0x000000 */
-		memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x000000, 0x07ffff, 0, 0, MWA16_ROM);
+	rom_overlay = data & 1;
+	install_rom_overlay();
 }
 
 /**
@@ -207,6 +218,22 @@ static struct CustomSound_interface amiga_custom_interface =
 	amiga_sh_start
 };
 
+void amiga_machine_state_save_register(void);
+
+static MACHINE_START(upscope)
+{
+	state_save_register_global(rom_overlay);
+	state_save_register_func_postload(install_rom_overlay);
+	state_save_register_global(prev_cia1_porta);
+	state_save_register_global(parallel_data);
+	state_save_register_global(nvram_address_latch);
+	state_save_register_global(nvram_data_latch);
+
+	amiga_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(upscope)
 
 	/* basic machine hardware */
@@ -217,6 +244,7 @@ static MACHINE_DRIVER_START(upscope)
 	MDRV_FRAMES_PER_SECOND(59.997)
 	MDRV_VBLANK_DURATION(0)
 
+	MDRV_MACHINE_START(upscope)
 	MDRV_MACHINE_RESET(amiga)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

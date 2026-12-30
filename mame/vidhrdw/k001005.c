@@ -802,6 +802,8 @@ static void k001005_push_data(UINT32 data)
 	k001005_3dfifo[k001005_3dfifo_ptr++] = data;
 }
 
+static void k001005_state_save_register(void);
+
 int k001005_start(int dsp_cpunum, int width, int height)
 {
 	int k, i;
@@ -862,6 +864,8 @@ int k001005_start(int dsp_cpunum, int width, int height)
 	k001005_viewport_center_x = k001005_viewport_center_y = 0;
 
 	k001005_swap_buffers();
+
+	k001005_state_save_register();
 
 	return 0;
 }
@@ -1022,6 +1026,69 @@ void k001005_draw(mame_bitmap* bitmap, const rectangle* cliprect)
 			if (pixel & 0xff000000)
 				bmp[i] = pixel & 0x00ffffff;
 		}
+	}
+}
+
+/**
+ * Register the state
+ */
+static void k001005_state_save_register(void)
+{
+	int i;
+
+	state_save_register_item_2d_array("k001005", 0, k001006_pens);
+	state_save_register_item_array("k001005", 0, k001006_addr);
+	state_save_register_item_array("k001005", 0, k001006_device_sel);
+	state_save_register_item_array("k001005", 0, k001006_enable_bilinear);
+	state_save_register_item("k001005", 0, k001005_fb_page);
+	state_save_register_item("k001005", 0, k001005_status);
+	state_save_register_item("k001005", 0, k001005_ram_ptr);
+	state_save_register_item("k001005", 0, k001005_fifo_read_ptr);
+	state_save_register_item("k001005", 0, k001005_fifo_write_ptr);
+	state_save_register_item("k001005", 0, k001005_3dfifo_ptr);
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("k001005_vertexb", i, k001005_vertexb[i].x);
+		state_save_register_item("k001005_vertexb", i, k001005_vertexb[i].y);
+		state_save_register_item_array("k001005_vertexb", i, k001005_vertexb[i].p);
+	}
+	state_save_register_item("k001005", 0, k001005_vertexb_ptr);
+	state_save_register_item("k001005", 0, k001005_light_r);
+	state_save_register_item("k001005", 0, k001005_light_g);
+	state_save_register_item("k001005", 0, k001005_light_b);
+	state_save_register_item("k001005", 0, k001005_ambient_r);
+	state_save_register_item("k001005", 0, k001005_ambient_g);
+	state_save_register_item("k001005", 0, k001005_ambient_b);
+	state_save_register_item("k001005", 0, k001005_fog_r);
+	state_save_register_item("k001005", 0, k001005_fog_g);
+	state_save_register_item("k001005", 0, k001005_fog_b);
+	state_save_register_item("k001005", 0, k001005_fog_start_z);
+	state_save_register_item("k001005", 0, k001005_fog_end_z);
+	state_save_register_item("k001005", 0, k001005_reg_fog_start);
+	state_save_register_item("k001005", 0, k001005_viewport_min_x);
+	state_save_register_item("k001005", 0, k001005_viewport_max_x);
+	state_save_register_item("k001005", 0, k001005_viewport_min_y);
+	state_save_register_item("k001005", 0, k001005_viewport_max_y);
+	state_save_register_item("k001005", 0, k001005_viewport_center_x);
+	state_save_register_item("k001005", 0, k001005_viewport_center_y);
+	state_save_register_item_pointer("k001005", 0, k001005_zb, k001005_width * k001005_height);
+	state_save_register_item_pointer("k001005", 0, k001005_fifo, 0x800);
+	state_save_register_item_pointer("k001005", 0, k001005_3dfifo, FIFO_SIZE);
+	state_save_register_item_pointer("k001005", 0, k001005_fb[0], k001005_width * k001005_height);
+	state_save_register_item_pointer("k001005", 1, k001005_fb[1], k001005_width * k001005_height);
+
+	for (i = 0; i < sizeof(k001006_pal_ram) / sizeof(k001006_pal_ram[0]); ++i) {
+		if (k001006_pal_ram[i])
+			state_save_register_item_pointer("k001006_pal_ram", i, k001006_pal_ram[i], 0x800);
+	}
+
+	for (i = 0; i < sizeof(k001006_unknown_ram) / sizeof(k001006_unknown_ram[0]); ++i) {
+		if (k001006_unknown_ram[i])
+			state_save_register_item_pointer("k001006_unknown_ram", i, k001006_unknown_ram[i], 0x1000);
+	}
+
+	for (i = 0; i < sizeof(k001005_ram) / sizeof(k001005_ram[0]); ++i) {
+		if (k001005_ram[i])
+			state_save_register_item_pointer("k001005_ram", i, k001005_ram[i], 0x140000);
 	}
 }
 

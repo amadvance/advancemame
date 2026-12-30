@@ -200,6 +200,17 @@ VIDEO_START(taotaido)
 	taotaido_spriteram2_old = auto_malloc(0x10000);
 	taotaido_spriteram2_older = auto_malloc(0x10000);
 
+	state_save_register_global_pointer(taotaido_spriteram_old, (0x2000) / 2);
+
+	state_save_register_global_pointer(taotaido_spriteram_older, (0x2000) / 2);
+
+	state_save_register_global_pointer(taotaido_spriteram2_old, (0x10000) / 2);
+
+	state_save_register_global_pointer(taotaido_spriteram2_older, (0x10000) / 2);
+
+	state_save_register_global_array(taotaido_sprite_character_bank_select);
+	state_save_register_global_array(taotaido_video_bank_select);
+
 	return 0;
 }
 

@@ -13,7 +13,7 @@
 #include "includes/cv1k.h"
 #define FLASH_PAGE_SIZE 2112
 typedef enum { STATE_IDLE, STATE_READ, STATE_READ_ID, STATE_READ_STATUS, STATE_BLOCK_ERASE, STATE_PAGE_PROGRAM } flash_state_t;
-static size_t m_length;
+static UINT32 m_length;
 static UINT8* m_region;
 static flash_state_t m_flash_state;
 static UINT8 m_flash_enab;
@@ -273,7 +273,7 @@ void cv1k_flash_machine_state_save_register(void)
 	state_save_register_global(m_flash_page_addr);
 	state_save_register_global(m_flash_page_index);
 	state_save_register_global_array(m_flash_page_data);
-	state_save_register_item_pointer("cv1k_flash", 0, ((UINT8*)&m_length), sizeof(m_length));
-	state_save_register_item_pointer("cv1k_flash", 0, ((UINT8*)&m_flash_state), sizeof(m_flash_state));
+	state_save_register_memory("cv1k_flash", 0, "m_length", &m_length, sizeof(m_length), 1);
+	state_save_register_memory("cv1k_flash", 0, "m_flash_state", &m_flash_state, sizeof(m_flash_state), 1);
 }
 

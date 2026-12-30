@@ -567,6 +567,12 @@ static MACHINE_START(moo)
 {
 	state_save_register_global(cur_control2);
 	state_save_register_global_array(protram);
+
+	state_save_register_global(init_eeprom_count);
+	state_save_register_global(init_nosound_count);
+	timer_register_callback(dmaend_callback);
+	K054000_state_save_register();
+
 	return 0;
 }
 

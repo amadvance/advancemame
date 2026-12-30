@@ -324,6 +324,16 @@ static struct YM2203interface ym2203_interface_2 =
 	xxmissio_scroll_y_w
 };
 
+void xxmissio_video_state_save_register(void);
+
+static MACHINE_START(xxmissio)
+{
+	state_save_register_global(xxmissio_status);
+	xxmissio_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(xxmissio)
 
 	/* basic machine hardware */
@@ -338,6 +348,8 @@ static MACHINE_DRIVER_START(xxmissio)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(xxmissio)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_PIXEL_ASPECT_RATIO_1_2)

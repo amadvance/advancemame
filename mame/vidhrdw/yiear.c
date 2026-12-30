@@ -104,6 +104,8 @@ VIDEO_START(yiear)
 	if (!bg_tilemap)
 		return 1;
 
+	state_save_register_global(yiear_nmi_enable);
+
 	return 0;
 }
 

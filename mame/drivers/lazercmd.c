@@ -233,6 +233,12 @@ void lazercmd_marker_dirty(int marker);
 
 static int timer_count = 0;
 
+/* state of the functions */
+static int sense_state = 0;
+static int lazercmd_hardware_DAC_data = 0;
+static int medlanes_hardware_DAC_data = 0;
+static int bbonk_hardware_DAC_data = 0;
+
 /**
  * Interrupt for the cpu
  * Fake something toggling the sense input line of the S2650
@@ -240,8 +246,6 @@ static int timer_count = 0;
  */
 static INTERRUPT_GEN(lazercmd_timer)
 {
-	static int sense_state = 0;
-
 	if (++timer_count >= 64 * 128) {
 		timer_count = 0;
 		sense_state ^= 1;
@@ -290,12 +294,10 @@ static READ8_HANDLER(lazercmd_data_port_r)
 
 static WRITE8_HANDLER(lazercmd_hardware_w)
 {
-	static int DAC_data = 0;
-
 	switch (offset) {
 	case 0 : /* audio channels */
-		DAC_data = (data & 0x80) ^ ((data & 0x40) << 1) ^ ((data & 0x20) << 2) ^ ((data & 0x10) << 3);
-		if (DAC_data) {
+		lazercmd_hardware_DAC_data = (data & 0x80) ^ ((data & 0x40) << 1) ^ ((data & 0x20) << 2) ^ ((data & 0x10) << 3);
+		if (lazercmd_hardware_DAC_data) {
 			DAC_data_w(0, 0xff);
 		} else {
 			DAC_data_w(0, 0);
@@ -316,15 +318,13 @@ static WRITE8_HANDLER(lazercmd_hardware_w)
 
 static WRITE8_HANDLER(medlanes_hardware_w)
 {
-	static int DAC_data = 0;
-
 	switch (offset) {
 	case 0 : /* audio control */
 		 /* bits 4 and 5 are used to control a sound board */
 		 /* these could be used to control sound samples */
 		 /* at the moment they are routed through the dac */
-		DAC_data = ((data & 0x20) << 2) ^ ((data & 0x10) << 3);
-		if (DAC_data) {
+		medlanes_hardware_DAC_data = ((data & 0x20) << 2) ^ ((data & 0x10) << 3);
+		if (medlanes_hardware_DAC_data) {
 			DAC_data_w(0, 0xff);
 		} else {
 			DAC_data_w(0, 0);
@@ -345,15 +345,13 @@ static WRITE8_HANDLER(medlanes_hardware_w)
 
 static WRITE8_HANDLER(bbonk_hardware_w)
 {
-	static int DAC_data = 0;
-
 	switch (offset) {
 	case 0 : /* audio control */
 		 /* bits 4 and 5 are used to control a sound board */
 		 /* these could be used to control sound samples */
 		 /* at the moment they are routed through the dac */
-		DAC_data = ((data & 0x20) << 2) ^ ((data & 0x10) << 3);
-		if (DAC_data) {
+		bbonk_hardware_DAC_data = ((data & 0x20) << 2) ^ ((data & 0x10) << 3);
+		if (bbonk_hardware_DAC_data) {
 			DAC_data_w(0, 0xff);
 		} else {
 			DAC_data_w(0, 0);
@@ -631,6 +629,19 @@ static PALETTE_INIT(lazercmd)
 	memcpy(colortable, colortable_source, sizeof(colortable_source));
 }
 
+static MACHINE_START(lazercmd)
+{
+	state_save_register_global(marker_x);
+	state_save_register_global(marker_y);
+	state_save_register_global(timer_count);
+	state_save_register_global(sense_state);
+	state_save_register_global(lazercmd_hardware_DAC_data);
+	state_save_register_global(medlanes_hardware_DAC_data);
+	state_save_register_global(bbonk_hardware_DAC_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(lazercmd)
 
 	/* basic machine hardware */
@@ -647,6 +658,8 @@ static MACHINE_DRIVER_START(lazercmd)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(lazercmd)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -685,6 +698,8 @@ static MACHINE_DRIVER_START(medlanes)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(lazercmd)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(HORZ_RES * HORZ_CHR, VERT_RES * VERT_CHR)
@@ -721,6 +736,8 @@ static MACHINE_DRIVER_START(bbonk)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(lazercmd)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -14,6 +14,7 @@ extern unsigned char* cclimber_column_scroll;
 
 extern UINT8* toprollr_videoram2;
 extern int yamato_gradient_bank;
+void cclimber_video_state_save_register(void);
 extern UINT8* toprollr_videoram3;
 extern UINT8* toprollr_videoram4;
 

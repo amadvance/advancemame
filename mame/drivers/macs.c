@@ -336,6 +336,13 @@ static struct ST0016interface st0016_interface =
 	&st0016_charram
 };
 
+static MACHINE_START(macs)
+{
+	state_save_register_global(macs_mux_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(macs)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", Z80, 8000000) /* 8 MHz ? */
@@ -344,6 +351,7 @@ static MACHINE_DRIVER_START(macs)
 
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
+	MDRV_MACHINE_START(macs)
 	MDRV_MACHINE_RESET(macs)
 
 	MDRV_FRAMES_PER_SECOND(60)
@@ -579,18 +587,21 @@ static MACHINE_RESET(macs)
 static DRIVER_INIT(macs)
 {
 	macs_ram1 = auto_malloc(0x20000);
+	state_save_register_global_pointer(macs_ram1, 0x20000);
 	st0016_game = 10 | 0x80;
 }
 
 static DRIVER_INIT(kisekaeh)
 {
 	macs_ram1 = auto_malloc(0x20000);
+	state_save_register_global_pointer(macs_ram1, 0x20000);
 	st0016_game = 11 | 0x180;
 }
 
 static DRIVER_INIT(kisekaem)
 {
 	macs_ram1 = auto_malloc(0x20000);
+	state_save_register_global_pointer(macs_ram1, 0x20000);
 	st0016_game = 10 | 0x180;
 }
 

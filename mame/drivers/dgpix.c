@@ -59,6 +59,9 @@ static mame_bitmap* bitmaps[2];
 static int flash_roms;
 static UINT32 flash_cmd = 0;
 
+/* state of the functions */
+static int old_vbuf = 3;
+
 static READ32_HANDLER(flash_r)
 {
 	UINT32* ROM = (UINT32*)memory_region(REGION_USER1);
@@ -165,8 +168,6 @@ static READ32_HANDLER(vram_r)
 
 static WRITE32_HANDLER(vbuffer_w)
 {
-	static int old_vbuf = 3;
-
 	if (old_vbuf == 3 && (data & 3) == 2) {
 		vbuffer ^= 1;
 	}
@@ -357,12 +358,35 @@ VIDEO_START(dgpix)
 	if (!bitmaps[0] || !bitmaps[1])
 		return 1;
 
+	state_save_register_global_pointer(vram, (0x40000 * 2) / 4);
+
+	state_save_register_bitmap("bitmaps", 0, "bitmap", bitmaps[0]);
+	state_save_register_bitmap("bitmaps", 1, "bitmap", bitmaps[1]);
+
 	return 0;
 }
 
 VIDEO_UPDATE(dgpix)
 {
 	copybitmap(bitmap, bitmaps[vbuffer ^ 1], 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
+}
+
+void ks0164_machine_state_save_register(void);
+
+static MACHINE_START(dgpix)
+{
+	state_save_register_global(vbuffer);
+	state_save_register_global(flash_cmd);
+	state_save_register_global(old_vbuf);
+	state_save_register_global(secmod_reset);
+	state_save_register_global(secmod_tx_pos);
+	state_save_register_global(vblank_pc);
+	state_save_register_global(vblank_data);
+	state_save_register_global(vblank_cycles);
+
+	ks0164_machine_state_save_register();
+
+	return 0;
 }
 
 static MACHINE_DRIVER_START(dgpix)
@@ -373,6 +397,7 @@ static MACHINE_DRIVER_START(dgpix)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(dgpix)
 	MDRV_NVRAM_HANDLER(flashroms)
 
 	/* video hardware */

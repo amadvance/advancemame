@@ -95,6 +95,14 @@ VIDEO_START(tank8)
 	tilemap_set_scrolly(tilemap1, 0, 2 * 24);
 	tilemap_set_scrolly(tilemap2, 0, 2 * 24);
 
+	timer_register_callback(tank8_collision_callback);
+
+	state_save_register_global_bitmap(helper1);
+
+	state_save_register_global_bitmap(helper2);
+
+	state_save_register_global_bitmap(helper3);
+
 	return 0;
 }
 

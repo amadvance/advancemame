@@ -4107,6 +4107,15 @@ static struct AY8910interface bongo_ay8910_interface =
 	input_port_3_r
 };
 
+void cclimber_sound_state_save_register(void);
+
+static MACHINE_START(galaxian)
+{
+	cclimber_sound_state_save_register();
+
+	return 0;
+}
+
 MACHINE_DRIVER_START(galaxian_base)
 
 	/* basic machine hardware */
@@ -4115,6 +4124,7 @@ MACHINE_DRIVER_START(galaxian_base)
 
 	MDRV_FRAMES_PER_SECOND(16000.0 / 132 / 2)
 
+	MDRV_MACHINE_START(galaxian)
 	MDRV_MACHINE_RESET(galaxian)
 
 	/* video hardware */
@@ -4554,6 +4564,8 @@ static MACHINE_DRIVER_START(drivfrcg)
 	MDRV_FRAMES_PER_SECOND(16000.0 / 132 / 2)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(galaxian)
+
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
 	MDRV_VISIBLE_AREA(0 * 8, 32 * 8 - 1, 2 * 8, 30 * 8 - 1)
@@ -4600,6 +4612,8 @@ static MACHINE_DRIVER_START(hunchbkg)
 	MDRV_FRAMES_PER_SECOND(16000.0 / 132 / 2)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(galaxian)
+
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
 	MDRV_VISIBLE_AREA(0 * 8, 32 * 8 - 1, 2 * 8, 30 * 8 - 1)
@@ -4636,6 +4650,8 @@ static MACHINE_DRIVER_START(racknrol)
 
 	MDRV_FRAMES_PER_SECOND(16000.0 / 132 / 2)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(galaxian)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)

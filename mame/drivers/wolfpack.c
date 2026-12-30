@@ -358,6 +358,16 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void wolfpack_sound_state_save_register(void);
+
+static MACHINE_START(wolfpack)
+{
+	timer_register_callback(periodic_callback);
+	wolfpack_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(wolfpack)
 
 	/* basic machine hardware */
@@ -365,6 +375,8 @@ static MACHINE_DRIVER_START(wolfpack)
 	MDRV_CPU_PROGRAM_MAP(wolfpack_readmem, wolfpack_writemem)
 
 	MDRV_FRAMES_PER_SECOND(60)
+
+	MDRV_MACHINE_START(wolfpack)
 
 	/* video hardware */
 	MDRV_MACHINE_RESET(wolfpack)

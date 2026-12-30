@@ -1861,6 +1861,17 @@ struct Samplesinterface samples_interface_battles =
 	battles_sample_names
 };
 
+void xevious_machine_state_save_register(void);
+
+static MACHINE_START(galaga)
+{
+	atari_vg_state_save_register();
+
+	xevious_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bosco)
 
 	/* basic machine hardware */
@@ -1881,6 +1892,7 @@ static MACHINE_DRIVER_START(bosco)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(galaga)
 	MDRV_MACHINE_RESET(bosco)
 
 	/* video hardware */
@@ -1936,6 +1948,7 @@ static MACHINE_DRIVER_START(galaga)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(galaga)
 	MDRV_MACHINE_RESET(galaga)
 
 	/* video hardware */
@@ -2018,6 +2031,7 @@ static MACHINE_DRIVER_START(xevious)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(galaga)
 	MDRV_MACHINE_RESET(xevious)
 
 	/* video hardware */
@@ -2082,6 +2096,7 @@ static MACHINE_DRIVER_START(digdug)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(galaga)
 	MDRV_MACHINE_RESET(digdug)
 	MDRV_NVRAM_HANDLER(atari_vg)
 

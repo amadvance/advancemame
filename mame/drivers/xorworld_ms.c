@@ -270,6 +270,13 @@ static MACHINE_RESET(xorworld_ms)
 	cpunum_set_input_line(1, 0, CLEAR_LINE);
 }
 
+static MACHINE_START(xorworld_ms)
+{
+	state_save_register_global(adpcm_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(xorworld_ms)
 	MDRV_CPU_ADD(M68000, 20000000 / 2)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -279,6 +286,7 @@ static MACHINE_DRIVER_START(xorworld_ms)
 	MDRV_CPU_PERIODIC_INT(nmi_line_pulse, TIME_IN_HZ(2500))
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
+	MDRV_MACHINE_START(xorworld_ms)
 	MDRV_MACHINE_RESET(xorworld_ms)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)

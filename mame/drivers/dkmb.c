@@ -419,6 +419,8 @@ static MACHINE_START(dkmb)
 	state_save_register_global(dkmb_scanbase);
 	state_save_register_global(dkmb_snd_dc);
 
+	timer_register_callback(dkmb_vid_tick);
+
 	return 0;
 }
 

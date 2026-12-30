@@ -2412,6 +2412,16 @@ static struct _stv_rbg_cache_data {
 
 } stv_rbg_cache_data;
 
+/* state of the functions */
+static UINT8 old_crmd;
+static UINT16 stv_vdp2_dynamic_res_change_horz;
+static UINT16 stv_vdp2_dynamic_res_change_vert;
+static UINT16 stv_vdp2_window_process_s_x;
+static UINT16 stv_vdp2_window_process_e_x;
+static UINT16 stv_vdp2_window_process_s_y;
+static UINT16 stv_vdp2_window_process_e_y;
+static UINT8 stv_vdp2_pri;
+
 INLINE INT32 mul_fixed32(INT32 a, INT32 b)
 {
 	INT64 result = (INT64)a * b;
@@ -5119,7 +5129,6 @@ READ32_HANDLER(stv_vdp2_cram_r)
 
 WRITE32_HANDLER(stv_vdp2_regs_w)
 {
-	static UINT8 old_crmd;
 	COMBINE_DATA(&stv_vdp2_regs[offset]);
 
 	if (old_crmd != STV_VDP2_CRMD) {
@@ -5171,6 +5180,8 @@ int stv_vdp2_start(void)
 	return 0;
 }
 
+static void stvvdp2_video_state_save_register(void);
+
 /**
  * Maybe we should move this to vidhrdw/stv.c
  */
@@ -5183,44 +5194,44 @@ VIDEO_START(stv_vdp2)
 	debug.error = 0xffffffff;
 	debug.roz = 0;
 
+	stvvdp2_video_state_save_register();
+
 	return 0;
 }
 
 static void stv_vdp2_dynamic_res_change()
 {
-	static UINT16 horz, vert;
-
 	switch (STV_VDP2_VRES & 3) {
-	case 0 : vert = 224; break;
-	case 1 : vert = 240; break;
-	case 2 : vert = 256; break;
+	case 0 : stv_vdp2_dynamic_res_change_vert = 224; break;
+	case 1 : stv_vdp2_dynamic_res_change_vert = 240; break;
+	case 2 : stv_vdp2_dynamic_res_change_vert = 256; break;
 	case 3 :
 		if (LOG_VDP2) logerror("WARNING: V Res setting (3) not allowed!\n");
-		vert = 256;
+		stv_vdp2_dynamic_res_change_vert = 256;
 		break;
 	}
 
 	/* Double-density interlace mode,doubles the vertical res */
 	if ((STV_VDP2_LSMD & 3) == 3) {
-		vert *= 2;
+		stv_vdp2_dynamic_res_change_vert *= 2;
 	}
 
 	switch (STV_VDP2_HRES & 7) {
-	case 0 : horz = 320; break;
-	case 1 : horz = 352; break;
-	case 2 : horz = 640; break;
-	case 3 : horz = 704; break;
+	case 0 : stv_vdp2_dynamic_res_change_horz = 320; break;
+	case 1 : stv_vdp2_dynamic_res_change_horz = 352; break;
+	case 2 : stv_vdp2_dynamic_res_change_horz = 640; break;
+	case 3 : stv_vdp2_dynamic_res_change_horz = 704; break;
 	/*
 	 * * Exclusive modes,they sets the Vertical Resolution without considering the
 	 * *   VRES register.
 	 */
-	case 4 : horz = 320; vert = 480; break;
-	case 5 : horz = 352; vert = 480; break;
-	case 6 : horz = 640; vert = 480; break;
-	case 7 : horz = 704; vert = 480; break;
+	case 4 : stv_vdp2_dynamic_res_change_horz = 320; stv_vdp2_dynamic_res_change_vert = 480; break;
+	case 5 : stv_vdp2_dynamic_res_change_horz = 352; stv_vdp2_dynamic_res_change_vert = 480; break;
+	case 6 : stv_vdp2_dynamic_res_change_horz = 640; stv_vdp2_dynamic_res_change_vert = 480; break;
+	case 7 : stv_vdp2_dynamic_res_change_horz = 704; stv_vdp2_dynamic_res_change_vert = 480; break;
 	}
 
-	set_visible_area(0 * 8, horz - 1, 0 * 8, vert - 1);
+	set_visible_area(0 * 8, stv_vdp2_dynamic_res_change_horz - 1, 0 * 8, stv_vdp2_dynamic_res_change_vert - 1);
 }
 
 /* This is for calculating the rgb brightness */
@@ -5415,48 +5426,46 @@ static void stv_vdp2_get_window1_coordinates(UINT16* s_x, UINT16* e_x, UINT16* s
 
 static int stv_vdp2_window_process(int x, int y)
 {
-	static UINT16 s_x, e_x, s_y, e_y;
-
 	if ((stv2_current_tilemap.window_control & 6) == 0)
 		return 0;
 
-	stv_vdp2_get_window0_coordinates(&s_x, &e_x, &s_y, &e_y);
+	stv_vdp2_get_window0_coordinates(&stv_vdp2_window_process_s_x, &stv_vdp2_window_process_e_x, &stv_vdp2_window_process_s_y, &stv_vdp2_window_process_e_y);
 
 	if (stv2_current_tilemap.window_control & 2) {
 		/* Outside Area */
 		if (stv2_current_tilemap.window_control & 0x10) {
-			if (y < s_y || y > e_y)
+			if (y < stv_vdp2_window_process_s_y || y > stv_vdp2_window_process_e_y)
 				return 1;
 			else {
-				if (x < s_x || x > e_x)
+				if (x < stv_vdp2_window_process_s_x || x > stv_vdp2_window_process_e_x)
 					return 1;
 			}
 		}
 		/* Inside Area */
 		else {
-			if (y > s_y && y < e_y) {
-				if (x > s_x && x < e_x)
+			if (y > stv_vdp2_window_process_s_y && y < stv_vdp2_window_process_e_y) {
+				if (x > stv_vdp2_window_process_s_x && x < stv_vdp2_window_process_e_x)
 					return 1;
 			}
 		}
 	}
 
-	stv_vdp2_get_window1_coordinates(&s_x, &e_x, &s_y, &e_y);
+	stv_vdp2_get_window1_coordinates(&stv_vdp2_window_process_s_x, &stv_vdp2_window_process_e_x, &stv_vdp2_window_process_s_y, &stv_vdp2_window_process_e_y);
 
 	if (stv2_current_tilemap.window_control & 4) {
 		/* Outside Area */
 		if (stv2_current_tilemap.window_control & 0x20) {
-			if (y < s_y || y > e_y)
+			if (y < stv_vdp2_window_process_s_y || y > stv_vdp2_window_process_e_y)
 				return 1;
 			else {
-				if (x < s_x || x > e_x)
+				if (x < stv_vdp2_window_process_s_x || x > stv_vdp2_window_process_e_x)
 					return 1;
 			}
 		}
 		/* Inside Area */
 		else {
-			if (y > s_y && y < e_y) {
-				if (x > s_x && x < e_x)
+			if (y > stv_vdp2_window_process_s_y && y < stv_vdp2_window_process_e_y) {
+				if (x > stv_vdp2_window_process_s_x && x < stv_vdp2_window_process_e_x)
 					return 1;
 			}
 		}
@@ -5834,8 +5843,6 @@ extern UINT32* stv_vdp1_vram;
 
 VIDEO_UPDATE(stv_vdp2)
 {
-	static UINT8 pri;
-
 	stv_vdp2_dynamic_res_change();
 
 	video_update_vdp1(bitmap, cliprect);
@@ -5877,24 +5884,24 @@ VIDEO_UPDATE(stv_vdp2)
 		memset(stv_sprite_priorities_in_fb_line, 0, sizeof(stv_sprite_priorities_in_fb_line));
 
 		/* If a plane has a priority value of zero it isn't shown at all. */
-		for (pri = 1; pri < 8; pri++) {
+		for (stv_vdp2_pri = 1; stv_vdp2_pri < 8; stv_vdp2_pri++) {
 			if (debug.l_en & 1) {
-				if (pri == STV_VDP2_N3PRIN) stv_vdp2_draw_NBG3(bitmap, cliprect);
+				if (stv_vdp2_pri == STV_VDP2_N3PRIN) stv_vdp2_draw_NBG3(bitmap, cliprect);
 			}
 			if (debug.l_en & 2) {
-				if (pri == STV_VDP2_N2PRIN) stv_vdp2_draw_NBG2(bitmap, cliprect);
+				if (stv_vdp2_pri == STV_VDP2_N2PRIN) stv_vdp2_draw_NBG2(bitmap, cliprect);
 			}
 			if (debug.l_en & 4) {
-				if (pri == STV_VDP2_N1PRIN) stv_vdp2_draw_NBG1(bitmap, cliprect);
+				if (stv_vdp2_pri == STV_VDP2_N1PRIN) stv_vdp2_draw_NBG1(bitmap, cliprect);
 			}
 			if (debug.l_en & 8) {
-				if (pri == STV_VDP2_N0PRIN) stv_vdp2_draw_NBG0(bitmap, cliprect);
+				if (stv_vdp2_pri == STV_VDP2_N0PRIN) stv_vdp2_draw_NBG0(bitmap, cliprect);
 			}
 			if (debug.l_en & 0x10) {
-				if (pri == STV_VDP2_R0PRIN) stv_vdp2_draw_RBG0(bitmap, cliprect);
+				if (stv_vdp2_pri == STV_VDP2_R0PRIN) stv_vdp2_draw_RBG0(bitmap, cliprect);
 			}
 			if (debug.l_en & 0x20) {
-				stv_vdp2_drawsprites(bitmap, cliprect, pri);
+				stv_vdp2_drawsprites(bitmap, cliprect, stv_vdp2_pri);
 			}
 		}
 	}
@@ -5969,4 +5976,120 @@ VIDEO_UPDATE(stv_vdp2)
 }
 
 /* below is some old code we might use .. */
+
+/**
+ * Build again the decoded RAM and the caches after loading a state
+ */
+static void stv_vdp2_postload(void)
+{
+	int i;
+
+	for (i = 0; i < 0x100000 / 4; ++i) {
+		stv_vdp2_gfx_decode[i * 4 + 0] = stv_vdp2_vram[i] >> 24;
+		stv_vdp2_gfx_decode[i * 4 + 1] = stv_vdp2_vram[i] >> 16;
+		stv_vdp2_gfx_decode[i * 4 + 2] = stv_vdp2_vram[i] >> 8;
+		stv_vdp2_gfx_decode[i * 4 + 3] = stv_vdp2_vram[i];
+	}
+
+	memset(stv_vdp2_vram_dirty_8x8x4, 1, 0x100000);
+	memset(stv_vdp2_vram_dirty_8x8x8, 1, 0x100000);
+
+	stv_rbg_cache_data.is_cache_dirty = 3;
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void stvvdp2_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(stv_vdp2_render_rbg0);
+	state_save_register_item("debug", 0, debug.l_en);
+	state_save_register_item("debug", 0, debug.win);
+	state_save_register_item("debug", 0, debug.error);
+	state_save_register_item("debug", 0, debug.roz);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.xst);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.yst);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.zst);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.dxst);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.dyst);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.dx);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.dy);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.A);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.B);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.C);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.D);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.E);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.F);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.px);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.py);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.pz);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.cx);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.cy);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.cz);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.mx);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.my);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.kx);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.ky);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.kast);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.dkast);
+	state_save_register_item("stv_current_rotation_parameter_table", 0, stv_current_rotation_parameter_table.dkax);
+	state_save_register_item("stv_vdp2_layer_data_placement", 0, stv_vdp2_layer_data_placement.map_offset_min);
+	state_save_register_item("stv_vdp2_layer_data_placement", 0, stv_vdp2_layer_data_placement.map_offset_max);
+	state_save_register_item("stv_vdp2_layer_data_placement", 0, stv_vdp2_layer_data_placement.tile_offset_min);
+	state_save_register_item("stv_vdp2_layer_data_placement", 0, stv_vdp2_layer_data_placement.tile_offset_max);
+	state_save_register_item("stv_rbg_cache_data", 0, stv_rbg_cache_data.watch_vdp2_vram_writes);
+	state_save_register_item_array("stv_rbg_cache_data", 0, stv_rbg_cache_data.map_offset_min);
+	state_save_register_item_array("stv_rbg_cache_data", 0, stv_rbg_cache_data.map_offset_max);
+	state_save_register_item_array("stv_rbg_cache_data", 0, stv_rbg_cache_data.tile_offset_min);
+	state_save_register_item_array("stv_rbg_cache_data", 0, stv_rbg_cache_data.tile_offset_max);
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].enabled);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].transparency);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].colour_calculation_enabled);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].colour_depth);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].tile_size);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].bitmap_enable);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].bitmap_size);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].bitmap_palette_number);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].bitmap_map);
+		state_save_register_item_array("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].map_offset);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].map_count);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].pattern_data_size);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].character_number_supplement);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].special_priority_register);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].special_colour_control_register);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].supplementary_palette_bits);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].supplementary_character_bits);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].scrollx);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].scrolly);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].incx);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].incy);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].linescroll_enable);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].linescroll_interval);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].linescroll_table_address);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].vertical_linescroll_enable);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].plane_size);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].colour_ram_address_offset);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].fade_control);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].window_control);
+		state_save_register_item("stv_rbg_cache_data", i, stv_rbg_cache_data.layer_data[i].layer_name);
+	}
+	state_save_register_global(old_crmd);
+	state_save_register_global(stv_vdp2_dynamic_res_change_horz);
+	state_save_register_global(stv_vdp2_dynamic_res_change_vert);
+	state_save_register_global(stv_vdp2_window_process_s_x);
+	state_save_register_global(stv_vdp2_window_process_e_x);
+	state_save_register_global(stv_vdp2_window_process_s_y);
+	state_save_register_global(stv_vdp2_window_process_e_y);
+	state_save_register_global_array(stv_sprite_priorities_used);
+	state_save_register_global(stv_sprite_priorities_usage_valid);
+	state_save_register_global_2d_array(stv_sprite_priorities_in_fb_line);
+	state_save_register_global(stv_vdp2_pri);
+	state_save_register_global_pointer(stv_vdp2_regs, 0x040000 / 4);
+	state_save_register_global_pointer(stv_vdp2_vram, 0x100000 / 4);
+	state_save_register_global_pointer(stv_vdp2_cram, 0x080000 / 4);
+	state_save_register_func_postload(stv_vdp2_postload);
+}
 

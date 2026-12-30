@@ -154,6 +154,15 @@ static struct AY8910interface ay8910_interface_2 = {
 	input_port_3_r
 };
 
+void pkunwar_video_state_save_register(void);
+
+static MACHINE_START(pkunwar)
+{
+	pkunwar_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pkunwar)
 
 	/* basic machine hardware */
@@ -164,6 +173,8 @@ static MACHINE_DRIVER_START(pkunwar)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(pkunwar)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

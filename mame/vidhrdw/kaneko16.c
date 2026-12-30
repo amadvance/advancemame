@@ -120,10 +120,29 @@ KANEKO16_LAYER(1)
 KANEKO16_LAYER(2)
 KANEKO16_LAYER(3)
 
+/**
+ * Register the state of the video hardware
+ */
+static void kaneko16_video_state_save_register(void)
+{
+	state_save_register_global(kaneko16_disp_enable);
+	state_save_register_global(kaneko16_sprite_fliptype);
+	state_save_register_global(kaneko16_sprite_type);
+	state_save_register_global(kaneko16_keep_sprites);
+	state_save_register_global(kaneko16_sprite_xoffs);
+	state_save_register_global(kaneko16_sprite_flipx);
+	state_save_register_global(kaneko16_sprite_yoffs);
+	state_save_register_global(kaneko16_sprite_flipy);
+	state_save_register_item("kaneko16_priority", 0, kaneko16_priority.VIEW2_2_pri);
+	state_save_register_item_array("kaneko16_priority", 0, kaneko16_priority.sprite);
+}
+
 VIDEO_START(kaneko16_sprites)
 {
 	/* 0x400 sprites max */
 	spritelist.first_sprite = (struct tempsprite*)auto_malloc(0x400 * sizeof(spritelist.first_sprite[0]));
+
+	kaneko16_video_state_save_register();
 
 	return 0;
 }
@@ -175,8 +194,11 @@ VIDEO_START(kaneko16_1xVIEW2)
 		tilemap_set_scroll_rows(kaneko16_tmap_0, 0x200); /* Line Scroll */
 		tilemap_set_scroll_rows(kaneko16_tmap_1, 0x200);
 
+		state_save_register_global_bitmap(sprites_bitmap);
+
 		return 0;
 	}
+
 }
 
 VIDEO_START(kaneko16_2xVIEW2)
@@ -282,8 +304,11 @@ VIDEO_START(wingforce_1xVIEW2)
 		tilemap_set_scroll_rows(kaneko16_tmap_0, 0x200); /* Line Scroll */
 		tilemap_set_scroll_rows(kaneko16_tmap_1, 0x200);
 
+		state_save_register_global_bitmap(sprites_bitmap);
+
 		return 0;
 	}
+
 }
 
 /**
@@ -355,6 +380,8 @@ VIDEO_START(berlwall)
 					sx * 256 + x, y,
 					Machine->pens[2048 + ((g << 10) | (r << 5) | b)]);
 			}
+
+	state_save_register_global_bitmap(kaneko16_bg15_bitmap);
 
 	return video_start_kaneko16_1xVIEW2();
 }

@@ -243,6 +243,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(quizpani)
+{
+	NMK112_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(quizpani)
 	MDRV_CPU_ADD(M68000, 10000000)
 	MDRV_CPU_PROGRAM_MAP(quizpani_readmem, quizpani_writemem)
@@ -254,6 +261,8 @@ static MACHINE_DRIVER_START(quizpani)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x200)
+
+	MDRV_MACHINE_START(quizpani)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)

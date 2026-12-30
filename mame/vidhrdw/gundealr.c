@@ -11,6 +11,10 @@ unsigned char* gundealr_bg_videoram, * gundealr_fg_videoram;
 static tilemap* bg_tilemap, * fg_tilemap;
 static int flipscreen;
 
+/* state of the functions */
+static unsigned char gundealr_fg_scroll[4];
+static unsigned char yamyam_fg_scroll[4];
+
 static void get_bg_tile_info(int tile_index)
 {
 	unsigned char attr = gundealr_bg_videoram[2 * tile_index + 1];
@@ -49,6 +53,10 @@ VIDEO_START(gundealr)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 15);
+
+	state_save_register_global(flipscreen);
+	state_save_register_global_array(gundealr_fg_scroll);
+	state_save_register_global_array(yamyam_fg_scroll);
 
 	return 0;
 }
@@ -92,20 +100,16 @@ WRITE8_HANDLER(gundealr_paletteram_w)
 
 WRITE8_HANDLER(gundealr_fg_scroll_w)
 {
-	static unsigned char scroll[4];
-
-	scroll[offset] = data;
-	tilemap_set_scrollx(fg_tilemap, 0, scroll[1] | ((scroll[0] & 0x03) << 8));
-	tilemap_set_scrolly(fg_tilemap, 0, scroll[3] | ((scroll[2] & 0x03) << 8));
+	gundealr_fg_scroll[offset] = data;
+	tilemap_set_scrollx(fg_tilemap, 0, gundealr_fg_scroll[1] | ((gundealr_fg_scroll[0] & 0x03) << 8));
+	tilemap_set_scrolly(fg_tilemap, 0, gundealr_fg_scroll[3] | ((gundealr_fg_scroll[2] & 0x03) << 8));
 }
 
 WRITE8_HANDLER(yamyam_fg_scroll_w)
 {
-	static unsigned char scroll[4];
-
-	scroll[offset] = data;
-	tilemap_set_scrollx(fg_tilemap, 0, scroll[0] | ((scroll[1] & 0x03) << 8));
-	tilemap_set_scrolly(fg_tilemap, 0, scroll[2] | ((scroll[3] & 0x03) << 8));
+	yamyam_fg_scroll[offset] = data;
+	tilemap_set_scrollx(fg_tilemap, 0, yamyam_fg_scroll[0] | ((yamyam_fg_scroll[1] & 0x03) << 8));
+	tilemap_set_scrolly(fg_tilemap, 0, yamyam_fg_scroll[2] | ((yamyam_fg_scroll[3] & 0x03) << 8));
 }
 
 WRITE8_HANDLER(gundealr_flipscreen_w)

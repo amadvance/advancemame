@@ -135,9 +135,14 @@ static const struct pit8253_config fireone_pit_config =
 	{ { 2500000, 0, 0 }, { 2500000, 0, 0 }, { 2500000, 0, 0 } }
 };
 
+static void starfire_driver_state_save_register(void);
+
 static MACHINE_START(starfire)
 {
 	if (fireone_hardware) pit8253_init(1, &fireone_pit_config);
+
+	starfire_driver_state_save_register();
+
 	return 0;
 }
 
@@ -255,6 +260,20 @@ static READ8_HANDLER(fireone_input_r)
 		return temp;
 	default : return 0xff;
 	}
+}
+
+/**
+ * Register the state of the driver
+ */
+static void starfire_driver_state_save_register(void)
+{
+	state_save_register_global(fireone_select);
+	state_save_register_global_array(sound_control);
+	state_save_register_global_array(sound_frequency);
+	state_save_register_global_array(sound_envelope);
+	state_save_register_global_array(sound_phase);
+	state_save_register_global(sound_noise);
+	timer_register_callback(update_callback);
 }
 
 static ADDRESS_MAP_START(readmem, ADDRESS_SPACE_PROGRAM, 8)

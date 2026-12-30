@@ -195,6 +195,9 @@ extern UINT16* othunder_ram;
 
 static int vblank_irq, ad_irq, last_irq_level;
 
+/* state of the functions */
+static int othunder_TC0310FAM_pan[4];
+
 static MACHINE_RESET(othunder)
 {
 	vblank_irq = 0;
@@ -379,8 +382,18 @@ static void reset_sound_region(void)
 
 static MACHINE_START(othunder)
 {
+	taitosound_state_register();
 	state_save_register_global(banknum);
 	state_save_register_func_postload(reset_sound_region);
+
+	state_save_register_global(vblank_irq);
+	state_save_register_global(ad_irq);
+	state_save_register_global(last_irq_level);
+	state_save_register_global_array(othunder_TC0310FAM_pan);
+	timer_register_callback(ad_interrupt);
+
+	taitoic_io_state_save_register();
+
 	return 0;
 }
 
@@ -411,29 +424,28 @@ static WRITE8_HANDLER(othunder_TC0310FAM_w)
 	 * there are two TC0310FAM, one for CH1 and one for CH2 from the YM2610. The
 	 * PSG output is routed to both chips.
 	 */
-	static int pan[4];
 	int voll, volr;
 
-	pan[offset] = data & 0x1f;
+	othunder_TC0310FAM_pan[offset] = data & 0x1f;
 
 	/*
 	 * PSG output (single ANALOG OUT pin on the YM2610, but we have three channels
 	 * because we are using the AY-3-8910 emulation.
 	 */
-	volr = (pan[0] + pan[2]) * 100 / (2 * 0x1f);
-	voll = (pan[1] + pan[3]) * 100 / (2 * 0x1f);
+	volr = (othunder_TC0310FAM_pan[0] + othunder_TC0310FAM_pan[2]) * 100 / (2 * 0x1f);
+	voll = (othunder_TC0310FAM_pan[1] + othunder_TC0310FAM_pan[3]) * 100 / (2 * 0x1f);
 	flt_volume_set_volume(0, voll / 100.0);
 	flt_volume_set_volume(1, volr / 100.0);
 
 	/* CH1 */
-	volr = pan[0] * 100 / 0x1f;
-	voll = pan[1] * 100 / 0x1f;
+	volr = othunder_TC0310FAM_pan[0] * 100 / 0x1f;
+	voll = othunder_TC0310FAM_pan[1] * 100 / 0x1f;
 	flt_volume_set_volume(2, voll / 100.0);
 	flt_volume_set_volume(3, volr / 100.0);
 
 	/* CH2 */
-	volr = pan[2] * 100 / 0x1f;
-	voll = pan[3] * 100 / 0x1f;
+	volr = othunder_TC0310FAM_pan[2] * 100 / 0x1f;
+	voll = othunder_TC0310FAM_pan[3] * 100 / 0x1f;
 	flt_volume_set_volume(4, voll / 100.0);
 	flt_volume_set_volume(5, volr / 100.0);
 }

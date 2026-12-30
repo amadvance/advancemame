@@ -454,6 +454,7 @@ static const z80ctc_interface ctc_intf =
 
 static MACHINE_START(mlanding)
 {
+	taitosound_state_register();
 	/* allocate two DMA RAM banks */
 	dma_ram = auto_malloc(DMA_BANK_WORDS * 2 * sizeof(UINT16));
 	memset(dma_ram, 0, DMA_BANK_WORDS * 2 * sizeof(UINT16));

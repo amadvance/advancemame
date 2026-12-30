@@ -301,6 +301,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(offtwall)
+{
+	state_save_register_global(bank_offset);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(offtwall)
 
 	/* basic machine hardware */
@@ -310,6 +318,7 @@ static MACHINE_DRIVER_START(offtwall)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(offtwall)
 	MDRV_MACHINE_RESET(offtwall)
 	MDRV_NVRAM_HANDLER(atarigen)
 

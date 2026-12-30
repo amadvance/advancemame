@@ -74,8 +74,17 @@ VIDEO_START(nycaptor)
 	tilemap_set_transmask(bg_tilemap, 3, 0xfff0, 0x000f); /* split 3 */
 
 	paletteram = auto_malloc(0x200);
+	state_save_register_global_pointer(paletteram, 0x200);
 	paletteram_2 = auto_malloc(0x200);
+	state_save_register_global_pointer(paletteram_2, 0x200);
 	tilemap_set_scroll_cols(bg_tilemap, 32);
+
+	state_save_register_global_pointer(nycaptor_spriteram, 160);
+
+	state_save_register_global(char_bank);
+	state_save_register_global(palette_bank);
+	state_save_register_global(gfxctrl);
+
 	return video_start_generic();
 }
 

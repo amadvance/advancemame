@@ -140,9 +140,24 @@ static void beep_off_cb(int param)
 	DAC_data_w(0, 0);
 }
 
+/**
+ * Register the state of the driver
+ */
+static void zerohour_state_save_register(void)
+{
+	state_save_register_global_array(latch);
+	state_save_register_global(sound_on);
+	state_save_register_global(sample_asteroid);
+	state_save_register_global(beep_freq);
+	state_save_register_global(beep_level);
+}
+
 static MACHINE_START(zerohour)
 {
 	sample_channels = 10;
+
+	zerohour_state_save_register();
+
 	return 0;
 }
 
@@ -151,6 +166,9 @@ static MACHINE_START(redclash)
 	sample_channels = 1;
 	beep_clock = timer_alloc(beep_clock_cb);
 	beep_trigger = timer_alloc(beep_off_cb);
+
+	zerohour_state_save_register();
+
 	return 0;
 }
 

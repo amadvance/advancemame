@@ -245,3 +245,22 @@ WRITE8_HANDLER(gomoku_sound2_w)
 	}
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void gomoku_sound_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(num_voices);
+	state_save_register_global(sound_enable);
+	for (i = 0; i < MAX_VOICES; ++i) {
+		state_save_register_item("gomoku", i, channel_list[i].frequency);
+		state_save_register_item("gomoku", i, channel_list[i].counter);
+		state_save_register_item("gomoku", i, channel_list[i].volume);
+		state_save_register_item("gomoku", i, channel_list[i].channel);
+		state_save_register_item("gomoku", i, channel_list[i].oneshotplaying);
+		state_save_register_item_ptr("gomoku", i, channel_list[i].wave);
+	}
+}
+

@@ -284,6 +284,7 @@ static VIDEO_START(rltennis)
 		tmp_bitmap[i] = auto_bitmap_alloc(512, 256);
 		if (!tmp_bitmap[i])
 			return 1;
+		state_save_register_bitmap("tmp_bitmap", i, "bitmap", tmp_bitmap[i]);
 	}
 	return 0;
 }
@@ -390,6 +391,22 @@ static MACHINE_RESET(rltennis)
 	timer_pulse(TIME_IN_HZ(RLT_TIMER_FREQ), 0, sample_player);
 }
 
+static MACHINE_START(rltennis)
+{
+	state_save_register_global_array(blitter);
+	state_save_register_global_array(palette_data);
+	state_save_register_global(palpos_r);
+	state_save_register_global(palpos_w);
+	state_save_register_global(data740000);
+	state_save_register_global(data760000);
+	state_save_register_global(dac_counter);
+	state_save_register_global_array(sample_rom_offset);
+	state_save_register_global(offset_shift);
+	state_save_register_global(unk_counter);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(rltennis)
 	MDRV_CPU_ADD(M68000, 8000000)
 	MDRV_CPU_PROGRAM_MAP(rltennis_main, 0)
@@ -398,6 +415,7 @@ static MACHINE_DRIVER_START(rltennis)
 	MDRV_FRAMES_PER_SECOND(RLT_REFRESH_RATE)
 	MDRV_VBLANK_DURATION(0)
 
+	MDRV_MACHINE_START(rltennis)
 	MDRV_MACHINE_RESET(rltennis)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 	MDRV_NVRAM_TAG("eeprom")

@@ -388,6 +388,16 @@ static INTERRUPT_GEN(quasar_interrupt)
  * Quasar S2650 Main CPU, I8035 sound board
  */
 
+static MACHINE_START(quasar)
+{
+	state_save_register_global(page);
+	state_save_register_global(IOpage);
+	state_save_register_global(Quasar_T1);
+	state_save_register_global(Quasar_Command);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(quasar)
 
 	MDRV_CPU_ADD_TAG("main", S2650, 14318000 / 4) /* 14 mhz crystal divide by 4 on board */
@@ -403,6 +413,8 @@ static MACHINE_DRIVER_START(quasar)
 	MDRV_FRAMES_PER_SECOND(50) /* From dot clock */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(quasar)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

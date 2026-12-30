@@ -151,6 +151,18 @@ static void* namco_52xx_start(int sndindex, int clock, const void* config)
 	state_save_register_item("namco52xx", sndindex, chip->n52_end);
 	state_save_register_item("namco52xx", sndindex, chip->n52_length);
 	state_save_register_item("namco52xx", sndindex, chip->n52_pos);
+	state_save_register_item("namco52xx", sndindex, chip->n52_hp_filter.x0);
+	state_save_register_item("namco52xx", sndindex, chip->n52_hp_filter.x1);
+	state_save_register_item("namco52xx", sndindex, chip->n52_hp_filter.x2);
+	state_save_register_item("namco52xx", sndindex, chip->n52_hp_filter.y0);
+	state_save_register_item("namco52xx", sndindex, chip->n52_hp_filter.y1);
+	state_save_register_item("namco52xx", sndindex, chip->n52_hp_filter.y2);
+	state_save_register_item("namco52xx", sndindex, chip->n52_lp_filter.x0);
+	state_save_register_item("namco52xx", sndindex, chip->n52_lp_filter.x1);
+	state_save_register_item("namco52xx", sndindex, chip->n52_lp_filter.x2);
+	state_save_register_item("namco52xx", sndindex, chip->n52_lp_filter.y0);
+	state_save_register_item("namco52xx", sndindex, chip->n52_lp_filter.y1);
+	state_save_register_item("namco52xx", sndindex, chip->n52_lp_filter.y2);
 
 	return chip;
 }

@@ -370,6 +370,15 @@ static MACHINE_RESET(taitowlf)
 	cpunum_set_irq_callback(0, irq_callback);
 }
 
+void m8042kbdc_machine_state_save_register(void);
+
+static MACHINE_START(taitowlf)
+{
+	m8042kbdc_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(taitowlf)
 
 	/* basic machine hardware */
@@ -380,6 +389,7 @@ static MACHINE_DRIVER_START(taitowlf)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
 
+	MDRV_MACHINE_START(taitowlf)
 	MDRV_MACHINE_RESET(taitowlf)
 
 	MDRV_NVRAM_HANDLER(mc146818)

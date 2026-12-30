@@ -83,6 +83,13 @@ INTERRUPT_GEN(bazooka_interrupt)
 	bazooka_video_irq();
 }
 
+static MACHINE_START(bazooka)
+{
+	bazooka_sound_state_save_register();
+
+	return 0;
+}
+
 /* Machine Driver */
 MACHINE_DRIVER_START(bazooka)
 	MDRV_CPU_ADD(Z80, 4000000)
@@ -91,6 +98,9 @@ MACHINE_DRIVER_START(bazooka)
 	MDRV_CPU_VBLANK_INT(bazooka_interrupt, 1)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(bazooka)
+
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)
 	MDRV_VISIBLE_AREA(0, 255, 0, 255)
@@ -158,7 +168,7 @@ static const UINT8 bazooka_go_data[0x50] =
  */
 ROM_START(bazooka)
 
-	ROM_REGION(0x1000, REGION_CPU1, 0)
+	ROM_REGION(0x10000, REGION_CPU1, 0) /* no program, the CPU runs only NOP instructions */
 
 	ROM_REGION(0x200, REGION_GFX1, ROMREGION_DISPOSE)
 	ROM_LOAD("bd2.k1", 0x0000, 0x0200, CRC(c9e9ed15) SHA1(624bbc10942a386040aef161b96d64021a842c9f))
@@ -181,7 +191,7 @@ ROM_END
 
 ROM_START(bazookabr)
 
-	ROM_REGION(0x1000, REGION_CPU1, 0)
+	ROM_REGION(0x10000, REGION_CPU1, 0) /* no program, the CPU runs only NOP instructions */
 
 	ROM_REGION(0x200, REGION_GFX1, ROMREGION_DISPOSE)
 	ROM_LOAD("bk01.1l", 0x0000, 0x0200, CRC(edc34cb0) SHA1(f76a81833b015784e55b33189e9058cd24922f9b))

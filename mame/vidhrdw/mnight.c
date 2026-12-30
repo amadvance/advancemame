@@ -29,6 +29,8 @@ void mnight_mark_background_dirty(void)
 	memset(bg_dirtybuffer, 1, 1024);
 }
 
+static void mnight_video_postload(void);
+
 VIDEO_START(mnight)
 {
 	bg_dirtybuffer = auto_malloc(1024);
@@ -42,6 +44,12 @@ VIDEO_START(mnight)
 	mnight_mark_background_dirty();
 
 	state_save_register_func_postload(mnight_mark_background_dirty);
+
+	state_save_register_global(bg_enable);
+	state_save_register_global(sp_overdraw);
+	state_save_register_func_postload(mnight_video_postload);
+	state_save_register_global_bitmap(bitmap_bg);
+	state_save_register_global_bitmap(bitmap_sp);
 
 	return 0;
 }
@@ -204,5 +212,14 @@ VIDEO_UPDATE(mnight)
 		mnight_draw_foreground(bitmap);
 	}
 
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void mnight_video_postload(void)
+{
+	if (bg_dirtybuffer)
+		memset(bg_dirtybuffer, 1, 1024);
 }
 

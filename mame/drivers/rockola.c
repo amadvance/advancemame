@@ -977,6 +977,17 @@ static MACHINE_RESET(pballoon)
 
 /* Machine Drivers */
 
+void rockola_sound_state_save_register(void);
+
+static MACHINE_START(rockola)
+{
+	state_save_register_global(sasuke_counter);
+	crtc6845_state_save_register();
+	rockola_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sasuke)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", M6502, 11289000 / 16) /* 700 kHz */
@@ -986,6 +997,7 @@ static MACHINE_DRIVER_START(sasuke)
 	MDRV_FRAMES_PER_SECOND((11289000.0 / 16) / (45 * 32 * 8))
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(rockola)
 	MDRV_MACHINE_RESET(sasuke)
 
 	/* video hardware */
@@ -1060,6 +1072,7 @@ static MACHINE_DRIVER_START(vanguard)
 	MDRV_FRAMES_PER_SECOND((11289000.0 / 16) / (45 * 32 * 8))
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(rockola)
 	MDRV_MACHINE_RESET(vanguard)
 
 	/* video hardware */

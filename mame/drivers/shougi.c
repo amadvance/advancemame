@@ -288,6 +288,14 @@ INPUT_PORTS_START(shougi)
 
 INPUT_PORTS_END
 
+static MACHINE_START(shougi)
+{
+	state_save_register_global(nmi_enabled);
+	state_save_register_global(r);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(shougi)
 
 	MDRV_CPU_ADD(Z80, 10000000 / 4)
@@ -306,6 +314,8 @@ static MACHINE_DRIVER_START(shougi)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(shougi)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

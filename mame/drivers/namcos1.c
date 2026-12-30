@@ -936,6 +936,19 @@ static struct namco_interface namco_interface =
  * LPF info : Fco = 3.3KHz , g = -12dB/oct
  */
 
+void namcos1_machine_state_save_register(void);
+
+static MACHINE_START(namcos1)
+{
+	state_save_register_global(dac0_value);
+	state_save_register_global(dac1_value);
+	state_save_register_global(dac0_gain);
+	state_save_register_global(dac1_gain);
+	namcos1_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ns1)
 
 	/* basic machine hardware */
@@ -961,6 +974,7 @@ static MACHINE_DRIVER_START(ns1)
 	/* heavy sync required to prevent CPUs from fighting for video RAM access and going into deadlocks */
 	MDRV_INTERLEAVE(640)
 
+	MDRV_MACHINE_START(namcos1)
 	MDRV_MACHINE_RESET(namcos1)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

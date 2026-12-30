@@ -259,6 +259,11 @@ VIDEO_START(angelkds)
 	bgtop_tilemap = tilemap_create(get_bgtop_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 	tilemap_set_transparent_pen(bgtop_tilemap, 15);
 
+	state_save_register_global(angelkds_txbank);
+	state_save_register_global(angelkds_bgtopbank);
+	state_save_register_global(angelkds_bgbotbank);
+	state_save_register_global(angelkds_layer_ctrl);
+
 	return 0;
 }
 

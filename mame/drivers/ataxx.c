@@ -267,6 +267,13 @@ static struct CustomSound_interface i186_custom_interface =
 	leland_i186_sh_start
 };
 
+static MACHINE_START(ataxx_driver)
+{
+	leland_sound_state_save_register();
+
+	return machine_start_ataxx();
+}
+
 static MACHINE_DRIVER_START(ataxx)
 
 	/* basic machine hardware */
@@ -286,7 +293,7 @@ static MACHINE_DRIVER_START(ataxx)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((1000000 * 16) / (256 * 60))
 
-	MDRV_MACHINE_START(ataxx)
+	MDRV_MACHINE_START(ataxx_driver)
 	MDRV_MACHINE_RESET(ataxx)
 	MDRV_NVRAM_HANDLER(ataxx)
 

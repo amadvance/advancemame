@@ -526,6 +526,15 @@ static const gfx_decode hopprobo_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void marineb_video_state_save_register(void);
+
+static MACHINE_START(marineb)
+{
+	marineb_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(marineb)
 
 	/* basic machine hardware */
@@ -537,6 +546,7 @@ static MACHINE_DRIVER_START(marineb)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(5000) /* frames per second, vblank duration */
 
+	MDRV_MACHINE_START(marineb)
 	MDRV_MACHINE_RESET(marineb)
 
 	/* video hardware */

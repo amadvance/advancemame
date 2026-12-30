@@ -185,7 +185,7 @@ void wow_sound_state_save_register(void)
 {
 	state_save_register_item_ptr("wow", 0, totalword_ptr);
 	state_save_register_item("wow", 0, plural);
-	state_save_register_item_pointer("wow", 0, ((UINT8*)&totalword), sizeof(totalword));
-	state_save_register_item_pointer("wow", 0, ((UINT8*)&oldword), sizeof(oldword));
+	state_save_register_memory("wow", 0, "totalword", totalword, 1, sizeof(totalword));
+	state_save_register_memory("wow", 0, "oldword", oldword, 1, sizeof(oldword));
 }
 

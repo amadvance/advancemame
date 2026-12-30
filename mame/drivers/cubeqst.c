@@ -144,6 +144,8 @@ static void load_firmware(const char* set, const char* name, int region, const c
 	hash_compute(actual, memory_region(region), length, HASH_CRC | HASH_SHA1);
 	if (!hash_data_is_equal(actual, hash, 0)) fatalerror("Incorrect laserdisc firmware: %s", name);
 }
+void ldv1000_machine_state_save_register(void);
+
 static MACHINE_START(cubeqst)
 {
 	int i;
@@ -155,6 +157,14 @@ static MACHINE_START(cubeqst)
 		int y = ((i >> 12) & 15) * 2;
 		colormap[i] = MAKE_RGB(y * ((i >> 8) & 7), y * ((i >> 4) & 7), y * (i & 7));
 	}
+
+	state_save_register_global(io_latch);
+	state_save_register_global(reset_latch);
+	state_save_register_global(video_field);
+	timer_register_callback(swap_banks);
+
+	ldv1000_machine_state_save_register();
+
 	return simutrek_init();
 }
 static MACHINE_RESET(cubeqst)

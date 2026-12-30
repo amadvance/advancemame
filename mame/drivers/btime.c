@@ -99,6 +99,9 @@ static UINT8* decrypted;
 static UINT8* rambase;
 static UINT8* sound_rambase;
 
+/* state of the functions */
+static int btime_interrupt_coin;
+
 INLINE int swap_bits_5_6(int data)
 {
 	return (data & 0x9f) | ((data & 0x20) << 1) | ((data & 0x40) >> 1);
@@ -469,18 +472,17 @@ ADDRESS_MAP_END
  */
 static void btime_interrupt(int generated_interrupt, int active_high)
 {
-	static int coin;
 	int port;
 
 	port = readinputport(2) & 0xc0;
 	if (active_high) port ^= 0xc0;
 
 	if (port != 0xc0) { /* Coin */
-		if (coin == 0) {
-			coin = 1;
+		if (btime_interrupt_coin == 0) {
+			btime_interrupt_coin = 1;
 			cpunum_set_input_line(0, generated_interrupt, (generated_interrupt == INPUT_LINE_NMI) ? PULSE_LINE : HOLD_LINE);
 		}
-	} else coin = 0;
+	} else btime_interrupt_coin = 0;
 }
 
 static INTERRUPT_GEN(btime_irq_interrupt)
@@ -1399,6 +1401,17 @@ static const struct AY8910interface protenn_ay8910_interface =
 	0, 0, protenn_audio_nmi_w, 0
 };
 
+void btime_machine_state_save_register(void);
+
+static MACHINE_START(btime)
+{
+	state_save_register_global(btime_interrupt_coin);
+	state_save_register_global(protenn_audio_nmi_enabled);
+	btime_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(btime)
 
 	/* basic machine hardware */
@@ -1413,6 +1426,8 @@ static MACHINE_DRIVER_START(btime)
 
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(3072)
+
+	MDRV_MACHINE_START(btime)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1915,8 +1930,11 @@ static void decrypt_C10707_cpu(int cpu, int region)
 	for (A = 0; A < 0x10000; A++)
 		decrypt[A] = swap_bits_5_6(rom[A]);
 
-	if (cpu == 0)
+	if (cpu == 0) {
+		/* the opcodes are decrypted also when the RAM is written */
 		decrypted = decrypt;
+		state_save_register_global_pointer(decrypted, 0x10000);
+	}
 }
 
 static READ8_HANDLER(wtennis_reset_hack_r)
@@ -1945,6 +1963,8 @@ static DRIVER_INIT(btime)
 	/* at run time, since the CPU applies the decryption only if the previous */
 	/* instruction did a memory write. */
 	memcpy(decrypted, rom, 0x10000);
+
+	state_save_register_global_pointer(decrypted, 0x10000);
 }
 
 static DRIVER_INIT(zoar)

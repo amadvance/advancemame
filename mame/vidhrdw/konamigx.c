@@ -303,6 +303,19 @@ static int _gxcommoninit(void)
 	return _gxcommoninitnosprites();
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void konamigx_video_state_save_register(void)
+{
+	state_save_register_global_array(layer_colorbase);
+	state_save_register_global_array(gx_oldbanks);
+	state_save_register_global(psac_colorbase);
+	state_save_register_global(last_psac_colorbase);
+	state_save_register_global_array(gx_terrain_miny);
+	state_save_register_global_array(gx_terrain_maxy);
+}
+
 VIDEO_START(konamigx_5bpp)
 {
 	if (!strcmp(Machine->gamedrv->name, "sexyparo"))
@@ -335,6 +348,8 @@ VIDEO_START(konamigx_5bpp)
 		K053247GP_set_SpriteOffset(-42, -23);
 	}
 
+	konamigx_video_state_save_register();
+
 	return 0;
 }
 
@@ -349,6 +364,8 @@ VIDEO_START(winspike)
 	}
 
 	if (_gxcommoninitnosprites()) return 1;
+
+	konamigx_video_state_save_register();
 
 	return 0;
 }
@@ -370,6 +387,8 @@ VIDEO_START(dragoonj)
 	K056832_set_LayerOffset(2, 2 + 1, 0);
 	K056832_set_LayerOffset(3, 3 + 1, 0);
 
+	konamigx_video_state_save_register();
+
 	return 0;
 }
 
@@ -388,6 +407,8 @@ VIDEO_START(le2)
 	gx_invertlayersBC = 1;
 	konamigx_mixer_primode(-1); /* swapped layer B and C priorities? */
 
+	konamigx_video_state_save_register();
+
 	return 0;
 }
 
@@ -403,6 +424,8 @@ VIDEO_START(konamigx_6bpp)
 		K053247GP_set_SpriteOffset(-46, -23);
 		konamigx_mixer_primode(5);
 	}
+
+	konamigx_video_state_save_register();
 
 	return 0;
 }
@@ -435,6 +458,9 @@ VIDEO_START(konamigx_type3)
 	K053247_export_config(&gx_spriteram_alt, 0, 0, 0, 0);
 	gx_spriteram_alt += 0x800;
 	gx_rozenable = 0;
+
+	konamigx_video_state_save_register();
+	state_save_register_global_bitmap(gx_dualscreen_bitmap);
 
 	return 0;
 }
@@ -472,6 +498,8 @@ VIDEO_START(konamigx_type4)
 	else
 		K053936GP_set_offset(0, !strcmp(Machine->gamedrv->name, "rushhero") ? -36 : 0, 0);
 
+	konamigx_video_state_save_register();
+
 	return 0;
 }
 
@@ -505,6 +533,9 @@ VIDEO_START(konamigx_type4_vsn)
 	K053936_wraparound_enable(0, 1);
 	K053936GP_set_offset(0, -30, 0);
 
+	konamigx_video_state_save_register();
+	state_save_register_global_bitmap(gx_dualscreen_bitmap);
+
 	return 0;
 }
 
@@ -523,6 +554,8 @@ VIDEO_START(konamigx_6bpp_2)
 	} else {
 		if (_gxcommoninit()) return 1;
 	}
+
+	konamigx_video_state_save_register();
 
 	return 0;
 }
@@ -764,6 +797,10 @@ static void konamigx_type1_start(int golf)
 	state_save_register_global(gx_type1_yorigin_valid);
 
 	gx_rozenable = 0;
+
+	state_save_register_global_pointer(gx_terrain, Machine->drv->screen_height * 512);
+
+	state_save_register_global_pointer(gx_terrain_pri, Machine->drv->screen_height * 512);
 }
 
 VIDEO_START(opengolf)
@@ -784,6 +821,8 @@ VIDEO_START(opengolf)
 	K056832_set_LayerOffset(3, 3 + 1, 0);
 
 	konamigx_type1_start(1);
+
+	konamigx_video_state_save_register();
 
 	return 0;
 }
@@ -807,6 +846,8 @@ VIDEO_START(racinfrc)
 	K056832_set_LayerOffset(3, 3 + 1, -16);
 
 	konamigx_type1_start(0);
+
+	konamigx_video_state_save_register();
 
 	return 0;
 }

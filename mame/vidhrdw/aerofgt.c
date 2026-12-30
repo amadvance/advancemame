@@ -16,6 +16,10 @@ static int charpalettebank, spritepalettebank;
 static tilemap* bg1_tilemap, * bg2_tilemap;
 static int sprite_gfx;
 
+/* state of the functions */
+static UINT16 turbofrc_gfxbank_bank[2];
+static UINT16 aerofgt_gfxbank_bank[4];
+
 static void get_pspikes_tile_info(int tile_index)
 {
 	UINT16 code = aerofgt_bg1videoram[tile_index];
@@ -83,6 +87,23 @@ static void get_bg2_tile_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void aerofgt_video_state_save_register(void)
+{
+	state_save_register_global_array(gfxbank);
+	state_save_register_global(bg1scrollx);
+	state_save_register_global(bg1scrolly);
+	state_save_register_global(bg2scrollx);
+	state_save_register_global(bg2scrolly);
+	state_save_register_global(wbbc97_bitmap_enable);
+	state_save_register_global(charpalettebank);
+	state_save_register_global(spritepalettebank);
+	state_save_register_global_array(turbofrc_gfxbank_bank);
+	state_save_register_global_array(aerofgt_gfxbank_bank);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(pspikes)
@@ -94,6 +115,8 @@ VIDEO_START(pspikes)
 		return 1;
 
 	sprite_gfx = 1;
+
+	aerofgt_video_state_save_register();
 
 	return 0;
 }
@@ -111,6 +134,8 @@ VIDEO_START(karatblz)
 	spritepalettebank = 0;
 
 	sprite_gfx = 2;
+
+	aerofgt_video_state_save_register();
 
 	return 0;
 }
@@ -143,6 +168,8 @@ VIDEO_START(spinlbrk)
 	for (i = 0; i < aerofgt_spriteram1_size / 2; i++)
 		aerofgt_spriteram1[i] = i;
 
+	aerofgt_video_state_save_register();
+
 	return 0;
 }
 
@@ -160,6 +187,8 @@ VIDEO_START(turbofrc)
 
 	sprite_gfx = 2;
 
+	aerofgt_video_state_save_register();
+
 	return 0;
 }
 
@@ -174,6 +203,8 @@ VIDEO_START(wbbc97)
 	tilemap_set_transparent_pen(bg1_tilemap, 15);
 
 	sprite_gfx = 1;
+
+	aerofgt_video_state_save_register();
 
 	return 0;
 }
@@ -244,10 +275,9 @@ WRITE16_HANDLER(spinlbrk_gfxbank_w)
 
 WRITE16_HANDLER(turbofrc_gfxbank_w)
 {
-	static UINT16 bank[2];
 	tilemap* tmap = (offset == 0) ? bg1_tilemap : bg2_tilemap;
 
-	data = COMBINE_DATA(&bank[offset]);
+	data = COMBINE_DATA(&turbofrc_gfxbank_bank[offset]);
 
 	setbank(tmap, 4 * offset + 0, (data >> 0) & 0x0f);
 	setbank(tmap, 4 * offset + 1, (data >> 4) & 0x0f);
@@ -257,10 +287,9 @@ WRITE16_HANDLER(turbofrc_gfxbank_w)
 
 WRITE16_HANDLER(aerofgt_gfxbank_w)
 {
-	static UINT16 bank[4];
 	tilemap* tmap = (offset < 2) ? bg1_tilemap : bg2_tilemap;
 
-	data = COMBINE_DATA(&bank[offset]);
+	data = COMBINE_DATA(&aerofgt_gfxbank_bank[offset]);
 
 	setbank(tmap, 2 * offset + 0, (data >> 8) & 0xff);
 	setbank(tmap, 2 * offset + 1, (data >> 0) & 0xff);

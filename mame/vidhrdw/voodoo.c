@@ -282,6 +282,7 @@ static poly_draw_scanline_func find_family_rasterizer(const raster_info* info);
 static void raster_fastfill(void* destbase, INT32 y, const poly_extent* extent, const void* extradata, int threadid);
 static void voodoo_wait(voodoo_state* v);
 static void lookup_restore(voodoo_state* v);
+static void voodoo_state_save_register(voodoo_state* v);
 
 #define RASTERIZER_ENTRY(fbzcp, alpha, fog, fbz, tex0, tex1) \
 	RASTERIZER(fbzcp ## _ ## alpha ## _ ## fog ## _ ## fbz ## _ ## tex0 ## _ ## tex1, (((tex1) != TEXMODE_NONE) ? 2 : ((tex0) != TEXMODE_NONE) ? 1 : 0), fbzcp, fbz, alpha, fog, tex0, tex1)
@@ -443,6 +444,8 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 
 	/* do a soft reset to reset everything else */
 	soft_reset(v);
+
+	voodoo_state_save_register(v);
 
 	if (which == 0 && osd_gl_is_active())
 		voodoo_gl_start(v, tmem0_in_mb << 20, tmem1_in_mb << 20);
@@ -1984,7 +1987,7 @@ static UINT32 cmdfifo_execute(voodoo_state* v, cmdfifo_info* f)
 	UINT32* src = &fifobase[readptr / 4];
 	UINT32 command = *src++;
 	int count, inc, code, i;
-	setup_vertex svert;
+	setup_vertex svert = { 0 }; /* the fields not in the packet are saved in the states */
 	offs_t target;
 	int cycles = 0;
 
@@ -5342,6 +5345,208 @@ static INT32 setup_and_draw_triangle(voodoo_state* v)
 	/* draw the triangle */
 	v->fbi.cheating_allowed = 1;
 	return triangle(v);
+}
+
+static UINT32 voodoo_pointer_to_offset(const voodoo_state* v, const void* ptr)
+{
+	return ptr ? (const UINT8*)ptr - (const UINT8*)v->fbi.ram : 0xffffffff;
+}
+
+static void* voodoo_offset_to_pointer(const voodoo_state* v, UINT32 offset)
+{
+	return offset <= v->fbi.mask ? (UINT8*)v->fbi.ram + offset : NULL;
+}
+
+/**
+ * The lookup tables return in their own storage, that is the one saved
+ */
+static void voodoo_preload(void* param)
+{
+	voodoo_wait(param);
+}
+
+/**
+ * Prepare the frame buffer for a save state
+ *
+ * With OpenGL the images are not read back, so just after a load the screen can be the one of
+ * the last drawing in software, until the game completes a new frame.
+ */
+static void voodoo_presave(void* param)
+{
+	voodoo_state* v = param;
+	int i;
+
+	voodoo_wait(v);
+
+	for (i = 0; i < 3; ++i)
+		v->state_offset.rgb[i] = voodoo_pointer_to_offset(v, v->fbi.rgb[i]);
+	v->state_offset.aux = voodoo_pointer_to_offset(v, v->fbi.aux);
+	v->state_offset.fifo = voodoo_pointer_to_offset(v, v->fbi.fifo.base);
+}
+
+static void voodoo_postload(void* param)
+{
+	voodoo_state* v = param;
+	int i;
+
+	for (i = 0; i < 3; ++i)
+		v->fbi.rgb[i] = voodoo_offset_to_pointer(v, v->state_offset.rgb[i]);
+	v->fbi.aux = voodoo_offset_to_pointer(v, v->state_offset.aux);
+	v->fbi.fifo.base = voodoo_offset_to_pointer(v, v->state_offset.fifo);
+
+	for (i = 0; i < MAX_TMU; ++i)
+		if (v->chipmask & (2 << i)) {
+			/* the parameters are computed again from the registers */
+			v->tmu[i].regdirty = TRUE;
+			update_tmu_lookup(&v->tmu[i]);
+		}
+
+	/* forget the images already drawn */
+	memset(v->target, 0, sizeof(v->target));
+	v->target_next = 0;
+	if (v->gl_present)
+		voodoo_gl_suspend(v);
+}
+
+static void voodoo_state_save_register(voodoo_state* v)
+{
+	int i, n;
+
+	state_save_register_item("voodoo", v->index, v->extra_cycles);
+	state_save_register_item("voodoo", v->index, v->alt_regmap);
+	state_save_register_item("voodoo", v->index, v->overlay_stride);
+	state_save_register_item("voodoo", v->index, v->front_drawn);
+	state_save_register_item_pointer("voodoo", v->index, ((UINT32*)v->reg), sizeof(v->reg) / sizeof(UINT32));
+	state_save_register_item("voodoo", v->index, v->pci.fifo.size);
+	state_save_register_item("voodoo", v->index, v->pci.fifo.in);
+	state_save_register_item("voodoo", v->index, v->pci.fifo.out);
+	state_save_register_item_array("voodoo", v->index, v->pci.fifo_mem);
+	state_save_register_item("voodoo", v->index, v->pci.init_enable);
+	state_save_register_item("voodoo", v->index, v->pci.stall_state);
+	state_save_register_item("voodoo", v->index, v->pci.op_pending);
+	state_save_register_item("voodoo", v->index, v->pci.op_end_time.seconds);
+	state_save_register_item("voodoo", v->index, v->pci.op_end_time.subseconds);
+	state_save_register_item_array("voodoo", v->index, v->dac.reg);
+	state_save_register_item("voodoo", v->index, v->dac.read_result);
+	state_save_register_item_pointer("voodoo_ram", v->index, ((UINT8*)v->fbi.ram), v->fbi.mask + 1);
+	state_save_register_item_array("voodoo", v->index, v->state_offset.rgb);
+	state_save_register_item("voodoo", v->index, v->state_offset.aux);
+	state_save_register_item("voodoo", v->index, v->state_offset.fifo);
+	state_save_register_item_array("voodoo", v->index, v->fbi.rgbmax);
+	state_save_register_item("voodoo", v->index, v->fbi.auxmax);
+	state_save_register_item("voodoo", v->index, v->fbi.frontbuf);
+	state_save_register_item("voodoo", v->index, v->fbi.backbuf);
+	state_save_register_item("voodoo", v->index, v->fbi.swaps_pending);
+	state_save_register_item("voodoo", v->index, v->fbi.yorigin);
+	state_save_register_item("voodoo", v->index, v->fbi.lfb_base);
+	state_save_register_item("voodoo", v->index, v->fbi.lfb_stride);
+	state_save_register_item("voodoo", v->index, v->fbi.width);
+	state_save_register_item("voodoo", v->index, v->fbi.height);
+	state_save_register_item("voodoo", v->index, v->fbi.rowpixels);
+	state_save_register_item("voodoo", v->index, v->fbi.tile_width);
+	state_save_register_item("voodoo", v->index, v->fbi.tile_height);
+	state_save_register_item("voodoo", v->index, v->fbi.x_tiles);
+	state_save_register_item_array("voodoo", v->index, v->fbi.pen);
+	state_save_register_item_array("voodoo", v->index, v->fbi.clut);
+	state_save_register_item("voodoo", v->index, v->fbi.clut_dirty);
+	state_save_register_item("voodoo", v->index, v->fbi.vblank);
+	state_save_register_item("voodoo", v->index, v->fbi.vblank_count);
+	state_save_register_item("voodoo", v->index, v->fbi.vblank_swap_pending);
+	state_save_register_item("voodoo", v->index, v->fbi.vblank_swap);
+	state_save_register_item("voodoo", v->index, v->fbi.vblank_dont_swap);
+	state_save_register_item("voodoo", v->index, v->fbi.fifo.size);
+	state_save_register_item("voodoo", v->index, v->fbi.fifo.in);
+	state_save_register_item("voodoo", v->index, v->fbi.fifo.out);
+	state_save_register_item_array("voodoo", v->index, v->fbi.fogblend);
+	state_save_register_item_array("voodoo", v->index, v->fbi.fogdelta);
+	state_save_register_item("voodoo", v->index, v->fbi.sign);
+	state_save_register_item("voodoo", v->index, v->fbi.ax);
+	state_save_register_item("voodoo", v->index, v->fbi.ay);
+	state_save_register_item("voodoo", v->index, v->fbi.bx);
+	state_save_register_item("voodoo", v->index, v->fbi.by);
+	state_save_register_item("voodoo", v->index, v->fbi.cx);
+	state_save_register_item("voodoo", v->index, v->fbi.cy);
+	state_save_register_item("voodoo", v->index, v->fbi.startr);
+	state_save_register_item("voodoo", v->index, v->fbi.startg);
+	state_save_register_item("voodoo", v->index, v->fbi.startb);
+	state_save_register_item("voodoo", v->index, v->fbi.starta);
+	state_save_register_item("voodoo", v->index, v->fbi.startz);
+	state_save_register_item("voodoo", v->index, v->fbi.startw);
+	state_save_register_item("voodoo", v->index, v->fbi.drdx);
+	state_save_register_item("voodoo", v->index, v->fbi.dgdx);
+	state_save_register_item("voodoo", v->index, v->fbi.dbdx);
+	state_save_register_item("voodoo", v->index, v->fbi.dadx);
+	state_save_register_item("voodoo", v->index, v->fbi.dzdx);
+	state_save_register_item("voodoo", v->index, v->fbi.dwdx);
+	state_save_register_item("voodoo", v->index, v->fbi.drdy);
+	state_save_register_item("voodoo", v->index, v->fbi.dgdy);
+	state_save_register_item("voodoo", v->index, v->fbi.dbdy);
+	state_save_register_item("voodoo", v->index, v->fbi.dady);
+	state_save_register_item("voodoo", v->index, v->fbi.dzdy);
+	state_save_register_item("voodoo", v->index, v->fbi.dwdy);
+	state_save_register_item("voodoo", v->index, v->fbi.sverts);
+	state_save_register_memory("voodoo", v->index, "v.fbi.svert", v->fbi.svert, sizeof(float), sizeof(v->fbi.svert) / (sizeof(float)));
+	for (i = 0; i < 2; ++i) {
+		int index = v->index * 2 + i;
+
+		state_save_register_item("voodoo_cmdfifo", index, v->fbi.cmdfifo[i].enable);
+		state_save_register_item("voodoo_cmdfifo", index, v->fbi.cmdfifo[i].count_holes);
+		state_save_register_item("voodoo_cmdfifo", index, v->fbi.cmdfifo[i].base);
+		state_save_register_item("voodoo_cmdfifo", index, v->fbi.cmdfifo[i].end);
+		state_save_register_item("voodoo_cmdfifo", index, v->fbi.cmdfifo[i].rdptr);
+		state_save_register_item("voodoo_cmdfifo", index, v->fbi.cmdfifo[i].amin);
+		state_save_register_item("voodoo_cmdfifo", index, v->fbi.cmdfifo[i].amax);
+		state_save_register_item("voodoo_cmdfifo", index, v->fbi.cmdfifo[i].depth);
+		state_save_register_item("voodoo_cmdfifo", index, v->fbi.cmdfifo[i].holes);
+	}
+	state_save_register_item_array("voodoo", v->index, v->banshee.io);
+	state_save_register_item_array("voodoo", v->index, v->banshee.agp);
+	state_save_register_item_array("voodoo", v->index, v->banshee.vga);
+	state_save_register_item_array("voodoo", v->index, v->banshee.crtc);
+	state_save_register_item_array("voodoo", v->index, v->banshee.seq);
+	state_save_register_item_array("voodoo", v->index, v->banshee.gc);
+	state_save_register_item_array("voodoo", v->index, v->banshee.att);
+	state_save_register_item("voodoo", v->index, v->banshee.attff);
+	state_save_register_item_array("voodoo", v->index, v->banshee.blt);
+	state_save_register_item("voodoo", v->index, v->banshee.blt_cmd);
+	state_save_register_item("voodoo", v->index, v->banshee.blt_dst_x);
+	state_save_register_item("voodoo", v->index, v->banshee.blt_dst_y);
+	for (i = 0; i < MAX_TMU; ++i) {
+		int index = v->index * MAX_TMU + i;
+		tmu_state* t = &v->tmu[i];
+
+		if (!(v->chipmask & (2 << i)))
+			continue;
+		if (v->type <= VOODOO_2)
+			state_save_register_item_pointer("voodoo_texture", index, t->ram, t->mask + 1);
+		state_save_register_item("voodoo_tmu", index, t->starts);
+		state_save_register_item("voodoo_tmu", index, t->startt);
+		state_save_register_item("voodoo_tmu", index, t->startw);
+		state_save_register_item("voodoo_tmu", index, t->dsdx);
+		state_save_register_item("voodoo_tmu", index, t->dtdx);
+		state_save_register_item("voodoo_tmu", index, t->dwdx);
+		state_save_register_item("voodoo_tmu", index, t->dsdy);
+		state_save_register_item("voodoo_tmu", index, t->dtdy);
+		state_save_register_item("voodoo_tmu", index, t->dwdy);
+		state_save_register_item_array("voodoo_tmu", index, t->palette_own);
+		state_save_register_item_array("voodoo_tmu", index, t->palettea_own);
+		for (n = 0; n < 2; ++n) {
+			state_save_register_item("voodoo_ncc", index * 2 + n, t->ncc[n].dirty);
+			state_save_register_item_array("voodoo_ncc", index * 2 + n, t->ncc[n].ir);
+			state_save_register_item_array("voodoo_ncc", index * 2 + n, t->ncc[n].ig);
+			state_save_register_item_array("voodoo_ncc", index * 2 + n, t->ncc[n].ib);
+			state_save_register_item_array("voodoo_ncc", index * 2 + n, t->ncc[n].qr);
+			state_save_register_item_array("voodoo_ncc", index * 2 + n, t->ncc[n].qg);
+			state_save_register_item_array("voodoo_ncc", index * 2 + n, t->ncc[n].qb);
+			state_save_register_item_array("voodoo_ncc", index * 2 + n, t->ncc[n].y);
+			state_save_register_item_array("voodoo_ncc", index * 2 + n, t->ncc[n].texel_own);
+		}
+	}
+
+	state_save_register_func_preload_ptr(voodoo_preload, v);
+	state_save_register_func_presave_ptr(voodoo_presave, v);
+	state_save_register_func_postload_ptr(voodoo_postload, v);
+	timer_register_callback_ptr(vblank_off_callback, v);
 }
 
 static raster_info* add_rasterizer(voodoo_state* v, const raster_info* cinfo)

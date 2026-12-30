@@ -85,10 +85,12 @@ static int start_explosion = 0;
 static int death_playing = 0;
 static int bosskill_playing = 0;
 
+/* state of the functions */
+static int astrof_sample1_last = 0;
+static int astrof_sample2_last = 0;
+
 WRITE8_HANDLER(astrof_sample1_w)
 {
-	static int last = 0;
-
 	if (death_playing) {
 		death_playing = sample_playing(CHANNEL_EXPLOSION);
 	}
@@ -98,7 +100,7 @@ WRITE8_HANDLER(astrof_sample1_w)
 	}
 
 	/* Bit 2 - Explosion trigger */
-	if ((data & 0x04) && !(last & 0x04)) {
+	if ((data & 0x04) && !(astrof_sample1_last & 0x04)) {
 		/*
 		 * I *know* that the effect select port will be written shortly
 		 * after this one, so this works
@@ -107,7 +109,7 @@ WRITE8_HANDLER(astrof_sample1_w)
 	}
 
 	/* Bit 0/1/3 - Background noise */
-	if ((data & 0x08) != (last & 0x08)) {
+	if ((data & 0x08) != (astrof_sample1_last & 0x08)) {
 		if (data & 0x08) {
 			int sample = SAMPLE_WAVE + (data & 3);
 			sample_start(CHANNEL_WAVE, sample, 1);
@@ -117,14 +119,14 @@ WRITE8_HANDLER(astrof_sample1_w)
 	}
 
 	/* Bit 4 - Boss Laser */
-	if ((data & 0x10) && !(last & 0x10)) {
+	if ((data & 0x10) && !(astrof_sample1_last & 0x10)) {
 		if (!bosskill_playing) {
 			sample_start(CHANNEL_BOSSFIRE, SAMPLE_BOSSFIRE, 0);
 		}
 	}
 
 	/* Bit 5 - Fire */
-	if ((data & 0x20) && !(last & 0x20)) {
+	if ((data & 0x20) && !(astrof_sample1_last & 0x20)) {
 		if (!bosskill_playing) {
 			sample_start(CHANNEL_FIRE, SAMPLE_FIRE, 0);
 		}
@@ -134,13 +136,11 @@ WRITE8_HANDLER(astrof_sample1_w)
 
 	/* Bit 7 - Don't know. Maybe a global sound enable bit? */
 
-	last = data;
+	astrof_sample1_last = data;
 }
 
 WRITE8_HANDLER(astrof_sample2_w)
 {
-	static int last = 0;
-
 	/* Bit 0-2 Explosion select (triggered by Bit 2 of the other port */
 	if (start_explosion) {
 		if (data & 0x04) {
@@ -168,11 +168,11 @@ WRITE8_HANDLER(astrof_sample2_w)
 	}
 
 	/* Bit 3 - Low Fuel Warning */
-	if ((data & 0x08) && !(last & 0x08)) {
+	if ((data & 0x08) && !(astrof_sample2_last & 0x08)) {
 		sample_start(CHANNEL_FUEL, SAMPLE_FUEL, 0);
 	}
 
-	last = data;
+	astrof_sample2_last = data;
 }
 
 /**
@@ -480,5 +480,47 @@ WRITE8_HANDLER(tomahawk_audio_w)
 	sound_global_enable(data & 0x80);
 
 	tomahawk_last = data;
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void astrof_sound_state_save_register(void)
+{
+	state_save_register_global(start_explosion);
+	state_save_register_global(death_playing);
+	state_save_register_global(bosskill_playing);
+	state_save_register_global(astrof_sample1_last);
+	state_save_register_global(astrof_sample2_last);
+	state_save_register_global_array(tomahawk_sine);
+	state_save_register_global(tomahawk_last);
+	state_save_register_global(tomahawk_noise);
+	state_save_register_global(tomahawk_sonar_decay);
+	state_save_register_global(tomahawk_ufoexp_decay);
+	state_save_register_global(tomahawk_missile_decay);
+	state_save_register_global(tomahawk_missile_sweep);
+	state_save_register_global(tomahawk_exp_decay);
+	state_save_register_global(tomahawk_exp_sweep);
+	state_save_register_global(tomahawk_gate_step);
+	state_save_register_global(tomahawk_sonar_timer);
+	state_save_register_global(tomahawk_sonar_env);
+	state_save_register_global(tomahawk_sonar_phase);
+	state_save_register_global(tomahawk_ufoexp_env);
+	state_save_register_global(tomahawk_ufoexp_lp);
+	state_save_register_global(tomahawk_morse_env);
+	state_save_register_global(tomahawk_morse_phase);
+	state_save_register_global(tomahawk_morse_lp);
+	state_save_register_global(tomahawk_missile_env);
+	state_save_register_global(tomahawk_missile_freq);
+	state_save_register_global(tomahawk_missile_phase);
+	state_save_register_global(tomahawk_missile_lp);
+	state_save_register_global(tomahawk_ufo_env);
+	state_save_register_global(tomahawk_ufo_phase);
+	state_save_register_global(tomahawk_ufo_lfo);
+	state_save_register_global(tomahawk_exp_env);
+	state_save_register_global(tomahawk_exp_cut);
+	state_save_register_global(tomahawk_exp_lp1);
+	state_save_register_global(tomahawk_exp_lp2);
+	state_save_register_global(tomahawk_exp_rumble);
 }
 

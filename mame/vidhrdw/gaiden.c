@@ -14,6 +14,14 @@ int raiga_alpha;
 static tilemap* text_layer, * foreground, * background;
 static mame_bitmap* sprite_bitmap, * tile_bitmap_bg, * tile_bitmap_fg;
 
+/* state of the functions */
+static UINT16 gaiden_txscrollx_scroll;
+static UINT16 gaiden_txscrolly_scroll;
+static UINT16 gaiden_fgscrollx_scroll;
+static UINT16 gaiden_fgscrolly_scroll;
+static UINT16 gaiden_bgscrollx_scroll;
+static UINT16 gaiden_bgscrolly_scroll;
+
 static void get_bg_tile_info(int tile_index)
 {
 	UINT16* videoram1 = &gaiden_videoram3[0x0800];
@@ -63,6 +71,23 @@ static void get_tx_tile_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void gaiden_video_state_save_register(void)
+{
+	state_save_register_global(tx_offset_y);
+	state_save_register_global(bg_offset_y);
+	state_save_register_global(fg_offset_y);
+	state_save_register_global(spr_offset_y);
+	state_save_register_global(gaiden_txscrollx_scroll);
+	state_save_register_global(gaiden_txscrolly_scroll);
+	state_save_register_global(gaiden_fgscrollx_scroll);
+	state_save_register_global(gaiden_fgscrolly_scroll);
+	state_save_register_global(gaiden_bgscrollx_scroll);
+	state_save_register_global(gaiden_bgscrolly_scroll);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(gaiden)
@@ -86,6 +111,8 @@ VIDEO_START(gaiden)
 	tilemap_set_scrolldx(background, 0, -1);
 	tilemap_set_scrolldx(foreground, 0, -1);
 	tilemap_set_scrolldx(text_layer, 0, -1);
+
+	gaiden_video_state_save_register();
 
 	return 0;
 }
@@ -116,6 +143,11 @@ VIDEO_START(raiga)
 	if (!sprite_bitmap)
 		return 1;
 
+	gaiden_video_state_save_register();
+	state_save_register_global_bitmap(sprite_bitmap);
+	state_save_register_global_bitmap(tile_bitmap_bg);
+	state_save_register_global_bitmap(tile_bitmap_fg);
+
 	return 0;
 }
 
@@ -135,6 +167,8 @@ VIDEO_START(drgnbowl)
 	tilemap_set_scrolldx(background, -248, 248);
 	tilemap_set_scrolldx(foreground, -252, 252);
 
+	gaiden_video_state_save_register();
+
 	return 0;
 }
 
@@ -146,44 +180,38 @@ WRITE16_HANDLER(gaiden_flip_w)
 
 WRITE16_HANDLER(gaiden_txscrollx_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrollx(text_layer, 0, scroll);
+	COMBINE_DATA(&gaiden_txscrollx_scroll);
+	tilemap_set_scrollx(text_layer, 0, gaiden_txscrollx_scroll);
 }
 
 WRITE16_HANDLER(gaiden_txscrolly_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrolly(text_layer, 0, (scroll - tx_offset_y) & 0xffff);
+	COMBINE_DATA(&gaiden_txscrolly_scroll);
+	tilemap_set_scrolly(text_layer, 0, (gaiden_txscrolly_scroll - tx_offset_y) & 0xffff);
 }
 
 WRITE16_HANDLER(gaiden_fgscrollx_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrollx(foreground, 0, scroll);
+	COMBINE_DATA(&gaiden_fgscrollx_scroll);
+	tilemap_set_scrollx(foreground, 0, gaiden_fgscrollx_scroll);
 }
 
 WRITE16_HANDLER(gaiden_fgscrolly_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrolly(foreground, 0, (scroll - fg_offset_y) & 0xffff);
+	COMBINE_DATA(&gaiden_fgscrolly_scroll);
+	tilemap_set_scrolly(foreground, 0, (gaiden_fgscrolly_scroll - fg_offset_y) & 0xffff);
 }
 
 WRITE16_HANDLER(gaiden_bgscrollx_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrollx(background, 0, scroll);
+	COMBINE_DATA(&gaiden_bgscrollx_scroll);
+	tilemap_set_scrollx(background, 0, gaiden_bgscrollx_scroll);
 }
 
 WRITE16_HANDLER(gaiden_bgscrolly_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrolly(background, 0, (scroll - bg_offset_y) & 0xffff);
+	COMBINE_DATA(&gaiden_bgscrolly_scroll);
+	tilemap_set_scrolly(background, 0, (gaiden_bgscrolly_scroll - bg_offset_y) & 0xffff);
 }
 
 WRITE16_HANDLER(gaiden_txoffsety_w)

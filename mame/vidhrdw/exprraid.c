@@ -101,6 +101,8 @@ VIDEO_START(exprraid)
 	tilemap_set_scroll_rows(bg_tilemap, 2);
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
+	state_save_register_global_array(bg_index);
+
 	return 0;
 }
 

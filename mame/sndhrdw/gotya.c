@@ -37,9 +37,11 @@ static struct gotya_sample gotya_samples[] =
 	{ -1, 0, 0 } /* end of array */
 };
 
+/* state of the functions */
+static int theme_playing;
+
 WRITE8_HANDLER(gotya_soundlatch_w)
 {
-	static int theme_playing;
 	int sample_number;
 
 	if (data == 0) {
@@ -70,5 +72,13 @@ WRITE8_HANDLER(gotya_soundlatch_w)
 			return;
 		}
 	}
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void gotya_sound_state_save_register(void)
+{
+	state_save_register_global(theme_playing);
 }
 

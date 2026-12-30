@@ -92,6 +92,12 @@ VIDEO_START(sprint8)
 	tilemap_set_scrolly(tilemap1, 0, +24);
 	tilemap_set_scrolly(tilemap2, 0, +24);
 
+	timer_register_callback(sprint8_collision_callback);
+
+	state_save_register_global_bitmap(helper1);
+
+	state_save_register_global_bitmap(helper2);
+
 	return 0;
 }
 

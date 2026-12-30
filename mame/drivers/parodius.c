@@ -258,6 +258,15 @@ static struct K053260_interface k053260_interface =
 	REGION_SOUND1 /* memory region */
 };
 
+static MACHINE_START(parodius)
+{
+	state_save_register_memory("banked", 0, "ram", memory_region(REGION_CPU1) + 0x48000, 1, 0x9000);
+	state_save_register_global(videobank);
+	timer_register_callback(nmi_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(parodius)
 
 	/* basic machine hardware */
@@ -272,6 +281,7 @@ static MACHINE_DRIVER_START(parodius)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(parodius)
 	MDRV_MACHINE_RESET(parodius)
 
 	/* video hardware */

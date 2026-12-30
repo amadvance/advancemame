@@ -113,6 +113,9 @@ UINT16* f1gpstr2_ioready;
 		flag = 0; \
 	}
 
+/* state of the functions */
+static int read_shift_ret = 1;
+
 static void prepare_shadows(void)
 {
 	int i;
@@ -121,6 +124,15 @@ static void prepare_shadows(void)
 
 	gfx_drawmode_table[ 0] = DRAWMODE_SHADOW;
 	gfx_drawmode_table[15] = DRAWMODE_NONE;
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void cischeat_video_state_save_register(void)
+{
+	state_save_register_global(cischeat_ip_select);
+	state_save_register_global(read_shift_ret);
 }
 
 /**
@@ -133,6 +145,8 @@ VIDEO_START(cischeat)
 	megasys1_bits_per_color_code = 5;
 
 	prepare_shadows();
+
+	cischeat_video_state_save_register();
 
 	return 0;
 }
@@ -164,12 +178,11 @@ VIDEO_START(bigrun)
  */
 static int read_shift(void)
 {
-	static int ret = 1; /* start with low shift */
 	switch ((readinputport(0) >> 2) & 3) {
-	case 1 : ret = 1; break; /* low  shift: button 3 */
-	case 2 : ret = 0; break; /* high shift: button 4 */
+	case 1 : read_shift_ret = 1; break; /* low  shift: button 3 */
+	case 2 : read_shift_ret = 0; break; /* high shift: button 4 */
 	}
-	return ret;
+	return read_shift_ret;
 }
 
 /**

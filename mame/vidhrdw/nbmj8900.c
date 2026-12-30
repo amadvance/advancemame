@@ -30,6 +30,10 @@ static UINT8* nbmj8900_clut;
 static void nbmj8900_vramflip(int vram);
 static void nbmj8900_gfxdraw(void);
 
+/* state of the functions */
+static int nbmj8900_flipscreen_old = 0;
+static int nbmj8900_scrolly;
+
 READ8_HANDLER(nbmj8900_palette_type1_r)
 {
 	return nbmj8900_palette[offset];
@@ -121,7 +125,6 @@ WRITE8_HANDLER(nbmj8900_romsel_w)
 
 void nbmj8900_vramflip(int vram)
 {
-	static int nbmj8900_flipscreen_old = 0;
 	int x, y;
 	unsigned char color1, color2;
 	unsigned char* vidram;
@@ -297,6 +300,36 @@ VIDEO_START(nbmj8900_2layer)
 	memset(nbmj8900_videoram1, 0xff, (Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT8)));
 	Machine->pens[0x07f] = 0xff; /* palette_transparent_pen */
 	gfxdraw_mode = 1;
+
+	state_save_register_global_pointer(nbmj8900_videoram0, Machine->drv->screen_width * Machine->drv->screen_height);
+
+	state_save_register_global_pointer(nbmj8900_videoram1, Machine->drv->screen_width * Machine->drv->screen_height);
+
+	state_save_register_global_pointer(nbmj8900_palette, 0x200);
+
+	state_save_register_global_pointer(nbmj8900_clut, 0x800);
+
+	state_save_register_global(nbmj8900_scrolly);
+	state_save_register_global(blitter_destx);
+	state_save_register_global(blitter_desty);
+	state_save_register_global(blitter_sizex);
+	state_save_register_global(blitter_sizey);
+	state_save_register_global(blitter_src_addr);
+	state_save_register_global(blitter_direction_x);
+	state_save_register_global(blitter_direction_y);
+	state_save_register_global(nbmj8900_vram);
+	state_save_register_global(nbmj8900_gfxrom);
+	state_save_register_global(nbmj8900_dispflag);
+	state_save_register_global(nbmj8900_flipscreen);
+	state_save_register_global(nbmj8900_clutsel);
+	state_save_register_global(nbmj8900_screen_refresh);
+	state_save_register_global(nbmj8900_flipscreen_old);
+	timer_register_callback(blitter_timer_callback);
+
+	state_save_register_global_bitmap(nbmj8900_tmpbitmap0);
+
+	state_save_register_global_bitmap(nbmj8900_tmpbitmap1);
+
 	return 0;
 }
 
@@ -321,15 +354,14 @@ VIDEO_UPDATE(nbmj8900)
 	}
 
 	if (nbmj8900_dispflag) {
-		static int scrolly;
-		if (!nbmj8900_flipscreen) scrolly = nbmj8900_scrolly;
-		else scrolly = (-nbmj8900_scrolly) & 0xff;
+		if (!nbmj8900_flipscreen) nbmj8900_scrolly = nbmj8900_scrolly;
+		else nbmj8900_scrolly = (-nbmj8900_scrolly) & 0xff;
 
 		if (gfxdraw_mode) {
 			copyscrollbitmap(bitmap, nbmj8900_tmpbitmap0, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
-			copyscrollbitmap(bitmap, nbmj8900_tmpbitmap1, 0, 0, 1, &scrolly, &Machine->visible_area, TRANSPARENCY_PEN, Machine->pens[0xff]);
+			copyscrollbitmap(bitmap, nbmj8900_tmpbitmap1, 0, 0, 1, &nbmj8900_scrolly, &Machine->visible_area, TRANSPARENCY_PEN, Machine->pens[0xff]);
 		} else {
-			copyscrollbitmap(bitmap, nbmj8900_tmpbitmap0, 0, 0, 1, &scrolly, &Machine->visible_area, TRANSPARENCY_NONE, 0);
+			copyscrollbitmap(bitmap, nbmj8900_tmpbitmap0, 0, 0, 1, &nbmj8900_scrolly, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 		}
 	} else {
 		fillbitmap(bitmap, Machine->pens[0xff], 0);

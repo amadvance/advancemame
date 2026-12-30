@@ -111,6 +111,9 @@ static void* qs_start(int clock, const struct CustomSound_interface* config)
 {
 	sample_rom = memory_region(REGION_SOUND2);
 	qs_stream = stream_create(0, 2, clock / 32, 0, qs_update);
+
+	/* also creates the ADPCM tables, needed if a state is loaded before playing any sample */
+	reset_adpcm(&voices[0].adpcm);
 	return qs_stream;
 }
 
@@ -121,4 +124,27 @@ void limenko_sound_reset(void)
 }
 
 struct CustomSound_interface limenko_sound_interface = { qs_start, 0, 0, 0 };
+
+/**
+ * Register the state of the sound hardware
+ */
+void limenko_sound_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item_array("voices", i, voices[i].regs);
+		state_save_register_item("voices", i, voices[i].addr);
+		state_save_register_item("voices", i, voices[i].start);
+		state_save_register_item("voices", i, voices[i].end);
+		state_save_register_item("voices", i, voices[i].acc);
+		state_save_register_item("voices", i, voices[i].adpcm_addr);
+		state_save_register_item("voices", i, voices[i].freq);
+		state_save_register_item("voices", i, voices[i].flags);
+		state_save_register_item("voices", i, voices[i].signal);
+		state_save_register_item("voices", i, voices[i].adpcm.signal);
+		state_save_register_item("voices", i, voices[i].adpcm.step);
+	}
+	state_save_register_global_array(wave_regs);
+}
 

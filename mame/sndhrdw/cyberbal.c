@@ -131,3 +131,17 @@ WRITE16_HANDLER(cyberbal_sound_68k_dac_w)
 	}
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void cyberbal_sound_state_save_register(void)
+{
+	state_save_register_global_ptr(bank_base);
+	state_save_register_global(fast_68k_int);
+	state_save_register_global(io_68k_int);
+	state_save_register_global(sound_data_from_68k);
+	state_save_register_global(sound_data_from_6502);
+	state_save_register_global(sound_data_from_68k_ready);
+	state_save_register_global(sound_data_from_6502_ready);
+}
+

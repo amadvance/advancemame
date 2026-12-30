@@ -21,7 +21,7 @@ static int bazooka_frame_pol;
 static int bazooka_animation_counter;
 static int bazooka_bazooka_pos;
 static int bazooka_play_time;
-static long bazooka_score, bazooka_high_score;
+static INT32 bazooka_score, bazooka_high_score;
 static int bazooka_game_state;
 static int bazooka_screen_width = 256;
 static int ambulance_timer = 0;
@@ -40,6 +40,9 @@ static int bazooka_next_special_vehicle; /* Toggles between Ambulance (5) and St
 static int bazooka_bullet_active;
 static int bazooka_bullet_x, bazooka_bullet_y;
 static int bazooka_bonus_time_awarded;
+
+/* state of the functions */
+static int clock_timer = 0;
 
 /**
  * Starting position for vehicles
@@ -555,6 +558,33 @@ VIDEO_START(bazooka)
 {
 	bazooka_new_game();
 	bazooka_game_state = 0;
+
+	state_save_register_global_array(bazooka_line_position);
+	state_save_register_global_array(bazooka_line_vehicle);
+	state_save_register_global_array(bazooka_line_vehicle_width);
+	state_save_register_global_array(bazooka_line_exploding);
+	state_save_register_global(bazooka_frame_pol);
+	state_save_register_global(bazooka_animation_counter);
+	state_save_register_global(bazooka_bazooka_pos);
+	state_save_register_global(bazooka_play_time);
+	state_save_register_global(bazooka_game_state);
+	state_save_register_global(ambulance_timer);
+	state_save_register_global(ambulance_swap);
+	state_save_register_global(ambulance_on_screen_last_frame);
+	state_save_register_global(fire_sound_volume);
+	state_save_register_global(fire_sound_decay_counter);
+	state_save_register_global_array(bazooka_common_vehicles);
+	state_save_register_global(bazooka_common_vehicle_idx);
+	state_save_register_global(bazooka_vehicles_since_special);
+	state_save_register_global(bazooka_next_special_vehicle);
+	state_save_register_global(bazooka_bullet_active);
+	state_save_register_global(bazooka_bullet_x);
+	state_save_register_global(bazooka_bullet_y);
+	state_save_register_global(bazooka_bonus_time_awarded);
+	state_save_register_global(bazooka_score);
+	state_save_register_global(bazooka_high_score);
+	state_save_register_global(clock_timer);
+
 	return 0;
 }
 
@@ -563,7 +593,6 @@ VIDEO_START(bazooka)
  */
 void bazooka_video_irq()
 {
-
 	if (bazooka_effect_timer > 0) {
 		bazooka_effect_timer--;
 		if (bazooka_effect_timer == 0) bazooka_noise_set_volume(0);
@@ -574,7 +603,6 @@ void bazooka_video_irq()
 	}
 
 	if (bazooka_game_state == 1) {
-		static int clock_timer = 0;
 		clock_timer++;
 		if (clock_timer >= 60) {
 			clock_timer = 0;

@@ -588,6 +588,14 @@ static const gfx_decode gfxdecodeinfo[] =
  * all fairly straightforward
  */
 
+static MACHINE_START(angelkds)
+{
+	state_save_register_global_array(angelkds_sound);
+	state_save_register_global_array(angelkds_sound2);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(angelkds)
 	MDRV_CPU_ADD(Z80, 8000000) /* 8MHz? 6 seems too slow? */
 	MDRV_CPU_PROGRAM_MAP(readmem_main, writemem_main)
@@ -602,6 +610,8 @@ static MACHINE_DRIVER_START(angelkds)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(angelkds)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

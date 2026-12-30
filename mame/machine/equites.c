@@ -96,11 +96,12 @@ static struct MRULELIST {
 
 UINT16* equites_8404ram;
 
+/* state of the functions */
+static int equites_synth_parity = 0;
+
 static void equites_synth_callback(int param)
 {
-	static int parity = 0;
-
-	if (parity ^= 1) cpunum_set_input_line(1, I8085_INTR_LINE, HOLD_LINE);
+	if (equites_synth_parity ^= 1) cpunum_set_input_line(1, I8085_INTR_LINE, HOLD_LINE);
 	cpunum_set_input_line(1, I8085_RST75_LINE, HOLD_LINE);
 }
 
@@ -343,4 +344,14 @@ struct AY8910interface equites_8910intf =
 	equites_8910porta_w,
 	equites_8910portb_w
 };
+
+/**
+ * Register the state of the machine
+ */
+void equites_machine_state_save_register(void)
+{
+	state_save_register_global(equites_synth_parity);
+	state_save_register_global_ptr(next);
+	state_save_register_global(left);
+}
 

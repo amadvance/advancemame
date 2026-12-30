@@ -973,8 +973,8 @@ static void pmx1_state_save_register(int index)
 	state_save_register_item("pmx1", index, pmx.latch);
 	state_save_register_item("pmx1", index, pmx.cycles);
 	state_save_register_item("pmx1", index, pmx.current);
-	state_save_register_item_pointer("pmx1", index, ((UINT8*)&pmx.in_reset), sizeof(pmx.in_reset));
-	state_save_register_item_pointer("pmx1", index, ((UINT8*)&pmx.thread_enable), sizeof(pmx.thread_enable));
+	state_save_register_memory("pmx1", index, "pmx.in_reset", &pmx.in_reset, sizeof(pmx.in_reset), 1);
+	state_save_register_memory("pmx1", index, "pmx.thread_enable", pmx.thread_enable, 1, sizeof(pmx.thread_enable));
 	for (i = 0; i < THREADS; ++i)
 		state_save_register_item_pointer("pmx1", index * THREADS + i, ((UINT8*)&pmx.thread[i].kick_async), 1);
 }

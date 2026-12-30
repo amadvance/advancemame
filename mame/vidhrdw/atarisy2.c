@@ -99,6 +99,12 @@ VIDEO_START(atarisy2)
 	/* reset the statics */
 	yscroll_reset_timer = timer_alloc(reset_yscroll_callback);
 	videobank = 0;
+
+	state_save_register_global_pointer(vram, (0x8000) / 2);
+
+	state_save_register_global_array(playfield_tile_bank);
+	state_save_register_global(videobank);
+
 	return 0;
 }
 

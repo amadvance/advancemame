@@ -944,6 +944,26 @@ static struct tms32031_config tms_config =
 	iack_w
 };
 
+static MACHINE_START(gaelco3d)
+{
+	state_save_register_global(sound_data);
+	state_save_register_global(sound_status);
+	state_save_register_global(tms_offset_xor);
+	state_save_register_global_array(analog_ports);
+	state_save_register_global(framenum);
+	state_save_register_global_array(fp_analog_ports);
+	state_save_register_global_array(fp_length);
+	state_save_register_global(fp_clock);
+	state_save_register_global(fp_state);
+	state_save_register_global(adsp_ireg);
+	state_save_register_global(adsp_ireg_base);
+	state_save_register_global(adsp_incs);
+	state_save_register_global(adsp_size);
+	timer_register_callback(delayed_sound_w);
+
+	return 0;
+}
+
 MACHINE_DRIVER_START(gaelco3d)
 
 	/* basic machine hardware */
@@ -962,6 +982,7 @@ MACHINE_DRIVER_START(gaelco3d)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(gaelco3d)
 	MDRV_MACHINE_RESET(gaelco3d)
 	MDRV_NVRAM_HANDLER(gaelco3d)
 

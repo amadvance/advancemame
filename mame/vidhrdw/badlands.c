@@ -66,6 +66,8 @@ VIDEO_START(badlands)
 	if (!atarimo_init(0, &modesc))
 		return 1;
 
+	state_save_register_global(playfield_tile_bank);
+
 	return 0;
 }
 

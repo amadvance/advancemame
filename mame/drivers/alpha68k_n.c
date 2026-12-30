@@ -24,6 +24,10 @@ static UINT16* shared_ram;
 static int coin_id, is_jongbou, coin_latch;
 static unsigned trigstate, deposits1, deposits2, credits;
 
+/* state of the functions */
+static unsigned kyros_alpha_trigger_coinvalue = 0;
+static unsigned microcontroller_data = 0;
+
 static MACHINE_RESET(alpha68k_n)
 {
 	trigstate = deposits1 = deposits2 = credits = coin_latch = 0;
@@ -60,8 +64,6 @@ static WRITE16_HANDLER(kyros_sound_w)
 
 static READ16_HANDLER(kyros_alpha_trigger_r)
 {
-
-	static unsigned coinvalue = 0, microcontroller_data = 0;
 	static UINT8 coinage1[8][2] = { { 1, 1 }, { 1, 5 }, { 1, 3 }, { 2, 3 }, { 1, 2 }, { 1, 6 }, { 1, 4 }, { 3, 2 } };
 	static UINT8 coinage2[8][2] = { { 1, 1 }, { 5, 1 }, { 3, 1 }, { 7, 1 }, { 2, 1 }, { 6, 1 }, { 4, 1 }, { 8, 1 } };
 
@@ -79,10 +81,10 @@ static READ16_HANDLER(kyros_alpha_trigger_r)
 			shared_ram[0x22] = (source & 0xff00) | 0x0;
 			coin_latch = 1;
 
-			coinvalue = (~readinputportbytag("IN1") >> 1) & 7;
+			kyros_alpha_trigger_coinvalue = (~readinputportbytag("IN1") >> 1) & 7;
 			deposits1++;
-			if (deposits1 == coinage1[coinvalue][0]) {
-				credits = coinage1[coinvalue][1];
+			if (deposits1 == coinage1[kyros_alpha_trigger_coinvalue][0]) {
+				credits = coinage1[kyros_alpha_trigger_coinvalue][1];
 				deposits1 = 0;
 			} else
 				credits = 0;
@@ -91,10 +93,10 @@ static READ16_HANDLER(kyros_alpha_trigger_r)
 			shared_ram[0x22] = (source & 0xff00) | 0x0;
 			coin_latch = 1;
 
-			coinvalue = (~readinputportbytag("IN1") >> 1) & 7;
+			kyros_alpha_trigger_coinvalue = (~readinputportbytag("IN1") >> 1) & 7;
 			deposits2++;
-			if (deposits2 == coinage2[coinvalue][0]) {
-				credits = coinage2[coinvalue][1];
+			if (deposits2 == coinage2[kyros_alpha_trigger_coinvalue][0]) {
+				credits = coinage2[kyros_alpha_trigger_coinvalue][1];
 				deposits2 = 0;
 			} else
 				credits = 0;
@@ -445,6 +447,19 @@ static INTERRUPT_GEN(alpha68k_interrupt)
 		cpunum_set_input_line(0, 2, HOLD_LINE);
 }
 
+static MACHINE_START(alpha68k_n)
+{
+	state_save_register_global(coin_latch);
+	state_save_register_global(trigstate);
+	state_save_register_global(deposits1);
+	state_save_register_global(deposits2);
+	state_save_register_global(credits);
+	state_save_register_global(kyros_alpha_trigger_coinvalue);
+	state_save_register_global(microcontroller_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sstingry)
 
 	MDRV_CPU_ADD(M68000, 6000000)
@@ -462,6 +477,7 @@ static MACHINE_DRIVER_START(sstingry)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(alpha68k_n)
 	MDRV_MACHINE_RESET(alpha68k_n)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -508,6 +524,7 @@ static MACHINE_DRIVER_START(kyros)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(alpha68k_n)
 	MDRV_MACHINE_RESET(alpha68k_n)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -551,6 +568,7 @@ static MACHINE_DRIVER_START(jongbou)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(alpha68k_n)
 	MDRV_MACHINE_RESET(alpha68k_n)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

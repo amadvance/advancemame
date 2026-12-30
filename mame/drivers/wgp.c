@@ -1131,11 +1131,18 @@ static struct YM2610interface ym2610_interface =
  */
 static MACHINE_START(wgp)
 {
+	taitosound_state_register();
 	state_save_register_global(cpua_ctrl);
 	state_save_register_func_postload(parse_control);
 
 	state_save_register_global(banknum);
 	state_save_register_func_postload(reset_sound_region);
+
+	state_save_register_global(port_sel);
+	timer_register_callback(wgp_cpub_interrupt6);
+	timer_register_callback(wgp_interrupt6);
+
+	taitoic_io_state_save_register();
 
 	return 0;
 }

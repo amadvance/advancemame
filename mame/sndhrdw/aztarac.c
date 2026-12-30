@@ -51,3 +51,11 @@ INTERRUPT_GEN(aztarac_snd_timed_irq)
 		cpunum_set_input_line(1, 0, HOLD_LINE);
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void aztarac_sound_state_save_register(void)
+{
+	state_save_register_global(sound_status);
+}
+

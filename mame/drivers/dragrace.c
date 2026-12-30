@@ -307,6 +307,14 @@ static PALETTE_INIT(dragrace)
 	palette_set_color(15, 0x00, 0x00, 0x00);
 }
 
+static MACHINE_START(dragrace)
+{
+	state_save_register_global(dragrace_misc_flags);
+	state_save_register_global_array(dragrace_gear);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(dragrace)
 
 	/* basic machine hardware */
@@ -317,6 +325,7 @@ static MACHINE_DRIVER_START(dragrace)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((int)((22. * 1000000) / (262. * 60) + 0.5))
 
+	MDRV_MACHINE_START(dragrace)
 	MDRV_MACHINE_RESET(dragrace)
 
 	/* video hardware */

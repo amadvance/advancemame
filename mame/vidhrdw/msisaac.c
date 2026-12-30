@@ -60,6 +60,9 @@ VIDEO_START(msisaac)
 	tilemap_set_transparent_pen(background2, 0);
 	tilemap_set_transparent_pen(foreground, 0);
 
+	state_save_register_global(textbank1);
+	state_save_register_global(bg2_textbank);
+
 	return 0;
 }
 

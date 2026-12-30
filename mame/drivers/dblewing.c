@@ -660,6 +660,40 @@ static struct YM2151interface ym2151_interface =
 	sound_irq_dblewing
 };
 
+static MACHINE_START(dblewing)
+{
+	state_save_register_global(dblewing_sound_irq);
+	state_save_register_global(dblwings_008_data);
+	state_save_register_global(dblwings_104_data);
+	state_save_register_global(dblwings_406_data);
+	state_save_register_global(dblwings_608_data);
+	state_save_register_global(dblwings_70c_data);
+	state_save_register_global(dblwings_78a_data);
+	state_save_register_global(dblwings_088_data);
+	state_save_register_global(dblwings_58c_data);
+	state_save_register_global(dblwings_408_data);
+	state_save_register_global(dblwings_40e_data);
+	state_save_register_global(dblwings_080_data);
+	state_save_register_global(dblwings_788_data);
+	state_save_register_global(dblwings_38e_data);
+	state_save_register_global(dblwings_580_data);
+	state_save_register_global(dblwings_60a_data);
+	state_save_register_global(dblwings_200_data);
+	state_save_register_global(dblwings_28c_data);
+	state_save_register_global(dblwings_18a_data);
+	state_save_register_global(dblwings_280_data);
+	state_save_register_global(dblwings_384_data);
+	state_save_register_global(boss_move);
+	state_save_register_global(boss_shoot_type);
+	state_save_register_global(boss_3_data);
+	state_save_register_global(boss_4_data);
+	state_save_register_global(boss_5_data);
+	state_save_register_global(boss_5sx_data);
+	state_save_register_global(boss_6_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(dblewing)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68000, 14000000) /* DECO102 */
@@ -673,6 +707,8 @@ static MACHINE_DRIVER_START(dblewing)
 	MDRV_INTERLEAVE(100) /* high interleave to ensure proper synchronization of CPUs */
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(dblewing)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

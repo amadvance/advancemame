@@ -102,6 +102,8 @@ static UINT32* tms32031_control;
 
 static void invasn_gun_callback(int param);
 
+static void midzeus_driver_state_save_register(void);
+
 static MACHINE_START(midzeus)
 {
 	timer[0] = timer_alloc(NULL);
@@ -117,6 +119,9 @@ static MACHINE_START(midzeus)
 	state_save_register_global(crusnexo_leds_select);
 	state_save_register_global(keypad_select);
 	state_save_register_global_array(bitlatch);
+
+	midzeus_driver_state_save_register();
+
 	return 0;
 }
 
@@ -567,6 +572,17 @@ static VIDEO_UPDATE(invasn)
 		y = visarea->min_y + readinputportbytag(names[player][1]) * (visarea->max_y + 1 - visarea->min_y) / 0xff;
 		draw_crosshair(bitmap, x, y, cliprect, player);
 	}
+}
+
+/**
+ * Register the state of the driver
+ */
+static void midzeus_driver_state_save_register(void)
+{
+	state_save_register_global(cmos_protected);
+	state_save_register_global(p2_previous);
+	state_save_register_global(p2_countdown);
+	timer_register_callback(display_irq_off);
 }
 
 static ADDRESS_MAP_START(zeus_map, ADDRESS_SPACE_PROGRAM, 32)

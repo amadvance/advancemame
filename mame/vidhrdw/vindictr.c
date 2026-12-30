@@ -84,6 +84,9 @@ VIDEO_START(vindictr)
 		return 1;
 	tilemap_set_transparent_pen(atarigen_alpha_tilemap, 0);
 
+	state_save_register_global(playfield_tile_bank);
+	state_save_register_global(playfield_xscroll);
+
 	return 0;
 }
 

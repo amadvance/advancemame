@@ -210,3 +210,16 @@ WRITE16_HANDLER(cchasm_led_w)
 {
 }
 
+/**
+ * Register the state of the machine
+ */
+void cchasm_machine_state_save_register(void)
+{
+	state_save_register_global(m6840_cr_select);
+	state_save_register_global_array(m6840_timerLSB);
+	state_save_register_global_array(m6840_timerMSB);
+	state_save_register_global(m6840_status);
+	state_save_register_global_array(m6840_cr);
+	timer_register_callback(timer_2_timeout);
+}
+

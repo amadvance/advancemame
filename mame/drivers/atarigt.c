@@ -641,6 +641,18 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(atarigt)
+{
+	state_save_register_global_array(protaddr);
+	state_save_register_global(protmode);
+	state_save_register_global(protresult);
+	state_save_register_global_array(protdata);
+	state_save_register_global(ignore_writes);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(atarigt)
 
 	/* basic machine hardware */
@@ -652,6 +664,7 @@ static MACHINE_DRIVER_START(atarigt)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(atarigt)
 	MDRV_MACHINE_RESET(atarigt)
 	MDRV_NVRAM_HANDLER(atarigen)
 

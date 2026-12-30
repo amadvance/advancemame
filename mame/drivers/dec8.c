@@ -86,6 +86,29 @@ static int nmi_enable, int_enable;
 static int i8751_return, i8751_value;
 static int msm5205next;
 
+/* state of the functions */
+static int srdarwin_i8751_coins;
+static int srdarwin_i8751_latch;
+static int gondo_i8751_coin1;
+static int gondo_i8751_coin2;
+static int gondo_i8751_latch;
+static int gondo_i8751_snd;
+static int shackled_i8751_coin1;
+static int shackled_i8751_coin2;
+static int shackled_i8751_latch = 0;
+static int lastmiss_i8751_coin;
+static int lastmiss_i8751_latch = 0;
+static int lastmiss_i8751_snd;
+static int csilver_i8751_coin;
+static int csilver_i8751_latch = 0;
+static int csilver_i8751_snd;
+static int garyoret_i8751_coin1;
+static int garyoret_i8751_coin2;
+static int garyoret_i8751_latch;
+static int csilver_adpcm_int_toggle = 0;
+static int ghostb_interrupt_latch[4];
+static int oscar_interrupt_latch = 1;
+
 /**
  * Only used by ghostb, gondo, garyoret, other games can control buffering
  */
@@ -151,7 +174,6 @@ static WRITE8_HANDLER(ghostb_i8751_w)
 
 static WRITE8_HANDLER(srdarwin_i8751_w)
 {
-	static int coins, latch;
 	i8751_return = 0;
 
 	switch (offset) {
@@ -164,19 +186,19 @@ static WRITE8_HANDLER(srdarwin_i8751_w)
 	}
 
 	if (i8751_value == 0x0000) {
-		i8751_return = 0; coins = 0;
+		i8751_return = 0; srdarwin_i8751_coins = 0;
 	}
 	if (i8751_value == 0x3063) i8751_return = 0x9c; /* Protection - Japanese version */
 	if (i8751_value == 0x306b) i8751_return = 0x94; /* Protection - World version */
 	if ((i8751_value & 0xff00) == 0x4000) i8751_return = i8751_value; /* Coinage settings */
-	if (i8751_value == 0x5000) i8751_return = ((coins / 10) << 4) | (coins % 10); /* Coin request */
+	if (i8751_value == 0x5000) i8751_return = ((srdarwin_i8751_coins / 10) << 4) | (srdarwin_i8751_coins % 10); /* Coin request */
 	if (i8751_value == 0x6000) {
-		i8751_value = -1; coins--;
+		i8751_value = -1; srdarwin_i8751_coins--;
 	} /* Coin clear */
 	/* Nb:  Command 0x4000 for setting coinage options is not supported */
-	if ((readinputport(4) & 1) == 1) latch = 1;
-	if ((readinputport(4) & 1) != 1 && latch) {
-		coins++; latch = 0;
+	if ((readinputport(4) & 1) == 1) srdarwin_i8751_latch = 1;
+	if ((readinputport(4) & 1) != 1 && srdarwin_i8751_latch) {
+		srdarwin_i8751_coins++; srdarwin_i8751_latch = 0;
 	}
 
 	/*
@@ -230,7 +252,6 @@ static WRITE8_HANDLER(srdarwin_i8751_w)
 
 static WRITE8_HANDLER(gondo_i8751_w)
 {
-	static int coin1, coin2, latch, snd;
 	i8751_return = 0;
 
 	switch (offset) {
@@ -244,43 +265,42 @@ static WRITE8_HANDLER(gondo_i8751_w)
 	}
 
 	/* Coins are controlled by the i8751 */
-	if ((readinputport(4) & 3) == 3) latch = 1;
-	if ((readinputport(4) & 1) != 1 && latch) {
-		coin1++; snd = 1; latch = 0;
+	if ((readinputport(4) & 3) == 3) gondo_i8751_latch = 1;
+	if ((readinputport(4) & 1) != 1 && gondo_i8751_latch) {
+		gondo_i8751_coin1++; gondo_i8751_snd = 1; gondo_i8751_latch = 0;
 	}
-	if ((readinputport(4) & 2) != 2 && latch) {
-		coin2++; snd = 1; latch = 0;
+	if ((readinputport(4) & 2) != 2 && gondo_i8751_latch) {
+		gondo_i8751_coin2++; gondo_i8751_snd = 1; gondo_i8751_latch = 0;
 	}
 
 	/* Work out return values */
 	if (i8751_value == 0x0000) {
-		i8751_return = 0; coin1 = coin2 = snd = 0;
+		i8751_return = 0; gondo_i8751_coin1 = gondo_i8751_coin2 = gondo_i8751_snd = 0;
 	}
 	if (i8751_value == 0x038a) i8751_return = 0x375; /* Makyou Senshi ID */
 	if (i8751_value == 0x038b) i8751_return = 0x374; /* Gondomania (US) ID */
 	if (i8751_value == 0x038c) i8751_return = 0x373; /* Gondomania (World) ID */
 	if ((i8751_value >> 8) == 0x04) i8751_return = 0x40f; /* Coinage settings (Not supported) */
 	if ((i8751_value >> 8) == 0x05) {
-		i8751_return = 0x500 | ((coin1 / 10) << 4) | (coin1 % 10);
+		i8751_return = 0x500 | ((gondo_i8751_coin1 / 10) << 4) | (gondo_i8751_coin1 % 10);
 	} /* Coin 1 */
-	if ((i8751_value >> 8) == 0x06 && coin1 && !offset) {
-		i8751_return = 0x600; coin1--;
+	if ((i8751_value >> 8) == 0x06 && gondo_i8751_coin1 && !offset) {
+		i8751_return = 0x600; gondo_i8751_coin1--;
 	} /* Coin 1 clear */
 	if ((i8751_value >> 8) == 0x07) {
-		i8751_return = 0x700 | ((coin2 / 10) << 4) | (coin2 % 10);
+		i8751_return = 0x700 | ((gondo_i8751_coin2 / 10) << 4) | (gondo_i8751_coin2 % 10);
 	} /* Coin 2 */
-	if ((i8751_value >> 8) == 0x08 && coin2 && !offset) {
-		i8751_return = 0x800; coin2--;
+	if ((i8751_value >> 8) == 0x08 && gondo_i8751_coin2 && !offset) {
+		i8751_return = 0x800; gondo_i8751_coin2--;
 	} /* Coin 2 clear */
 	/* Commands 0x9xx do nothing */
 	if ((i8751_value >> 8) == 0x0a) {
-		i8751_return = 0xa00 | snd; if (snd) snd = 0;
+		i8751_return = 0xa00 | gondo_i8751_snd; if (gondo_i8751_snd) gondo_i8751_snd = 0;
 	}
 }
 
 static WRITE8_HANDLER(shackled_i8751_w)
 {
-	static int coin1, coin2, latch = 0;
 	i8751_return = 0;
 
 	switch (offset) {
@@ -294,27 +314,26 @@ static WRITE8_HANDLER(shackled_i8751_w)
 	}
 
 	/* Coins are controlled by the i8751 */
-	if (/*(readinputport(2)&3)==3*/ !latch) {
-		latch = 1; coin1 = coin2 = 0;
+	if (/*(readinputport(2)&3)==3*/ !shackled_i8751_latch) {
+		shackled_i8751_latch = 1; shackled_i8751_coin1 = shackled_i8751_coin2 = 0;
 	}
-	if ((readinputport(2) & 1) != 1 && latch) {
-		coin1 = 1; latch = 0;
+	if ((readinputport(2) & 1) != 1 && shackled_i8751_latch) {
+		shackled_i8751_coin1 = 1; shackled_i8751_latch = 0;
 	}
-	if ((readinputport(2) & 2) != 2 && latch) {
-		coin2 = 1; latch = 0;
+	if ((readinputport(2) & 2) != 2 && shackled_i8751_latch) {
+		shackled_i8751_coin2 = 1; shackled_i8751_latch = 0;
 	}
 
 	if (i8751_value == 0x0050) i8751_return = 0; /* Breywood ID */
 	if (i8751_value == 0x0051) i8751_return = 0; /* Shackled ID */
 	if (i8751_value == 0x0102) i8751_return = 0; /* ?? */
 	if (i8751_value == 0x0101) i8751_return = 0; /* ?? */
-	if (i8751_value == 0x8101) i8751_return = ((coin2 / 10) << 4) | (coin2 % 10) |
-			((((coin1 / 10) << 4) | (coin1 % 10)) << 8); /* Coins */
+	if (i8751_value == 0x8101) i8751_return = ((shackled_i8751_coin2 / 10) << 4) | (shackled_i8751_coin2 % 10) |
+			((((shackled_i8751_coin1 / 10) << 4) | (shackled_i8751_coin1 % 10)) << 8); /* Coins */
 }
 
 static WRITE8_HANDLER(lastmiss_i8751_w)
 {
-	static int coin, latch = 0, snd;
 	i8751_return = 0;
 
 	switch (offset) {
@@ -329,14 +348,14 @@ static WRITE8_HANDLER(lastmiss_i8751_w)
 
 	if (offset == 0) {
 		/* Coins are controlled by the i8751 */
-		if ((readinputport(2) & 3) == 3 && !latch) latch = 1;
-		if ((readinputport(2) & 3) != 3 && latch) {
-			coin++; latch = 0; snd = 0x400; i8751_return = 0x400; return;
+		if ((readinputport(2) & 3) == 3 && !lastmiss_i8751_latch) lastmiss_i8751_latch = 1;
+		if ((readinputport(2) & 3) != 3 && lastmiss_i8751_latch) {
+			lastmiss_i8751_coin++; lastmiss_i8751_latch = 0; lastmiss_i8751_snd = 0x400; i8751_return = 0x400; return;
 		}
 		if (i8751_value == 0x007a) i8751_return = 0x0185; /* Japan ID code */
 		if (i8751_value == 0x007b) i8751_return = 0x0184; /* USA ID code */
 		if (i8751_value == 0x0001) {
-			coin = snd = 0;
+			lastmiss_i8751_coin = lastmiss_i8751_snd = 0;
 		} /* ??? */
 		if (i8751_value == 0x0000) {
 			i8751_return = 0x0184;
@@ -344,17 +363,16 @@ static WRITE8_HANDLER(lastmiss_i8751_w)
 		if (i8751_value == 0x0401) i8751_return = 0x0184; /* ??? */
 		if ((i8751_value >> 8) == 0x01) i8751_return = 0x0184; /* Coinage setup */
 		if ((i8751_value >> 8) == 0x02) {
-			i8751_return = snd | ((coin / 10) << 4) | (coin % 10); snd = 0;
+			i8751_return = lastmiss_i8751_snd | ((lastmiss_i8751_coin / 10) << 4) | (lastmiss_i8751_coin % 10); lastmiss_i8751_snd = 0;
 		} /* Coin return */
-		if ((i8751_value >> 8) == 0x03 && coin) {
-			i8751_return = 0; coin--;
+		if ((i8751_value >> 8) == 0x03 && lastmiss_i8751_coin) {
+			i8751_return = 0; lastmiss_i8751_coin--;
 		} /* Coin clear */
 	}
 }
 
 static WRITE8_HANDLER(csilver_i8751_w)
 {
-	static int coin, latch = 0, snd;
 	i8751_return = 0;
 
 	switch (offset) {
@@ -369,30 +387,29 @@ static WRITE8_HANDLER(csilver_i8751_w)
 
 	if (offset == 0) {
 		/* Coins are controlled by the i8751 */
-		if ((readinputport(2) & 3) == 3 && !latch) latch = 1;
-		if ((readinputport(2) & 3) != 3 && latch) {
-			coin++; latch = 0; snd = 0x1200; i8751_return = 0x1200; return;
+		if ((readinputport(2) & 3) == 3 && !csilver_i8751_latch) csilver_i8751_latch = 1;
+		if ((readinputport(2) & 3) != 3 && csilver_i8751_latch) {
+			csilver_i8751_coin++; csilver_i8751_latch = 0; csilver_i8751_snd = 0x1200; i8751_return = 0x1200; return;
 		}
 
 		if (i8751_value == 0x054a) {
-			i8751_return = ~(0x4a); coin = 0; snd = 0;
+			i8751_return = ~(0x4a); csilver_i8751_coin = 0; csilver_i8751_snd = 0;
 		} /* Captain Silver (Japan) ID */
 		if (i8751_value == 0x054c) {
-			i8751_return = ~(0x4c); coin = 0; snd = 0;
+			i8751_return = ~(0x4c); csilver_i8751_coin = 0; csilver_i8751_snd = 0;
 		} /* Captain Silver (World) ID */
 		if ((i8751_value >> 8) == 0x01) i8751_return = 0; /* Coinage - Not Supported */
 		if ((i8751_value >> 8) == 0x02) {
-			i8751_return = snd | coin; snd = 0;
+			i8751_return = csilver_i8751_snd | csilver_i8751_coin; csilver_i8751_snd = 0;
 		} /* Coin Return */
-		if ((i8751_value >> 8) == 0x03 && coin) {
-			i8751_return = 0; coin--;
+		if ((i8751_value >> 8) == 0x03 && csilver_i8751_coin) {
+			i8751_return = 0; csilver_i8751_coin--;
 		} /* Coin Clear */
 	}
 }
 
 static WRITE8_HANDLER(garyoret_i8751_w)
 {
-	static int coin1, coin2, latch;
 	i8751_return = 0;
 
 	switch (offset) {
@@ -405,25 +422,25 @@ static WRITE8_HANDLER(garyoret_i8751_w)
 	}
 
 	/* Coins are controlled by the i8751 */
-	if ((readinputport(2) & 3) == 3) latch = 1;
-	if ((readinputport(2) & 1) != 1 && latch) {
-		coin1++; latch = 0;
+	if ((readinputport(2) & 3) == 3) garyoret_i8751_latch = 1;
+	if ((readinputport(2) & 1) != 1 && garyoret_i8751_latch) {
+		garyoret_i8751_coin1++; garyoret_i8751_latch = 0;
 	}
-	if ((readinputport(2) & 2) != 2 && latch) {
-		coin2++; latch = 0;
+	if ((readinputport(2) & 2) != 2 && garyoret_i8751_latch) {
+		garyoret_i8751_coin2++; garyoret_i8751_latch = 0;
 	}
 
 	/* Work out return values */
 	if ((i8751_value >> 8) == 0x00) {
-		i8751_return = 0; coin1 = coin2 = 0;
+		i8751_return = 0; garyoret_i8751_coin1 = garyoret_i8751_coin2 = 0;
 	}
 	if ((i8751_value >> 8) == 0x01) i8751_return = 0x59a; /* ID */
 	if ((i8751_value >> 8) == 0x04) i8751_return = i8751_value; /* Coinage settings (Not supported) */
 	if ((i8751_value >> 8) == 0x05) {
-		i8751_return = 0x00 | ((coin1 / 10) << 4) | (coin1 % 10);
+		i8751_return = 0x00 | ((garyoret_i8751_coin1 / 10) << 4) | (garyoret_i8751_coin1 % 10);
 	} /* Coin 1 */
-	if ((i8751_value >> 8) == 0x06 && coin1 && !offset) {
-		i8751_return = 0x600; coin1--;
+	if ((i8751_value >> 8) == 0x06 && garyoret_i8751_coin1 && !offset) {
+		i8751_return = 0x600; garyoret_i8751_coin1--;
 	} /* Coin 1 clear */
 }
 
@@ -488,10 +505,8 @@ static WRITE8_HANDLER(oscar_sound_w)
 
 static void csilver_adpcm_int(int data)
 {
-	static int toggle = 0;
-
-	toggle ^= 1;
-	if (toggle)
+	csilver_adpcm_int_toggle ^= 1;
+	if (csilver_adpcm_int_toggle)
 		cpunum_set_input_line(2, M6502_IRQ_LINE, HOLD_LINE);
 
 	MSM5205_data_w(0, msm5205next >> 4);
@@ -2069,26 +2084,25 @@ static struct MSM5205interface msm5205_interface =
 
 static INTERRUPT_GEN(ghostb_interrupt)
 {
-	static int latch[4];
 	int i8751_out = readinputport(4);
 
 	/* Ghostbusters coins are controlled by the i8751 */
-	if ((i8751_out & 0x8) == 0x8) latch[0] = 1;
-	if ((i8751_out & 0x4) == 0x4) latch[1] = 1;
-	if ((i8751_out & 0x2) == 0x2) latch[2] = 1;
-	if ((i8751_out & 0x1) == 0x1) latch[3] = 1;
+	if ((i8751_out & 0x8) == 0x8) ghostb_interrupt_latch[0] = 1;
+	if ((i8751_out & 0x4) == 0x4) ghostb_interrupt_latch[1] = 1;
+	if ((i8751_out & 0x2) == 0x2) ghostb_interrupt_latch[2] = 1;
+	if ((i8751_out & 0x1) == 0x1) ghostb_interrupt_latch[3] = 1;
 
-	if (((i8751_out & 0x8) != 0x8) && latch[0]) {
-		latch[0] = 0; cpunum_set_input_line(0, M6809_IRQ_LINE, HOLD_LINE); i8751_return = 0x8001;
+	if (((i8751_out & 0x8) != 0x8) && ghostb_interrupt_latch[0]) {
+		ghostb_interrupt_latch[0] = 0; cpunum_set_input_line(0, M6809_IRQ_LINE, HOLD_LINE); i8751_return = 0x8001;
 	} /* Player 1 coin */
-	if (((i8751_out & 0x4) != 0x4) && latch[1]) {
-		latch[1] = 0; cpunum_set_input_line(0, M6809_IRQ_LINE, HOLD_LINE); i8751_return = 0x4001;
+	if (((i8751_out & 0x4) != 0x4) && ghostb_interrupt_latch[1]) {
+		ghostb_interrupt_latch[1] = 0; cpunum_set_input_line(0, M6809_IRQ_LINE, HOLD_LINE); i8751_return = 0x4001;
 	} /* Player 2 coin */
-	if (((i8751_out & 0x2) != 0x2) && latch[2]) {
-		latch[2] = 0; cpunum_set_input_line(0, M6809_IRQ_LINE, HOLD_LINE); i8751_return = 0x2001;
+	if (((i8751_out & 0x2) != 0x2) && ghostb_interrupt_latch[2]) {
+		ghostb_interrupt_latch[2] = 0; cpunum_set_input_line(0, M6809_IRQ_LINE, HOLD_LINE); i8751_return = 0x2001;
 	} /* Player 3 coin */
-	if (((i8751_out & 0x1) != 0x1) && latch[3]) {
-		latch[3] = 0; cpunum_set_input_line(0, M6809_IRQ_LINE, HOLD_LINE); i8751_return = 0x1001;
+	if (((i8751_out & 0x1) != 0x1) && ghostb_interrupt_latch[3]) {
+		ghostb_interrupt_latch[3] = 0; cpunum_set_input_line(0, M6809_IRQ_LINE, HOLD_LINE); i8751_return = 0x1001;
 	} /* Service */
 
 	if (nmi_enable) cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE); /* VBL */
@@ -2105,13 +2119,43 @@ static INTERRUPT_GEN(gondo_interrupt)
  */
 static INTERRUPT_GEN(oscar_interrupt)
 {
-	static int latch = 1;
-
-	if ((readinputport(2) & 0x7) == 0x7) latch = 1;
-	if (latch && (readinputport(2) & 0x7) != 0x7) {
-		latch = 0;
+	if ((readinputport(2) & 0x7) == 0x7) oscar_interrupt_latch = 1;
+	if (oscar_interrupt_latch && (readinputport(2) & 0x7) != 0x7) {
+		oscar_interrupt_latch = 0;
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 	}
+}
+
+static MACHINE_START(dec8)
+{
+	state_save_register_global(nmi_enable);
+	state_save_register_global(int_enable);
+	state_save_register_global(i8751_return);
+	state_save_register_global(i8751_value);
+	state_save_register_global(msm5205next);
+	state_save_register_global(srdarwin_i8751_coins);
+	state_save_register_global(srdarwin_i8751_latch);
+	state_save_register_global(gondo_i8751_coin1);
+	state_save_register_global(gondo_i8751_coin2);
+	state_save_register_global(gondo_i8751_latch);
+	state_save_register_global(gondo_i8751_snd);
+	state_save_register_global(shackled_i8751_coin1);
+	state_save_register_global(shackled_i8751_coin2);
+	state_save_register_global(shackled_i8751_latch);
+	state_save_register_global(lastmiss_i8751_coin);
+	state_save_register_global(lastmiss_i8751_latch);
+	state_save_register_global(lastmiss_i8751_snd);
+	state_save_register_global(csilver_i8751_coin);
+	state_save_register_global(csilver_i8751_latch);
+	state_save_register_global(csilver_i8751_snd);
+	state_save_register_global(garyoret_i8751_coin1);
+	state_save_register_global(garyoret_i8751_coin2);
+	state_save_register_global(garyoret_i8751_latch);
+	state_save_register_global(csilver_adpcm_int_toggle);
+	state_save_register_global_array(ghostb_interrupt_latch);
+	state_save_register_global(oscar_interrupt_latch);
+
+	return 0;
 }
 
 static MACHINE_DRIVER_START(cobracom)
@@ -2127,6 +2171,8 @@ static MACHINE_DRIVER_START(cobracom)
 	/* NMIs are caused by the main CPU */
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(529) /* 58Hz, 529ms Vblank duration */
+
+	MDRV_MACHINE_START(dec8)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -2165,6 +2211,8 @@ static MACHINE_DRIVER_START(ghostb)
 	/* NMIs are caused by the main CPU */
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(2500) /* 58Hz, 529ms Vblank duration */
+
+	MDRV_MACHINE_START(dec8)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -2206,6 +2254,8 @@ static MACHINE_DRIVER_START(srdarwin)
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(529) /* 58Hz, 529ms Vblank duration */
 
+	MDRV_MACHINE_START(dec8)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -2243,6 +2293,8 @@ static MACHINE_DRIVER_START(gondo)
 	/* NMIs are caused by the main CPU */
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(529) /* 58Hz, 529ms Vblank duration */
+
+	MDRV_MACHINE_START(dec8)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -2287,6 +2339,8 @@ static MACHINE_DRIVER_START(oscar)
 	MDRV_VBLANK_DURATION(2500) /* 58Hz, 529ms Vblank duration */
 	MDRV_INTERLEAVE(40) /* 40 CPU slices per frame */
 
+	MDRV_MACHINE_START(dec8)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -2328,6 +2382,8 @@ static MACHINE_DRIVER_START(lastmiss)
 	MDRV_VBLANK_DURATION(2500) /* 58Hz, 529ms Vblank duration */
 	MDRV_INTERLEAVE(200)
 
+	MDRV_MACHINE_START(dec8)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -2368,6 +2424,8 @@ static MACHINE_DRIVER_START(shackled)
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(2500) /* 58Hz, 529ms Vblank duration */
 	MDRV_INTERLEAVE(80)
+
+	MDRV_MACHINE_START(dec8)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -2411,6 +2469,8 @@ static MACHINE_DRIVER_START(csilver)
 	MDRV_VBLANK_DURATION(529) /* 58Hz, 529ms Vblank duration */
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(dec8)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -2452,6 +2512,8 @@ static MACHINE_DRIVER_START(garyoret)
 	/* NMIs are caused by the main CPU */
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(529) /* 58Hz, 529ms Vblank duration */
+
+	MDRV_MACHINE_START(dec8)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)

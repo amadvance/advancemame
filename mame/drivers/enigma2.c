@@ -337,6 +337,17 @@ static struct AY8910interface ay8910_interface =
 	protection_w
 };
 
+static MACHINE_START(enigma2)
+{
+	state_save_register_global(sndlatch);
+	state_save_register_global(prevdata);
+	state_save_register_global(protdata);
+	state_save_register_global(flipscreen);
+	state_save_register_global(blink_cnt);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(enigma2)
 	MDRV_CPU_ADD_TAG("main", Z80, 2500000)
 	MDRV_CPU_PROGRAM_MAP(main_cpu, 0)
@@ -349,6 +360,8 @@ static MACHINE_DRIVER_START(enigma2)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(enigma2)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -379,6 +392,8 @@ static MACHINE_DRIVER_START(enigma2a)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(enigma2)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

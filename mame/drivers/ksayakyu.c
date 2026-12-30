@@ -255,6 +255,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(ksayakyu)
+{
+	state_save_register_global(sound_status);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ksayakyu)
 	MDRV_CPU_ADD(Z80, 18432000 / 8)
 	MDRV_CPU_PROGRAM_MAP(maincpu_map, 0)
@@ -268,6 +275,7 @@ static MACHINE_DRIVER_START(ksayakyu)
 	MDRV_CPU_PERIODIC_INT(irq0_line_hold, TIME_IN_HZ(60))
 
 	MDRV_INTERLEAVE(1000)
+	MDRV_MACHINE_START(ksayakyu)
 	MDRV_MACHINE_RESET(ksayakyu)
 
 	/* video hardware */

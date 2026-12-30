@@ -41,6 +41,8 @@ VIDEO_START(zerozone)
 	 */
 	zerozone_tilemap = tilemap_create(get_zerozone_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 8, 8, 64, 32);
 
+	state_save_register_global(zerozone_tilebank);
+
 	return 0;
 }
 

@@ -107,6 +107,17 @@ VIDEO_START(harddriv)
 	/* init VRAM pointers */
 	vram_mask = hdgsp_vram_size - 1;
 
+	state_save_register_global_pointer(mask_table, 4 * 65536);
+
+	state_save_register_global(shiftreg_enable);
+	state_save_register_global_ptr(gsp_shiftreg_source);
+	state_save_register_global(gfx_offset);
+	state_save_register_global(gfx_rowbytes);
+	state_save_register_global(gfx_offsetscan);
+	state_save_register_global(gfx_finescroll);
+	state_save_register_global(gfx_palettebank);
+	state_save_register_global(last_rendered_scanline);
+
 	return 0;
 }
 

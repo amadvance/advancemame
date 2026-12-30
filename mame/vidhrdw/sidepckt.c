@@ -60,6 +60,8 @@ VIDEO_START(sidepckt)
 
 	tilemap_set_flip(ALL_TILEMAPS, TILEMAP_FLIPX);
 
+	state_save_register_global(flipscreen);
+
 	return 0;
 }
 

@@ -388,6 +388,17 @@ static struct AY8910interface ay8910_interface =
 	pandoras_portB_r
 };
 
+static MACHINE_START(pandoras)
+{
+	state_save_register_global(irq_enable_a);
+	state_save_register_global(irq_enable_b);
+	state_save_register_global(firq_old_data_a);
+	state_save_register_global(firq_old_data_b);
+	state_save_register_global(i8039_status);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pandoras)
 
 	/* basic machine hardware */
@@ -412,6 +423,7 @@ static MACHINE_DRIVER_START(pandoras)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(50) /* slices per frame */
 
+	MDRV_MACHINE_START(pandoras)
 	MDRV_MACHINE_RESET(pandoras)
 
 	/* video hardware */

@@ -12,6 +12,9 @@ static tilemap* background_layer, * foreground_layer, * midground_layer, * text_
 static UINT16 dcon_enable;
 static int dcon_gfx_bank_select;
 
+/* state of the functions */
+static int last_gfx_bank = 0;
+
 READ16_HANDLER(dcon_control_r)
 {
 	return dcon_enable;
@@ -149,6 +152,10 @@ VIDEO_START(dcon)
 	tilemap_set_transparent_pen(text_layer, 15);
 
 	dcon_gfx_bank_select = 0;
+
+	state_save_register_global(dcon_enable);
+	state_save_register_global(dcon_gfx_bank_select);
+	state_save_register_global(last_gfx_bank);
 
 	return 0;
 }
@@ -294,8 +301,6 @@ VIDEO_UPDATE(dcon)
 
 VIDEO_UPDATE(sdgndmps)
 {
-	static int last_gfx_bank = 0;
-
 	fillbitmap(priority_bitmap, 0, cliprect);
 
 	/* Gfx banking */

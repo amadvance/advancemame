@@ -814,6 +814,25 @@ INPUT_PORTS_END
  * Hdrivair:   0011-0131 / 0133 (288)      003A-013A / 0142 (512)
  */
 
+void asic65_machine_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void harddriv_state_save_register(void)
+{
+	atarigen_state_save_register();
+	harddriv_sound_state_save_register();
+	asic65_machine_state_save_register();
+}
+
+static MACHINE_START(harddriv_driver)
+{
+	harddriv_state_save_register();
+
+	return machine_start_harddriv();
+}
+
 /* Driver board without MSP (used by Race Drivin' cockpit) */
 static MACHINE_DRIVER_START(driver_nomsp)
 
@@ -831,7 +850,7 @@ static MACHINE_DRIVER_START(driver_nomsp)
 	MDRV_VBLANK_DURATION((1000000 * (416 - 384)) / (60 * 416))
 	MDRV_INTERLEAVE(500)
 
-	MDRV_MACHINE_START(harddriv)
+	MDRV_MACHINE_START(harddriv_driver)
 	MDRV_MACHINE_RESET(harddriv)
 	MDRV_NVRAM_HANDLER(atarigen)
 
@@ -3173,11 +3192,13 @@ static void init_dsk(void)
 	memory_install_read16_handler(hdcpu_main, ADDRESS_SPACE_PROGRAM, 0x900000, 0x90ffff, 0, 0, hd68k_dsk_ram_r);
 	memory_install_write16_handler(hdcpu_main, ADDRESS_SPACE_PROGRAM, 0x900000, 0x90ffff, 0, 0, hd68k_dsk_ram_w);
 	hddsk_ram = (UINT16*)(memory_region(REGION_USER3) + 0x40000);
+	state_save_register_global_pointer(hddsk_ram, 0x10000 / 2);
 
 	/* install extra ZRAM */
 	memory_install_read16_handler(hdcpu_main, ADDRESS_SPACE_PROGRAM, 0x910000, 0x910fff, 0, 0, hd68k_dsk_zram_r);
 	memory_install_write16_handler(hdcpu_main, ADDRESS_SPACE_PROGRAM, 0x910000, 0x910fff, 0, 0, hd68k_dsk_zram_w);
 	hddsk_zram = (UINT16*)(memory_region(REGION_USER3) + 0x50000);
+	state_save_register_global_pointer(hddsk_zram, 0x1000 / 2);
 
 	/* install ASIC65 */
 	memory_install_write16_handler(hdcpu_main, ADDRESS_SPACE_PROGRAM, 0x914000, 0x917fff, 0, 0, asic65_data_w);
@@ -3213,6 +3234,7 @@ static void init_dsk2(void)
 	memory_install_read16_handler(hdcpu_main, ADDRESS_SPACE_PROGRAM, 0x880000, 0x8bffff, 0, 0, hd68k_dsk_ram_r);
 	memory_install_write16_handler(hdcpu_main, ADDRESS_SPACE_PROGRAM, 0x880000, 0x8bffff, 0, 0, hd68k_dsk_ram_w);
 	hddsk_ram = (UINT16*)(memory_region(REGION_USER3) + 0x100000);
+	state_save_register_global_pointer(hddsk_ram, 0x40000 / 2);
 
 	/* install extra ROM */
 	memory_install_read16_handler(hdcpu_main, ADDRESS_SPACE_PROGRAM, 0x900000, 0x9fffff, 0, 0, hd68k_dsk_rom_r);

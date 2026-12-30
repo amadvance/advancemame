@@ -241,6 +241,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(powerbal)
+{
+	state_save_register_global(magicstk_tilebank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(powerbal)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68000, 12000000) /* 12 MHz */
@@ -249,6 +256,8 @@ static MACHINE_DRIVER_START(powerbal)
 
 	MDRV_FRAMES_PER_SECOND(61)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(powerbal)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -76,6 +76,11 @@ VIDEO_START(moo)
 
 	K054338_invert_alpha(0);
 
+	state_save_register_global(sprite_colorbase);
+	state_save_register_global_array(layer_colorbase);
+	state_save_register_global_array(layerpri);
+	state_save_register_global(alpha_enabled);
+
 	return 0;
 }
 

@@ -82,6 +82,9 @@ VIDEO_START(timelimt)
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
+	state_save_register_global(scrollx);
+	state_save_register_global(scrolly);
+
 	return 0;
 }
 

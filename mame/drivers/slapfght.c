@@ -1003,6 +1003,18 @@ static VIDEO_EOF(perfrman)
 	buffer_spriteram_w(0, 0);
 }
 
+void slapfght_machine_state_save_register(void);
+
+static void slapfght_driver_state_save_register(void);
+
+static MACHINE_START(slapfght)
+{
+	slapfght_driver_state_save_register();
+	slapfght_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(perfrman)
 
 	/* basic machine hardware */
@@ -1019,6 +1031,7 @@ static MACHINE_DRIVER_START(perfrman)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10) /* 10 CPU slices per frame - enough for the sound CPU to read all commands */
 
+	MDRV_MACHINE_START(slapfght)
 	MDRV_MACHINE_RESET(slapfight)
 
 	/* video hardware */
@@ -1061,6 +1074,7 @@ static MACHINE_DRIVER_START(tigerhb)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10) /* 10 CPU slices per frame - enough for the sound CPU to read all commands */
 
+	MDRV_MACHINE_START(slapfght)
 	MDRV_MACHINE_RESET(slapfight)
 
 	/* video hardware */
@@ -1106,6 +1120,7 @@ static MACHINE_DRIVER_START(tigerh)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10) /* 10 CPU slices per frame - enough for the sound CPU to read all commands */
 
+	MDRV_MACHINE_START(slapfght)
 	MDRV_MACHINE_RESET(slapfight)
 
 	/* video hardware */
@@ -1151,6 +1166,7 @@ static MACHINE_DRIVER_START(slapfight)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10) /* 10 CPU slices per frame - enough for the sound CPU to read all commands */
 
+	MDRV_MACHINE_START(slapfght)
 	MDRV_MACHINE_RESET(slapfight)
 
 	/* video hardware */
@@ -1194,6 +1210,7 @@ static MACHINE_DRIVER_START(slapfigh)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10) /* 10 CPU slices per frame - enough for the sound CPU to read all commands */
 
+	MDRV_MACHINE_START(slapfght)
 	MDRV_MACHINE_RESET(slapfight)
 
 	/* video hardware */
@@ -1894,4 +1911,13 @@ GAME(1986, grdian, 0, slapfight, getstar, slapfight, ROT0, "Toaplan / Taito Amer
 GAME(1986, getstarj, grdian, slapfight, getstarj, slapfight, ROT0, "Toaplan / Taito", "Get Star (Japan)", GAME_NO_COCKTAIL)
 GAME(1986, getstarb2, grdian, slapfigh, getstarb, getstarb, ROT0, "bootleg", "Get Star (bootleg set 2)", GAME_NO_COCKTAIL)
 GAME(1986, getstarb1, grdian, slapfigh, gtstarba, gtstarba, ROT0, "bootleg", "Get Star (bootleg set 1)", GAME_NO_COCKTAIL)
+
+/**
+ * Register the state of the driver
+ */
+static void slapfght_driver_state_save_register(void)
+{
+	state_save_register_global(tigerhb_cmd);
+	state_save_register_global(slapfigh_prot_pos);
+}
 

@@ -260,7 +260,7 @@ WRITE16_HANDLER(seta_vregs_w)
 					if (new_bank >= 3) addr += 0x40000;
 
 					if ((samples_len > 0x100000) && ((addr + 0x40000) <= samples_len))
-						memcpy(&rom[0xc0000], &rom[addr], 0x40000);
+						memory_region_copy(&rom[0xc0000], &rom[addr], 0x40000);
 					else
 						logerror("PC %06X - Invalid samples bank %02X !\n", activecpu_get_pc(), new_bank);
 				} else if (samples_len == 0x480000) { /* zombraid */
@@ -269,7 +269,7 @@ WRITE16_HANDLER(seta_vregs_w)
 					addr = 0x80000 * new_bank;
 					if (new_bank > 0) addr += 0x80000;
 
-					memcpy(&rom[0x80000], &rom[addr], 0x80000);
+					memory_region_copy(&rom[0x80000], &rom[addr], 0x80000);
 				}
 			}
 
@@ -373,6 +373,16 @@ static void find_offsets(void)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void seta_video_state_save_register(void)
+{
+	state_save_register_item("seta", 0, seta_tiles_offset);
+	state_save_register_item_array("seta", 0, twineagl_tilebank);
+	state_save_register_item("seta", 0, seta_samples_bank);
+}
+
+/**
  * 2 layers
  */
 VIDEO_START(seta_2_layers)
@@ -407,8 +417,11 @@ VIDEO_START(seta_2_layers)
 		find_offsets();
 		seta_samples_bank = -1; /* set the samples bank to an out of range value at start-up */
 
+		seta_video_state_save_register();
+
 		return 0;
 	} else return 1;
+
 }
 
 /**
@@ -441,8 +454,11 @@ VIDEO_START(seta_1_layer)
 		find_offsets();
 		seta_samples_bank = -1; /* set the samples bank to an out of range value at start-up */
 
+		seta_video_state_save_register();
+
 		return 0;
 	} else return 1;
+
 }
 
 VIDEO_START(twineagl_1_layer)
@@ -472,8 +488,11 @@ VIDEO_START(twineagl_1_layer)
 		find_offsets();
 		seta_samples_bank = -1; /* set the samples bank to an out of range value at start-up */
 
+		seta_video_state_save_register();
+
 		return 0;
 	} else return 1;
+
 }
 
 /**
@@ -487,6 +506,9 @@ VIDEO_START(seta_no_layers)
 	tilemap_3 = 0;
 	find_offsets();
 	seta_samples_bank = -1; /* set the samples bank to an out of range value at start-up */
+
+	seta_video_state_save_register();
+
 	return 0;
 }
 

@@ -347,6 +347,14 @@ static struct K007232_interface k007232_interface =
 	volume_callback /* external port callback */
 };
 
+static MACHINE_START(gradius3)
+{
+	state_save_register_global(irqAen);
+	state_save_register_global(irqBmask);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(gradius3)
 
 	/* basic machine hardware */
@@ -367,6 +375,7 @@ static MACHINE_DRIVER_START(gradius3)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(gradius3)
 	MDRV_MACHINE_RESET(gradius3)
 
 	/* video hardware */

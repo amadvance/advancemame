@@ -230,6 +230,15 @@ static UINT8 nslasher_sound_irq;
 
 extern void decrypt156(void);
 
+/* state of the functions */
+static int dragngun_prot_strobe = 0;
+static int tattass_control_lastClock = 0;
+static UINT8 tattass_control_buffer[32];
+static int tattass_control_bufPtr = 0;
+static int tattass_control_pendingCommand = 0;
+static int tattass_control_readBitCount = 0;
+static int tattass_control_byteAddr = 0;
+
 static void interrupt_gen(int scanline)
 {
 	/* Save state of scroll registers before the IRQ */
@@ -366,16 +375,14 @@ static READ32_HANDLER(lockload_gun_mirror_r)
 
 static READ32_HANDLER(dragngun_prot_r)
 {
-
-	static int strobe = 0;
-	if (!strobe) strobe = 8;
-	else strobe = 0;
+	if (!dragngun_prot_strobe) dragngun_prot_strobe = 8;
+	else dragngun_prot_strobe = 0;
 
 /* definitely vblank in locked load */
 
 	switch (offset << 1) {
 	case 0x140 / 2 : return 0xffff0000 | readinputport(0); /* IN0 */
-	case 0xadc / 2 : return 0xffff0000 | readinputport(1) | strobe; /* IN1 */
+	case 0xadc / 2 : return 0xffff0000 | readinputport(1) | dragngun_prot_strobe; /* IN1 */
 	case 0x6a0 / 2 : return 0xffff0000 | readinputport(2); /* IN2 (Dip switch) */
 	}
 	return 0xffffffff;
@@ -455,12 +462,6 @@ static WRITE32_HANDLER(tattass_prot_w)
 
 static WRITE32_HANDLER(tattass_control_w)
 {
-	static int lastClock = 0;
-	static char buffer[32];
-	static int bufPtr = 0;
-	static int pendingCommand = 0; /* 1 = read, 2 = write */
-	static int readBitCount = 0;
-	static int byteAddr = 0;
 	UINT8* eeprom = EEPROM_get_data_pointer(0);
 
 	/* Eprom in low byte */
@@ -485,70 +486,70 @@ static WRITE32_HANDLER(tattass_control_w)
 		 * Write dddddddd      [8 data bits]
 		 */
 		if ((data & 0x40) == 0) {
-			if (bufPtr) {
+			if (tattass_control_bufPtr) {
 				int i;
-				logerror("Eprom reset (bit count %d): ", readBitCount);
-				for (i = 0; i < bufPtr; i++)
-					logerror("%s", buffer[i] ? "1" : "0");
+				logerror("Eprom reset (bit count %d): ", tattass_control_readBitCount);
+				for (i = 0; i < tattass_control_bufPtr; i++)
+					logerror("%s", tattass_control_buffer[i] ? "1" : "0");
 				logerror("\n");
 
 			}
-			bufPtr = 0;
-			pendingCommand = 0;
-			readBitCount = 0;
+			tattass_control_bufPtr = 0;
+			tattass_control_pendingCommand = 0;
+			tattass_control_readBitCount = 0;
 		}
 
 		/* Eprom has been clocked */
-		if (lastClock == 0 && data & 0x20 && data & 0x40) {
-			if (bufPtr >= 32) {
+		if (tattass_control_lastClock == 0 && data & 0x20 && data & 0x40) {
+			if (tattass_control_bufPtr >= 32) {
 				logerror("Eprom overflow!");
-				bufPtr = 0;
+				tattass_control_bufPtr = 0;
 			}
 
 			/* Handle pending read */
-			if (pendingCommand == 1) {
-				int d = readBitCount / 8;
-				int m = 7 - (readBitCount % 8);
-				int a = (byteAddr + d) % 1024;
+			if (tattass_control_pendingCommand == 1) {
+				int d = tattass_control_readBitCount / 8;
+				int m = 7 - (tattass_control_readBitCount % 8);
+				int a = (tattass_control_byteAddr + d) % 1024;
 				int b = eeprom[a];
 
 				tattass_eprom_bit = (b >> m) & 1;
 
-				readBitCount++;
-				lastClock = data & 0x20;
+				tattass_control_readBitCount++;
+				tattass_control_lastClock = data & 0x20;
 				return;
 			}
 
 			/* Handle pending write */
-			if (pendingCommand == 2) {
-				buffer[bufPtr++] = (data & 0x10) >> 4;
+			if (tattass_control_pendingCommand == 2) {
+				tattass_control_buffer[tattass_control_bufPtr++] = (data & 0x10) >> 4;
 
-				if (bufPtr == 32) {
-					int b = (buffer[24] << 7) | (buffer[25] << 6) | (buffer[26] << 5) | (buffer[27] << 4)
-						| (buffer[28] << 3) | (buffer[29] << 2) | (buffer[30] << 1) | (buffer[31] << 0);
+				if (tattass_control_bufPtr == 32) {
+					int b = (tattass_control_buffer[24] << 7) | (tattass_control_buffer[25] << 6) | (tattass_control_buffer[26] << 5) | (tattass_control_buffer[27] << 4)
+						| (tattass_control_buffer[28] << 3) | (tattass_control_buffer[29] << 2) | (tattass_control_buffer[30] << 1) | (tattass_control_buffer[31] << 0);
 
-					eeprom[byteAddr] = b;
+					eeprom[tattass_control_byteAddr] = b;
 				}
-				lastClock = data & 0x20;
+				tattass_control_lastClock = data & 0x20;
 				return;
 			}
 
-			buffer[bufPtr++] = (data & 0x10) >> 4;
-			if (bufPtr == 24) {
+			tattass_control_buffer[tattass_control_bufPtr++] = (data & 0x10) >> 4;
+			if (tattass_control_bufPtr == 24) {
 				/* Decode addr */
-				byteAddr = (buffer[3] << 9) | (buffer[4] << 8)
-					| (buffer[16] << 7) | (buffer[17] << 6) | (buffer[18] << 5) | (buffer[19] << 4)
-					| (buffer[20] << 3) | (buffer[21] << 2) | (buffer[22] << 1) | (buffer[23] << 0);
+				tattass_control_byteAddr = (tattass_control_buffer[3] << 9) | (tattass_control_buffer[4] << 8)
+					| (tattass_control_buffer[16] << 7) | (tattass_control_buffer[17] << 6) | (tattass_control_buffer[18] << 5) | (tattass_control_buffer[19] << 4)
+					| (tattass_control_buffer[20] << 3) | (tattass_control_buffer[21] << 2) | (tattass_control_buffer[22] << 1) | (tattass_control_buffer[23] << 0);
 
 				/* Check for read command */
-				if (buffer[0] && buffer[1]) {
-					tattass_eprom_bit = (eeprom[byteAddr] >> 7) & 1;
-					readBitCount = 1;
-					pendingCommand = 1;
+				if (tattass_control_buffer[0] && tattass_control_buffer[1]) {
+					tattass_eprom_bit = (eeprom[tattass_control_byteAddr] >> 7) & 1;
+					tattass_control_readBitCount = 1;
+					tattass_control_pendingCommand = 1;
 				}
 				/* Check for write command */
-				else if (buffer[0] == 0x0 && buffer[1] == 0x0) {
-					pendingCommand = 2;
+				else if (tattass_control_buffer[0] == 0x0 && tattass_control_buffer[1] == 0x0) {
+					tattass_control_pendingCommand = 2;
 				} else {
 					logerror("Detected unknown eprom command\n");
 				}
@@ -557,11 +558,11 @@ static WRITE32_HANDLER(tattass_control_w)
 		} else {
 			if (!(data & 0x40)) {
 				logerror("Cs set low\n");
-				bufPtr = 0;
+				tattass_control_bufPtr = 0;
 			}
 		}
 
-		lastClock = data & 0x20;
+		tattass_control_lastClock = data & 0x20;
 		return;
 	}
 
@@ -1889,6 +1890,24 @@ static INTERRUPT_GEN(tattass_snd_interrupt)
 	cpunum_set_input_line(1, M6809_FIRQ_LINE, HOLD_LINE);
 }
 
+static MACHINE_START(deco32)
+{
+	state_save_register_global(raster_enable);
+	state_save_register_global(nslasher_sound_irq);
+	state_save_register_global(dragngun_prot_strobe);
+	state_save_register_global(dragngun_lightgun_port);
+	state_save_register_global(tattass_eprom_bit);
+	state_save_register_global(tattass_control_lastClock);
+	state_save_register_global(tattass_control_bufPtr);
+	state_save_register_global(tattass_control_pendingCommand);
+	state_save_register_global(tattass_control_readBitCount);
+	state_save_register_global(tattass_control_byteAddr);
+	state_save_register_global(bsmt_latch);
+	state_save_register_global_array(tattass_control_buffer);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(captaven)
 
 	/* basic machine hardware */
@@ -1900,6 +1919,7 @@ static MACHINE_DRIVER_START(captaven)
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem, sound_writemem)
 
+	MDRV_MACHINE_START(deco32)
 	MDRV_MACHINE_RESET(deco32)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
@@ -1947,6 +1967,7 @@ static MACHINE_DRIVER_START(fghthist)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
+	MDRV_MACHINE_START(deco32)
 	MDRV_NVRAM_HANDLER(93C46)
 
 	/* video hardware */
@@ -1990,6 +2011,7 @@ static MACHINE_DRIVER_START(fghthsta)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
+	MDRV_MACHINE_START(deco32)
 	MDRV_NVRAM_HANDLER(93C46)
 
 	/* video hardware */
@@ -2032,6 +2054,7 @@ static MACHINE_DRIVER_START(dragngun)
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem, sound_writemem)
 
+	MDRV_MACHINE_START(deco32)
 	MDRV_MACHINE_RESET(deco32)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
@@ -2083,6 +2106,7 @@ static MACHINE_DRIVER_START(lockload)
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem, sound_writemem)
 
+	MDRV_MACHINE_START(deco32)
 	MDRV_MACHINE_RESET(deco32)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
@@ -2137,6 +2161,7 @@ static MACHINE_DRIVER_START(tattass)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
+	MDRV_MACHINE_START(deco32)
 	MDRV_NVRAM_HANDLER(tattass)
 
 	/* video hardware */
@@ -2173,6 +2198,7 @@ static MACHINE_DRIVER_START(nslasher)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
+	MDRV_MACHINE_START(deco32)
 	MDRV_NVRAM_HANDLER(93C46)
 
 	/* video hardware */
@@ -2219,6 +2245,7 @@ static MACHINE_DRIVER_START(nslasheru)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
+	MDRV_MACHINE_START(deco32)
 	MDRV_NVRAM_HANDLER(93C46)
 
 	/* video hardware */

@@ -171,7 +171,7 @@ INPUT_PORTS_END
 
 /* MEGATECH specific */
 
-UINT8 mt_ram;
+static UINT8 mt_ram;
 
 static READ8_HANDLER(megatech_instr_r)
 {
@@ -344,6 +344,16 @@ static ADDRESS_MAP_START(genesis_z80_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x8000, 0xffff) AM_READ(genesis_z80_bank_r)
 ADDRESS_MAP_END
 
+static MACHINE_START(megatech)
+{
+	state_save_register_global_array(bios_ctrl);
+	state_save_register_global(bios_ctrl_inputs);
+	state_save_register_global(bios_port_ctrl);
+	state_save_register_global(mt_ram);
+
+	return machine_start_genesis();
+}
+
 static MACHINE_DRIVER_START(genesis_base)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", M68000, MASTER_CLOCK / 7)
@@ -389,7 +399,7 @@ static MACHINE_DRIVER_START(megatech)
 	MDRV_CPU_IO_MAP(megatech_bios_portmap, 0)
 	MDRV_CPU_VBLANK_INT(megatech_irq, 262)
 
-	MDRV_MACHINE_START(genesis)
+	MDRV_MACHINE_START(megatech)
 	MDRV_MACHINE_RESET(genesis)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS)

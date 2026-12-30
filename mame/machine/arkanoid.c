@@ -21,6 +21,8 @@ static UINT8 latch_driven, reset_input;
 static UINT8 portA_latch, portA_in, portA_out, ddrA;
 static UINT8 portC_latch, portC_out, ddrC;
 
+static void arkanoid_machine_state_save_register(void);
+
 MACHINE_START(arkanoid)
 {
 	state_save_register_global(arkanoid_paddle_select);
@@ -39,6 +41,8 @@ MACHINE_START(arkanoid)
 	state_save_register_global(portC_latch);
 	state_save_register_global(portC_out);
 	state_save_register_global(ddrC);
+
+	arkanoid_machine_state_save_register();
 
 	return 0;
 }
@@ -266,5 +270,13 @@ READ8_HANDLER(paddle2_track_kludge_r)
 	if (track < 0x44)
 		return 0x23;
 	return 0x03;
+}
+
+/**
+ * Register the state of the machine
+ */
+static void arkanoid_machine_state_save_register(void)
+{
+	state_save_register_global(paddle2_prot);
 }
 

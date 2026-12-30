@@ -158,6 +158,8 @@ VIDEO_START(tigeroad)
 
 	tilemap_set_transparent_pen(fg_tilemap, 3);
 
+	state_save_register_global(bgcharbank);
+
 	return 0;
 }
 

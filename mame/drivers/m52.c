@@ -333,6 +333,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(m52)
+{
+	irem_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mpatrol)
 
 	/* basic machine hardware */
@@ -345,6 +352,8 @@ static MACHINE_DRIVER_START(mpatrol)
 	MDRV_VBLANK_DURATION(1790) /* accurate frequency, measured on a real board, is 56.75Hz. */
 	/* the Lode Runner manual (similar but different hardware) */
 	/* talks about 55Hz and 1790ms vblank duration. */
+
+	MDRV_MACHINE_START(m52)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -629,6 +638,9 @@ static MACHINE_DRIVER_START(alpha1v)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 	MDRV_FRAMES_PER_SECOND(18432000.0 / 3 / 384 / 282)
 	MDRV_VBLANK_DURATION((int)(1000000.0 * 26 * 384 / (18432000.0 / 3)))
+
+	MDRV_MACHINE_START(m52)
+
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(512, 282)
 	MDRV_VISIBLE_AREA(136, 375, 16, 271)

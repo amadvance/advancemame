@@ -49,6 +49,15 @@ VIDEO_START(triplhnt)
 	if (bg_tilemap == NULL)
 		return 1;
 
+	state_save_register_global(triplhnt_sprite_zoom);
+	state_save_register_global(triplhnt_sprite_bank);
+	state_save_register_global(playfield_drawn);
+	timer_register_callback(triplhnt_hit_callback);
+
+	state_save_register_global_bitmap(helper);
+
+	state_save_register_global_bitmap(collision_bitmap);
+
 	return 0;
 }
 

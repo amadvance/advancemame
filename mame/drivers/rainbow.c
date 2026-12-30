@@ -787,6 +787,7 @@ ROM_END
 
 static DRIVER_INIT(rainbow)
 {
+	taitosound_state_register();
 	taitocchip_init(2, 5);
 }
 

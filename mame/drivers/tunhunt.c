@@ -252,6 +252,13 @@ static struct POKEYinterface pokey_interface_2 =
 	{ input_port_1_r, input_port_2_r, dsw2_0r, dsw2_1r, dsw2_2r, dsw2_3r, dsw2_4r }
 };
 
+static MACHINE_START(tunhunt)
+{
+	state_save_register_global(tunhunt_control);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tunhunt)
 
 	/* basic machine hardware */
@@ -261,6 +268,8 @@ static MACHINE_DRIVER_START(tunhunt)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(tunhunt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

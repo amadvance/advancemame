@@ -150,6 +150,15 @@ INPUT_PORTS_START(embargo)
 
 INPUT_PORTS_END
 
+static MACHINE_START(embargo)
+{
+	state_save_register_global(dial_enable_1);
+	state_save_register_global(dial_enable_2);
+	state_save_register_global(input_select);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(embargo)
 
 	/* basic machine hardware */
@@ -158,6 +167,8 @@ static MACHINE_DRIVER_START(embargo)
 	MDRV_CPU_IO_MAP(readport, writeport)
 
 	MDRV_FRAMES_PER_SECOND(60)
+
+	MDRV_MACHINE_START(embargo)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

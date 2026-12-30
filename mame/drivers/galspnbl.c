@@ -303,6 +303,15 @@ static struct YM3812interface ym3812_interface =
 	irqhandler
 };
 
+void galspnbl_video_state_save_register(void);
+
+static MACHINE_START(galspnbl)
+{
+	galspnbl_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hotpinbl)
 
 	/* basic machine hardware */
@@ -316,6 +325,8 @@ static MACHINE_DRIVER_START(hotpinbl)
 	/* NMI is caused by the main CPU */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(galspnbl)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_PIXEL_ASPECT_RATIO_1_2)

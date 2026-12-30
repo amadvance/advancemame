@@ -1780,6 +1780,16 @@ static READ16_HANDLER(dual_pcb_masterslave)
 	return 0; /* 0/1 master/slave */
 }
 
+static void segas32_driver_state_save_register(void);
+
+static MACHINE_START(segas32)
+{
+	segas32_driver_state_save_register();
+	segas32_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(system32)
 
 	/* basic machine hardware */
@@ -1794,6 +1804,7 @@ static MACHINE_DRIVER_START(system32)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000000 * (262 - 224) / (262 * 60))
 
+	MDRV_MACHINE_START(segas32)
 	MDRV_MACHINE_RESET(system32)
 	MDRV_NVRAM_HANDLER(system32)
 
@@ -1858,6 +1869,7 @@ static MACHINE_DRIVER_START(multi32)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000000 * (262 - 224) / (262 * 60))
 
+	MDRV_MACHINE_START(segas32)
 	MDRV_MACHINE_RESET(system32)
 	MDRV_NVRAM_HANDLER(system32)
 
@@ -3819,6 +3831,8 @@ static DRIVER_INIT(arescue)
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x810001, 0x810001, 0, 0, arescue_handshake_r);
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x81000f, 0x81000f, 0, 0, arescue_slavebusy_r);
 
+	state_save_register_global_pointer(dual_pcb_comms, (0x1000) / 2);
+
 }
 
 static DRIVER_INIT(arabfgt)
@@ -3839,6 +3853,8 @@ static DRIVER_INIT(brival)
 	system32_protram = auto_malloc(0x1000);
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x20ba00, 0x20ba07, 0, 0, brival_protection_r);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xa00000, 0xa00fff, 0, 0, brival_protection_w);
+
+	state_save_register_global_pointer(system32_protram, (0x1000) / 2);
 }
 
 static DRIVER_INIT(darkedge)
@@ -3881,6 +3897,8 @@ static DRIVER_INIT(f1en)
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x818000, 0x818003, 0, 0, dual_pcb_masterslave);
 
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x810048, 0x810048, 0, 0, f1en_comms_echo_w);
+
+	state_save_register_global_pointer(dual_pcb_comms, (0x1000) / 2);
 }
 
 static UINT8 f1lap_comms_ram[0x800];
@@ -4137,4 +4155,24 @@ GAME(1992, scrossu, scross, multi32, scross, scross, ROT0, "Sega", "Stadium Cros
 GAME(1992, titlef, 0, multi32, titlef, titlef, ROT0, "Sega", "Title Fight (World)", GAME_IMPERFECT_GRAPHICS)
 GAME(1992, titlefu, titlef, multi32, titlef, titlef, ROT0, "Sega", "Title Fight (US)", GAME_IMPERFECT_GRAPHICS)
 GAME(1992, titlefj, titlef, multi32, titlef, titlef, ROT0, "Sega", "Title Fight (Japan)", GAME_IMPERFECT_GRAPHICS)
+
+/**
+ * Register the state of the driver
+ */
+static void segas32_driver_state_save_register(void)
+{
+	state_save_register_global_array(v60_irq_control);
+	state_save_register_global_array(sound_irq_control);
+	state_save_register_global(sound_irq_input);
+	state_save_register_global(sound_dummy_value);
+	state_save_register_global(sound_bank);
+	state_save_register_global_2d_array(misc_io_data);
+	state_save_register_global(analog_bank);
+	state_save_register_global_array(analog_value);
+	state_save_register_global_array(sonic_last);
+	state_save_register_global_array(f1lap_comms_ram);
+	state_save_register_global(f1lap_comms_cn);
+	state_save_register_global(f1lap_comms_fg);
+	timer_register_callback(end_of_vblank_int);
+}
 

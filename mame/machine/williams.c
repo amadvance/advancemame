@@ -258,6 +258,7 @@ static void williams_common_init(void)
 	timer_adjust(scan240_timer, cpu_getscanlinetime(240), 0, 0);
 
 	state_save_register_global(vram_bank);
+	state_save_register_global(port_select);
 }
 
 MACHINE_RESET(williams)
@@ -329,6 +330,7 @@ MACHINE_RESET(williams2)
 	timer_adjust(scan254_timer, cpu_getscanlinetime(254), 0, 0);
 
 	state_save_register_global(vram_bank);
+	state_save_register_global(port_select);
 	state_save_register_func_postload(williams2_postload);
 }
 

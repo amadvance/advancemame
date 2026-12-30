@@ -92,6 +92,8 @@ static MACHINE_RESET(vendetta);
 static void vendetta_banking(int lines);
 static void vendetta_video_banking(int select);
 
+static int video_bank;
+
 VIDEO_START(vendetta);
 VIDEO_START(esckids);
 VIDEO_UPDATE(vendetta);
@@ -187,6 +189,8 @@ static offs_t video_banking_base;
 
 static void vendetta_video_banking(int select)
 {
+	video_bank = select;
+
 	if (select & 1) {
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, video_banking_base + 0x2000, video_banking_base + 0x2fff, 0, 0, paletteram_r);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, video_banking_base + 0x2000, video_banking_base + 0x2fff, 0, 0, paletteram_xBBBBBGGGGGRRRRR_be_w);
@@ -543,6 +547,27 @@ static INTERRUPT_GEN(vendetta_irq)
 		cpunum_set_input_line(0, KONAMI_IRQ_LINE, HOLD_LINE);
 }
 
+/**
+ * Install again the handlers of the selected bank after loading a state
+ */
+static void vendetta_bank_postload(void)
+{
+	vendetta_video_banking(video_bank);
+}
+
+static MACHINE_START(vendetta)
+{
+	state_save_register_memory("banked", 0, "ram", memory_region(REGION_CPU1) + 0x48000, 1, 0x1000);
+	state_save_register_global(init_eeprom_count);
+	state_save_register_global(irq_enabled);
+	state_save_register_global(video_bank);
+	state_save_register_func_postload(vendetta_bank_postload);
+	timer_register_callback(z80_nmi_callback);
+	K054000_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(vendetta)
 
 	/* basic machine hardware */
@@ -557,6 +582,7 @@ static MACHINE_DRIVER_START(vendetta)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(vendetta)
 	MDRV_MACHINE_RESET(vendetta)
 	MDRV_NVRAM_HANDLER(vendetta)
 

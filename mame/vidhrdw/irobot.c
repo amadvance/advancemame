@@ -104,7 +104,9 @@ VIDEO_START(irobot)
 {
 	/* Setup 2 bitmaps for the polygon generator */
 	polybitmap1 = auto_malloc(BITMAP_WIDTH * Machine->drv->screen_height);
+	state_save_register_global_pointer(polybitmap1, BITMAP_WIDTH * Machine->drv->screen_height);
 	polybitmap2 = auto_malloc(BITMAP_WIDTH * Machine->drv->screen_height);
+	state_save_register_global_pointer(polybitmap2, BITMAP_WIDTH * Machine->drv->screen_height);
 
 	/* Set clipping */
 	ir_xmin = ir_ymin = 0;

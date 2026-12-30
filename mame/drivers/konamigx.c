@@ -1422,6 +1422,8 @@ static const gfx_decode gfxdecodeinfo_type4[] =
 	{ -1 } /* end of array */
 };
 
+void konamigx_machine_state_save_register(void);
+
 static MACHINE_DRIVER_START(konamigx)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", M68EC020, 24000000)
@@ -3697,6 +3699,20 @@ MACHINE_START(konamigx)
 	state_save_register_global(konamigx_wrport1_1);
 	state_save_register_global_array(sndto020);
 	state_save_register_global_array(sndto000);
+
+	state_save_register_global(gx_rdport1_3);
+	state_save_register_global(gx_syncen);
+	state_save_register_item_pointer("sprites", 0, ((UINT32*)sprites), 0x100 * (sizeof(sprites[0]) / sizeof(UINT32)));
+	state_save_register_global_array(esc_program);
+	state_save_register_global(init_eeprom_count);
+	state_save_register_global(suspension_active);
+	state_save_register_global_array(fantjour_dma);
+	state_save_register_global(sync_frame);
+	state_save_register_global(last_prot_op);
+	state_save_register_global(last_prot_clk);
+	state_save_register_global(last_prot_param);
+	konamigx_machine_state_save_register();
+
 	return 0;
 }
 

@@ -688,6 +688,33 @@ static struct Samplesinterface gorf_samples_interface =
 	gorf_sample_names
 };
 
+void gorf_sound_state_save_register(void);
+
+void wow_sound_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void astrocde_state_save_register(void)
+{
+	gorf_sound_state_save_register();
+	wow_sound_state_save_register();
+}
+
+static MACHINE_START(astrocde_driver)
+{
+	astrocde_state_save_register();
+
+	return machine_start_astrocde();
+}
+
+static MACHINE_START(profpac_astrocde)
+{
+	astrocde_state_save_register();
+
+	return machine_start_profpac();
+}
+
 static MACHINE_DRIVER_START(seawolf2)
 
 	/* basic machine hardware */
@@ -699,7 +726,7 @@ static MACHINE_DRIVER_START(seawolf2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_START(astrocde)
+	MDRV_MACHINE_START(astrocde_driver)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -730,7 +757,7 @@ static MACHINE_DRIVER_START(spacezap)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_START(astrocde)
+	MDRV_MACHINE_START(astrocde_driver)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -760,7 +787,7 @@ static MACHINE_DRIVER_START(ebases)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_START(astrocde)
+	MDRV_MACHINE_START(astrocde_driver)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -790,7 +817,7 @@ static MACHINE_DRIVER_START(wow)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_START(astrocde)
+	MDRV_MACHINE_START(astrocde_driver)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -828,7 +855,7 @@ static MACHINE_DRIVER_START(gorf)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_START(astrocde)
+	MDRV_MACHINE_START(astrocde_driver)
 
 	/* video hardware */
 	/* it may look like the right hand side of the screen needs clipping, but */
@@ -870,7 +897,7 @@ static MACHINE_DRIVER_START(robby)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_START(astrocde)
+	MDRV_MACHINE_START(astrocde_driver)
 
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
@@ -905,7 +932,7 @@ static MACHINE_DRIVER_START(demndrgn)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_START(profpac)
+	MDRV_MACHINE_START(profpac_astrocde)
 
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
@@ -931,7 +958,7 @@ static MACHINE_DRIVER_START(profpac)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_START(profpac)
+	MDRV_MACHINE_START(profpac_astrocde)
 
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

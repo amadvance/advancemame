@@ -114,6 +114,9 @@ READ8_HANDLER(cvs_character_mode_r);
 static int speech_rom_address = 0;
 static int speech_rom_bit = 0;
 
+/* state of the functions */
+static int DAC_Value = 0;
+
 static void start_talking(void)
 {
 	tms5110_CTL_w(0, TMS5110_CMD_SPEAK);
@@ -191,8 +194,6 @@ int cvs_speech_rom_read_bit(void)
 WRITE8_HANDLER(cvs_DAC2_w)
 {
 	/* 4 Bit DAC - 4 memory locations used */
-
-	static int DAC_Value = 0;
 
 	DAC_Value &= (1 << ~(offset + 4));
 	DAC_Value |= ((data & 0x80) >> 7) << (offset + 4);
@@ -356,6 +357,15 @@ static const gfx_decode cvs_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(cvs)
+{
+	state_save_register_global(speech_rom_address);
+	state_save_register_global(speech_rom_bit);
+	state_save_register_global(DAC_Value);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cvs)
 
 	/* basic machine hardware */
@@ -371,6 +381,8 @@ static MACHINE_DRIVER_START(cvs)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000)
+
+	MDRV_MACHINE_START(cvs)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

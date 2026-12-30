@@ -36,6 +36,9 @@ VIDEO_START(shangha3);
 VIDEO_UPDATE(shangha3);
 
 /* this looks like a simple protection check */
+/* state of the functions */
+static int shangha3_prot_count;
+
 /**
  * Write    read
  * 78 78 -> 0
@@ -50,12 +53,11 @@ VIDEO_UPDATE(shangha3);
  */
 static READ16_HANDLER(shangha3_prot_r)
 {
-	static int count;
 	static int result[] = { 0x0, 0x1, 0x3, 0x7, 0xf, 0xe, 0xc, 0x8, 0x0 };
 
 	logerror("PC %04x: read 20004e\n", activecpu_get_pc());
 
-	return result[count++ % 9];
+	return result[shangha3_prot_count++ % 9];
 }
 static WRITE16_HANDLER(shangha3_prot_w)
 {
@@ -475,6 +477,13 @@ static struct YM3438interface ym3438_interface =
 	irqhandler
 };
 
+static MACHINE_START(shangha3)
+{
+	state_save_register_global(shangha3_prot_count);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(shangha3)
 
 	/* basic machine hardware */
@@ -484,6 +493,8 @@ static MACHINE_DRIVER_START(shangha3)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(shangha3)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
@@ -521,6 +532,8 @@ static MACHINE_DRIVER_START(heberpop)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(shangha3)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
 	MDRV_SCREEN_SIZE(24 * 16, 16 * 16)
@@ -557,6 +570,8 @@ static MACHINE_DRIVER_START(blocken)
 	/* NMI triggered by YM3438 */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(shangha3)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)

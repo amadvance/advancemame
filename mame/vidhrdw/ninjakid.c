@@ -178,6 +178,9 @@ VIDEO_START(ninjakid)
 	state_save_register_global_array(ninjakun_io_8000_ctrl);
 	state_save_register_global(flipscreen);
 
+	state_save_register_global(ninjakun_xscroll);
+	state_save_register_global(ninjakun_yscroll);
+
 	return 0;
 }
 

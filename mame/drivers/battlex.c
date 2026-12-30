@@ -240,6 +240,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(battlex)
+{
+	state_save_register_global(battlex_irq_pending);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(battlex)
 
 	/* basic machine hardware */
@@ -248,6 +255,7 @@ static MACHINE_DRIVER_START(battlex)
 	MDRV_CPU_IO_MAP(readport, writeport)
 	MDRV_CPU_PERIODIC_INT(battlex_interrupt, TIME_IN_HZ(400))
 
+	MDRV_MACHINE_START(battlex)
 	MDRV_MACHINE_RESET(battlex)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)

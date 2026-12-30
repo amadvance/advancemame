@@ -344,6 +344,15 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void exctsccr_machine_state_save_register(void);
+
+static MACHINE_START(exctsccr)
+{
+	exctsccr_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(exctsccr)
 
 	/* basic machine hardware */
@@ -365,6 +374,8 @@ static MACHINE_DRIVER_START(exctsccr)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(exctsccr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -413,6 +424,8 @@ static MACHINE_DRIVER_START(exctsccb)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(exctsccr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

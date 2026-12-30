@@ -19,6 +19,9 @@ static int steer_flag[2];
 static int attract;
 static int gear;
 
+/* state of the functions */
+static UINT8 frame_dial[2];
+
 static DRIVER_INIT(firetrk)
 {
 	firetrk_game = 1;
@@ -88,14 +91,12 @@ static void periodic_callback(int scanline)
 
 static void frame_callback(int dummy)
 {
-	static UINT8 dial[2];
-
 	int i;
 
 	/* handle steering wheels */
 
 	for (i = 0; i < 2; i++) {
-		signed char delta = readinputport(i) - dial[i];
+		signed char delta = readinputport(i) - frame_dial[i];
 
 		if (delta < 0) {
 			steer_flag[i] = 1;
@@ -106,7 +107,7 @@ static void frame_callback(int dummy)
 			steer_dir[i] = 1;
 		}
 
-		dial[i] += delta;
+		frame_dial[i] += delta;
 	}
 
 	if (GAME_IS_FIRETRUCK) {
@@ -991,6 +992,19 @@ static const gfx_decode montecar_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(firetrk)
+{
+	state_save_register_global(last_service);
+	state_save_register_global_array(steer_dir);
+	state_save_register_global_array(steer_flag);
+	state_save_register_global(attract);
+	state_save_register_global(gear);
+	state_save_register_global_array(frame_dial);
+	timer_register_callback(periodic_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(firetrk)
 
 	/* basic machine hardware */
@@ -1002,6 +1016,7 @@ static MACHINE_DRIVER_START(firetrk)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((int)((22. * 1000000) / (262. * 60) + 0.5))
 
+	MDRV_MACHINE_START(firetrk)
 	MDRV_MACHINE_RESET(firetrk)
 
 	/* video hardware */

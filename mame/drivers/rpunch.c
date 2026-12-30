@@ -126,7 +126,7 @@ static void ym2151_irq_gen(int state)
 
 MACHINE_RESET(rpunch)
 {
-	memcpy(memory_region(REGION_SOUND1), memory_region(REGION_SOUND1) + 0x20000, 0x20000);
+	memory_region_copy(memory_region(REGION_SOUND1), memory_region(REGION_SOUND1) + 0x20000, 0x20000);
 }
 
 static READ16_HANDLER(common_port_r)
@@ -163,7 +163,7 @@ static WRITE8_HANDLER(upd_control_w)
 {
 	if ((data & 1) != upd_rom_bank) {
 		upd_rom_bank = data & 1;
-		memcpy(memory_region(REGION_SOUND1), memory_region(REGION_SOUND1) + 0x20000 * (upd_rom_bank + 1), 0x20000);
+		memory_region_copy(memory_region(REGION_SOUND1), memory_region(REGION_SOUND1) + 0x20000 * (upd_rom_bank + 1), 0x20000);
 	}
 	upd7759_reset_w(0, data >> 7);
 }
@@ -504,6 +504,17 @@ static struct upd7759_interface upd7759_interface =
 	REGION_SOUND1
 };
 
+static MACHINE_START(rpunch)
+{
+	state_save_register_global(sound_data);
+	state_save_register_global(sound_busy);
+	state_save_register_global(ym2151_irq);
+	state_save_register_global(upd_rom_bank);
+	timer_register_callback(sound_command_w_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(rpunch)
 
 	/* basic machine hardware */
@@ -516,6 +527,7 @@ static MACHINE_DRIVER_START(rpunch)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(rpunch)
 	MDRV_MACHINE_RESET(rpunch)
 
 	/* video hardware */

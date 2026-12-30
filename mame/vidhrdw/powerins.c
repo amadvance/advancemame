@@ -173,8 +173,11 @@ VIDEO_START(powerins)
 		tilemap_set_scroll_cols(tilemap_1, 1);
 		tilemap_set_transparent_pen(tilemap_1, 15);
 
+		state_save_register_global(tile_bank);
+
 		return 0;
 	} else return 1;
+
 }
 
 /*

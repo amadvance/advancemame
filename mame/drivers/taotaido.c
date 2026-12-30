@@ -369,6 +369,13 @@ static struct YM2610interface ym2610_interface =
 	REGION_SOUND2
 };
 
+static MACHINE_START(taotaido)
+{
+	state_save_register_global(pending_command);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(taotaido)
 	MDRV_CPU_ADD(M68000, 32000000 / 2)
 	MDRV_CPU_PROGRAM_MAP(taotaido_readmem, taotaido_writemem)
@@ -384,6 +391,8 @@ static MACHINE_DRIVER_START(taotaido)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
+
+	MDRV_MACHINE_START(taotaido)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(40 * 8, 32 * 8)

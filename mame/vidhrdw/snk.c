@@ -59,16 +59,27 @@ PALETTE_INIT(snk_4bpp_shadow)
 	gfx_drawmode_table[15] = DRAWMODE_NONE;
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void snk_video_state_save_register(void)
+{
+	state_save_register_global(snk_blink_parity);
+}
+
 VIDEO_START(snk)
 {
 	snk_blink_parity = 0;
 
 	dirtybuffer = auto_malloc(MAX_VRAM_SIZE);
+	state_save_register_global_pointer(dirtybuffer, MAX_VRAM_SIZE);
 
 	tmpbitmap = auto_bitmap_alloc(512, 512);
 	if (!tmpbitmap) return 1;
 
 	memset(dirtybuffer, 0xff, MAX_VRAM_SIZE);
+
+	snk_video_state_save_register();
 
 	return 0;
 }
@@ -241,10 +252,14 @@ VIDEO_UPDATE(tnk3)
 VIDEO_START(sgladiat)
 {
 	dirtybuffer = auto_malloc(MAX_VRAM_SIZE);
+	state_save_register_global_pointer(dirtybuffer, MAX_VRAM_SIZE);
 	if (!dirtybuffer) return 1;
 	tmpbitmap = auto_bitmap_alloc(512, 256);
 	if (!tmpbitmap) return 1;
 	memset(dirtybuffer, 0xff, MAX_VRAM_SIZE);
+
+	snk_video_state_save_register();
+
 	return 0;
 }
 

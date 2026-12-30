@@ -155,6 +155,10 @@ VIDEO_START(macrossp)
 
 	alpha_set_level(0x80); /* guess */
 
+	state_save_register_global_pointer(spriteram_old, (spriteram_size) / 4);
+
+	state_save_register_global_pointer(spriteram_old2, (spriteram_size) / 4);
+
 	return 0;
 }
 

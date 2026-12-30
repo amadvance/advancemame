@@ -236,6 +236,15 @@ WRITE8_HANDLER(sega005_sound_b_w)
 	sega005_sound_state[1] = data;
 }
 
+static void segar_sound_state_save_register(void);
+
+SOUND_START(monsterb)
+{
+	segar_sound_state_save_register();
+
+	return 0;
+}
+
 SOUND_START(005)
 {
 	static const ppi8255_interface ppi_intf =
@@ -255,6 +264,8 @@ SOUND_START(005)
 	ppi8255_init(&ppi_intf);
 
 	state_save_register_global_array(sega005_sound_state);
+
+	segar_sound_state_save_register();
 
 	return 0;
 }
@@ -482,5 +493,16 @@ WRITE8_HANDLER(monsterb_sh_rom_select_w)
 	/* D0 = !ROM1 enable, D1 = !ROM2 enable, D2/3 hit empty sockets. */
 	if ((data & 0x02) == 0)
 		rom_offset |= 0x1000;
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+static void segar_sound_state_save_register(void)
+{
+	state_save_register_global(port_8255_c03);
+	state_save_register_global(port_8255_c47);
+	state_save_register_global(port_7751_p27);
+	state_save_register_global(rom_offset);
 }
 

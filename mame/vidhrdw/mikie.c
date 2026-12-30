@@ -126,6 +126,8 @@ VIDEO_START(mikie)
 	if (!bg_tilemap)
 		return 1;
 
+	state_save_register_global(palettebank);
+
 	return 0;
 }
 

@@ -68,3 +68,5 @@ WRITE16_HANDLER(midyunit_io_register_w);
 VIDEO_EOF(midyunit);
 VIDEO_UPDATE(midyunit);
 
+void midyunit_machine_state_save_register(void);
+

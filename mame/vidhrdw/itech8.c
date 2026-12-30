@@ -141,6 +141,8 @@ static struct tms34061_interface tms34061intf =
 	generate_interrupt /* interrupt gen callback */
 };
 
+static void itech8_video_state_save_register(void);
+
 VIDEO_START(itech8)
 {
 	/* initialize TMS34061 emulation */
@@ -158,6 +160,8 @@ VIDEO_START(itech8)
 	/* fetch the GROM base */
 	grom_base = memory_region(REGION_GFX1);
 	grom_size = memory_region_length(REGION_GFX1);
+
+	itech8_video_state_save_register();
 
 	return 0;
 }
@@ -556,5 +560,22 @@ VIDEO_UPDATE(grmatch)
 			dest[x + 1] = (pix0 & 15) ? (pix0 & 15) : (16 + (pix2 & 15));
 		}
 	}
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void itech8_video_state_save_register(void)
+{
+	state_save_register_global_array(blitter_data);
+	state_save_register_global(blit_in_progress);
+	state_save_register_global(page_select);
+	state_save_register_global(grmatch_palcontrol);
+	state_save_register_global(grmatch_xscroll);
+	state_save_register_global(fetch_offset);
+	state_save_register_global(fetch_rle_count);
+	state_save_register_global(fetch_rle_value);
+	state_save_register_global(fetch_rle_literal);
+	timer_register_callback(blitter_done);
 }
 

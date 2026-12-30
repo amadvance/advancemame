@@ -364,6 +364,15 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(mainsnk)
+{
+	state_save_register_global(sound_cpu_ready);
+	state_save_register_global(sound_command);
+	state_save_register_global(sound_fetched);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mainsnk)
 	MDRV_CPU_ADD(Z80, 3360000)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -378,6 +387,9 @@ static MACHINE_DRIVER_START(mainsnk)
 	MDRV_FRAMES_PER_SECOND(60.606060)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_GFXDECODE(gfxdecodeinfo)
+
+	MDRV_MACHINE_START(mainsnk)
+
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(34 * 8, 32 * 8)
 	MDRV_VISIBLE_AREA(0 * 8, 34 * 8 - 1, 0 * 8, 27 * 8 - 1)

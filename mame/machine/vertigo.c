@@ -177,6 +177,7 @@ MACHINE_RESET(vertigo)
 	state_save_register_global(irq_state);
 	state_save_register_global(adc_result);
 	state_save_register_global(irq4_time);
+	TTL74148_state_save_register();
 }
 
 WRITE16_HANDLER(vertigo_motor_w)

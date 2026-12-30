@@ -65,6 +65,16 @@ VIDEO_START(quizdna)
 
 	tilemap_set_transparent_pen(quizdna_fg_tilemap, 0);
 
+	state_save_register_global_pointer(quizdna_bg_ram, 0x2000);
+
+	state_save_register_global_pointer(quizdna_fg_ram, 0x1000);
+	/* the copy read by the CPU */
+	state_save_register_memory("quizdna", 0, "fg_ram_bank", memory_region(REGION_CPU1) + 0x10000, 1, 0x2000);
+
+	state_save_register_global_array(quizdna_bg_xscroll);
+	state_save_register_global(quizdna_flipscreen);
+	state_save_register_global(quizdna_video_enable);
+
 	return 0;
 }
 

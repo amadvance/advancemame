@@ -40,6 +40,13 @@ VIDEO_START(system18)
 	tempbitmap = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, 16);
 	if (!tempbitmap)
 		return 1;
+
+	state_save_register_global(grayscale_enable);
+	state_save_register_global(vdp_enable);
+	state_save_register_global(vdp_mixing);
+
+	state_save_register_global_bitmap(tempbitmap);
+
 	return 0;
 }
 

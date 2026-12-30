@@ -383,9 +383,19 @@ static const gfx_decode gfxdecodeinfo[] = {
 	{ -1 }
 };
 
+static MACHINE_START(cybstorm)
+{
+	state_save_register_global(latch_data);
+	state_save_register_global(alpha_tile_bank);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cybstorm)
 	MDRV_CPU_ADD(M68EC020, 14318181)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
+	MDRV_MACHINE_START(cybstorm)
 	MDRV_MACHINE_RESET(cybstorm)
 	MDRV_NVRAM_HANDLER(atarigen)
 	MDRV_FRAMES_PER_SECOND(14318181.0 / (2 * 456 * 262))
@@ -467,9 +477,12 @@ static DRIVER_INIT(cybstorm)
 	atarivc_eof_data = video_ram + 0x4780;
 	atarimo_0_slipram = video_ram + 0x47c0;
 	atarivc_data = auto_malloc(0x40);
+	state_save_register_global_pointer(atarivc_data, 0x40 / 2);
 	atarigen_eeprom_default = 0;
 	atarijsa_init(1, 2, 1, 0x00400000);
 	atarijsa3_init_adpcm(REGION_SOUND1);
+
+	state_save_register_global_pointer(video_ram, (0x10000) / 2);
 }
 
 GAME(1993, cybstorm, 0, cybstorm, cybstorm, cybstorm, ROT0, "Atari Games", "Cyberstorm (prototype)", GAME_IMPERFECT_GRAPHICS)

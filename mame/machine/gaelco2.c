@@ -277,3 +277,11 @@ WRITE16_HANDLER(snowboar_protection_w)
 
 }
 
+/**
+ * Register the state of the machine
+ */
+void gaelco2_machine_state_save_register(void)
+{
+	state_save_register_global(snowboard_latch);
+}
+

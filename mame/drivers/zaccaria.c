@@ -51,6 +51,11 @@ VIDEO_UPDATE(zaccaria);
 
 static int dsw;
 
+/* state of the functions */
+static int zaccaria_port0b_last;
+static int zaccaria_cb1_toggle_toggle;
+static int zaccaria_ca2_counter;
+
 static WRITE8_HANDLER(zaccaria_dsw_sel_w)
 {
 	switch (data & 0xf0) {
@@ -112,42 +117,38 @@ static WRITE8_HANDLER(zaccaria_port0a_w)
 
 static WRITE8_HANDLER(zaccaria_port0b_w)
 {
-	static int last;
-
 	/* bit 1 goes to 8910 #0 BDIR pin */
-	if ((last & 0x02) == 0x02 && (data & 0x02) == 0x00) {
+	if ((zaccaria_port0b_last & 0x02) == 0x02 && (data & 0x02) == 0x00) {
 		/* bit 0 goes to the 8910 #0 BC1 pin */
-		if (last & 0x01)
+		if (zaccaria_port0b_last & 0x01)
 			AY8910_control_port_0_w(0, port0a);
 		else
 			AY8910_write_port_0_w(0, port0a);
-	} else if ((last & 0x02) == 0x00 && (data & 0x02) == 0x02) {
+	} else if ((zaccaria_port0b_last & 0x02) == 0x00 && (data & 0x02) == 0x02) {
 		/* bit 0 goes to the 8910 #0 BC1 pin */
-		if (last & 0x01)
+		if (zaccaria_port0b_last & 0x01)
 			active_8910 = 0;
 	}
 	/* bit 3 goes to 8910 #1 BDIR pin */
-	if ((last & 0x08) == 0x08 && (data & 0x08) == 0x00) {
+	if ((zaccaria_port0b_last & 0x08) == 0x08 && (data & 0x08) == 0x00) {
 		/* bit 2 goes to the 8910 #1 BC1 pin */
-		if (last & 0x04)
+		if (zaccaria_port0b_last & 0x04)
 			AY8910_control_port_1_w(0, port0a);
 		else
 			AY8910_write_port_1_w(0, port0a);
-	} else if ((last & 0x08) == 0x00 && (data & 0x08) == 0x08) {
+	} else if ((zaccaria_port0b_last & 0x08) == 0x00 && (data & 0x08) == 0x08) {
 		/* bit 2 goes to the 8910 #1 BC1 pin */
-		if (last & 0x04)
+		if (zaccaria_port0b_last & 0x04)
 			active_8910 = 1;
 	}
 
-	last = data;
+	zaccaria_port0b_last = data;
 }
 
 static INTERRUPT_GEN(zaccaria_cb1_toggle)
 {
-	static int toggle;
-
-	pia_0_cb1_w(0, toggle & 1);
-	toggle ^= 1;
+	pia_0_cb1_w(0, zaccaria_cb1_toggle_toggle & 1);
+	zaccaria_cb1_toggle_toggle ^= 1;
 }
 
 static int port1a, port1b;
@@ -186,10 +187,9 @@ static READ8_HANDLER(zaccaria_ca2_r)
  *  return !tms5220_ready_r();
  */
 
-	static int counter;
-	counter = (counter + 1) & 0x0f;
+	zaccaria_ca2_counter = (zaccaria_ca2_counter + 1) & 0x0f;
 
-	return counter;
+	return zaccaria_ca2_counter;
 
 }
 
@@ -227,6 +227,17 @@ static MACHINE_START(zaccaria)
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &pia_0_intf);
 	pia_config(1, PIA_STANDARD_ORDERING, &pia_1_intf);
+
+	state_save_register_global(dsw);
+	state_save_register_global(active_8910);
+	state_save_register_global(port0a);
+	state_save_register_global(acs);
+	state_save_register_global(zaccaria_port0b_last);
+	state_save_register_global(zaccaria_cb1_toggle_toggle);
+	state_save_register_global(port1a);
+	state_save_register_global(port1b);
+	state_save_register_global(zaccaria_ca2_counter);
+
 	return 0;
 }
 

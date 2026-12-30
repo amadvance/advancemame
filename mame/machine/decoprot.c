@@ -403,6 +403,16 @@ READ16_HANDLER(deco16_60_prot_r) /* Edward Randy */
 
 static int mutantf_port_0e_hack = 0, mutantf_port_6a_hack = 0, mutantf_port_e8_hack = 0;
 
+/**
+ * Register the state of the protection of Mutant Fighter
+ */
+void deco16_66_state_save_register(void)
+{
+	state_save_register_global(mutantf_port_0e_hack);
+	state_save_register_global(mutantf_port_6a_hack);
+	state_save_register_global(mutantf_port_e8_hack);
+}
+
 WRITE16_HANDLER(deco16_66_prot_w) /* Mutant Fighter */
 {
 	if (offset == (0x64 / 2)) {

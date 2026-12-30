@@ -278,6 +278,15 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void chaknpop_machine_state_save_register(void);
+
+static MACHINE_START(chaknpop)
+{
+	chaknpop_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(chaknpop)
 
 	/* basic machine hardware */
@@ -292,6 +301,8 @@ static MACHINE_DRIVER_START(chaknpop)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+
+	MDRV_MACHINE_START(chaknpop)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

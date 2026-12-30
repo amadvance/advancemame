@@ -14,6 +14,10 @@ unsigned char* lwings_bg1videoram;
 static int bAvengersHardware, bg2_image;
 static tilemap* fg_tilemap, * bg1_tilemap, * bg2_tilemap;
 
+/* state of the functions */
+static unsigned char lwings_bg1_scrollx_scroll[2];
+static unsigned char lwings_bg1_scrolly_scroll[2];
+
 static UINT32 get_bg2_memory_offset(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return (row * 0x800) | (col * 2);
@@ -76,6 +80,17 @@ static void get_bg2_tile_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void lwings_video_state_save_register(void)
+{
+	state_save_register_global(lwings_sprite_bank);
+	state_save_register_global(bg2_image);
+	state_save_register_global_array(lwings_bg1_scrollx_scroll);
+	state_save_register_global_array(lwings_bg1_scrolly_scroll);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(lwings)
@@ -88,6 +103,8 @@ VIDEO_START(lwings)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 3);
+
+	lwings_video_state_save_register();
 
 	return 0;
 }
@@ -104,8 +121,11 @@ VIDEO_START(trojan)
 		tilemap_set_transmask(bg1_tilemap, 1, 0xf07f, 0x0f81); /* split type 1 has pens 7-11 opaque in front half */
 
 		bAvengersHardware = 0;
+		lwings_video_state_save_register();
+
 		return 0;
 	}
+
 	return 1; /* error */
 }
 
@@ -130,18 +150,14 @@ WRITE8_HANDLER(lwings_bg1videoram_w)
 
 WRITE8_HANDLER(lwings_bg1_scrollx_w)
 {
-	static unsigned char scroll[2];
-
-	scroll[offset] = data;
-	tilemap_set_scrollx(bg1_tilemap, 0, scroll[0] | (scroll[1] << 8));
+	lwings_bg1_scrollx_scroll[offset] = data;
+	tilemap_set_scrollx(bg1_tilemap, 0, lwings_bg1_scrollx_scroll[0] | (lwings_bg1_scrollx_scroll[1] << 8));
 }
 
 WRITE8_HANDLER(lwings_bg1_scrolly_w)
 {
-	static unsigned char scroll[2];
-
-	scroll[offset] = data;
-	tilemap_set_scrolly(bg1_tilemap, 0, scroll[0] | (scroll[1] << 8));
+	lwings_bg1_scrolly_scroll[offset] = data;
+	tilemap_set_scrolly(bg1_tilemap, 0, lwings_bg1_scrolly_scroll[0] | (lwings_bg1_scrolly_scroll[1] << 8));
 }
 
 WRITE8_HANDLER(trojan_bg2_scrollx_w)

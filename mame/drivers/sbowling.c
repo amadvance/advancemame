@@ -312,6 +312,17 @@ static PALETTE_INIT(sbowling)
 	}
 }
 
+static MACHINE_START(sbowling)
+{
+	state_save_register_global(bgmap);
+	state_save_register_global(sbw_system);
+	state_save_register_global(color_prom_address);
+	state_save_register_global(pix_sh);
+	state_save_register_global_array(pix);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sbowling)
 
 	MDRV_CPU_ADD(8080, 19968000 / 10)
@@ -321,6 +332,8 @@ static MACHINE_DRIVER_START(sbowling)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_GFXDECODE(gfxdecodeinfo)
+
+	MDRV_MACHINE_START(sbowling)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

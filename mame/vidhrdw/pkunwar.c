@@ -94,3 +94,11 @@ VIDEO_UPDATE(pkunwar)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void pkunwar_video_state_save_register(void)
+{
+	state_save_register_global_array(flipscreen);
+}
+

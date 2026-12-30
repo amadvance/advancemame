@@ -616,6 +616,18 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_SEX_4B /* vclk input mode    */
 };
 
+static MACHINE_START(gsword)
+{
+	state_save_register_global(coins);
+	state_save_register_global(fake8910_0);
+	state_save_register_global(fake8910_1);
+	state_save_register_global(gsword_nmi_enable);
+	state_save_register_global(gsword_protect_hack);
+	tait8741_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(gsword)
 
 	/* basic machine hardware */
@@ -637,6 +649,7 @@ static MACHINE_DRIVER_START(gsword)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(200) /* Allow time for 2nd cpu to interleave*/
 
+	MDRV_MACHINE_START(gsword)
 	MDRV_MACHINE_RESET(gsword)
 
 #if 1
@@ -687,6 +700,7 @@ static MACHINE_DRIVER_START(josvolly)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(gsword)
 	MDRV_MACHINE_RESET(josvolly)
 
 	/* video hardware */

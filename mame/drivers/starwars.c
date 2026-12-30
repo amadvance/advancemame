@@ -40,7 +40,7 @@ MACHINE_RESET(starwars)
 		/* reset the slapstic */
 		slapstic_reset();
 		current_bank = slapstic_bank();
-		memcpy(slapstic_base, &slapstic_source[current_bank * 0x2000], 0x2000);
+		memory_region_copy(slapstic_base, &slapstic_source[current_bank * 0x2000], 0x2000);
 
 		/* reset all the banks */
 		starwars_out_w(4, 0);
@@ -63,7 +63,7 @@ READ8_HANDLER(esb_slapstic_r)
 	/* update for the new bank */
 	if (new_bank != current_bank) {
 		current_bank = new_bank;
-		memcpy(slapstic_base, &slapstic_source[current_bank * 0x2000], 0x2000);
+		memory_region_copy(slapstic_base, &slapstic_source[current_bank * 0x2000], 0x2000);
 	}
 	return result;
 }
@@ -75,7 +75,7 @@ WRITE8_HANDLER(esb_slapstic_w)
 	/* update for the new bank */
 	if (new_bank != current_bank) {
 		current_bank = new_bank;
-		memcpy(slapstic_base, &slapstic_source[current_bank * 0x2000], 0x2000);
+		memory_region_copy(slapstic_base, &slapstic_source[current_bank * 0x2000], 0x2000);
 	}
 }
 
@@ -297,6 +297,15 @@ INPUT_PORTS_START(esb)
 	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0, 255) PORT_SENSITIVITY(50) PORT_KEYDELTA(30)
 INPUT_PORTS_END
 
+static MACHINE_START(starwars)
+{
+	state_save_register_global(current_bank);
+	starwars_sound_state_save_register();
+	starwars_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(starwars)
 
 	/* basic machine hardware */
@@ -309,6 +318,7 @@ static MACHINE_DRIVER_START(starwars)
 	MDRV_CPU_PROGRAM_MAP(sound_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(30)
+	MDRV_MACHINE_START(starwars)
 	MDRV_MACHINE_RESET(starwars)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 	MDRV_NVRAM_TAG("x2212")
@@ -455,6 +465,7 @@ static DRIVER_INIT(starwars)
 {
 	/* X2212 nvram */
 	generic_nvram = auto_malloc(generic_nvram_size);
+	state_save_register_global_pointer(generic_nvram, generic_nvram_size);
 
 	/* prepare the mathbox */
 	starwars_is_esb = 0;
@@ -469,6 +480,7 @@ static DRIVER_INIT(esb)
 {
 	/* X2212 nvram */
 	generic_nvram = auto_malloc(generic_nvram_size);
+	state_save_register_global_pointer(generic_nvram, generic_nvram_size);
 
 	/* init the slapstic */
 	slapstic_init(101);

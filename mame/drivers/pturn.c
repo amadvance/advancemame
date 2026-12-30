@@ -419,10 +419,24 @@ static MACHINE_RESET(pturn)
 	soundlatch_clear_w(0, 0);
 }
 
+static MACHINE_START(pturn)
+{
+	state_save_register_global(bgbank);
+	state_save_register_global(fgbank);
+	state_save_register_global(bgpalette);
+	state_save_register_global(fgpalette);
+	state_save_register_global(bgcolor);
+	state_save_register_global(nmi_main);
+	state_save_register_global(nmi_sub);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pturn)
 	MDRV_CPU_ADD(Z80, 12000000 / 3)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
 	MDRV_CPU_VBLANK_INT(pturn_main_intgen, 1)
+	MDRV_MACHINE_START(pturn)
 	MDRV_MACHINE_RESET(pturn)
 
 	MDRV_CPU_ADD(Z80, 12000000 / 3)

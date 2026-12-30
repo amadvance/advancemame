@@ -1076,3 +1076,26 @@ MACHINE_RESET(tx1)
 	memset(&math, 0, sizeof(math));
 }
 
+/**
+ * Register the state of the machine
+ */
+void tx1_machine_state_save_register(void)
+{
+	state_save_register_item("math", 0, math.cpulatch);
+	state_save_register_item("math", 0, math.promaddr);
+	state_save_register_item("math", 0, math.inslatch);
+	state_save_register_item("math", 0, math.mux);
+	state_save_register_item("math", 0, math.ppshift);
+	state_save_register_item("math", 0, math.i0ff);
+	state_save_register_item("math", 0, math.retval);
+	state_save_register_item("math", 0, math.muxlatch);
+	state_save_register_item("math", 0, math.dbgaddr);
+	state_save_register_item("math", 0, math.dbgpc);
+	state_save_register_item("SN74S516", 0, SN74S516.X);
+	state_save_register_item("SN74S516", 0, SN74S516.Y);
+	state_save_register_item("SN74S516", 0, SN74S516.ZW.ZW32);
+	state_save_register_item("SN74S516", 0, SN74S516.code);
+	state_save_register_item("SN74S516", 0, SN74S516.state);
+	state_save_register_item("SN74S516", 0, SN74S516.ZWfl);
+}
+

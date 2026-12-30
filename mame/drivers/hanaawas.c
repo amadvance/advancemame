@@ -194,6 +194,13 @@ static struct AY8910interface ay8910_interface =
 	hanaawas_portB_w
 };
 
+static MACHINE_START(hanaawas)
+{
+	state_save_register_global(mux);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hanaawas)
 
 	/* basic machine hardware */
@@ -204,6 +211,8 @@ static MACHINE_DRIVER_START(hanaawas)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(hanaawas)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -13,3 +13,5 @@ WRITE8_HANDLER(taxidrvr_spritectrl_w);
 
 VIDEO_UPDATE(taxidrvr);
 
+void taxidrvr_video_state_save_register(void);
+

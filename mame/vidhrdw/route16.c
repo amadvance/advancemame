@@ -30,10 +30,16 @@ static void modify_pen(int pen, int colorindex);
 static void common_videoram_w(int offset, int data,
 	int coloroffset, mame_bitmap* bitmap);
 
+/* state of the functions */
+static int route16_out0_last_write = 0;
+static int route16_out1_last_write = 0;
+
 PALETTE_INIT(route16)
 {
 	route16_color_prom = color_prom; /* we'll need this later */
 }
+
+static void route16_video_state_save_register(void);
 
 /**
  * Start the video hardware emulation.
@@ -54,14 +60,16 @@ VIDEO_START(route16)
 	video_remap_1 = 1;
 	video_remap_2 = 1;
 
+	route16_video_state_save_register();
+	state_save_register_global_bitmap(tmpbitmap1);
+	state_save_register_global_bitmap(tmpbitmap2);
+
 	return 0;
 }
 
 WRITE8_HANDLER(route16_out0_w)
 {
-	static int last_write = 0;
-
-	if (data == last_write) return;
+	if (data == route16_out0_last_write) return;
 
 	video_disable_1 = (data & 0x02) && route16_hardware;
 	video_color_select_1 = ((data & 0x1f) << 2);
@@ -70,14 +78,12 @@ WRITE8_HANDLER(route16_out0_w)
 	coin_counter_w(0, data & 0x20);
 
 	video_remap_1 = 1;
-	last_write = data;
+	route16_out0_last_write = data;
 }
 
 WRITE8_HANDLER(route16_out1_w)
 {
-	static int last_write = 0;
-
-	if (data == last_write) return;
+	if (data == route16_out1_last_write) return;
 
 	video_disable_2 = (data & 0x02) && route16_hardware;
 	video_color_select_2 = ((data & 0x1f) << 2);
@@ -87,7 +93,7 @@ WRITE8_HANDLER(route16_out1_w)
 	}
 
 	video_remap_2 = 1;
-	last_write = data;
+	route16_out1_last_write = data;
 }
 
 /**
@@ -275,5 +281,22 @@ static void modify_pen(int pen, int colorindex)
 	b = ((color & 4) ? 0xff : 0x00);
 
 	palette_set_color(pen, r, g, b);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void route16_video_state_save_register(void)
+{
+	state_save_register_global(video_flip);
+	state_save_register_global(video_color_select_1);
+	state_save_register_global(video_color_select_2);
+	state_save_register_global(video_disable_1);
+	state_save_register_global(video_disable_2);
+	state_save_register_global(video_remap_1);
+	state_save_register_global(video_remap_2);
+	state_save_register_global(route16_out0_last_write);
+	state_save_register_global(route16_out1_last_write);
+	state_save_register_global(speakres_vrx);
 }
 

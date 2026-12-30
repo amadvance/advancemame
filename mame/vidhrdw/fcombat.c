@@ -86,6 +86,14 @@ PALETTE_INIT(fcombat)
 VIDEO_START(fcombat)
 {
 	bgmap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 32 * 8 * 2, 32);
+
+	state_save_register_global(fcombat_sh);
+	state_save_register_global(fcombat_sv);
+	state_save_register_global(fcombat_cocktail_flip);
+	state_save_register_global(char_palette);
+	state_save_register_global(sprite_bank);
+	state_save_register_global(char_bank);
+
 	return video_start_generic();
 }
 

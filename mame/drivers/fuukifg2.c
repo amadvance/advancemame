@@ -483,6 +483,13 @@ INTERRUPT_GEN(fuuki16_interrupt)
 	}
 }
 
+static MACHINE_START(fuukifg2)
+{
+	state_save_register_global(fuuki16_raster_enable);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(fuuki16)
 
 	/* basic machine hardware */
@@ -497,6 +504,8 @@ static MACHINE_DRIVER_START(fuuki16)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(fuukifg2)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

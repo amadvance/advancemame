@@ -274,7 +274,7 @@ static WRITE8_HANDLER(fball_oki_bank_w)
 {
 	UINT8* rom = memory_region(REGION_SOUND1);
 	OKIM6295_set_bank_base(0, 0);
-	memcpy(rom + 0x20000, rom + 0x40000 + ((data >> 1) & 7) * 0x20000, 0x20000);
+	memory_region_copy(rom + 0x20000, rom + 0x40000 + ((data >> 1) & 7) * 0x20000, 0x20000);
 }
 
 static MACHINE_RESET(fball)
@@ -988,6 +988,16 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_SEX_4B /* slave mode */
 };
 
+static MACHINE_START(lwings)
+{
+	state_save_register_global_array(avengers_param);
+	state_save_register_global(avengers_palette_pen);
+	state_save_register_global(avengers_soundstate);
+	state_save_register_global(avengers_adpcm);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(lwings)
 
 	/* basic machine hardware */
@@ -1002,6 +1012,8 @@ static MACHINE_DRIVER_START(lwings)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(lwings)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -1037,6 +1049,7 @@ static MACHINE_DRIVER_START(fball)
 	MDRV_CPU_ADD(Z80, 3000000)
 	MDRV_CPU_PROGRAM_MAP(fball_sound_readmem, fball_sound_writemem)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 4)
+	MDRV_MACHINE_START(lwings)
 	MDRV_MACHINE_RESET(fball)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -1073,6 +1086,8 @@ static MACHINE_DRIVER_START(trojan)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(lwings)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -1125,6 +1140,8 @@ static MACHINE_DRIVER_START(avengers)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(lwings)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)

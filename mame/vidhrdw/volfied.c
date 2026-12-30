@@ -17,6 +17,8 @@ static void mark_all_dirty(void)
 	memset(line_dirty, 1, 256);
 }
 
+static void volfied_video_postload(void);
+
 VIDEO_START(volfied)
 {
 	pixel_layer = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
@@ -32,6 +34,9 @@ VIDEO_START(volfied)
 	state_save_register_global(video_mask);
 
 	state_save_register_func_postload(mark_all_dirty);
+
+	state_save_register_func_postload(volfied_video_postload);
+	state_save_register_global_bitmap(pixel_layer);
 
 	return PC090OJ_vh_start(0, 0, 0, 0);
 }
@@ -147,5 +152,14 @@ VIDEO_UPDATE(volfied)
 	copybitmap(bitmap, pixel_layer, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
 
 	PC090OJ_draw_sprites(bitmap, cliprect, 0);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void volfied_video_postload(void)
+{
+	if (line_dirty)
+		memset(line_dirty, 1, 256);
 }
 

@@ -455,6 +455,16 @@ static struct AY8910interface ay8910_interface =
 	popeye_portB_w
 };
 
+static MACHINE_START(popeye)
+{
+	state_save_register_global(prot0);
+	state_save_register_global(prot1);
+	state_save_register_global(prot_shift);
+	state_save_register_global(dswbit);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(skyskipr)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", Z80, 8000000 / 2) /* 4 MHz */
@@ -464,6 +474,8 @@ static MACHINE_DRIVER_START(skyskipr)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(popeye)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

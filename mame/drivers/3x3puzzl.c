@@ -341,6 +341,17 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(3x3puzzl)
+{
+	state_save_register_global_array(videoram_buffer1);
+	state_save_register_global_array(videoram_buffer2);
+	state_save_register_global_array(videoram_buffer3);
+	state_save_register_global(oki_bank);
+	state_save_register_global(gfx_control);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(3x3puzzle)
 	MDRV_CPU_ADD(M68000, 10000000)
 	MDRV_CPU_PROGRAM_MAP(_3x3puzzle_map, 0)
@@ -349,6 +360,7 @@ static MACHINE_DRIVER_START(3x3puzzle)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(2500)
 
+	MDRV_MACHINE_START(3x3puzzl)
 	MDRV_MACHINE_RESET(3x3puzzle)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

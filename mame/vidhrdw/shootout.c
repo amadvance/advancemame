@@ -10,6 +10,9 @@
 static tilemap* background, * foreground;
 extern unsigned char* shootout_textram;
 
+/* state of the functions */
+static int draw_sprites_bFlicker;
+
 PALETTE_INIT(shootout)
 {
 	int i;
@@ -82,19 +85,21 @@ VIDEO_START(shootout)
 	foreground = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 	if (background && foreground) {
 		tilemap_set_transparent_pen(foreground, 0);
+		state_save_register_global(draw_sprites_bFlicker);
+
 		return 0;
 	}
+
 	return 1; /* error */
 }
 
 static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int bank_bits)
 {
-	static int bFlicker;
 	const gfx_element* gfx = Machine->gfx[1];
 	const UINT8* source = spriteram + 127 * 4;
 	int count;
 
-	bFlicker = !bFlicker;
+	draw_sprites_bFlicker = !draw_sprites_bFlicker;
 
 	for ( count = 0; count < 128; count++ ) {
 		int attributes = source[1];
@@ -108,7 +113,7 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int ban
 		 * -------x    enable
 		 */
 		if (attributes & 0x01) { /* visible */
-			if (bFlicker || (attributes & 0x02) == 0) {
+			if (draw_sprites_bFlicker || (attributes & 0x02) == 0) {
 				int priority_mask = (attributes & 0x08) ? 0x2 : 0;
 				int sx = (240 - source[2]) & 0xff;
 				int sy = (240 - source[0]) & 0xff;

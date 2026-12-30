@@ -5120,7 +5120,7 @@ static void xa_state_save_register(int index)
 	state_save_register_item("xa", index, m_irq_pending);
 	state_save_register_item_array("xa", index, m_regs);
 	state_save_register_item_array("xa", index, xa.ram);
-	state_save_register_item_pointer("xa", index, ((UINT8*)&m_usermode), sizeof(m_usermode));
+	state_save_register_memory("xa", index, "m_usermode", &m_usermode, sizeof(m_usermode), 1);
 }
 
 static void xa_init(int index, int clock, const void* config, int (*irqcallback)(int))

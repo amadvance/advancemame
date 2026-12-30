@@ -298,6 +298,15 @@ static struct POKEYinterface pokey_interface_2 =
 	input_port_2_r
 };
 
+static MACHINE_START(liberatr)
+{
+	state_save_register_global(trackball_offset);
+	state_save_register_global(ctrld);
+	atari_vg_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(liberatr)
 
 	/* basic machine hardware */
@@ -308,6 +317,7 @@ static MACHINE_DRIVER_START(liberatr)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(liberatr)
 	MDRV_NVRAM_HANDLER(atari_vg)
 
 	/* video hardware */

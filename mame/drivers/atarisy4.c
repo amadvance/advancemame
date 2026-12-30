@@ -516,6 +516,58 @@ static INPUT_PORTS_START(atarisy4)
 	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(5)
 INPUT_PORTS_END
 
+static MACHINE_START(atarisy4)
+{
+	int i;
+
+	state_save_register_item_array("gpu", 0, gpu.gr);
+	state_save_register_item("gpu", 0, gpu.bcrw);
+	state_save_register_item("gpu", 0, gpu.bcrx);
+	state_save_register_item("gpu", 0, gpu.bcry);
+	state_save_register_item("gpu", 0, gpu.bcrz);
+	state_save_register_item("gpu", 0, gpu.psrw);
+	state_save_register_item("gpu", 0, gpu.psrx);
+	state_save_register_item("gpu", 0, gpu.psry);
+	state_save_register_item("gpu", 0, gpu.psrz);
+	state_save_register_item("gpu", 0, gpu.dpr);
+	state_save_register_item("gpu", 0, gpu.ctr);
+	state_save_register_item("gpu", 0, gpu.lfr);
+	state_save_register_item("gpu", 0, gpu.ifr);
+	state_save_register_item("gpu", 0, gpu.ecr);
+	state_save_register_item("gpu", 0, gpu.far);
+	state_save_register_item("gpu", 0, gpu.mcr);
+	state_save_register_item("gpu", 0, gpu.qlr);
+	state_save_register_item("gpu", 0, gpu.qar);
+	state_save_register_item("gpu", 0, gpu.dhr);
+	state_save_register_item("gpu", 0, gpu.dlr);
+	state_save_register_item("gpu", 0, gpu.idr);
+	state_save_register_item("gpu", 0, gpu.icd);
+	state_save_register_item("gpu", 0, gpu.transpose);
+	state_save_register_item("gpu", 0, gpu.vblank_wait);
+	for (i = 0; i < 16; ++i) {
+		state_save_register_item("gpu", i, gpu.points[i].x);
+		state_save_register_item("gpu", i, gpu.points[i].y);
+	}
+	state_save_register_item("gpu", 0, gpu.pt_idx);
+	state_save_register_item("gpu", 0, gpu.poly_open);
+	state_save_register_item("gpu", 0, gpu.clip_min_x);
+	state_save_register_item("gpu", 0, gpu.clip_max_x);
+	state_save_register_item("gpu", 0, gpu.clip_min_y);
+	state_save_register_item("gpu", 0, gpu.clip_max_y);
+	state_save_register_global_array(r_color_table);
+	state_save_register_global_array(g_color_table);
+	state_save_register_global_array(b_color_table);
+	state_save_register_global_array(dsp_bank);
+	state_save_register_global_array(csr);
+
+	for (i = 0; i < sizeof(shared_ram) / sizeof(shared_ram[0]); ++i) {
+		if (shared_ram[i])
+			state_save_register_item_pointer("shared_ram", i, shared_ram[i], (0x8000) / 2);
+	}
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(atarisy4)
 	MDRV_CPU_ADD(M68000, 8000000)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -524,6 +576,7 @@ static MACHINE_DRIVER_START(atarisy4)
 	MDRV_CPU_ADD(TMS32010, 16000000 / TMS32010_CLOCK_DIVIDER)
 	MDRV_CPU_PROGRAM_MAP(dsp0_map, 0)
 	MDRV_CPU_IO_MAP(dsp0_io_map, 0)
+	MDRV_MACHINE_START(atarisy4)
 	MDRV_MACHINE_RESET(atarisy4)
 	MDRV_FRAMES_PER_SECOND(16000000.0 / (660 * 404))
 	MDRV_VBLANK_DURATION((int)(1000000.0 * 660 * 20 / 16000000))

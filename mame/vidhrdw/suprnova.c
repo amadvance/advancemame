@@ -605,6 +605,13 @@ VIDEO_START(skns)
 	Machine->gfx[2]->color_granularity = 256;
 	Machine->gfx[3]->color_granularity = 256;
 
+	state_save_register_global(old_depthA);
+	state_save_register_global(depthA);
+	state_save_register_global(old_depthB);
+	state_save_register_global(depthB);
+	state_save_register_global(sprite_kludge_x);
+	state_save_register_global(sprite_kludge_y);
+
 	return 0;
 }
 

@@ -140,6 +140,7 @@ VIDEO_START(goal92)
 	text_layer = tilemap_create(get_text_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 
 	buffered_spriteram16 = auto_malloc(0x400 * 2);
+	state_save_register_global_pointer(buffered_spriteram16, (0x400 * 2) / 2);
 
 	if (!background_layer || !foreground_layer || !text_layer)
 		return 1;
@@ -147,6 +148,8 @@ VIDEO_START(goal92)
 	tilemap_set_transparent_pen(background_layer, 15);
 	tilemap_set_transparent_pen(foreground_layer, 15);
 	tilemap_set_transparent_pen(text_layer, 15);
+
+	state_save_register_global(fg_bank);
 
 	return 0;
 }

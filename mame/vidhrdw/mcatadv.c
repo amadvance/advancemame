@@ -231,6 +231,13 @@ VIDEO_START(mcatadv)
 	palette_bank1 = 0;
 	palette_bank2 = 0;
 
+	state_save_register_global_pointer(spriteram_old, (spriteram_size) / 2);
+
+	state_save_register_global_pointer(vidregs_old, (0xf) / 2);
+
+	state_save_register_global(palette_bank1);
+	state_save_register_global(palette_bank2);
+
 	return 0;
 }
 

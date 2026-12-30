@@ -176,3 +176,25 @@ READ8_HANDLER(daikaiju_mcu_status_r)
 	return res;
 }
 
+/**
+ * Register the state of the machine
+ */
+void lsasquad_machine_state_save_register(void)
+{
+	state_save_register_global(sound_nmi_enable);
+	state_save_register_global(pending_nmi);
+	state_save_register_global(sound_pending);
+	state_save_register_global(sound_cmd);
+	state_save_register_global(sound_result);
+	state_save_register_global(from_main);
+	state_save_register_global(from_mcu);
+	state_save_register_global(mcu_sent);
+	state_save_register_global(main_sent);
+	state_save_register_global(portA_in);
+	state_save_register_global(portA_out);
+	state_save_register_global(ddrA);
+	state_save_register_global(portB_out);
+	state_save_register_global(ddrB);
+	timer_register_callback(nmi_callback);
+}
+

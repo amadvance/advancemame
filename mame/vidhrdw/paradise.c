@@ -180,7 +180,9 @@ VIDEO_START(paradise)
 	 * get memory automatically allocated for them
 	 */
 	paletteram = auto_malloc(0x1800);
+	state_save_register_global_pointer(paletteram, 0x1800);
 	videoram = auto_malloc(0x8000);
+	state_save_register_global_pointer(videoram, 0x8000);
 
 	if (!tilemap_0 || !tilemap_1 || !tilemap_2 || !tmpbitmap)
 		return 1;
@@ -188,6 +190,11 @@ VIDEO_START(paradise)
 	tilemap_set_transparent_pen(tilemap_0, 0x0f);
 	tilemap_set_transparent_pen(tilemap_1, 0xff);
 	tilemap_set_transparent_pen(tilemap_2, 0xff);
+
+	state_save_register_global(paradise_palbank);
+	state_save_register_global(paradise_priority);
+	state_save_register_global(paradise_pixbank);
+
 	return 0;
 }
 

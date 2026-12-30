@@ -50,6 +50,12 @@ static UINT8* PROM_AM; /* Storage for address mode select only */
 /* Local function prototypes */
 static void run_mbox(void);
 
+/* state of the functions */
+static INT16 run_mbox_A;
+static INT16 run_mbox_B;
+static INT16 run_mbox_C;
+static INT32 run_mbox_ACC;
+
 WRITE8_HANDLER(starwars_nstore_w)
 {
 	memcpy(generic_nvram, starwars_ram_overlay, generic_nvram_size);
@@ -160,9 +166,6 @@ void swmathbox_reset(void)
 
 void run_mbox(void)
 {
-	static INT16 A, B, C;
-	static INT32 ACC;
-
 	int RAMWORD = 0;
 	int MA_byte;
 	int tmp;
@@ -181,7 +184,7 @@ void run_mbox(void)
 
 #if (MATHDEBUG)
 		printf("\n(MPA:%x), Strobe: %x, IP7: %d, IP6_0:%x\n", MPA, IP15_8, IP7, IP6_0);
-		printf("(BIC: %x), A: %x, B: %x, C: %x, ACC: %x\n", BIC, A, B, C, ACC);
+		printf("(BIC: %x), run_mbox_A: %x, run_mbox_B: %x, run_mbox_C: %x, run_mbox_ACC: %x\n", BIC, run_mbox_A, run_mbox_B, run_mbox_C, run_mbox_ACC);
 #endif
 
 		/* construct the current RAM address */
@@ -215,17 +218,17 @@ void run_mbox(void)
 
 		/* 0x10 - CLEAR_ACC */
 		if (IP15_8 & CLEAR_ACC) {
-			ACC = 0;
+			run_mbox_ACC = 0;
 		}
 
 		/* 0x01 - LAC (also clears lsb) */
 		if (IP15_8 & LAC)
-			ACC = (RAMWORD << 16);
+			run_mbox_ACC = (RAMWORD << 16);
 
 		/* 0x02 - READ_ACC */
 		if (IP15_8 & READ_ACC) {
-			starwars_mathram[MA_byte + 1] = ((ACC >> 16) & 0xff);
-			starwars_mathram[MA_byte  ] = ((ACC >> 24) & 0xff);
+			starwars_mathram[MA_byte + 1] = ((run_mbox_ACC >> 16) & 0xff);
+			starwars_mathram[MA_byte  ] = ((run_mbox_ACC >> 24) & 0xff);
 		}
 
 		/* 0x04 - M_HALT */
@@ -238,55 +241,55 @@ void run_mbox(void)
 
 		/* 0x20 - LDC */
 		if (IP15_8 & LDC) {
-			C = RAMWORD;
+			run_mbox_C = RAMWORD;
 
 			/*
 			 * This is a serial subtractor - multiplier (74ls384) -
 			 * accumulator. For the full calculation 33 GMCLK pulses
 			 * are generated. The calculation performed is:
 			 *
-			 * ACC = ACC + (A - B) * C
+			 * run_mbox_ACC = run_mbox_ACC + (run_mbox_A - run_mbox_B) * run_mbox_C
 			 *
-			 * 1. pulse: Bit 0 of A and B are subtracted. Bit 0 of the
-			 * multiplication between multiplicand C and 0 is
-			 * calculated (bit 0 of A-B is not yet at the multiplier
-			 * input). Bit 0 of ACC is added to 0 (again, 'real' results
+			 * 1. pulse: Bit 0 of run_mbox_A and run_mbox_B are subtracted. Bit 0 of the
+			 * multiplication between multiplicand run_mbox_C and 0 is
+			 * calculated (bit 0 of run_mbox_A-run_mbox_B is not yet at the multiplier
+			 * input). Bit 0 of run_mbox_ACC is added to 0 (again, 'real' results
 			 * from the previous operations are no yet there).
 			 *
-			 * 2. pulse: Bit 1 of A-B is calculated. Bit 1 of
-			 * mutliplication is calculated based on bit 0 of A-B and
-			 * bit 1 of C. Bit 1 of ACC is added to the multiplication
+			 * 2. pulse: Bit 1 of run_mbox_A-run_mbox_B is calculated. Bit 1 of
+			 * mutliplication is calculated based on bit 0 of run_mbox_A-run_mbox_B and
+			 * bit 1 of run_mbox_C. Bit 1 of run_mbox_ACC is added to the multiplication
 			 * result from first pulse.
 			 *
-			 * 3. pulse: Bit 2 of A-B is calculated. Bit 2 of
-			 * mutliplication is calculated based on bit 1 of A-B and
-			 * bit 2 of C. Bit 2 of ACC is added to the multiplication
-			 * between bit 1 of C and bit 0 of A-B.
+			 * 3. pulse: Bit 2 of run_mbox_A-run_mbox_B is calculated. Bit 2 of
+			 * mutliplication is calculated based on bit 1 of run_mbox_A-run_mbox_B and
+			 * bit 2 of run_mbox_C. Bit 2 of run_mbox_ACC is added to the multiplication
+			 * between bit 1 of run_mbox_C and bit 0 of run_mbox_A-run_mbox_B.
 			 *
 			 * etc.
 			 *
-			 * This pipeline causes the shifts between A-B, C and ACC.
-			 * The 32 bit ACC and one bit adder form a ring so it
+			 * This pipeline causes the shifts between run_mbox_A-run_mbox_B, run_mbox_C and run_mbox_ACC.
+			 * The 32 bit run_mbox_ACC and one bit adder form a ring so it
 			 * takes 33 clock pulses to do a full rotation.
 			 */
 
-			ACC += (((INT32)(A - B) << 1) * C) << 1;
+			run_mbox_ACC += (((INT32)(run_mbox_A - run_mbox_B) << 1) * run_mbox_C) << 1;
 
 			/*
-			 * A and B are sign extended (requred by the ls384). After
+			 * run_mbox_A and run_mbox_B are sign extended (requred by the ls384). After
 			 * multiplication they just contain the sign.
 			 */
-			A = (A & 0x8000) ? 0xffff : 0;
-			B = (B & 0x8000) ? 0xffff : 0;
+			run_mbox_A = (run_mbox_A & 0x8000) ? 0xffff : 0;
+			run_mbox_B = (run_mbox_B & 0x8000) ? 0xffff : 0;
 		}
 
 		/* 0x40 - LDB */
 		if (IP15_8 & LDB)
-			B = RAMWORD;
+			run_mbox_B = RAMWORD;
 
 		/* 0x80 - LDA */
 		if (IP15_8 & LDA)
-			A = RAMWORD;
+			run_mbox_A = RAMWORD;
 
 		/*
 		 * Now update the PROM address counter
@@ -391,5 +394,23 @@ WRITE8_HANDLER(swmathbx_w)
 	default :
 		break;
 	}
+}
+
+/**
+ * Register the state of the machine
+ */
+void starwars_machine_state_save_register(void)
+{
+	state_save_register_global(control_num);
+	state_save_register_global(MPA);
+	state_save_register_global(BIC);
+	state_save_register_global(dvd_shift);
+	state_save_register_global(quotient_shift);
+	state_save_register_global(divisor);
+	state_save_register_global(dividend);
+	state_save_register_global(run_mbox_A);
+	state_save_register_global(run_mbox_B);
+	state_save_register_global(run_mbox_C);
+	state_save_register_global(run_mbox_ACC);
 }
 

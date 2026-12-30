@@ -49,6 +49,9 @@ extern VIDEO_START(shootout);
 extern VIDEO_UPDATE(shootout);
 extern VIDEO_UPDATE(shootouj);
 
+/* state of the functions */
+static int shootout_interrupt_coin = 0;
+
 static WRITE8_HANDLER(shootout_bankswitch_w)
 {
 	memory_set_bank(1, data & 0x0f);
@@ -279,15 +282,20 @@ static struct YM2203interface ym2203_interface2 =
 
 static INTERRUPT_GEN(shootout_interrupt)
 {
-	static int coin = 0;
-
 	if (readinputport(2) & 0xc0) {
-		if (coin == 0) {
-			coin = 1;
+		if (shootout_interrupt_coin == 0) {
+			shootout_interrupt_coin = 1;
 			nmi_line_pulse();
 		}
 	} else
-		coin = 0;
+		shootout_interrupt_coin = 0;
+}
+
+static MACHINE_START(shootout)
+{
+	state_save_register_global(shootout_interrupt_coin);
+
+	return 0;
 }
 
 static MACHINE_DRIVER_START(shootout)
@@ -303,6 +311,8 @@ static MACHINE_DRIVER_START(shootout)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(shootout)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -332,6 +342,8 @@ static MACHINE_DRIVER_START(shootouj)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(shootout)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

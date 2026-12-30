@@ -352,6 +352,16 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void retofinv_machine_state_save_register(void);
+
+static MACHINE_START(retofinv)
+{
+	state_save_register_global(cpu2_m6000);
+	retofinv_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(retofinv)
 
 	/* basic machine hardware */
@@ -373,6 +383,8 @@ static MACHINE_DRIVER_START(retofinv)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - enough for the sound CPU to read all commands */
+
+	MDRV_MACHINE_START(retofinv)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

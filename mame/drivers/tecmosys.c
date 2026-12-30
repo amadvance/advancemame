@@ -757,8 +757,8 @@ static WRITE8_HANDLER(tecmosys_oki_bank_w)
 	UINT8 lowerbank = (data & 0x03) >> 0;
 	UINT8* region = memory_region(REGION_SOUND2);
 
-	memcpy(region + 0x00000, region + 0x80000 + lowerbank * 0x20000, 0x20000);
-	memcpy(region + 0x20000, region + 0x80000 + upperbank * 0x20000, 0x20000);
+	memory_region_copy(region + 0x00000, region + 0x80000 + lowerbank * 0x20000, 0x20000);
+	memory_region_copy(region + 0x20000, region + 0x80000 + upperbank * 0x20000, 0x20000);
 }
 
 static ADDRESS_MAP_START(writeport, ADDRESS_SPACE_IO, 8)
@@ -798,6 +798,9 @@ static VIDEO_START(deroon)
 
 	bg2tilemap = tilemap_create(get_bg2tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
 	tilemap_set_transparent_pen(bg2tilemap, 0);
+	state_save_register_global_bitmap(sprite_bitmap);
+	state_save_register_global_bitmap(tmp_tilemap_composebitmap);
+	state_save_register_global_bitmap(tmp_tilemap_renderbitmap);
 
 	return 0;
 
@@ -1054,6 +1057,15 @@ static struct YMZ280Binterface ymz280b_interface =
 	0 /* irq */
 };
 
+static void tecmosys_driver_state_save_register(void);
+
+static MACHINE_START(tecmosys)
+{
+	tecmosys_driver_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(deroon)
 	MDRV_CPU_ADD(M68000, 16000000)
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
@@ -1069,6 +1081,7 @@ static MACHINE_DRIVER_START(deroon)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(3000))
 	MDRV_GFXDECODE(tecmosys_gfxdecodeinfo)
 
+	MDRV_MACHINE_START(tecmosys)
 	MDRV_NVRAM_HANDLER(93C46)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT | VIDEO_UPDATE_AFTER_VBLANK) /* correct i think */
@@ -1332,4 +1345,16 @@ GAME(1995, deroon, 0, deroon, deroon, deroon, ROT0, "Tecmo", "Deroon DeroDero (e
 GAME(1996, deroon2, deroon, deroon, deroon, deroon, ROT0, "Tecmo", "Deroon DeroDero / Tecmo Stackers", 0)
 GAME(1996, tkdensho, 0, deroon, deroon, tkdensho, ROT0, "Tecmo", "Toukidenshou - Angel Eyes (VER. 960614)", 0)
 GAME(1996, tkdenshoa, tkdensho, deroon, deroon, tkdensha, ROT0, "Tecmo", "Toukidenshou - Angel Eyes (VER. 960427)", 0)
+
+/**
+ * Register the state of the driver
+ */
+static void tecmosys_driver_state_save_register(void)
+{
+	state_save_register_global(tecmosys_spritelist);
+	state_save_register_global(device_read_ptr);
+	state_save_register_global(device_status);
+	state_save_register_global(device_value);
+	timer_register_callback(reset_callback);
+}
 

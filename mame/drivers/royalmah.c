@@ -1111,6 +1111,16 @@ static struct AY8910interface ay8910_interface =
 	royalmah_player_2_port_r
 };
 
+static MACHINE_START(royalmah)
+{
+	state_save_register_global(palette_base);
+	state_save_register_global(royalmah_input_port_select);
+	state_save_register_global(majs101b_dsw_select);
+	state_save_register_global(suzume_bank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(royalmah)
 
 	/* basic machine hardware */
@@ -1122,6 +1132,7 @@ static MACHINE_DRIVER_START(royalmah)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(royalmah)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	/* video hardware */
@@ -1153,6 +1164,7 @@ static MACHINE_DRIVER_START(dondenmj)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(royalmah)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	/* video hardware */

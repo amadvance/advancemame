@@ -72,3 +72,5 @@ WRITE8_HANDLER(hippodrm_prot_w);
 READ8_HANDLER(hippodrm_shared_r);
 WRITE8_HANDLER(hippodrm_shared_w);
 
+void dec0_machine_state_save_register(void);
+

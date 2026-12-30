@@ -941,6 +941,16 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B /* 8 KHz */
 };
 
+static MACHINE_START(ojankohs)
+{
+	state_save_register_global(ojankohs_portselect);
+	state_save_register_global(ojankohs_adpcm_reset);
+	state_save_register_global(ojankohs_adpcm_data);
+	state_save_register_global(ojankohs_vclk_left);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ojankohs)
 
 	/* basic machine hardware */
@@ -952,6 +962,7 @@ static MACHINE_DRIVER_START(ojankohs)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(ojankohs)
 	MDRV_MACHINE_RESET(ojankohs)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
@@ -988,6 +999,7 @@ static MACHINE_DRIVER_START(ojankoy)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(ojankohs)
 	MDRV_MACHINE_RESET(ojankohs)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
@@ -1025,6 +1037,7 @@ static MACHINE_DRIVER_START(ccasino)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(ojankohs)
 	MDRV_MACHINE_RESET(ojankohs)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
@@ -1061,6 +1074,7 @@ static MACHINE_DRIVER_START(ojankoc)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(ojankohs)
 	MDRV_MACHINE_RESET(ojankohs)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

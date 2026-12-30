@@ -497,6 +497,17 @@ MACHINE_START(carpolo)
 	/* set up the PIA's */
 	pia_config(0, PIA_STANDARD_ORDERING, &pia_0_intf);
 	pia_config(1, PIA_STANDARD_ORDERING, &pia_1_intf);
+
+	state_save_register_global(ball_screen_collision_cause);
+	state_save_register_global(car_ball_collision_x);
+	state_save_register_global(car_ball_collision_y);
+	state_save_register_global(car_car_collision_cause);
+	state_save_register_global(car_goal_collision_cause);
+	state_save_register_global(car_ball_collision_cause);
+	state_save_register_global(car_border_collision_cause);
+	state_save_register_global(priority_0_extension);
+	state_save_register_global_array(last_wheel_value);
+
 	return 0;
 }
 

@@ -36,6 +36,13 @@ int airbustr_clear_sprites;
 static tilemap* bg_tilemap, * fg_tilemap;
 static mame_bitmap* sprites_bitmap;
 
+/* state of the functions */
+static int bg_scrollx;
+static int bg_scrolly;
+static int fg_scrollx;
+static int fg_scrolly;
+static int airbustr_scrollregs_highbits;
+
 WRITE8_HANDLER(airbustr_videoram_w)
 {
 	if (videoram[offset] != data) {
@@ -82,22 +89,20 @@ WRITE8_HANDLER(airbustr_colorram2_w)
  */
 WRITE8_HANDLER(airbustr_scrollregs_w)
 {
-	static int bg_scrollx, bg_scrolly, fg_scrollx, fg_scrolly, highbits;
-
 	switch (offset) { /* offset 0 <-> port 4 */
 	case 0x00 :      fg_scrolly = data; break; /* low 8 bits */
 	case 0x02 :      fg_scrollx = data; break;
 	case 0x04 :      bg_scrolly = data; break;
 	case 0x06 :      bg_scrollx = data; break;
-	case 0x08 :      highbits = ~data; break; /* complemented high bits */
+	case 0x08 :      airbustr_scrollregs_highbits = ~data; break; /* complemented high bits */
 
 	default :        logerror("CPU #2 - port %02X written with %02X - PC = %04X\n", offset, data, activecpu_get_pc());
 	}
 
-	tilemap_set_scrolly(bg_tilemap, 0, ((highbits << 5) & 0x100) + bg_scrolly);
-	tilemap_set_scrollx(bg_tilemap, 0, ((highbits << 6) & 0x100) + bg_scrollx);
-	tilemap_set_scrolly(fg_tilemap, 0, ((highbits << 7) & 0x100) + fg_scrolly);
-	tilemap_set_scrollx(fg_tilemap, 0, ((highbits << 8) & 0x100) + fg_scrollx);
+	tilemap_set_scrolly(bg_tilemap, 0, ((airbustr_scrollregs_highbits << 5) & 0x100) + bg_scrolly);
+	tilemap_set_scrollx(bg_tilemap, 0, ((airbustr_scrollregs_highbits << 6) & 0x100) + bg_scrollx);
+	tilemap_set_scrolly(fg_tilemap, 0, ((airbustr_scrollregs_highbits << 7) & 0x100) + fg_scrolly);
+	tilemap_set_scrollx(fg_tilemap, 0, ((airbustr_scrollregs_highbits << 8) & 0x100) + fg_scrollx);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -141,6 +146,14 @@ VIDEO_START(airbustr)
 	tilemap_set_scrolldy(bg_tilemap, 0x100, 0x1ff);
 	tilemap_set_scrolldx(fg_tilemap, 0x094, 0x06a);
 	tilemap_set_scrolldy(fg_tilemap, 0x100, 0x1ff);
+
+	state_save_register_global(airbustr_clear_sprites);
+	state_save_register_global(bg_scrollx);
+	state_save_register_global(bg_scrolly);
+	state_save_register_global(fg_scrollx);
+	state_save_register_global(fg_scrolly);
+	state_save_register_global(airbustr_scrollregs_highbits);
+	state_save_register_global_bitmap(sprites_bitmap);
 
 	return 0;
 }

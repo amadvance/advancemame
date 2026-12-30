@@ -78,6 +78,11 @@ VIDEO_START(compgolf)
 
 	tilemap_set_transparent_pen(text_tilemap, 0);
 
+	state_save_register_global(compgolf_scrollx_lo);
+	state_save_register_global(compgolf_scrolly_lo);
+	state_save_register_global(compgolf_scrollx_hi);
+	state_save_register_global(compgolf_scrolly_hi);
+
 	return 0;
 }
 

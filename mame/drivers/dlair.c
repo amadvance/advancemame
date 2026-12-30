@@ -124,8 +124,16 @@ INPUT_PORTS_START(dlair)
 	PORT_BIT(0xc0, IP_ACTIVE_HIGH, IPT_SPECIAL)
 INPUT_PORTS_END
 
+void ldv1000_machine_state_save_register(void);
+
 static MACHINE_START(dlair)
 {
+	state_save_register_global(last_misc);
+	state_save_register_global(disc_data);
+	state_save_register_global_array(digits);
+
+	ldv1000_machine_state_save_register();
+
 	return ldv1000_init();
 }
 static MACHINE_RESET(dlair)

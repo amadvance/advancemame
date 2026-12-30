@@ -2187,3 +2187,81 @@ static u32 decode(u32 format, u32 offset, bool replicate)
 	}
 }
 
+/**
+ * Forget the decoded textures, the memory they come from is replaced
+ */
+static void powervr250_video_postload(void)
+{
+	texture_cleanup(1);
+	memset(page_written, 0, (m_vram_size >> PAGE_SHIFT) * sizeof(*page_written));
+}
+
+/**
+ * Register the state of the video hardware
+ */
+void powervr250_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global_pointer(m_vram, m_vram_size / sizeof(*m_vram));
+	state_save_register_global(render_serial);
+	state_save_register_global_array(m_config);
+	state_save_register_global_array(m_core_pll);
+	state_save_register_global_array(m_implicit);
+	state_save_register_global(m_war);
+	state_save_register_global_array(m_rar);
+	state_save_register_global_array(m_regs3d);
+	state_save_register_global(m_index_low);
+	state_save_register_global_array(m_ta_list_page);
+	state_save_register_global(m_ta_setup);
+	state_save_register_global(m_ta_clip);
+	state_save_register_global(m_ta_copy_dest);
+	state_save_register_global(m_ta_copy_limit);
+	state_save_register_global(m_ta_copy_words);
+	state_save_register_global(m_ta_list_words);
+	state_save_register_global(m_ta_list_position);
+	state_save_register_global_array(m_ta_vertex_page);
+	state_save_register_global_array(m_ta_header);
+	state_save_register_global(m_ta_header_words);
+	state_save_register_global(m_ta_pointer);
+	for (i = 0; i < 6; ++i) {
+		state_save_register_item("m_ta_triangle", i, m_ta_triangle[i].left);
+		state_save_register_item("m_ta_triangle", i, m_ta_triangle[i].right);
+		state_save_register_item("m_ta_triangle", i, m_ta_triangle[i].top);
+		state_save_register_item("m_ta_triangle", i, m_ta_triangle[i].bottom);
+	}
+	state_save_register_item("m_ta_strip", 0, m_ta_strip.left);
+	state_save_register_item("m_ta_strip", 0, m_ta_strip.right);
+	state_save_register_item("m_ta_strip", 0, m_ta_strip.top);
+	state_save_register_item("m_ta_strip", 0, m_ta_strip.bottom);
+	state_save_register_global(m_ta_tile_x);
+	state_save_register_global(m_ta_tile_y);
+	state_save_register_global(m_ta_status);
+	state_save_register_global_array(m_dac_reg);
+	state_save_register_global(m_dac_pll);
+	state_save_register_global(m_dac_line);
+	state_save_register_global(m_dac_htotal);
+	for (i = 0; i < 64; ++i) {
+		state_save_register_item("m_dac_showing", i, m_dac_showing[i].address);
+		state_save_register_item("m_dac_showing", i, m_dac_showing[i].line);
+		state_save_register_item("m_dac_showing", i, m_dac_showing[i].lines);
+		state_save_register_item("m_dac_showing", i, m_dac_showing[i].pixels);
+		state_save_register_item("m_dac_showing", i, m_dac_showing[i].format);
+		state_save_register_memory("m_dac_showing", i, "blank", &m_dac_showing[i].blank, sizeof(m_dac_showing[i].blank), 1);
+		state_save_register_item("m_dac_feeding", i, m_dac_feeding[i].address);
+		state_save_register_item("m_dac_feeding", i, m_dac_feeding[i].line);
+		state_save_register_item("m_dac_feeding", i, m_dac_feeding[i].lines);
+		state_save_register_item("m_dac_feeding", i, m_dac_feeding[i].pixels);
+		state_save_register_item("m_dac_feeding", i, m_dac_feeding[i].format);
+		state_save_register_memory("m_dac_feeding", i, "blank", &m_dac_feeding[i].blank, sizeof(m_dac_feeding[i].blank), 1);
+	}
+	state_save_register_global(m_dac_feeding_count);
+	state_save_register_global(m_dac_showing_count);
+
+	state_save_register_memory("powervr250", 0, "m_index_low_held", &m_index_low_held, sizeof(m_index_low_held), 1);
+	state_save_register_memory("powervr250", 0, "m_irq_level", &m_irq_level, sizeof(m_irq_level), 1);
+	state_save_register_memory("powervr250", 0, "m_ta_tiling", &m_ta_tiling, sizeof(m_ta_tiling), 1);
+	state_save_register_memory("powervr250", 0, "m_dac_busy", &m_dac_busy, sizeof(m_dac_busy), 1);
+	state_save_register_func_postload(powervr250_video_postload);
+}
+

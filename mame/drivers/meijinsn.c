@@ -59,6 +59,10 @@
 static UINT16* shared_ram;
 static unsigned deposits1 = 0, deposits2 = 0, credits = 0;
 
+/* state of the functions */
+static unsigned alpha_mcu_coinvalue = 0;
+static int alpha_mcu_latch;
+
 static WRITE16_HANDLER(sound_w)
 {
 	if (ACCESSING_LSB)
@@ -67,11 +71,9 @@ static WRITE16_HANDLER(sound_w)
 
 static READ16_HANDLER(alpha_mcu_r)
 {
-	static unsigned coinvalue = 0;
 	static UINT8 coinage1[2][2] = { { 1, 1 }, { 1, 2 } };
 	static UINT8 coinage2[2][2] = { { 1, 5 }, { 2, 1 } };
 
-	static int latch;
 	int source = shared_ram[offset];
 
 	switch (offset) {
@@ -87,31 +89,31 @@ static READ16_HANDLER(alpha_mcu_r)
 
 		credits = 0;
 
-		if ((readinputportbytag("IN3") & 0x3) == 3) latch = 0;
+		if ((readinputportbytag("IN3") & 0x3) == 3) alpha_mcu_latch = 0;
 
-		if ((readinputportbytag("IN3") & 0x1) == 0 && !latch) {
+		if ((readinputportbytag("IN3") & 0x1) == 0 && !alpha_mcu_latch) {
 			shared_ram[0x29] = (source & 0xff00) | (0x22); /* coinA */
 			shared_ram[0x22] = (source & 0xff00) | 0x0;
-			latch = 1;
+			alpha_mcu_latch = 1;
 
-			coinvalue = (~readinputportbytag("IN2") >> 3) & 1;
+			alpha_mcu_coinvalue = (~readinputportbytag("IN2") >> 3) & 1;
 
 			deposits1++;
-			if (deposits1 == coinage1[coinvalue][0]) {
-				credits = coinage1[coinvalue][1];
+			if (deposits1 == coinage1[alpha_mcu_coinvalue][0]) {
+				credits = coinage1[alpha_mcu_coinvalue][1];
 				deposits1 = 0;
 			} else
 				credits = 0;
-		} else if ((readinputportbytag("IN3") & 0x2) == 0 && !latch) {
+		} else if ((readinputportbytag("IN3") & 0x2) == 0 && !alpha_mcu_latch) {
 			shared_ram[0x29] = (source & 0xff00) | (0x22); /* coinA */
 			shared_ram[0x22] = (source & 0xff00) | 0x0;
-			latch = 1;
+			alpha_mcu_latch = 1;
 
-			coinvalue = (~readinputportbytag("IN2") >> 3) & 1;
+			alpha_mcu_coinvalue = (~readinputportbytag("IN2") >> 3) & 1;
 
 			deposits2++;
-			if (deposits2 == coinage2[coinvalue][0]) {
-				credits = coinage2[coinvalue][1];
+			if (deposits2 == coinage2[alpha_mcu_coinvalue][0]) {
+				credits = coinage2[alpha_mcu_coinvalue][1];
 				deposits2 = 0;
 			} else
 				credits = 0;
@@ -276,6 +278,17 @@ MACHINE_RESET(meijinsn)
 	credits = 0;
 }
 
+static MACHINE_START(meijinsn)
+{
+	state_save_register_global(deposits1);
+	state_save_register_global(deposits2);
+	state_save_register_global(credits);
+	state_save_register_global(alpha_mcu_coinvalue);
+	state_save_register_global(alpha_mcu_latch);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(meijinsn)
 	MDRV_CPU_ADD_TAG("main", M68000, 9000000)
 	MDRV_CPU_PROGRAM_MAP(meijinsn_map, 0)
@@ -289,6 +302,7 @@ static MACHINE_DRIVER_START(meijinsn)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(meijinsn)
 	MDRV_MACHINE_RESET(meijinsn)
 
 	/* video hardware */

@@ -99,6 +99,9 @@ extern VIDEO_UPDATE(tehkanwc);
 
 static UINT8* shared_ram;
 
+/* state of the functions */
+static int tehkanwc_adpcm_int_toggle;
+
 static READ8_HANDLER(shared_r)
 {
 	return shared_ram[offset];
@@ -202,19 +205,17 @@ static WRITE8_HANDLER(msm_reset_w)
 
 void tehkanwc_adpcm_int(int data)
 {
-	static int toggle;
-
 	UINT8* SAMPLES = memory_region(REGION_SOUND1);
 	int msm_data = SAMPLES[msm_data_offs & 0x7fff];
 
-	if (toggle == 0)
+	if (tehkanwc_adpcm_int_toggle == 0)
 		MSM5205_data_w(0, (msm_data >> 4) & 0x0f);
 	else {
 		MSM5205_data_w(0, msm_data & 0x0f);
 		msm_data_offs++;
 	}
 
-	toggle ^= 1;
+	tehkanwc_adpcm_int_toggle ^= 1;
 }
 
 /* End of MSM with counters emulation */
@@ -776,6 +777,17 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B /* 8KHz               */
 };
 
+static MACHINE_START(tehkanwc)
+{
+	state_save_register_global_array(track0);
+	state_save_register_global_array(track1);
+	state_save_register_global(msm_data_offs);
+	state_save_register_global(tehkanwc_adpcm_int_toggle);
+	timer_register_callback(reset_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tehkanwc)
 
 	/* basic machine hardware */
@@ -795,6 +807,8 @@ static MACHINE_DRIVER_START(tehkanwc)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10) /* 10 CPU slices per frame - seems enough to keep the CPUs in sync */
+
+	MDRV_MACHINE_START(tehkanwc)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

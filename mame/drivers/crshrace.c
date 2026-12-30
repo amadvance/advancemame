@@ -603,6 +603,13 @@ static struct YM2610interface ym2610_interface =
 	REGION_SOUND2
 };
 
+static MACHINE_START(crshrace)
+{
+	state_save_register_global(pending_command);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(crshrace)
 
 	/* basic machine hardware */
@@ -616,6 +623,8 @@ static MACHINE_DRIVER_START(crshrace)
 	MDRV_CPU_IO_MAP(sound_readport, sound_writeport)
 
 	MDRV_FRAMES_PER_SECOND(60)
+
+	MDRV_MACHINE_START(crshrace)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)

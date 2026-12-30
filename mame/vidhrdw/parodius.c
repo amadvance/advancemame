@@ -36,6 +36,11 @@ VIDEO_START(parodius)
 	if (K053245_vh_start(0, REGION_GFX2, NORMAL_PLANE_ORDER, sprite_callback))
 		return 1;
 
+	state_save_register_global_array(layer_colorbase);
+	state_save_register_global(sprite_colorbase);
+	state_save_register_global(bg_colorbase);
+	state_save_register_global_array(layerpri);
+
 	return 0;
 }
 

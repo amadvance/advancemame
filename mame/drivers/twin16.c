@@ -88,6 +88,9 @@ static UINT16 twin16_sound_command;
 static int cuebrick_nvram_bank;
 static UINT16 cuebrick_nvram[0x400 * 0x20]; /* 32k paged in a 1k window */
 
+/* state of the functions */
+static int twin16_sprite_status_k;
+
 int twin16_spriteram_process_enable(void)
 {
 	return (twin16_CPUA_register & 0x40) == 0;
@@ -144,9 +147,8 @@ static READ16_HANDLER(twin16_sprite_status_r)
 	 *
 	 * for now, we'll just alternate the value every time it is read
 	 */
-	static int k;
-	k = 1 - k;
-	return k;
+	twin16_sprite_status_k = 1 - twin16_sprite_status_k;
+	return twin16_sprite_status_k;
 }
 
 static WRITE16_HANDLER(twin16_CPUA_register_w)
@@ -935,6 +937,19 @@ static INTERRUPT_GEN(CPUB_interrupt)
 
 /* Machine Drivers */
 
+static MACHINE_START(twin16)
+{
+	state_save_register_global(twin16_CPUA_register);
+	state_save_register_global(twin16_CPUB_register);
+	state_save_register_global(twin16_soundlatch);
+	state_save_register_global(twin16_sound_command);
+	state_save_register_global(cuebrick_nvram_bank);
+	state_save_register_global_array(cuebrick_nvram);
+	state_save_register_global(twin16_sprite_status_k);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(twin16)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 3579545)
@@ -952,6 +967,8 @@ static MACHINE_DRIVER_START(twin16)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(twin16)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -1002,6 +1019,8 @@ static MACHINE_DRIVER_START(fround)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(twin16)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)

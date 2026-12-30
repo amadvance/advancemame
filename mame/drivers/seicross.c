@@ -373,6 +373,13 @@ static struct AY8910interface ay8910_interface =
 	friskyt_portB_w
 };
 
+static MACHINE_START(seicross)
+{
+	state_save_register_global(portb);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(nvram)
 
 	/* basic machine hardware */
@@ -388,6 +395,7 @@ static MACHINE_DRIVER_START(nvram)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* frames per second, vblank duration */
 	MDRV_INTERLEAVE(20) /* 20 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(seicross)
 	MDRV_MACHINE_RESET(friskyt)
 	MDRV_NVRAM_HANDLER(seicross)
 

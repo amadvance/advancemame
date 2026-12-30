@@ -126,10 +126,18 @@ static const gfx_decode dambustr_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(dambustr)
+{
+	state_save_register_global(dambustr_noise_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(dambustr)
 	MDRV_IMPORT_FROM(galaxian_base)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(dambustr_map, 0)
+	MDRV_MACHINE_START(dambustr)
 	MDRV_MACHINE_RESET(dambustr)
 	MDRV_GFXDECODE(dambustr_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(32 + 64 + 2 + 8)

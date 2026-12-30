@@ -267,6 +267,16 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(mgolf)
+{
+	state_save_register_global(time_pushed);
+	state_save_register_global(time_released);
+	state_save_register_global(prev);
+	timer_register_callback(interrupt_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mgolf)
 
 	/* basic machine hardware */
@@ -275,6 +285,7 @@ static MACHINE_DRIVER_START(mgolf)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(38 * 1000000 / 15750)
+	MDRV_MACHINE_START(mgolf)
 	MDRV_MACHINE_RESET(mgolf)
 
 	/* video hardware */

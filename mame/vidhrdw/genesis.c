@@ -174,6 +174,7 @@ VIDEO_START(genesis)
 	state_save_register_global(bgcol);
 	state_save_register_global(window_down);
 	state_save_register_global(window_vpos);
+	state_save_register_global(window_width);
 
 	return 0;
 }

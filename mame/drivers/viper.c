@@ -1636,6 +1636,99 @@ static WRITE64_HANDLER(workram_w)
 	ppc602_ram_written_masked(&workram[offset], mem_mask);
 }
 
+/**
+ * Register the state of the driver
+ */
+static void viper_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < 24; ++i) {
+		state_save_register_item("epic", i, epic.irq[i].vector);
+		state_save_register_item("epic", i, epic.irq[i].priority);
+		state_save_register_item("epic", i, epic.irq[i].mask);
+		state_save_register_item("epic", i, epic.irq[i].active);
+		state_save_register_item("epic", i, epic.irq[i].pending);
+	}
+	state_save_register_item("epic", 0, epic.active_irq);
+	state_save_register_item("epic", 0, epic.iack);
+	state_save_register_item("epic", 0, epic.svr);
+	state_save_register_item("epic", 0, epic.eicr);
+	state_save_register_item("epic", 0, epic.pctpr);
+	state_save_register_item_array("epic", 0, epic.timer_base);
+	state_save_register_item("i2c", 0, i2c.adr);
+	state_save_register_item("i2c", 0, i2c.fdr);
+	state_save_register_item("i2c", 0, i2c.dffsr);
+	state_save_register_item("i2c", 0, i2c.cr);
+	state_save_register_item("i2c", 0, i2c.sr);
+	state_save_register_item("i2c", 0, i2c.addr_latch);
+	state_save_register_item("i2c", 0, i2c.rw);
+	state_save_register_item("i2c", 0, i2c.state);
+	state_save_register_item("motor", 0, motor.check);
+	state_save_register_item("motor", 0, motor.control);
+	state_save_register_item("motor", 0, motor.position);
+	state_save_register_item("motor", 0, motor.time);
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("uart", i, uart[i].divisor);
+		state_save_register_item("uart", i, uart[i].ier);
+		state_save_register_item("uart", i, uart[i].fcr);
+		state_save_register_item("uart", i, uart[i].lcr);
+		state_save_register_item("uart", i, uart[i].mcr);
+		state_save_register_item("uart", i, uart[i].scr);
+		state_save_register_item("uart", i, uart[i].shift);
+		state_save_register_item("uart", i, uart[i].busy);
+		state_save_register_item("uart", i, uart[i].tx_empty);
+		state_save_register_item("uart", i, uart[i].overrun);
+		state_save_register_item("uart", i, uart[i].tx_count);
+		state_save_register_item("uart", i, uart[i].rx_count);
+		state_save_register_item_array("uart", i, uart[i].tx);
+		state_save_register_item_array("uart", i, uart[i].rx);
+	}
+	state_save_register_item("pad", 0, pad.clock);
+	state_save_register_item("pad", 0, pad.command);
+	state_save_register_item("pad", 0, pad.value);
+	state_save_register_item("pad", 0, pad.count);
+	state_save_register_item("pad", 0, pad.motor);
+	state_save_register_item_array("pad", 0, pad.position);
+	state_save_register_item("pad", 0, pad.time);
+	state_save_register_item("scope_adc", 0, scope_adc.clock);
+	state_save_register_item("scope_adc", 0, scope_adc.select);
+	state_save_register_item("scope_adc", 0, scope_adc.data);
+	state_save_register_item("scope_adc", 0, scope_adc.count);
+	state_save_register_item("scope_adc", 0, scope_adc.command);
+	state_save_register_item("scope_adc", 0, scope_adc.shift);
+	state_save_register_item("scope_adc", 0, scope_adc.result);
+	state_save_register_item_array("glove", 0, glove.last);
+	state_save_register_item_array("glove", 0, glove.punch);
+	state_save_register_item_array("glove", 0, glove.time);
+	state_save_register_global(pci_addr);
+	state_save_register_global(cf_card_ide);
+	state_save_register_global(unk_serial_bit_w);
+	state_save_register_global(unk_serial_cmd);
+	state_save_register_global(unk_serial_data);
+	state_save_register_global(unk_serial_data_r);
+	state_save_register_global_array(unk_serial_regs);
+	state_save_register_global_array(lanc_ram);
+	state_save_register_global(lanc_status);
+	state_save_register_global_array(lanc_unk);
+	state_save_register_global(lanc_irq_enable);
+	state_save_register_global(lanc_irq_state);
+	state_save_register_global(sound_buffer_offset);
+	state_save_register_global(sound_irq_enabled);
+	state_save_register_global_2d_array(sound_ring);
+	state_save_register_global(sound_in);
+	state_save_register_global(sound_out);
+	state_save_register_global_array(sound_last);
+	state_save_register_global(golf_hold);
+	state_save_register_item("gun", 0, gun.count);
+	state_save_register_item("gun", 0, gun.scale);
+	state_save_register_item_array("gun", 0, gun.offset_x);
+	state_save_register_item_array("gun", 0, gun.offset_y);
+	state_save_register_item("gun", 0, gun.player2);
+	state_save_register_global_array(pci_host_regs);
+	state_save_register_global_array(pci_voodoo_regs);
+}
+
 static ADDRESS_MAP_START(viper_map, ADDRESS_SPACE_PROGRAM, 64)
 	AM_RANGE(0x00000000, 0x00ffffff) AM_MIRROR(0x01000000) AM_READWRITE(MRA64_RAM, workram_w) AM_BASE(&workram)
 	AM_RANGE(0x80000000, 0x800fffff) AM_READWRITE(viper_eumb_r, viper_eumb_w)
@@ -1721,6 +1814,9 @@ static MACHINE_START(viper)
 	ppc603_add_idle_code(0, viper_wait_code, ARRAY_LENGTH(viper_wait_code));
 	ppc603_add_idle_code(0, viper_stream_code, ARRAY_LENGTH(viper_stream_code));
 	ppc602_add_direct_memory(0, 0xfff00000, 0x00040000, memory_region(REGION_USER1), 1);
+
+	viper_state_save_register();
+
 	return 0;
 }
 
@@ -1845,6 +1941,10 @@ static VIDEO_START(mocapglf)
 {
 	golf_bitmap[0] = auto_bitmap_alloc_depth(512, 384, 32);
 	golf_bitmap[1] = auto_bitmap_alloc_depth(512, 384, 32);
+
+	state_save_register_bitmap("golf_bitmap", 0, "bitmap", golf_bitmap[0]);
+	state_save_register_bitmap("golf_bitmap", 1, "bitmap", golf_bitmap[1]);
+
 	return video_start_viper();
 }
 

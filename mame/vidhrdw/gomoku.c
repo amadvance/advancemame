@@ -89,6 +89,8 @@ WRITE8_HANDLER(gomoku_bg_dispsw_w)
 	gomoku_bg_dispsw = (data & 0x02) ? 0 : 1;
 }
 
+static void gomoku_video_postload(void);
+
 /**
  * Start the video hardware emulation
  */
@@ -131,6 +133,11 @@ VIDEO_START(gomoku)
 			plot_pixel(gomoku_bg_bitmap, (255 - x + 7), (255 - y - 1), color);
 		}
 	}
+
+	state_save_register_global(gomoku_flipscreen);
+	state_save_register_global(gomoku_bg_dispsw);
+	state_save_register_func_postload(gomoku_video_postload);
+	state_save_register_global_bitmap(gomoku_bg_bitmap);
 
 	return 0;
 }
@@ -195,5 +202,14 @@ VIDEO_UPDATE(gomoku)
 	}
 
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void gomoku_video_postload(void)
+{
+	if (gomoku_bg_dirty)
+		memset(gomoku_bg_dirty, 1, 0x100);
 }
 

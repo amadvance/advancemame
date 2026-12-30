@@ -34,6 +34,9 @@ VIDEO_START(videopin)
 		return 1;
 	}
 
+	state_save_register_global(ball_x);
+	state_save_register_global(ball_y);
+
 	return 0;
 }
 

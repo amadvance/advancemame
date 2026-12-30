@@ -65,6 +65,11 @@ VIDEO_START(segae)
 
 	cache_bitmap = auto_malloc((16 + 256 + 16) * 192); /* 16 pixels either side to simplify drawing */
 
+	state_save_register_global_pointer(cache_bitmap, (16 + 256 + 16) * 192);
+
+	state_save_register_global_array(segae_vdp_readbuffer);
+	state_save_register_global(segasyse_palettebase);
+
 	return 0;
 }
 

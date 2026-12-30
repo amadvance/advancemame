@@ -61,11 +61,15 @@ static void setup_gun_interrupts(int param)
 	timer_set(time + cpu_getscanlineperiod(), 1, clear_gun_interrupt);
 }
 
+static void tickee_video_state_save_register(void);
+
 VIDEO_START(tickee)
 {
 	/* start a timer going on the first scanline of every frame */
 	setup_gun_timer = timer_alloc(setup_gun_interrupts);
 	timer_adjust(setup_gun_timer, cpu_getscanlinetime(0), 0, 0);
+
+	tickee_video_state_save_register();
 
 	return 0;
 }
@@ -154,6 +158,8 @@ static void rapidfir_setup_guns(int param)
 
 VIDEO_START(mouseatk)
 {
+	tickee_video_state_save_register();
+
 	return 0;
 }
 
@@ -161,6 +167,9 @@ VIDEO_START(rapidfir)
 {
 	rapidfir_setup_timer = timer_alloc(rapidfir_setup_guns);
 	timer_adjust(rapidfir_setup_timer, cpu_getscanlinetime(0), 0, 0);
+
+	tickee_video_state_save_register();
+
 	return 0;
 }
 
@@ -199,5 +208,18 @@ VIDEO_UPDATE(rapidfir)
 		rapidfir_crosshair_xy(1, &x, &y);
 		draw_crosshair(bitmap, x, y, cliprect, 1);
 	}
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void tickee_video_state_save_register(void)
+{
+	state_save_register_global(rapidfir_palette_blank);
+	state_save_register_global(rapidfir_has_two_guns);
+	state_save_register_global_array(rapidfir_gunx);
+	timer_register_callback(trigger_gun_interrupt);
+	timer_register_callback(clear_gun_interrupt);
+	timer_register_callback(rapidfir_trigger_gun);
 }
 

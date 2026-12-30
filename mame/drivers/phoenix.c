@@ -647,6 +647,13 @@ static MACHINE_RESET(phoenix)
 	memory_set_bankptr(1, memory_region(REGION_CPU1) + 0x4000);
 }
 
+static MACHINE_START(phoenix)
+{
+	phoenix_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(phoenix)
 
 	/* basic machine hardware */
@@ -656,6 +663,7 @@ static MACHINE_DRIVER_START(phoenix)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* frames per second, vblank duration */
 
+	MDRV_MACHINE_START(phoenix)
 	MDRV_MACHINE_RESET(phoenix)
 
 	/* video hardware */
@@ -719,6 +727,7 @@ static MACHINE_DRIVER_START(survival)
 	MDRV_CPU_ADD(8085A, 11000000 / 4) /* 2.75 MHz */
 	MDRV_CPU_PROGRAM_MAP(survival_readmem, survival_writemem)
 
+	MDRV_MACHINE_START(phoenix)
 	MDRV_MACHINE_RESET(survival)
 	MDRV_FRAMES_PER_SECOND(5500000.0 / (352 * 256))
 	MDRV_VBLANK_DURATION(1000000.0 * 352 * 48 / 5500000.0)

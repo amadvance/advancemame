@@ -27,6 +27,9 @@ VIDEO_UPDATE(spy);
 
 static UINT8* pmcram;
 
+/* state of the functions */
+static int spy_3f90_old;
+
 static INTERRUPT_GEN(spy_interrupt)
 {
 	if (K052109_is_IRQ_enabled())
@@ -221,7 +224,6 @@ void spy_collision(void)
 static WRITE8_HANDLER(spy_3f90_w)
 {
 	extern int spy_video_enable;
-	static int old;
 
 	/*
 	 * Signals, from schematic:
@@ -276,7 +278,7 @@ static WRITE8_HANDLER(spy_3f90_w)
 	pmcbank = (data & 0x80) >> 7;
 
 	/* bit 6 = PMC-START */
-	if ((data & 0x40) && !(old & 0x40)) {
+	if ((data & 0x40) && !(spy_3f90_old & 0x40)) {
 		/* we should handle collision here */
 /* AT */
 		spy_collision();
@@ -284,7 +286,7 @@ static WRITE8_HANDLER(spy_3f90_w)
 		cpunum_set_input_line(0, M6809_FIRQ_LINE, HOLD_LINE);
 	}
 
-	old = data;
+	spy_3f90_old = data;
 }
 
 static WRITE8_HANDLER(spy_sh_irqtrigger_w)
@@ -479,6 +481,16 @@ static struct YM3812interface ym3812_interface =
 	irqhandler
 };
 
+static MACHINE_START(spy)
+{
+	state_save_register_memory("banked", 0, "ram", memory_region(REGION_CPU1) + 0x28000, 1, 0x1000);
+	state_save_register_global(rambank);
+	state_save_register_global(pmcbank);
+	state_save_register_global(spy_3f90_old);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(spy)
 
 	/* basic machine hardware */
@@ -492,6 +504,8 @@ static MACHINE_DRIVER_START(spy)
 	/* nmi by the sound chip */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(spy)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)

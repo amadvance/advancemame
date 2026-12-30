@@ -196,6 +196,7 @@ static const gfx_decode gfxdecodeinfo[] =
 DRIVER_INIT(funybubl)
 {
 	funybubl_banked_videoram = auto_malloc(0x2000);
+	state_save_register_global_pointer(funybubl_banked_videoram, 0x2000);
 
 	memory_set_bankptr(1, &funybubl_banked_videoram[0x000000]);
 }

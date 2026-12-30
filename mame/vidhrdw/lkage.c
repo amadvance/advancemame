@@ -100,6 +100,11 @@ VIDEO_START(lkage)
 
 	/* Hide uninitialized tiles until the program fills each layer. */
 	memset(videoram, 0xff, 0xc00);
+
+	state_save_register_global(bg_tile_bank);
+	state_save_register_global(fg_tile_bank);
+	state_save_register_global(tx_tile_bank);
+
 	return 0;
 } /* VIDEO_START( lkage ) */
 

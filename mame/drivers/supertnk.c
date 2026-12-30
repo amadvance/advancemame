@@ -110,6 +110,8 @@ VIDEO_START(supertnk)
 
 	memset(supertnk_videoram, 0, 0x6000);
 
+	state_save_register_global_pointer(supertnk_videoram, 0x6000);
+
 	return video_start_generic_bitmapped();
 }
 
@@ -220,6 +222,14 @@ static ADDRESS_MAP_START(supertnk_writeport, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x407, 0x407) AM_WRITE(watchdog_reset_w)
 ADDRESS_MAP_END
 
+static MACHINE_START(supertnk)
+{
+	state_save_register_global(supertnk_rom_bank);
+	state_save_register_global(supertnk_video_bitplane);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(supertnk)
 
 	/* basic machine hardware */
@@ -230,6 +240,8 @@ static MACHINE_DRIVER_START(supertnk)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(supertnk)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

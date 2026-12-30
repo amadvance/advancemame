@@ -674,6 +674,19 @@ static struct jaguar_config dsp_config =
 	jaguar_dsp_cpu_int
 };
 
+static MACHINE_START(jaguar)
+{
+	state_save_register_global(misc_control_data);
+	state_save_register_global(eeprom_enable);
+	state_save_register_global(gpu_command_pending);
+	state_save_register_global(main_speedup_hits);
+	state_save_register_global(main_speedup_last_cycles);
+	timer_register_callback(gpu_sync_timer);
+	jaguar_sound_state_save_register();
+
+	return 0;
+}
+
 MACHINE_DRIVER_START(cojagr3k)
 
 	/* basic machine hardware */
@@ -692,6 +705,7 @@ MACHINE_DRIVER_START(cojagr3k)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(jaguar)
 	MDRV_MACHINE_RESET(cojag)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 
@@ -742,6 +756,7 @@ MACHINE_DRIVER_START(cojag68k)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(jaguar)
 	MDRV_MACHINE_RESET(cojag)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 

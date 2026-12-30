@@ -2294,6 +2294,44 @@ static struct YM2151interface ym2151_interface =
 	irq_ym
 };
 
+void s24_fd1094_state_save_register(void);
+
+static MACHINE_START(system24)
+{
+	state_save_register_global(fdc_status);
+	state_save_register_global(fdc_track);
+	state_save_register_global(fdc_sector);
+	state_save_register_global(fdc_data);
+	state_save_register_global(fdc_phys_track);
+	state_save_register_global(fdc_irq);
+	state_save_register_global(fdc_drq);
+	state_save_register_global(fdc_span);
+	state_save_register_global(fdc_index_count);
+	state_save_register_global_ptr(fdc_pt);
+	state_save_register_global(cur_input_line);
+	state_save_register_global(hotrod_ctrl_cur);
+	state_save_register_global(resetcontrol);
+	state_save_register_global(prev_resetcontrol);
+	state_save_register_global(curbank);
+	state_save_register_global(mlatch);
+	state_save_register_global(irq_timera);
+	state_save_register_global(irq_timerb);
+	state_save_register_global(irq_allow0);
+	state_save_register_global(irq_allow1);
+	state_save_register_global(irq_timer_pend0);
+	state_save_register_global(irq_timer_pend1);
+	state_save_register_global(irq_yms);
+	state_save_register_global(ggground_kludge);
+	timer_register_callback(gground_generate_kludge_irq);
+	/* without a ROM board the bank is outside the memory region */
+	state_save_register_func_postload(reset_bank);
+	s24_fd1094_state_save_register();
+	segaic24_state_save_register();
+	system24_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(system24)
 	MDRV_CPU_ADD(M68000, 10000000)
 	MDRV_CPU_PROGRAM_MAP(system24_cpu1_map, 0)
@@ -2306,6 +2344,7 @@ static MACHINE_DRIVER_START(system24)
 	MDRV_VBLANK_DURATION(100)
 	MDRV_INTERLEAVE(4)
 
+	MDRV_MACHINE_START(system24)
 	MDRV_MACHINE_RESET(system24)
 	MDRV_NVRAM_HANDLER(system24)
 

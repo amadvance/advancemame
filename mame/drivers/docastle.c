@@ -148,10 +148,12 @@ extern VIDEO_UPDATE(docastle);
 
 static int adpcm_pos, adpcm_idle;
 
+/* state of the functions */
+static int adpcm_data = -1;
+static int idsoccer_adpcm_status_i;
+
 static void idsoccer_adpcm_int(int chip)
 {
-	static int adpcm_data = -1;
-
 	if (adpcm_pos >= memory_region_length(REGION_SOUND1)) {
 		adpcm_idle = 1;
 		MSM5205_reset_w(0, 1);
@@ -167,9 +169,8 @@ static void idsoccer_adpcm_int(int chip)
 static READ8_HANDLER(idsoccer_adpcm_status_r)
 {
 	/* this is wrong, but the samples work anyway!! */
-	static int i;
-	i ^= 0x80;
-	return i;
+	idsoccer_adpcm_status_i ^= 0x80;
+	return idsoccer_adpcm_status_i;
 }
 
 static WRITE8_HANDLER(idsoccer_adpcm_w)
@@ -631,6 +632,19 @@ static struct MSM5205interface msm5205_interface =
 
 /* Machine Drivers */
 
+void docastle_machine_state_save_register(void);
+
+static MACHINE_START(docastle)
+{
+	state_save_register_global(adpcm_pos);
+	state_save_register_global(adpcm_idle);
+	state_save_register_global(adpcm_data);
+	state_save_register_global(idsoccer_adpcm_status_i);
+	docastle_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(docastle)
 	/* basic machine hardware */
 /* MDRV_CPU_ADD_TAG("main", Z80, 4000000)  // 4 MHz */
@@ -649,6 +663,8 @@ static MACHINE_DRIVER_START(docastle)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(docastle)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

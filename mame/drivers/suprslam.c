@@ -304,6 +304,13 @@ static struct YM2610interface ym2610_interface =
 	REGION_SOUND2
 };
 
+static MACHINE_START(suprslam)
+{
+	state_save_register_global(pending_command);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(suprslam)
 	MDRV_CPU_ADD(M68000, 16000000)
 	MDRV_CPU_PROGRAM_MAP(suprslam_readmem, suprslam_writemem)
@@ -318,6 +325,8 @@ static MACHINE_DRIVER_START(suprslam)
 	MDRV_VBLANK_DURATION(2300) /* hand-tuned */
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
+
+	MDRV_MACHINE_START(suprslam)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK)
 	MDRV_SCREEN_SIZE(64 * 8, 64 * 8)

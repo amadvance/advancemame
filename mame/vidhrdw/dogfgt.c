@@ -15,6 +15,11 @@ static tilemap* bg_tilemap;
 
 #define BITMAPRAM_SIZE 0x6000
 
+/* state of the functions */
+static int dogfgt_scroll[4];
+static int dogfgt_lastflip;
+static int dogfgt_lastpixcolor;
+
 /**
  * Convert the color PROMs into a more useable format.
  *
@@ -72,6 +77,15 @@ VIDEO_START(dogfgt)
 	bitmapram = auto_malloc(BITMAPRAM_SIZE);
 
 	pixbitmap = auto_bitmap_alloc(256, 256);
+
+	state_save_register_global_pointer(bitmapram, BITMAPRAM_SIZE);
+
+	state_save_register_global(bm_plane);
+	state_save_register_global(pixcolor);
+	state_save_register_global_array(dogfgt_scroll);
+	state_save_register_global(dogfgt_lastflip);
+	state_save_register_global(dogfgt_lastpixcolor);
+	state_save_register_global_bitmap(pixbitmap);
 
 	return 0;
 }
@@ -131,12 +145,10 @@ WRITE8_HANDLER(dogfgt_bgvideoram_w)
 
 WRITE8_HANDLER(dogfgt_scroll_w)
 {
-	static int scroll[4];
+	dogfgt_scroll[offset] = data;
 
-	scroll[offset] = data;
-
-	tilemap_set_scrollx(bg_tilemap, 0, scroll[0] + 256 * scroll[1] + 256);
-	tilemap_set_scrolly(bg_tilemap, 0, scroll[2] + 256 * scroll[3]);
+	tilemap_set_scrollx(bg_tilemap, 0, dogfgt_scroll[0] + 256 * dogfgt_scroll[1] + 256);
+	tilemap_set_scrolly(bg_tilemap, 0, dogfgt_scroll[2] + 256 * dogfgt_scroll[3]);
 }
 
 WRITE8_HANDLER(dogfgt_1800_w)
@@ -186,12 +198,11 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 
 VIDEO_UPDATE(dogfgt)
 {
-	static int lastflip, lastpixcolor;
 	int offs;
 
-	if (lastflip != flip_screen || lastpixcolor != pixcolor) {
-		lastflip = flip_screen;
-		lastpixcolor = pixcolor;
+	if (dogfgt_lastflip != flip_screen || dogfgt_lastpixcolor != pixcolor) {
+		dogfgt_lastflip = flip_screen;
+		dogfgt_lastpixcolor = pixcolor;
 
 		for (offs = 0; offs < BITMAPRAM_SIZE; offs++)
 			internal_bitmapram_w(offs, bitmapram[offs]);

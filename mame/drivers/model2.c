@@ -853,6 +853,14 @@ static int model2_is_burst(UINT32 a)
 	return 1;
 }
 
+/**
+ * Draw again everything after loading a state
+ */
+static void model2_driver_postload(void)
+{
+	memset(model2_texdirty, 1, sizeof(model2_texdirty));
+}
+
 static ADDRESS_MAP_START(model2a_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x00000000, 0x001fffff) AM_READ(MRA32_ROM)
 	AM_RANGE(0x00200000, 0x0023ffff) AM_READ(MRA32_BANK2)
@@ -1870,15 +1878,11 @@ static MACHINE_RESET(model2a)
 
 static void model2_postload(void)
 {
-	int i;
 	model2_sound_postload();
 	model2_render_wait();
 	model2_tex_decode_all();
 	m_palette_dirty = 1;
 	model2_palette_refresh();
-	for ( i = 0; i < 4; i++ )
-		if (!m_timerrun[ i ])
-			timer_adjust(m_timers[ i ], TIME_NEVER, i, 0);
 }
 
 static DRIVER_INIT(model2a)
@@ -2300,6 +2304,16 @@ static DRIVER_INIT(dynamcopb)
 	model2b_init(M2PROT_5881, 0x2c2a4a93, 0, M2IO_NONE, 0, 0);
 } /* 317-0236-COM */
 
+static void model2_driver_state_save_register(void);
+
+static MACHINE_START(model2)
+{
+	model2_driver_state_save_register();
+	segaic24_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(model2a)
 	MDRV_CPU_ADD_TAG("main", I960, 25000000) /* 50 MHz XTAL / 2 */
 	MDRV_CPU_PROGRAM_MAP(model2a_map, 0)
@@ -2316,6 +2330,7 @@ static MACHINE_DRIVER_START(model2a)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(model2)
 	MDRV_MACHINE_RESET(model2a)
 	MDRV_NVRAM_HANDLER(model2)
 
@@ -3223,6 +3238,19 @@ static DRIVER_INIT(desert)
 {
 	iob_detect(0x24b68e64); /* epr-14869c */
 	model2o_init(3, 0, 0);
+}
+
+/**
+ * Register the state of the driver
+ */
+static void model2_driver_state_save_register(void)
+{
+	state_save_register_global(model2_render_unk);
+	state_save_register_global(m_palette_dirty);
+	state_save_register_global(scsp_last_line);
+	state_save_register_global(maxx_state);
+	state_save_register_global(gtx_state);
+	state_save_register_func_postload(model2_driver_postload);
 }
 
 static MACHINE_DRIVER_START(model2o)

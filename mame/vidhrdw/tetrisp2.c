@@ -48,6 +48,9 @@ UINT16* tetrisp2_vram_rot, * tetrisp2_rotregs;
 
 UINT16* tetrisp2_priority;
 
+/* state of the functions */
+static int flipscreen_old = -1;
+
 /**
  * BBBBBGGGGGRRRRRx xxxxxxxxxxxxxxxx
  */
@@ -166,6 +169,9 @@ VIDEO_START(tetrisp2)
 	tilemap_set_transparent_pen(tilemap_bg, 0);
 	tilemap_set_transparent_pen(tilemap_fg, 0);
 	tilemap_set_transparent_pen(tilemap_rot, 0);
+
+	state_save_register_global_array(tetrisp2_systemregs);
+	state_save_register_global(flipscreen_old);
 
 	return 0;
 }
@@ -330,7 +336,6 @@ static void tetrisp2_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect
 
 VIDEO_UPDATE(tetrisp2)
 {
-	static int flipscreen_old = -1;
 	int flipscreen;
 	int asc_pri;
 	int scr_pri;

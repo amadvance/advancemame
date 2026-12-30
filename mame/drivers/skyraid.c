@@ -250,6 +250,14 @@ static const gfx_decode skyraid_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(skyraid)
+{
+	state_save_register_global(analog_range);
+	state_save_register_global(analog_offset);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(skyraid)
 
 	/* basic machine hardware */
@@ -259,6 +267,8 @@ static MACHINE_DRIVER_START(skyraid)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(22 * 1000000 / 15750)
+
+	MDRV_MACHINE_START(skyraid)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

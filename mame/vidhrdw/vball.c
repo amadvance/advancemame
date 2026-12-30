@@ -49,6 +49,14 @@ VIDEO_START(vb)
 
 	tilemap_set_scroll_rows(bg_tilemap, 32);
 
+	state_save_register_global(vb_scrollx_hi);
+	state_save_register_global(vb_scrollx_lo);
+	state_save_register_global(vb_scrolly_hi);
+	state_save_register_global(vball_gfxset);
+	state_save_register_global(vb_bgprombank);
+	state_save_register_global(vb_spprombank);
+	state_save_register_global_array(scrollx);
+
 	return 0;
 }
 

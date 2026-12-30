@@ -48,6 +48,12 @@ static int pf1_rowscroll, pf2_rowscroll, pf3_rowscroll, pf4_rowscroll;
 static int pf1_rowselect, pf2_rowselect, pf3_rowselect, pf4_rowselect;
 static int m107_sprite_display;
 
+/* state of the functions */
+static int last_pf1;
+static int last_pf2;
+static int last_pf3;
+static int last_pf4;
+
 static void get_pf1_tile_info(int tile_index)
 {
 	int tile, color;
@@ -147,8 +153,6 @@ WRITE8_HANDLER(m107_vram_w)
 
 WRITE8_HANDLER(m107_control_w)
 {
-	static int last_pf1, last_pf2, last_pf3, last_pf4;
-
 	m107_control[offset] = data;
 
 	switch (offset) {
@@ -258,6 +262,32 @@ VIDEO_START(m107)
 	memset(m107_spriteram, 0, 0x1000);
 
 	m107_sprite_list = 0;
+
+	state_save_register_global_pointer(m107_spriteram, 0x1000);
+
+	state_save_register_global_array(m107_control);
+	state_save_register_global(m107_raster_irq_position);
+	state_save_register_global(pf1_vram_ptr);
+	state_save_register_global(pf2_vram_ptr);
+	state_save_register_global(pf3_vram_ptr);
+	state_save_register_global(pf4_vram_ptr);
+	state_save_register_global(pf1_enable);
+	state_save_register_global(pf2_enable);
+	state_save_register_global(pf3_enable);
+	state_save_register_global(pf4_enable);
+	state_save_register_global(pf1_rowscroll);
+	state_save_register_global(pf2_rowscroll);
+	state_save_register_global(pf3_rowscroll);
+	state_save_register_global(pf4_rowscroll);
+	state_save_register_global(pf1_rowselect);
+	state_save_register_global(pf2_rowselect);
+	state_save_register_global(pf3_rowselect);
+	state_save_register_global(pf4_rowselect);
+	state_save_register_global(m107_sprite_display);
+	state_save_register_global(last_pf1);
+	state_save_register_global(last_pf2);
+	state_save_register_global(last_pf3);
+	state_save_register_global(last_pf4);
 
 	return 0;
 }

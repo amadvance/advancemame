@@ -630,6 +630,15 @@ static MACHINE_RESET(mediagx)
 	timer_adjust(sound_timer, TIME_IN_MSEC(1), 0, 0);
 }
 
+void m8042kbdc_machine_state_save_register(void);
+
+static MACHINE_START(mediagx)
+{
+	m8042kbdc_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mediagx)
 
 	/* basic machine hardware */
@@ -640,6 +649,7 @@ static MACHINE_DRIVER_START(mediagx)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
 
+	MDRV_MACHINE_START(mediagx)
 	MDRV_MACHINE_RESET(mediagx)
 
 	MDRV_NVRAM_HANDLER(mc146818)

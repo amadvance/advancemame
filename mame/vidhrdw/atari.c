@@ -1017,7 +1017,8 @@ static void antic_linerefresh(void)
 	dst[2] = antic.color_lookup[PBK] | antic.color_lookup[PBK] << 16;
 	dst[3] = antic.color_lookup[PBK] | antic.color_lookup[PBK] << 16;
 
-	draw_scanline8(tmpbitmap, 12, y, sizeof(scanline), (const UINT8*)scanline, Machine->pens, -1);
+	/* the last elements of the array are never used */
+	draw_scanline8(tmpbitmap, 12, y, (dst + 4 - scanline) * sizeof(*scanline), (const UINT8*)scanline, Machine->pens, -1);
 }
 
 #if VERBOSE

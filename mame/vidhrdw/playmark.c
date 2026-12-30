@@ -13,6 +13,11 @@ static tilemap* tx_tilemap, * fg_tilemap, * bg_tilemap;
 static int xoffset = 0;
 static int yoffset = 0;
 
+/* state of the functions */
+static UINT16 bigtwin_scroll[6];
+static UINT16 wbeachvl_scroll[6];
+static UINT16 excelsr_scroll[6];
+
 static void bigtwin_get_tx_tile_info(int tile_index)
 {
 	UINT16 code = wbeachvl_videoram1[2 * tile_index];
@@ -71,6 +76,8 @@ static void wbeachvl_get_bg_tile_info(int tile_index)
 		(code & 0x8000) ? TILE_FLIPX : 0);
 }
 
+static void playmark_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -83,6 +90,8 @@ VIDEO_START(bigtwin)
 		return 1;
 
 	tilemap_set_transparent_pen(tx_tilemap, 0);
+
+	playmark_video_state_save_register();
 
 	return 0;
 }
@@ -99,6 +108,8 @@ VIDEO_START(wbeachvl)
 	tilemap_set_transparent_pen(tx_tilemap, 0);
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
+	playmark_video_state_save_register();
+
 	return 0;
 }
 
@@ -111,6 +122,8 @@ VIDEO_START(excelsr)
 		return 1;
 
 	tilemap_set_transparent_pen(tx_tilemap, 0);
+
+	playmark_video_state_save_register();
 
 	return 0;
 }
@@ -181,9 +194,7 @@ WRITE16_HANDLER(bigtwin_paletteram_w)
 
 WRITE16_HANDLER(bigtwin_scroll_w)
 {
-	static UINT16 scroll[6];
-
-	data = COMBINE_DATA(&scroll[offset]);
+	data = COMBINE_DATA(&bigtwin_scroll[offset]);
 
 	switch (offset) {
 	case 0 : tilemap_set_scrollx(tx_tilemap, 0, data + 2); break;
@@ -200,9 +211,7 @@ WRITE16_HANDLER(bigtwin_scroll_w)
 
 WRITE16_HANDLER(wbeachvl_scroll_w)
 {
-	static UINT16 scroll[6];
-
-	data = COMBINE_DATA(&scroll[offset]);
+	data = COMBINE_DATA(&wbeachvl_scroll[offset]);
 
 	switch (offset) {
 	case 0 : tilemap_set_scrollx(tx_tilemap, 0, data + 2); break;
@@ -218,9 +227,7 @@ WRITE16_HANDLER(wbeachvl_scroll_w)
 
 WRITE16_HANDLER(excelsr_scroll_w)
 {
-	static UINT16 scroll[6];
-
-	data = COMBINE_DATA(&scroll[offset]);
+	data = COMBINE_DATA(&excelsr_scroll[offset]);
 
 	switch (offset) {
 	case 0 : tilemap_set_scrollx(tx_tilemap, 0, data + 2); break;
@@ -377,6 +384,9 @@ VIDEO_START(hrdtimes)
 	tilemap_set_scrolldx(bg_tilemap, -12, -12);
 	xoffset = yoffset = -8;
 	memset(hrdtimes_scroll, 0, sizeof(hrdtimes_scroll));
+
+	playmark_video_state_save_register();
+
 	return 0;
 }
 
@@ -395,6 +405,9 @@ VIDEO_START(hotmind)
 	xoffset = -9;
 	yoffset = -8;
 	memset(hrdtimes_scroll, 0, sizeof(hrdtimes_scroll));
+
+	playmark_video_state_save_register();
+
 	return 0;
 }
 
@@ -464,5 +477,22 @@ VIDEO_UPDATE(wbeachvl_pic)
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 2);
 	dumped_pic_draw_sprites(bitmap, cliprect, 0);
 	tilemap_draw(bitmap, cliprect, tx_tilemap, 0, 0);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void playmark_video_state_save_register(void)
+{
+	state_save_register_global(bgscrollx);
+	state_save_register_global(bgscrolly);
+	state_save_register_global(bg_enable);
+	state_save_register_global(bg_full_size);
+	state_save_register_global(fgscrollx);
+	state_save_register_global(fg_rowscroll_enable);
+	state_save_register_global_array(bigtwin_scroll);
+	state_save_register_global_array(wbeachvl_scroll);
+	state_save_register_global_array(excelsr_scroll);
+	state_save_register_global_array(hrdtimes_scroll);
 }
 

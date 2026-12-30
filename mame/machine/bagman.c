@@ -230,3 +230,13 @@ READ8_HANDLER(bagman_pal16r6_r)
  */
 }
 
+/**
+ * Register the state of the machine
+ */
+void bagman_machine_state_save_register(void)
+{
+	state_save_register_global_array(andmap);
+	state_save_register_global_array(columnvalue);
+	state_save_register_global_array(outvalue);
+}
+

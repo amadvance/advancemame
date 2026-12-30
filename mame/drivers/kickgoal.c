@@ -497,6 +497,17 @@ static const gfx_decode topdrive_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(kickgoal)
+{
+	state_save_register_global(snd_new);
+	state_save_register_global_array(snd_sam);
+	state_save_register_global(kickgoal_pic_portb);
+	state_save_register_global(kickgoal_pic_portc);
+	state_save_register_global(kickgoal_command_pending);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(kickgoal)
 
 	/* basic machine hardware */
@@ -508,6 +519,7 @@ static MACHINE_DRIVER_START(kickgoal)
 	/* Program and Data Maps are internal to the MCU */
 	MDRV_CPU_IO_MAP(kickgoal_sound_io_map, 0)
 	MDRV_INTERLEAVE(100)
+	MDRV_MACHINE_START(kickgoal)
 	MDRV_MACHINE_RESET(kickgoal)
 
 	MDRV_FRAMES_PER_SECOND(60)
@@ -547,6 +559,7 @@ static MACHINE_DRIVER_START(actionhw)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(kickgoal)
 	MDRV_NVRAM_HANDLER(kickgoal) /* 93C46 really */
 
 	/* video hardware */
@@ -576,6 +589,7 @@ static MACHINE_DRIVER_START(topdrive)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(kickgoal)
 	MDRV_NVRAM_HANDLER(kickgoal) /* 93C46 really */
 
 	/* video hardware */

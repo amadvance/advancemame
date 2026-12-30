@@ -365,6 +365,14 @@ static struct YM2203interface ym2203_interface =
 	0, 0, 0, 0, 0
 };
 
+static MACHINE_START(ddealer)
+{
+	state_save_register_global(bus_status);
+	timer_register_callback(irq1_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ddealer)
 	MDRV_CPU_ADD(M68000, 8000000)
 	MDRV_CPU_PROGRAM_MAP(ddealer_map, 0)
@@ -378,6 +386,7 @@ static MACHINE_DRIVER_START(ddealer)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(ddealer)
 	MDRV_MACHINE_RESET(ddealer)
 
 	MDRV_GFXDECODE(ddealer_gfxdecodeinfo)

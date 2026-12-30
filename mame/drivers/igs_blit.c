@@ -69,6 +69,7 @@ VIDEO_START(igs)
 
 	for (i = 0; i < 8; i++) {
 		layer[i] = auto_malloc(512 * 256);
+		state_save_register_item_pointer("layer", i, layer[i], 512 * 256);
 	}
 
 	chmplst2_pen_hi = 0;
@@ -2097,12 +2098,33 @@ INPUT_PORTS_END
  * };
  */
 
+static MACHINE_START(igs_blit)
+{
+	state_save_register_global(igs_priority);
+	state_save_register_global(chmplst2_pen_hi);
+	state_save_register_item("blitter", 0, blitter.x);
+	state_save_register_item("blitter", 0, blitter.y);
+	state_save_register_item("blitter", 0, blitter.w);
+	state_save_register_item("blitter", 0, blitter.h);
+	state_save_register_item("blitter", 0, blitter.gfx_lo);
+	state_save_register_item("blitter", 0, blitter.gfx_hi);
+	state_save_register_item("blitter", 0, blitter.depth);
+	state_save_register_item("blitter", 0, blitter.pen);
+	state_save_register_item("blitter", 0, blitter.flags);
+	state_save_register_global(igs_input_sel);
+	state_save_register_global(igs_input_sel2);
+	state_save_register_global_array(igs_magic);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(igs_base)
 	MDRV_CPU_ADD_TAG("main", M68000, 22000000 / 3)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(igs_blit)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

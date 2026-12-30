@@ -28,6 +28,11 @@ static struct {
 	int idx[3];
 } pit8253;
 
+/* state of the functions */
+static stream_sample_t tx1_stream_update_pit0 = 0;
+static stream_sample_t tx1_stream_update_pit1 = 0;
+static stream_sample_t tx1_stream_update_pit2 = 0;
+
 WRITE8_HANDLER(tx1_pit8253_w)
 {
 	/* Finish samples at the previous counter value before changing engine pitch. */
@@ -140,10 +145,6 @@ static void tx1_stream_update(void* param, stream_sample_t** inputs, stream_samp
 	stream_sample_t* fl = &outputs[0][0];
 	stream_sample_t* fr = &outputs[1][0];
 
-	static stream_sample_t pit0 = 0;
-	static stream_sample_t pit1 = 0;
-	static stream_sample_t pit2 = 0;
-
 	memset(outputs[0], 0, samples * sizeof(*outputs[0]));
 	memset(outputs[1], 0, samples * sizeof(*outputs[1]));
 
@@ -159,24 +160,24 @@ static void tx1_stream_update(void* param, stream_sample_t** inputs, stream_samp
 	while (samples--) {
 		if (step0 & ((1 << TX1_FRAC))) {
 			update_engine(eng0);
-			pit0 = combine_4_weights(weights0, eng0[0], eng0[1], eng0[2], eng0[3]);
+			tx1_stream_update_pit0 = combine_4_weights(weights0, eng0[0], eng0[1], eng0[2], eng0[3]);
 			step0 &= ((1 << TX1_FRAC) - 1);
 		}
 
 		if (step1 & ((1 << TX1_FRAC))) {
 			update_engine(eng1);
-			pit1 = combine_3_weights(weights1, eng1[0], eng1[1], eng1[3]);
+			tx1_stream_update_pit1 = combine_3_weights(weights1, eng1[0], eng1[1], eng1[3]);
 			step1 &= ((1 << TX1_FRAC) - 1);
 		}
 
 		if (step2 & ((1 << TX1_FRAC))) {
 			update_engine(eng2);
-			pit2 = combine_3_weights(weights2, eng2[0], eng2[1], eng2[3]);
+			tx1_stream_update_pit2 = combine_3_weights(weights2, eng2[0], eng2[1], eng2[3]);
 			step2 &= ((1 << TX1_FRAC) - 1);
 		}
 
-		*fl++ = (pit0 + pit1) * gain_3 + 2 * pit2 * gain_2;
-		*fr++ = (pit0 + pit1) * gain_3 + 2 * pit2 * gain_2;
+		*fl++ = (tx1_stream_update_pit0 + tx1_stream_update_pit1) * gain_3 + 2 * tx1_stream_update_pit2 * gain_2;
+		*fr++ = (tx1_stream_update_pit0 + tx1_stream_update_pit1) * gain_3 + 2 * tx1_stream_update_pit2 * gain_2;
 
 		step0 += step_0;
 		step1 += step_1;
@@ -394,4 +395,39 @@ static void buggyboy_sound_reset(void* token)
 
 struct CustomSound_interface tx1_custom_interface = { tx1_sound_start, 0, tx1_sound_reset, 0 };
 struct CustomSound_interface buggyboy_custom_interface = { buggyboy_sound_start, 0, buggyboy_sound_reset, 0 };
+
+/**
+ * Register the state of the sound hardware
+ */
+void tx1_sound_state_save_register(void)
+{
+	state_save_register_global(freq_to_step);
+	state_save_register_global(step0);
+	state_save_register_global(step1);
+	state_save_register_global(step2);
+	state_save_register_item_array("pit8253", 0, pit8253.idx);
+	state_save_register_item("pit8253", 0, pit8253.counts[0].val);
+	state_save_register_item("pit8253", 1, pit8253.counts[1].val);
+	state_save_register_item("pit8253", 2, pit8253.counts[2].val);
+	state_save_register_global(ay_outputa);
+	state_save_register_global(ay_outputb);
+	state_save_register_global_array(weights0);
+	state_save_register_global_array(weights1);
+	state_save_register_global_array(weights2);
+	state_save_register_global_array(eng0);
+	state_save_register_global_array(eng1);
+	state_save_register_global_array(eng2);
+	state_save_register_global(tx1_stream_update_pit0);
+	state_save_register_global(tx1_stream_update_pit1);
+	state_save_register_global(tx1_stream_update_pit2);
+	state_save_register_global(noise_lfsra);
+	state_save_register_global(noise_lfsrb);
+	state_save_register_global(noise_lfsrc);
+	state_save_register_global(noise_lfsrd);
+	state_save_register_global(noise_counter);
+	state_save_register_global(ym1_outputa);
+	state_save_register_global(ym2_outputa);
+	state_save_register_global(ym2_outputb);
+	state_save_register_global_array(buggyboy_eng_voltages);
+}
 

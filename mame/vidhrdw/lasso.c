@@ -118,12 +118,23 @@ static void pinbo_get_bg_tile_info(int tile_index)
 		0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void lasso_video_state_save_register(void)
+{
+	state_save_register_global(gfxbank);
+	state_save_register_global(wwjgtin_track_enable);
+}
+
 VIDEO_START(lasso)
 {
 	bg_tilemap = tilemap_create(lasso_get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 
 	if (!bg_tilemap)
 		return 1;
+
+	lasso_video_state_save_register();
 
 	return 0;
 }
@@ -137,6 +148,9 @@ VIDEO_START(wwjgtin)
 		return 1;
 
 	tilemap_set_transparent_pen(bg_tilemap, 0);
+
+	lasso_video_state_save_register();
+
 	return 0;
 }
 
@@ -146,6 +160,8 @@ VIDEO_START(pinbo)
 
 	if (!bg_tilemap)
 		return 1;
+
+	lasso_video_state_save_register();
 
 	return 0;
 }

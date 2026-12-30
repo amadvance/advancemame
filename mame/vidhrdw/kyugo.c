@@ -56,6 +56,13 @@ VIDEO_START(kyugo)
 	tilemap_set_scrolldx(fg_tilemap, 0, 224);
 	tilemap_set_scrolldx(bg_tilemap, -32, 32);
 
+	state_save_register_global(scroll_x_lo);
+	state_save_register_global(scroll_x_hi);
+	state_save_register_global(scroll_y);
+	state_save_register_global(bgpalbank);
+	state_save_register_global(fgcolor);
+	state_save_register_global(flipscreen);
+
 	return 0;
 }
 

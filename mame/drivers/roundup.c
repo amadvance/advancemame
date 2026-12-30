@@ -724,6 +724,15 @@ static struct AY8910interface ay8910_interface =
 	soundlatch_r
 };
 
+static void roundup_driver_state_save_register(void);
+
+static MACHINE_START(roundup)
+{
+	roundup_driver_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(thepit)
 
 	/* basic machine hardware */
@@ -739,6 +748,8 @@ static MACHINE_DRIVER_START(thepit)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION) /* frames per second, vblank duration */
+
+	MDRV_MACHINE_START(roundup)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1163,4 +1174,17 @@ GAME(1983, intrepid, 0, intrepid, intrepid, 0, ROT90, "Nova Games", "Intrepid (s
 GAME(1983, intrepid2, intrepid, intrepid, intrepid, 0, ROT90, "Nova Games", "Intrepid (set 2)", 0)
 GAME(1984, zaryavos, 0, intrepid, intrepid, 0, ROT90, "Nova Games of Canada", "Zarya Vostoka", GAME_NOT_WORKING)
 GAME(198 ? , rtriv, 0, intrepid, rtriv, rtriv, ROT90, "Romar", "Romar Triv", GAME_WRONG_COLORS)
+
+void thepit_video_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void roundup_driver_state_save_register(void)
+{
+	state_save_register_global(question_address);
+	state_save_register_global(question_rom);
+	state_save_register_global_array(remap_address);
+	thepit_video_state_save_register();
+}
 

@@ -27,6 +27,8 @@ VIDEO_START(xboard)
 	if (segaic16_road_init(0, SEGAIC16_ROAD_XBOARD, 0x1700, 0x1720, 0x1780, -166))
 		return 1;
 
+	state_save_register_global(road_priority);
+
 	return 0;
 }
 

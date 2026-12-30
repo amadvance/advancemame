@@ -457,6 +457,21 @@ static void lemnangl_get_info0_1(int tile_index) { lemnangl_info(tile_index, 0, 
 static void lemnangl_get_info1_1(int tile_index) { lemnangl_info(tile_index, 1, 1, (blitter_bank & 2) >> 1, pteacher_gfx_bank >> 4); }
 
 /**
+ * Register the state of the video hardware
+ */
+static void homedata_video_state_save_register(void)
+{
+	state_save_register_global(reikaids_which);
+	state_save_register_global(homedata_visible_page);
+	state_save_register_global(homedata_flipscreen);
+	state_save_register_global_array(reikaids_gfx_bank);
+	state_save_register_global(pteacher_gfx_bank);
+	state_save_register_global(blitter_bank);
+	state_save_register_global(blitter_param_count);
+	state_save_register_global_array(blitter_param);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(mrokumei)
@@ -471,6 +486,8 @@ VIDEO_START(mrokumei)
 
 	tilemap_set_transparent_pen(bg_tilemap[0][1], 0);
 	tilemap_set_transparent_pen(bg_tilemap[1][1], 0);
+
+	homedata_video_state_save_register();
 
 	return 0;
 }
@@ -499,6 +516,8 @@ VIDEO_START(reikaids)
 	tilemap_set_transparent_pen(bg_tilemap[1][2], 0xff);
 	tilemap_set_transparent_pen(bg_tilemap[1][3], 0xff);
 
+	homedata_video_state_save_register();
+
 	return 0;
 }
 
@@ -515,6 +534,8 @@ VIDEO_START(pteacher)
 	tilemap_set_transparent_pen(bg_tilemap[0][1], 0xff);
 	tilemap_set_transparent_pen(bg_tilemap[1][1], 0xff);
 
+	homedata_video_state_save_register();
+
 	return 0;
 }
 
@@ -530,6 +551,8 @@ VIDEO_START(lemnangl)
 
 	tilemap_set_transparent_pen(bg_tilemap[0][1], 0x0f);
 	tilemap_set_transparent_pen(bg_tilemap[1][1], 0x0f);
+
+	homedata_video_state_save_register();
 
 	return 0;
 }

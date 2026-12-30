@@ -364,6 +364,9 @@ VIDEO_START(stagger1)
 		return 1;
 	memset(stagger1_sprites, 0, 0x1000);
 	tilemap_set_transparent_pen(tilemap_1, 15);
+
+	state_save_register_global_pointer(stagger1_sprites, (0x1000) / 2);
+
 	return 0;
 }
 

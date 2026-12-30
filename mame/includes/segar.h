@@ -19,6 +19,7 @@ READ8_HANDLER(monsterb_audio_8255_r);
 
 WRITE8_HANDLER(sega005_sound_a_w);
 WRITE8_HANDLER(sega005_sound_b_w);
+SOUND_START(monsterb);
 SOUND_START(005);
 
 READ8_HANDLER(monsterb_sh_rom_r);

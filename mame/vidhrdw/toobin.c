@@ -82,6 +82,8 @@ VIDEO_START(toobin)
 		return 1;
 	tilemap_set_transparent_pen(atarigen_alpha_tilemap, 0);
 
+	state_save_register_global(brightness);
+
 	return 0;
 }
 

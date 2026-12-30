@@ -10,6 +10,9 @@
 
 unsigned char* tutankhm_scrollx;
 
+/* state of the functions */
+static unsigned char junofrst_blitter_blitterdata[4];
+
 static void videowrite(int offset, int data)
 {
 	unsigned char x1, x2, y1, y2;
@@ -102,9 +105,7 @@ VIDEO_UPDATE(tutankhm)
  */
 WRITE8_HANDLER(junofrst_blitter_w)
 {
-	static unsigned char blitterdata[4];
-
-	blitterdata[offset] = data;
+	junofrst_blitter_blitterdata[offset] = data;
 
 	/* Blitter is triggered by $8073 */
 	if (offset == 3) {
@@ -115,11 +116,11 @@ WRITE8_HANDLER(junofrst_blitter_w)
 		unsigned char destflag;
 		unsigned char* JunoBLTRom = memory_region(REGION_GFX1);
 
-		srcaddress = (blitterdata[0x2] << 8) | (blitterdata[0x3]);
+		srcaddress = (junofrst_blitter_blitterdata[0x2] << 8) | (junofrst_blitter_blitterdata[0x3]);
 		srcflag = srcaddress & 1;
 		srcaddress >>= 1;
 		srcaddress &= 0x7FFE;
-		destaddress = (blitterdata[0x0] << 8) | (blitterdata[0x1]);
+		destaddress = (junofrst_blitter_blitterdata[0x0] << 8) | (junofrst_blitter_blitterdata[0x1]);
 
 		destflag = destaddress & 1;
 
@@ -171,5 +172,13 @@ WRITE8_HANDLER(junofrst_blitter_w)
 			}
 		}
 	}
+}
+
+/**
+ * Register the state of the video hardware
+ */
+void tutankhm_video_state_save_register(void)
+{
+	state_save_register_global_array(junofrst_blitter_blitterdata);
 }
 

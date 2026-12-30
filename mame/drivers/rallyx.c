@@ -192,6 +192,9 @@ DRIVER_INIT(tactcian);
 DRIVER_INIT(locomotn);
 DRIVER_INIT(commsega);
 
+/* state of the functions */
+static int rallyx_bang_last;
+
 static WRITE8_HANDLER(rallyx_interrupt_vector_w)
 {
 	cpunum_set_input_line_vector(0, 0, data);
@@ -200,12 +203,10 @@ static WRITE8_HANDLER(rallyx_interrupt_vector_w)
 
 static WRITE8_HANDLER(rallyx_bang_w)
 {
-	static int last;
-
-	if (data == 0 && last != 0)
+	if (data == 0 && rallyx_bang_last != 0)
 		sample_start(0, 0, 0);
 
-	last = data;
+	rallyx_bang_last = data;
 }
 
 static WRITE8_HANDLER(rallyx_latch_w)
@@ -807,6 +808,13 @@ static struct Samplesinterface samples_interface =
 	rallyx_sample_names
 };
 
+static MACHINE_START(rallyx)
+{
+	state_save_register_global(rallyx_bang_last);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(rallyx)
 
 	/* basic machine hardware */
@@ -817,6 +825,8 @@ static MACHINE_DRIVER_START(rallyx)
 
 	MDRV_FRAMES_PER_SECOND(60.606060)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(rallyx)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
@@ -855,6 +865,8 @@ static MACHINE_DRIVER_START(tactcian)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION) /* frames per second, vblank duration */
+
+	MDRV_MACHINE_START(rallyx)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)

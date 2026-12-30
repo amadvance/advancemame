@@ -49,3 +49,5 @@ WRITE16_HANDLER(midxunit_security_clock_w);
 READ16_HANDLER(midwunit_sound_r);
 WRITE16_HANDLER(midwunit_sound_w);
 
+void midwunit_machine_state_save_register(void);
+

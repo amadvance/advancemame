@@ -179,6 +179,15 @@ VIDEO_START(mermaid)
 	helper = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 	helper2 = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 
+	state_save_register_global(collision_sprite_background);
+	state_save_register_global(collision_sprite_foreground);
+	state_save_register_global(collision_sprite_sprite_boat);
+	state_save_register_global(collision_sprite_sprite_wind);
+	state_save_register_global(rougien_gfxbank1);
+	state_save_register_global(rougien_gfxbank2);
+	state_save_register_global_bitmap(helper);
+	state_save_register_global_bitmap(helper2);
+
 	return 0;
 }
 

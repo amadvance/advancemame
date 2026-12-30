@@ -308,6 +308,7 @@ static struct YM2203interface ym2203_interface =
 
 static DRIVER_INIT(volfied)
 {
+	taitosound_state_register();
 	taitocchip_init(2, 5);
 }
 

@@ -517,8 +517,12 @@ static const gfx_decode dleague_gfxdecodeinfo[] =
 
 static MACHINE_START(taitoh)
 {
+	taitosound_state_register();
 	state_save_register_global(banknum);
 	state_save_register_func_postload(reset_sound_region);
+
+	taitoic_io_state_save_register();
+
 	return 0;
 }
 

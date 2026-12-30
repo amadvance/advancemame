@@ -24,6 +24,18 @@ static void sprite_callback(int* code, int* color, int* priority_mask)
 	*color = sprite_colorbase + (*color & 0x001f);
 }
 
+static int video_bank;
+
+void simpsons_video_banking(int bank);
+
+/**
+ * Install again the handlers of the selected bank after loading a state
+ */
+static void simpsons_bank_postload(void)
+{
+	simpsons_video_banking(video_bank);
+}
+
 /**
  * Start the video hardware emulation.
  */
@@ -35,6 +47,14 @@ VIDEO_START(simpsons)
 		return 1;
 	if (K053247_vh_start(REGION_GFX2, 53, 23, NORMAL_PLANE_ORDER, sprite_callback))
 		return 1;
+
+	state_save_register_global(bg_colorbase);
+	state_save_register_global(sprite_colorbase);
+	state_save_register_global_array(layer_colorbase);
+	state_save_register_global_ptr(simpsons_xtraram);
+	state_save_register_global_array(layerpri);
+	state_save_register_global(video_bank);
+	state_save_register_func_postload(simpsons_bank_postload);
 
 	return 0;
 }
@@ -79,6 +99,8 @@ static WRITE8_HANDLER(simpsons_K053247_w)
 
 void simpsons_video_banking(int bank)
 {
+	video_bank = bank;
+
 	if (bank & 1) {
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0000, 0x0fff, 0, 0, paletteram_r);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0000, 0x0fff, 0, 0, paletteram_xBBBBBGGGGGRRRRR_be_w);

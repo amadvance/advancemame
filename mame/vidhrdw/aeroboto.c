@@ -16,6 +16,12 @@ static int aeroboto_charbank, aeroboto_starsoff;
 
 static tilemap* bg_tilemap;
 
+/* state of the functions */
+static int aeroboto_sx = 0;
+static int aeroboto_sy = 0;
+static UINT8 aeroboto_ox = 0;
+static UINT8 aeroboto_oy = 0;
+
 static void get_tile_info(int tile_index)
 {
 	unsigned char code = aeroboto_videoram[tile_index];
@@ -56,6 +62,13 @@ VIDEO_START(aeroboto)
 		free(temp);
 	}
 #endif
+
+	state_save_register_global(aeroboto_charbank);
+	state_save_register_global(aeroboto_starsoff);
+	state_save_register_global(aeroboto_sx);
+	state_save_register_global(aeroboto_sy);
+	state_save_register_global(aeroboto_ox);
+	state_save_register_global(aeroboto_oy);
 
 	return 0;
 }
@@ -122,8 +135,6 @@ VIDEO_UPDATE(aeroboto)
 {
 	static rectangle splitrect1 = { 0, 255, 0, 39 };
 	static rectangle splitrect2 = { 0, 255, 40, 255 };
-	static int sx = 0, sy = 0;
-	static UINT8 ox = 0, oy = 0;
 	UINT8* src_base, * src_colptr, * src_rowptr;
 	int src_offsx, src_colmask, sky_color, star_color, x, y, i, j, pen;
 
@@ -139,13 +150,13 @@ VIDEO_UPDATE(aeroboto)
 		fillbitmap(bitmap, sky_color, cliprect);
 
 		/* actual scroll speed is unknown but it can be adjusted by changing the SCROLL_SPEED constant */
-		sx += (char)(*aeroboto_starx - ox);
-		ox = *aeroboto_starx;
-		x = sx / SCROLL_SPEED;
+		aeroboto_sx += (char)(*aeroboto_starx - aeroboto_ox);
+		aeroboto_ox = *aeroboto_starx;
+		x = aeroboto_sx / SCROLL_SPEED;
 
-		if (*aeroboto_vscroll != 0xff) sy += (char)(*aeroboto_stary - oy);
-		oy = *aeroboto_stary;
-		y = sy / SCROLL_SPEED;
+		if (*aeroboto_vscroll != 0xff) aeroboto_sy += (char)(*aeroboto_stary - aeroboto_oy);
+		aeroboto_oy = *aeroboto_stary;
+		y = aeroboto_sy / SCROLL_SPEED;
 
 		src_base = memory_region(REGION_GFX2);
 
@@ -162,8 +173,8 @@ VIDEO_UPDATE(aeroboto)
 			}
 		}
 	} else {
-		sx = ox = *aeroboto_starx;
-		sy = oy = *aeroboto_stary;
+		aeroboto_sx = aeroboto_ox = *aeroboto_starx;
+		aeroboto_sy = aeroboto_oy = *aeroboto_stary;
 		fillbitmap(bitmap, sky_color, cliprect);
 	}
 

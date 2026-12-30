@@ -199,6 +199,15 @@ INPUT_PORTS_START(blockhl)
 	PORT_DIPSETTING(0x00, DEF_STR(On))
 INPUT_PORTS_END
 
+static MACHINE_START(blockhl)
+{
+	state_save_register_memory("banked", 0, "ram", memory_region(REGION_CPU1) + 0x18000, 1, 0x800);
+	state_save_register_global(palette_selected);
+	state_save_register_global(rombank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(blockhl)
 
 	/* basic machine hardware */
@@ -212,6 +221,7 @@ static MACHINE_DRIVER_START(blockhl)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(blockhl)
 	MDRV_MACHINE_RESET(blockhl)
 
 	/* video hardware */

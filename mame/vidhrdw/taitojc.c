@@ -213,6 +213,8 @@ static void draw_object(mame_bitmap* bitmap, const rectangle* cliprect, UINT32 w
 	}
 }
 
+static void taitojc_video_postload(void);
+
 VIDEO_START(taitojc)
 {
 	for (jc.m_gfx_index = 0; jc.m_gfx_index < MAX_GFX_ELEMENTS; jc.m_gfx_index++)
@@ -232,6 +234,18 @@ VIDEO_START(taitojc)
 	jc.m_framebuffer = auto_bitmap_alloc_depth(512, 400, 16);
 	jc.m_zbuffer = auto_bitmap_alloc_depth(512, 400, 16);
 	taitojc_clear_frame();
+
+	state_save_register_item_pointer("jc", 0, jc.m_char_ram, 0x4000 / 4);
+	state_save_register_item_pointer("jc", 0, jc.m_tile_ram, 0x4000 / 4);
+	state_save_register_item_pointer("jc", 0, jc.m_texture, 0x400000 / sizeof(jc.m_texture[0]));
+	state_save_register_bitmap("jc", 0, "m_framebuffer", jc.m_framebuffer);
+	state_save_register_bitmap("jc", 0, "m_zbuffer", jc.m_zbuffer);
+	state_save_register_item("jc_extra", 0, jc_extra.tex_base_x);
+	state_save_register_item("jc_extra", 0, jc_extra.tex_base_y);
+	state_save_register_item("jc_extra", 0, jc_extra.tex_wrap_x);
+	state_save_register_item("jc_extra", 0, jc_extra.tex_wrap_y);
+	state_save_register_func_postload(taitojc_video_postload);
+
 	return 0;
 }
 
@@ -530,5 +544,13 @@ void taitojc_clear_frame(void)
 
 	fillbitmap(jc.m_framebuffer, 0, &cliprect);
 	fillbitmap(jc.m_zbuffer, 0xffff, &cliprect);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void taitojc_video_postload(void)
+{
+	memset(jc_char_dirty, 1, sizeof(jc_char_dirty));
 }
 

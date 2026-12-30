@@ -172,6 +172,9 @@ extern VIDEO_EOF(djboy);
 /* KANEKO BEAST state */
 
 static UINT8* sharedram;
+/* state of the functions */
+static int djboy_interrupt_addr = 0xff;
+
 static READ8_HANDLER(sharedram_r)
 {
 	return sharedram[offset];
@@ -864,9 +867,26 @@ static INTERRUPT_GEN(djboy_interrupt)
 	 * CPU1 uses interrupt mode 2.
 	 * For now, just alternate the two interrupts.  It isn't known what triggers them
 	 */
-	static int addr = 0xff;
-	addr ^= 0x02;
-	cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, addr);
+	djboy_interrupt_addr ^= 0x02;
+	cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, djboy_interrupt_addr);
+}
+
+static MACHINE_START(djboy)
+{
+	state_save_register_global(prot_busy_count);
+	state_save_register_global_array(prot_output_buffer);
+	state_save_register_global(prot_available_data_count);
+	state_save_register_global(prot_offs);
+	state_save_register_global_array(prot_ram);
+	state_save_register_global_array(prot_param);
+	state_save_register_global(coin);
+	state_save_register_global(complete);
+	state_save_register_global_array(lives);
+	state_save_register_global(djboy_interrupt_addr);
+	state_save_register_memory("djboy", 0, "prot_mode", &prot_mode, sizeof(prot_mode), 1);
+	state_save_register_memory("djboy", 0, "mDjBoyState", &mDjBoyState, sizeof(mDjBoyState), 1);
+
+	return 0;
 }
 
 static MACHINE_DRIVER_START(djboy)
@@ -888,6 +908,8 @@ static MACHINE_DRIVER_START(djboy)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(djboy)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)

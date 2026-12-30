@@ -106,6 +106,11 @@ VIDEO_START(cheekyms)
 	if (!playfield)
 		return 1;
 	tilemap_set_transparent_pen(playfield, 0);
+
+	state_save_register_global_array(sprites);
+	state_save_register_global(cheekyms_port80);
+	state_save_register_global_bitmap(bitmap_buffer);
+
 	return 0;
 }
 

@@ -62,6 +62,7 @@ static UINT8 sound_fifo[16];
 static UINT8 sound_fifo_in;
 static UINT8 sound_fifo_out;
 static UINT8 last_portb_write;
+static float target_volume, current_volume; /* thrust of Solar Quest */
 
 WRITE8_HANDLER(cinemat_sound_control_w)
 {
@@ -108,6 +109,8 @@ static void generic_init(void (*callback)(UINT8, UINT8))
 	state_save_register_global(sound_fifo_in);
 	state_save_register_global(sound_fifo_out);
 	state_save_register_global(last_portb_write);
+	state_save_register_global(target_volume);
+	state_save_register_global(current_volume);
 }
 
 static const char* spacewar_sample_names[] =
@@ -896,8 +899,6 @@ static struct Samplesinterface solarq_samples_interface =
 
 static void solarq_sound_w(UINT8 sound_val, UINT8 bits_changed)
 {
-	static float target_volume, current_volume;
-
 	/* on the rising edge of bit 0x10, clock bit 0x80 into the shift register */
 	if (SOUNDVAL_RISING_EDGE(0x10))
 		current_shift = ((current_shift >> 1) & 0x7fff) | ((sound_val << 8) & 0x8000);

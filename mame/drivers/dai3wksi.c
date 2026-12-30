@@ -415,6 +415,18 @@ INPUT_PORTS_START(runaways)
 	PORT_BIT(0xff, IP_ACTIVE_HIGH, IPT_UNKNOWN)
 INPUT_PORTS_END
 
+static MACHINE_START(dai3wksi)
+{
+	state_save_register_global(dai3wksi_flipscreen);
+	state_save_register_global(dai3wksi_redscreen);
+	state_save_register_global(dai3wksi_redterop);
+	state_save_register_global_array(audio_data);
+	state_save_register_global(enabled_sound);
+	state_save_register_global(sound3_counter);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(dai3wksi)
 
 	/* basic machine hardware */
@@ -422,6 +434,7 @@ static MACHINE_DRIVER_START(dai3wksi)
 	MDRV_CPU_PROGRAM_MAP(main_readmem, main_writemem)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
+	MDRV_MACHINE_START(dai3wksi)
 	MDRV_MACHINE_RESET(dai3wksi)
 
 	MDRV_FRAMES_PER_SECOND(60)

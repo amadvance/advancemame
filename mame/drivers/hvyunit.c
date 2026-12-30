@@ -91,6 +91,9 @@ static UINT8 mermaid_p[4];
 
 static UINT8* sharedram;
 
+/* state of the functions */
+static int hvyunit_interrupt_addr = 0xff;
+
 static READ8_HANDLER(sharedram_r)
 {
 	return sharedram[offset];
@@ -229,10 +232,12 @@ void pandora_start(UINT8 region, int x, int y)
 	pandora_yoffset = y;
 	pandora_bg_pen = 0;
 	pandora_spriteram = auto_malloc(0x1000);
+	state_save_register_global_pointer(pandora_spriteram, 0x1000);
 	memset(pandora_spriteram, 0x00, 0x1000);
 
 	pandora_sprites_bitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 	pandora_clear_bitmap = 0;
+	state_save_register_global_bitmap(pandora_sprites_bitmap);
 }
 
 WRITE8_HANDLER(pandora_spriteram_w)
@@ -472,7 +477,7 @@ static WRITE8_HANDLER(mermaid_p3_w)
 	cpunum_set_input_line(1, INPUT_LINE_RESET, data & 2 ? CLEAR_LINE : ASSERT_LINE);
 }
 
-char master_ram[0xfff + 1];
+INT8 master_ram[0xfff + 1];
 
 static READ8_HANDLER(master_ram_r)
 {
@@ -484,7 +489,7 @@ static WRITE8_HANDLER(master_ram_w)
 	master_ram[offset] = data;
 }
 
-char sl_ram[0xd7ff - 0xd200 + 1];
+INT8 sl_ram[0xd7ff - 0xd200 + 1];
 
 static READ8_HANDLER(sl_ram_r)
 {
@@ -496,7 +501,7 @@ static WRITE8_HANDLER(sl_ram_w)
 	sl_ram[offset] = data;
 }
 
-char sl_ram2[0xdfff - 0xda00 + 1];
+INT8 sl_ram2[0xdfff - 0xda00 + 1];
 
 static READ8_HANDLER(sl_ram2_r)
 {
@@ -508,7 +513,7 @@ static WRITE8_HANDLER(sl_ram2_w)
 	sl_ram2[offset] = data;
 }
 
-char snd_ram[0x7ff + 1];
+INT8 snd_ram[0x7ff + 1];
 
 static READ8_HANDLER(snd_ram_r)
 {
@@ -783,10 +788,35 @@ static const gfx_decode hvyunit_gfxdecodeinfo[] =
 
 static INTERRUPT_GEN(hvyunit_interrupt)
 {
-	static int addr = 0xff;
-	addr ^= 0x02;
-	cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, addr);
+	hvyunit_interrupt_addr ^= 0x02;
+	cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, hvyunit_interrupt_addr);
 
+}
+
+static MACHINE_START(hvyunit)
+{
+	state_save_register_global(hvyunit_scrollx);
+	state_save_register_global(hvyunit_scrolly);
+	state_save_register_global(port0_data);
+	state_save_register_global(flipscreen);
+	state_save_register_global(pandora_region);
+	state_save_register_global(pandora_bg_pen);
+	state_save_register_global(pandora_clear_bitmap);
+	state_save_register_global(pandora_xoffset);
+	state_save_register_global(pandora_yoffset);
+	state_save_register_global(data_to_mermaid);
+	state_save_register_global(data_to_z80);
+	state_save_register_global(mermaid_to_z80_full);
+	state_save_register_global(z80_to_mermaid_full);
+	state_save_register_global(mermaid_int0_l);
+	state_save_register_global_array(mermaid_p);
+	state_save_register_global_array(master_ram);
+	state_save_register_global_array(sl_ram);
+	state_save_register_global_array(sl_ram2);
+	state_save_register_global_array(snd_ram);
+	state_save_register_global(hvyunit_interrupt_addr);
+
+	return 0;
 }
 
 static MACHINE_DRIVER_START(hvyunit)
@@ -811,6 +841,7 @@ static MACHINE_DRIVER_START(hvyunit)
 	MDRV_CPU_DATA_MAP(mcu_data_map, 0)
 	MDRV_CPU_IO_MAP(mcu_io, 0)
 
+	MDRV_MACHINE_START(hvyunit)
 	MDRV_MACHINE_RESET(hvyunit)
 
 	MDRV_FRAMES_PER_SECOND(58)

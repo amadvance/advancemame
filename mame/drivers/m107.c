@@ -36,6 +36,9 @@ WRITE8_HANDLER(m107_control_w);
 WRITE8_HANDLER(m107_vram_w);
 READ8_HANDLER(m107_vram_r);
 
+/* state of the functions */
+static int setvector_irqvector;
+
 static WRITE8_HANDLER(bankswitch_w)
 {
 	unsigned char* RAM = memory_region(REGION_CPU1);
@@ -62,22 +65,20 @@ enum { VECTOR_INIT, YM2151_ASSERT, YM2151_CLEAR, V30_ASSERT, V30_CLEAR };
 
 static void setvector_callback(int param)
 {
-	static int irqvector;
-
 	switch (param) {
-	case VECTOR_INIT :       irqvector = 0; break;
-	case YM2151_ASSERT :     irqvector |= 0x2; break;
-	case YM2151_CLEAR :      irqvector &= ~0x2; break;
-	case V30_ASSERT :        irqvector |= 0x1; break;
-	case V30_CLEAR :         irqvector &= ~0x1; break;
+	case VECTOR_INIT :       setvector_irqvector = 0; break;
+	case YM2151_ASSERT :     setvector_irqvector |= 0x2; break;
+	case YM2151_CLEAR :      setvector_irqvector &= ~0x2; break;
+	case V30_ASSERT :        setvector_irqvector |= 0x1; break;
+	case V30_CLEAR :         setvector_irqvector &= ~0x1; break;
 	}
 
-	if (irqvector & 0x2) /* YM2151 has precedence */
+	if (setvector_irqvector & 0x2) /* YM2151 has precedence */
 		cpunum_set_input_line_vector(1, 0, 0x18);
-	else if (irqvector & 0x1) /* V30 */
+	else if (setvector_irqvector & 0x1) /* V30 */
 		cpunum_set_input_line_vector(1, 0, 0x19);
 
-	if (irqvector == 0) /* no IRQs pending */
+	if (setvector_irqvector == 0) /* no IRQs pending */
 		cpunum_set_input_line(1, 0, CLEAR_LINE);
 	else /* IRQ pending */
 		cpunum_set_input_line(1, 0, ASSERT_LINE);
@@ -415,6 +416,17 @@ static INTERRUPT_GEN(m107_raster_interrupt)
 		m107_vblank = 0;
 }
 
+static MACHINE_START(m107)
+{
+	state_save_register_global(m107_vblank);
+	state_save_register_global(raster_enable);
+	state_save_register_global(setvector_irqvector);
+	state_save_register_global(sound_status);
+	timer_register_callback(setvector_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(firebarr)
 
 	/* basic machine hardware */
@@ -429,6 +441,8 @@ static MACHINE_DRIVER_START(firebarr)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(m107)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -477,6 +491,8 @@ static MACHINE_DRIVER_START(dsoccr94)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(m107)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

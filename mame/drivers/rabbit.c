@@ -310,6 +310,8 @@ static void rabbit_drawsprite_bitmap(mame_bitmap* bitmap, const rectangle* clipr
 }
 VIDEO_START(rabbit)
 {
+	int i;
+
 	/* the tilemaps are bigger than the regions the cpu can see, need to allocate the ram here */
 	/* or maybe not for this game/hw .... */
 	rabbit_tilemap_ram[0] = auto_malloc(0x20000);
@@ -334,6 +336,10 @@ VIDEO_START(rabbit)
 	rabbit_sprite_clip.max_x = 0x1000 - 1;
 	rabbit_sprite_clip.min_y = 0;
 	rabbit_sprite_clip.max_y = 0x1000 - 1;
+
+	/* the sprite bitmap is not saved, because it is drawn again at each frame */
+	for (i = 0; i < 4; ++i)
+		state_save_register_item_pointer("rabbit_tilemap_ram", i, rabbit_tilemap_ram[i], 0x20000 / 4);
 
 	return 0;
 }
@@ -976,6 +982,13 @@ static INTERRUPT_GEN(rabbit_interrupts)
 	cpunum_set_input_line(0, intlevel, HOLD_LINE);
 }
 
+static MACHINE_START(rabbit)
+{
+	timer_register_callback(rabbit_blit_done);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(rabbit)
 	MDRV_CPU_ADD_TAG("main", M68EC020, 24000000) /* 24 MHz */
 	MDRV_CPU_PROGRAM_MAP(rabbit_readmem, rabbit_writemem)
@@ -993,6 +1006,7 @@ static MACHINE_DRIVER_START(rabbit)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(rabbit)
 	MDRV_NVRAM_HANDLER(rabbit)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
@@ -1036,6 +1050,8 @@ static void get_tmmjprd_tilemap3_tile_info(int tile_index)
 
 VIDEO_START(tmmjprd)
 {
+	int i;
+
 	/* NOTE tilemap sizes are different.. game can also select between 16x16 and 8x8.. it NEEDS this to work */
 
 	/* the tilemaps are bigger than the regions the cpu can see, need to allocate the ram here */
@@ -1062,6 +1078,10 @@ VIDEO_START(tmmjprd)
 	rabbit_sprite_clip.max_x = 0x1000 - 1;
 	rabbit_sprite_clip.min_y = 0;
 	rabbit_sprite_clip.max_y = 0x1000 - 1;
+
+	/* the sprite bitmap is not saved, because it is drawn again at each frame */
+	for (i = 0; i < 4; ++i)
+		state_save_register_item_pointer("rabbit_tilemap_ram", i, rabbit_tilemap_ram[i], 0x20000 / 4);
 
 	return 0;
 }

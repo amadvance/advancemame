@@ -13,6 +13,14 @@ extern void (*alpha68k_video_banking)(int* bank, int data);
 
 extern int microcontroller_id;
 
+/* state of the functions */
+static int alpha68k_II_last_bank = 0;
+static int buffer_28;
+static int buffer_60;
+static int buffer_68;
+static int alpha68k_V_last_bank = 0;
+static int alpha68k_V_sb_last_bank = 0;
+
 void alpha68k_flipscreen_w(int flip)
 {
 	flipscreen = flip;
@@ -79,6 +87,15 @@ VIDEO_START(alpha68k)
 
 	tilemap_set_transparent_pen(fix_tilemap, 0);
 
+	state_save_register_global(bank_base);
+	state_save_register_global(flipscreen);
+	state_save_register_global(alpha68k_II_last_bank);
+	state_save_register_global(buffer_28);
+	state_save_register_global(buffer_60);
+	state_save_register_global(buffer_68);
+	state_save_register_global(alpha68k_V_last_bank);
+	state_save_register_global(alpha68k_V_sb_last_bank);
+
 	return 0;
 }
 
@@ -129,11 +146,9 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int j, 
 
 VIDEO_UPDATE(alpha68k_II)
 {
-	static int last_bank = 0;
-
-	if (last_bank != bank_base)
+	if (alpha68k_II_last_bank != bank_base)
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
-	last_bank = bank_base;
+	alpha68k_II_last_bank = bank_base;
 	tilemap_set_flip(ALL_TILEMAPS, flipscreen ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
 
 	fillbitmap(bitmap, Machine->pens[2047], cliprect);
@@ -164,8 +179,6 @@ VIDEO_UPDATE(alpha68k_II)
  */
 WRITE16_HANDLER(alpha68k_II_video_bank_w)
 {
-	static int buffer_28, buffer_60, buffer_68;
-
 	switch (offset) {
 	case 0x10 : /* Reset */
 		bank_base = buffer_28 = buffer_60 = buffer_68 = 0;
@@ -266,11 +279,9 @@ static void draw_sprites_V(mame_bitmap* bitmap, const rectangle* cliprect, int j
 
 VIDEO_UPDATE(alpha68k_V)
 {
-	static int last_bank = 0;
-
-	if (last_bank != bank_base)
+	if (alpha68k_V_last_bank != bank_base)
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
-	last_bank = bank_base;
+	alpha68k_V_last_bank = bank_base;
 	tilemap_set_flip(ALL_TILEMAPS, flipscreen ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
 
 	fillbitmap(bitmap, Machine->pens[4095], cliprect);
@@ -298,11 +309,9 @@ VIDEO_UPDATE(alpha68k_V)
 
 VIDEO_UPDATE(alpha68k_V_sb)
 {
-	static int last_bank = 0;
-
-	if (last_bank != bank_base)
+	if (alpha68k_V_sb_last_bank != bank_base)
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
-	last_bank = bank_base;
+	alpha68k_V_sb_last_bank = bank_base;
 	tilemap_set_flip(ALL_TILEMAPS, flipscreen ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
 
 	fillbitmap(bitmap, Machine->pens[4095], cliprect);

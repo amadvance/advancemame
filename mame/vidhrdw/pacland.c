@@ -164,6 +164,12 @@ VIDEO_START(pacland)
 	spriteram_2 = spriteram + 0x800;
 	spriteram_3 = spriteram_2 + 0x800;
 
+	state_save_register_global(palette_bank);
+	state_save_register_global(scroll0);
+	state_save_register_global(scroll1);
+	state_save_register_global_bitmap(sprite_bitmap);
+	state_save_register_global_bitmap(fg_bitmap);
+
 	return 0;
 }
 

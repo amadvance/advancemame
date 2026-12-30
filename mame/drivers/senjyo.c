@@ -572,6 +572,16 @@ static struct Samplesinterface custom_interface =
 	senjyo_sh_start
 };
 
+void senjyo_sound_state_save_register(void);
+
+static MACHINE_START(senjyo)
+{
+	state_save_register_global(int_delay_kludge);
+	senjyo_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(senjyo)
 
 	/* basic machine hardware */
@@ -588,6 +598,7 @@ static MACHINE_DRIVER_START(senjyo)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(senjyo)
 	MDRV_MACHINE_RESET(senjyo)
 
 	/* video hardware */

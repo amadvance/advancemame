@@ -313,6 +313,13 @@ INPUT_PORTS_START(kangaroo)
 	PORT_DIPSETTING(0xf0, DEF_STR(Free_Play))
 INPUT_PORTS_END
 
+static MACHINE_START(kangaroo)
+{
+	state_save_register_global(kangaroo_clock);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(kangaroo)
 
 	/* basic machine hardware */
@@ -329,6 +336,7 @@ static MACHINE_DRIVER_START(kangaroo)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(kangaroo)
 	MDRV_MACHINE_RESET(kangaroo)
 
 	/* video hardware */

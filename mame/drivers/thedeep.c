@@ -81,7 +81,7 @@ static WRITE8_HANDLER(thedeep_protection_w)
 		memory_set_bankptr(1, memory_region(REGION_CPU1) + 0x10000 + rombank * 0x4000);
 		/* there's code which falls through from the fixed ROM to bank #1, I have to */
 		/* copy it there otherwise the CPU bank switching support will not catch it. */
-		memcpy(memory_region(REGION_CPU1) + 0x08000, memory_region(REGION_CPU1) + 0x10000 + rombank * 0x4000, 0x4000);
+		memory_region_copy(memory_region(REGION_CPU1) + 0x08000, memory_region(REGION_CPU1) + 0x10000 + rombank * 0x4000, 0x4000);
 	}
 	break;
 
@@ -323,6 +323,18 @@ static INTERRUPT_GEN(thedeep_interrupt)
 	}
 }
 
+static MACHINE_START(thedeep)
+{
+	state_save_register_global(nmi_enable);
+	state_save_register_global(protection_command);
+	state_save_register_global(protection_data);
+	state_save_register_global(protection_index);
+	state_save_register_global(protection_irq);
+	state_save_register_global(rombank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(thedeep)
 
 	/* basic machine hardware */
@@ -339,6 +351,7 @@ static MACHINE_DRIVER_START(thedeep)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(thedeep)
 	MDRV_MACHINE_RESET(thedeep)
 
 	/* video hardware */

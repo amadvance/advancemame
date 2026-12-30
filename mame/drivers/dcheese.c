@@ -28,6 +28,7 @@
 
 static UINT8 irq_state[5];
 static UINT8 soundlatch_full;
+static UINT8 bsmt_latch;
 
 static void update_irq_state(void)
 {
@@ -72,6 +73,7 @@ static MACHINE_START(dcheese)
 
 	state_save_register_global_array(irq_state);
 	state_save_register_global(soundlatch_full);
+	state_save_register_global(bsmt_latch);
 
 	return 0;
 }
@@ -131,13 +133,11 @@ static WRITE8_HANDLER(sound_control_w)
 
 static WRITE8_HANDLER(bsmt_data_w)
 {
-	static UINT8 latch;
-
 	/* writes come in pairs; even bytes latch, odd bytes write */
 	if (offset % 2 == 0)
-		latch = data;
+		bsmt_latch = data;
 	else
-		BSMT2000_data_0_w(offset / 2, (latch << 8) | data, 0);
+		BSMT2000_data_0_w(offset / 2, (bsmt_latch << 8) | data, 0);
 }
 
 static ADDRESS_MAP_START(main_cpu_map, ADDRESS_SPACE_PROGRAM, 16)

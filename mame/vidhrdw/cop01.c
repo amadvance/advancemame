@@ -104,6 +104,8 @@ VIDEO_START(cop01)
 	tilemap_set_transmask(bg_tilemap, 0, 0xffff, 0x0000); /* split type 0 is totally transparent in front half */
 	tilemap_set_transmask(bg_tilemap, 1, 0x0fff, 0xf000); /* split type 1 has pens 0-11 transparent in front half */
 
+	state_save_register_global_array(mightguy_vreg);
+
 	return 0;
 }
 

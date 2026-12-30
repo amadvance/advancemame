@@ -571,6 +571,28 @@ static MACHINE_RESET(wyvernf0)
 	memory_set_bankptr(2, objram);
 }
 
+static MACHINE_START(wyvernf0)
+{
+	state_save_register_global_array(objram);
+	state_save_register_global_array(palram);
+	state_save_register_global(sound_nmi_enable);
+	state_save_register_global(pending_nmi);
+	state_save_register_global(from_main);
+	state_save_register_global(from_mcu);
+	state_save_register_global(main_sent);
+	state_save_register_global(mcu_sent);
+	state_save_register_global(portA_in);
+	state_save_register_global(portA_out);
+	state_save_register_global(ddrA);
+	state_save_register_global(portB_out);
+	state_save_register_global(ddrB);
+	state_save_register_global(portC_out);
+	state_save_register_global(ddrC);
+	timer_register_callback(nmi_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(wyvernf0)
 
 	/* basic machine hardware */
@@ -589,6 +611,7 @@ static MACHINE_DRIVER_START(wyvernf0)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(wyvernf0)
 	MDRV_MACHINE_RESET(wyvernf0)
 
 	/* video hardware */

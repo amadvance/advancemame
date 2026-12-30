@@ -316,6 +316,15 @@ static ADDRESS_MAP_START(qs1000_data_map, ADDRESS_SPACE_DATA, 8)
 	AM_RANGE(0x0000, 0x007f) AM_RAM /* RAM?  wavetable registers?  not sure. */
 ADDRESS_MAP_END
 
+static void vamphalf_driver_state_save_register(void);
+
+static MACHINE_START(vamphalf)
+{
+	vamphalf_driver_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(common)
 	MDRV_CPU_ADD_TAG("main", E116T, 50000000) /* 50 MHz */
 	MDRV_CPU_PROGRAM_MAP(common_map, 0)
@@ -324,6 +333,7 @@ static MACHINE_DRIVER_START(common)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(vamphalf)
 	MDRV_NVRAM_HANDLER(93C46_vamphalf)
 
 	/* video hardware */
@@ -348,6 +358,7 @@ static MACHINE_DRIVER_START(sound_ym_oki)
 	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
+	MDRV_MACHINE_START(vamphalf)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(sound_qs1000)
@@ -355,6 +366,7 @@ static MACHINE_DRIVER_START(sound_qs1000)
 	MDRV_CPU_PROGRAM_MAP(qs1000_prg_map, 0)
 	MDRV_CPU_DATA_MAP(qs1000_data_map, 0)
 
+	MDRV_MACHINE_START(vamphalf)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(vamphalf)
@@ -992,13 +1004,13 @@ static void select_sample_bank(int bank)
 	UINT8* dest = memory_region(sample_bank_chip ? REGION_SOUND2 : REGION_SOUND1);
 	OKIM6295_set_bank_base(sample_bank_chip, 0);
 	/* Keep the sample table and lower sample area fixed when switching banks. */
-	memcpy(dest + 0x20000, memory_region(REGION_USER2) + (bank & 3) * 0x20000, 0x20000);
+	memory_region_copy(dest + 0x20000, memory_region(REGION_USER2) + (bank & 3) * 0x20000, 0x20000);
 }
 
 static MACHINE_RESET(banked_sound)
 {
 	UINT8* dest = memory_region(sample_bank_chip ? REGION_SOUND2 : REGION_SOUND1);
-	memcpy(dest, memory_region(REGION_USER2), 0x20000);
+	memory_region_copy(dest, memory_region(REGION_USER2), 0x20000);
 	select_sample_bank(0);
 	flipscreen = 0;
 }
@@ -1204,6 +1216,7 @@ static MACHINE_DRIVER_START(aoh)
 	MDRV_CPU_VBLANK_INT(irq4_line_pulse, 1)
 	MDRV_FRAMES_PER_SECOND(59.185)
 	MDRV_VBLANK_DURATION(0)
+	MDRV_MACHINE_START(vamphalf)
 	MDRV_NVRAM_HANDLER(93C46_vamphalf)
 	MDRV_MACHINE_RESET(banked_sound)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1417,6 +1430,25 @@ static WRITE8_HANDLER(qs_p3_w)
 	if (!(data & 0x20))
 		cpunum_set_input_line(1, I8051_INT1_LINE, CLEAR_LINE);
 	qs_bank = data & 7;
+}
+
+void eolith_sound_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void vamphalf_driver_state_save_register(void)
+{
+	state_save_register_global(flipscreen);
+	state_save_register_global(semicom_prot_which);
+	state_save_register_global(semicom_prot_idx);
+	state_save_register_global(qs_bank);
+	state_save_register_global_array(fpga_seed);
+	state_save_register_global(fpga_retval);
+	state_save_register_global(fpga_idx);
+	state_save_register_global(fpga_is_armed);
+	timer_register_callback(eolith_qs_configure);
+	eolith_sound_state_save_register();
 }
 
 static ADDRESS_MAP_START(wyvernwg_map, ADDRESS_SPACE_PROGRAM, 32)

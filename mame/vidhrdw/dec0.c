@@ -109,6 +109,9 @@ static UINT16 dec0_pri;
 static int bandit_video;
 static tilemap* bandit_pf2_column, * bandit_pf3_column;
 
+/* state of the functions */
+static int dec0_pf3_control_8bit_buffer[0x20];
+
 WRITE16_HANDLER(dec0_update_sprites_w)
 {
 	memcpy(dec0_spriteram, spriteram16, 0x800);
@@ -670,14 +673,13 @@ WRITE16_HANDLER(dec0_priority_w)
 
 WRITE8_HANDLER(dec0_pf3_control_8bit_w)
 {
-	static int buffer[0x20];
 	UINT16 myword;
 
-	buffer[offset] = data;
+	dec0_pf3_control_8bit_buffer[offset] = data;
 
 	/* Rearrange little endian bytes from H6280 into big endian words for 68k */
 	offset &= 0xffe;
-	myword = buffer[offset] + (buffer[offset + 1] << 8);
+	myword = dec0_pf3_control_8bit_buffer[offset] + (dec0_pf3_control_8bit_buffer[offset + 1] << 8);
 
 	if (offset < 0x10) dec0_pf3_control_0_w(offset / 2, myword, 0);
 	else dec0_pf3_control_1_w((offset - 0x10) / 2, myword, 0);
@@ -762,6 +764,21 @@ static void get_pf3_tile_info(int tile_index)
 	SET_TILE_INFO(2, tile & 0xfff, tile >> 12, TILE_SPLIT(pri) | (bandit_video && !(dec0_pf3_control_0[0] & 2) ? TILE_FLIPX : 0));
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void dec0_video_state_save_register(void)
+{
+	state_save_register_global_array(dec0_pf1_control_0);
+	state_save_register_global_array(dec0_pf1_control_1);
+	state_save_register_global_array(dec0_pf2_control_0);
+	state_save_register_global_array(dec0_pf2_control_1);
+	state_save_register_global_array(dec0_pf3_control_0);
+	state_save_register_global_array(dec0_pf3_control_1);
+	state_save_register_global(dec0_pri);
+	state_save_register_global_array(dec0_pf3_control_8bit_buffer);
+}
+
 VIDEO_START(dec0_nodma)
 {
 	bandit_video = 0;
@@ -782,6 +799,8 @@ VIDEO_START(dec0_nodma)
 
 	dec0_spriteram = spriteram16;
 
+	dec0_video_state_save_register();
+
 	return 0;
 }
 
@@ -789,6 +808,8 @@ VIDEO_START(dec0)
 {
 	video_start_dec0_nodma();
 	dec0_spriteram = auto_malloc(0x800);
+
+	state_save_register_global_pointer(dec0_spriteram, (0x800) / 2);
 
 	return 0;
 }

@@ -127,6 +127,8 @@ PALETTE_INIT(quasar)
 	memset(s2636_3_dirty, 0, sizeof(s2636_3_dirty));
 }
 
+static void quasar_video_postload(void);
+
 VIDEO_START(quasar)
 {
 	effectram = auto_malloc(0x400);
@@ -136,6 +138,12 @@ VIDEO_START(quasar)
 
 	if ((effect_bitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 		return 1;
+
+	state_save_register_global_pointer(effectram, 0x400);
+
+	state_save_register_global(effectcontrol);
+	state_save_register_func_postload(quasar_video_postload);
+	state_save_register_global_bitmap(effect_bitmap);
 
 	return video_start_cvs();
 }
@@ -322,5 +330,14 @@ VIDEO_UPDATE(quasar)
 			}
 		}
 	}
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void quasar_video_postload(void)
+{
+	if (effectdirty)
+		memset(effectdirty, 1, 0x400);
 }
 

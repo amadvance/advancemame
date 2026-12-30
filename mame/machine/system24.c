@@ -110,3 +110,12 @@ WRITE16_HANDLER(system24temp_sys16_io_w)
 		system24temp_sys16_io_iod_w(offset & 0x1f, data, mem_mask);
 }
 
+/**
+ * Register the state of the machine
+ */
+void system24_machine_state_save_register(void)
+{
+	state_save_register_global(system24temp_sys16_io_cnt);
+	state_save_register_global(system24temp_sys16_io_dir);
+}
+

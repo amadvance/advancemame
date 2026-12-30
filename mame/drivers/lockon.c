@@ -1207,6 +1207,24 @@ static MACHINE_RESET(lockon)
 	adc_data = 0;
 }
 
+static MACHINE_START(lockon)
+{
+	state_save_register_global_array(gnd_reg);
+	state_save_register_global_array(rot_reg);
+	state_save_register_global_ptr(front_buffer);
+	state_save_register_global_ptr(back_buffer);
+	state_save_register_global(iden);
+	state_save_register_global_array(obj_pal_ram);
+	state_save_register_global(obj_pal_latch);
+	state_save_register_global(obj_pal_addr);
+	state_save_register_global(ctrl_reg);
+	state_save_register_global(main_inten);
+	state_save_register_global(adc_data);
+	state_save_register_global_2d_array(fb_buffer);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(lockon)
 	MDRV_CPU_ADD(V30, 16000000 / 2)
 	MDRV_CPU_PROGRAM_MAP(main_v30, 0)
@@ -1226,6 +1244,7 @@ static MACHINE_DRIVER_START(lockon)
 	MDRV_INTERLEAVE(12)
 	MDRV_WATCHDOG_TIME_INIT(TIME_IN_MSEC(550))
 
+	MDRV_MACHINE_START(lockon)
 	MDRV_MACHINE_RESET(lockon)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

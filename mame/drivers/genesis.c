@@ -195,6 +195,12 @@ MACHINE_START(genesis)
 	state_save_register_global(irq2_int);
 	state_save_register_global(scanline_int);
 	state_save_register_global(vblank_int);
+	state_save_register_global(z80running);
+	state_save_register_global(z80_68000_latch);
+	state_save_register_global(z80_latch_bitcount);
+	timer_register_callback(vdp_int4_off);
+	timer_register_callback(vdp_int6_off);
+	timer_register_callback(megaplay_vint_delayed);
 	return 0;
 }
 

@@ -160,6 +160,10 @@ static UINT16* ssv_irq_vectors;
 static UINT16 irq_enable;
 static UINT16* ssv_mainram;
 
+/* state of the functions */
+static UINT16 data_old;
+static int sxyreact_dial_old;
+
 /**
  * Update the IRQ state based on all possible causes
  */
@@ -405,8 +409,6 @@ READ16_HANDLER(gdfs_eeprom_r)
 
 WRITE16_HANDLER(gdfs_eeprom_w)
 {
-	static UINT16 data_old;
-
 	if (data & ~0x7b00)
 		logerror("CPU #0 PC: %06X - Unknown EEPROM bit written %04X\n", activecpu_get_pc(), data);
 
@@ -833,15 +835,14 @@ static READ16_HANDLER(sxyreact_dial_r)
 static WRITE16_HANDLER(sxyreact_dial_w)
 {
 	if (ACCESSING_LSB) {
-		static int old;
 
 		if (data & 0x20)
 			serial = readinputport(6) & 0xff;
 
-		if ((old & 0x40) && !(data & 0x40)) /* $40 -> $00 */
+		if ((sxyreact_dial_old & 0x40) && !(data & 0x40)) /* $40 -> $00 */
 			serial <<= 1; /* shift 1 bit */
 
-		old = data;
+		sxyreact_dial_old = data;
 	}
 }
 
@@ -3253,6 +3254,23 @@ DRIVER_INIT(vasara2)
 	ssv_tilemap_offsx = +0; ssv_tilemap_offsy = -0xf8;
 }
 
+static MACHINE_START(ssv)
+{
+	state_save_register_global(requested_int);
+	state_save_register_global(irq_enable);
+	state_save_register_global(gdfs_gfxram_bank);
+	state_save_register_global(gdfs_lightgun_select);
+	state_save_register_global(data_old);
+	state_save_register_global(serial);
+	state_save_register_global(sxyreact_dial_old);
+	state_save_register_global_array(jsk_latches);
+	state_save_register_global(trackball_select);
+	state_save_register_global(gfxrom_select);
+	timer_register_callback(pastelis_raster_interrupt);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ssv)
 
 	/* basic machine hardware */
@@ -3262,6 +3280,7 @@ static MACHINE_DRIVER_START(ssv)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* we use cpu_getvblank */
 
+	MDRV_MACHINE_START(ssv)
 	MDRV_MACHINE_RESET(ssv)
 
 	/* video hardware */

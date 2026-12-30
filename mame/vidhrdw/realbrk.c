@@ -144,6 +144,8 @@ VIDEO_START(realbrk)
 	tilemap_set_transparent_pen(tilemap_1, 0);
 	tilemap_set_transparent_pen(tilemap_2, 0);
 
+	state_save_register_global(disable_video);
+
 	return 0;
 }
 

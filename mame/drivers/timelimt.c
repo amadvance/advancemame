@@ -245,6 +245,13 @@ static INTERRUPT_GEN(timelimt_irq)
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
+static MACHINE_START(timelimt)
+{
+	state_save_register_global(nmi_enabled);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(timelimt)
 
 	/* basic machine hardware */
@@ -263,6 +270,7 @@ static MACHINE_DRIVER_START(timelimt)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(50)
 
+	MDRV_MACHINE_START(timelimt)
 	MDRV_MACHINE_RESET(timelimt)
 
 	/* video hardware */

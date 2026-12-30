@@ -367,6 +367,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(atarigx2)
+{
+	state_save_register_global(a2d_value);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(atarigx2)
 
 	/* basic machine hardware */
@@ -377,6 +385,7 @@ static MACHINE_DRIVER_START(atarigx2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(atarigx2)
 	MDRV_MACHINE_RESET(atarigx2)
 	MDRV_NVRAM_HANDLER(atarigen)
 

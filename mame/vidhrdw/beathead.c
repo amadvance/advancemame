@@ -24,6 +24,17 @@ static UINT8* hsyncram;
 VIDEO_START(beathead)
 {
 	hsyncram = auto_malloc(0x800);
+
+	state_save_register_global_pointer(hsyncram, 0x800);
+
+	state_save_register_global_array(scanline_offset);
+	state_save_register_global_array(scanline_palette);
+	state_save_register_global(current_scanline);
+	state_save_register_global(finescroll);
+	state_save_register_global(vram_latch_offset);
+	state_save_register_global(hsyncram_offset);
+	state_save_register_global(hsyncram_start);
+
 	return 0;
 }
 

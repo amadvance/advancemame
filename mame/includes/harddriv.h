@@ -249,3 +249,5 @@ READ16_HANDLER(hdds3_xdsp_speedup_r);
 READ16_HANDLER(hdds3_xdsp_control_r);
 WRITE16_HANDLER(hdds3_xdsp_control_w);
 
+void harddriv_sound_state_save_register(void);
+

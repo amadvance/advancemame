@@ -162,6 +162,9 @@ static VIDEO_START(limenko)
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 	sprites_bitmap = auto_bitmap_alloc_depth(512, 512, 16);
 	sprites_priority = auto_bitmap_alloc_depth(512, 512, 8);
+	state_save_register_global_bitmap(sprites_bitmap);
+	state_save_register_global_bitmap(sprites_priority);
+
 	return 0;
 }
 
@@ -369,6 +372,17 @@ static const gfx_decode limenko_gfxdecode[] =
 	{ -1 }
 };
 
+void limenko_sound_state_save_register(void);
+
+static MACHINE_START(limenko)
+{
+	state_save_register_global(spriteram_bit);
+	state_save_register_global(prev_sprites_count);
+	limenko_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(limenko)
 	MDRV_CPU_ADD(E132XN, 80000000)
 	MDRV_CPU_PROGRAM_MAP(limenko_map, 0)
@@ -378,6 +392,7 @@ static MACHINE_DRIVER_START(limenko)
 	MDRV_CPU_PROGRAM_MAP(limenko_qs_program, 0)
 	MDRV_CPU_DATA_MAP(limenko_qs_data, 0)
 	MDRV_CPU_IO_MAP(limenko_qs_ports, 0)
+	MDRV_MACHINE_START(limenko)
 	MDRV_MACHINE_RESET(limenko)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)

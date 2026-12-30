@@ -112,6 +112,9 @@ VIDEO_UPDATE(bonzeadv);
 
 void cadash_irq_handler(int irq);
 
+/* state of the functions */
+static int adpcm_data = -1;
+
 static void cadash_interrupt5(int param)
 {
 	cpunum_set_input_line(0, 5, HOLD_LINE);
@@ -132,8 +135,6 @@ static int adpcm_pos;
 
 static void asuka_msm5205_vck(int chip)
 {
-	static int adpcm_data = -1;
-
 	if (adpcm_data != -1) {
 		MSM5205_data_w(0, adpcm_data & 0x0f);
 		adpcm_data = -1;
@@ -993,6 +994,18 @@ static DRIVER_INIT(bonzeadv)
 	taitocchip_init(2, 5);
 }
 
+static MACHINE_START(asuka)
+{
+	taitosound_state_register();
+	state_save_register_global(adpcm_pos);
+	state_save_register_global(adpcm_data);
+	timer_register_callback(cadash_interrupt5);
+
+	taitoic_io_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bonzeadv)
 
 	/* basic machine hardware */
@@ -1012,6 +1025,8 @@ static MACHINE_DRIVER_START(bonzeadv)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(asuka)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -1047,6 +1062,8 @@ static MACHINE_DRIVER_START(asuka)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(asuka)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -1086,6 +1103,8 @@ static MACHINE_DRIVER_START(cadash)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(asuka)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
 	MDRV_SCREEN_SIZE(40 * 8, 32 * 8)
@@ -1119,6 +1138,8 @@ static MACHINE_DRIVER_START(mofflott)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(asuka)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -1158,6 +1179,8 @@ static MACHINE_DRIVER_START(galmedes)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(asuka)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
 	MDRV_SCREEN_SIZE(40 * 8, 32 * 8)
@@ -1191,6 +1214,8 @@ static MACHINE_DRIVER_START(eto)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(asuka)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)

@@ -43,3 +43,11 @@ void wolfpack_effect_reset(void)
 	memset(effects, 0, sizeof(effects));
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void wolfpack_sound_state_save_register(void)
+{
+	state_save_register_global_array(effects);
+}
+

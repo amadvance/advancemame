@@ -68,6 +68,10 @@ VIDEO_START(suna16)
 {
 	color_bank = 0;
 	paletteram16_2 = auto_malloc(0x100 * sizeof(UINT16));
+	state_save_register_global_pointer(paletteram16_2, 0x100);
+
+	state_save_register_global(color_bank);
+
 	return 0;
 }
 

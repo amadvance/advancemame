@@ -150,8 +150,12 @@ READ8_HANDLER(profpac_blank_r)
 	return 0xff;
 }
 
+static UINT8 profpac_bank;
+
 WRITE8_HANDLER(profpac_banksw_w)
 {
+	profpac_bank = data;
+
 	/* Note: There is a jumper which could map them from 0xa8-0xb6 instead */
 	if (data >= 0x80) { /* 0x80-0xa7 maps x1-x40 */
 		if (data < 0x8e) {
@@ -277,8 +281,18 @@ MACHINE_START(astrocde)
 	return 0;
 }
 
+/**
+ * Install again the handlers of the selected bank after loading a state
+ */
+static void profpac_bank_postload(void)
+{
+	profpac_banksw_w(0, profpac_bank);
+}
+
 MACHINE_START(profpac)
 {
+	state_save_register_global(profpac_bank);
+	state_save_register_func_postload(profpac_bank_postload);
 	state_save_register_global(ram_write_enable);
 
 	if (memory_region(REGION_USER1))

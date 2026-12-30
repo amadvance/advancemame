@@ -47,6 +47,9 @@ WRITE8_HANDLER(yunsung8_flipscreen_w);
 VIDEO_START(yunsung8);
 VIDEO_UPDATE(yunsung8);
 
+/* state of the functions */
+static int yunsung8_adpcm_int_toggle = 0;
+
 MACHINE_RESET(yunsung8)
 {
 	unsigned char* RAM = memory_region(REGION_CPU1) + 0x24000;
@@ -446,13 +449,11 @@ static const gfx_decode yunsung8_gfxdecodeinfo[] =
 
 static void yunsung8_adpcm_int(int irq)
 {
-	static int toggle = 0;
-
 	MSM5205_data_w(0, adpcm >> 4);
 	adpcm <<= 4;
 
-	toggle ^= 1;
-	if (toggle)
+	yunsung8_adpcm_int_toggle ^= 1;
+	if (yunsung8_adpcm_int_toggle)
 		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
 
@@ -461,6 +462,15 @@ static struct MSM5205interface yunsung8_msm5205_interface =
 	yunsung8_adpcm_int, /* interrupt function */
 	MSM5205_S96_4B /* 4KHz, 4 Bits */
 };
+
+static MACHINE_START(yunsung8)
+{
+	state_save_register_global(adpcm);
+	state_save_register_global(yunsung8_adpcm_int_toggle);
+	state_save_register_item_pointer("region_ram", 0, (memory_region(REGION_CPU1) + 0x24000), 0x4000);
+
+	return 0;
+}
 
 static MACHINE_DRIVER_START(yunsung8)
 
@@ -477,6 +487,7 @@ static MACHINE_DRIVER_START(yunsung8)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(yunsung8)
 	MDRV_MACHINE_RESET(yunsung8)
 
 	/* video hardware */

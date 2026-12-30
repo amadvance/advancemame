@@ -181,6 +181,16 @@ static MACHINE_START(toratora)
 	pia_config(0, PIA_STANDARD_ORDERING, &pia0_intf);
 	pia_config(1, PIA_STANDARD_ORDERING, &pia1_intf);
 	pia_config(2, PIA_STANDARD_ORDERING, &pia2_intf);
+
+	state_save_register_global(timer_count);
+	state_save_register_global(timer_clk);
+	state_save_register_global(pia_irq);
+	state_save_register_global(clear_tv);
+	state_save_register_global(dsw_enable);
+	state_save_register_global_array(sn_data);
+	state_save_register_global_array(sn_vco);
+	state_save_register_global_array(sn_voltage);
+
 	return 0;
 }
 

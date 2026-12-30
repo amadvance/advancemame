@@ -449,6 +449,13 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_SEX_4B
 };
 
+static MACHINE_START(hnayayoi)
+{
+	state_save_register_global(keyb);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hnayayoi)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", Z80, 20000000 / 4) /* 5 MHz ???? */
@@ -459,6 +466,7 @@ static MACHINE_DRIVER_START(hnayayoi)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(hnayayoi)
 	MDRV_MACHINE_RESET(hnayayoi)
 
 	MDRV_NVRAM_HANDLER(generic_0fill)

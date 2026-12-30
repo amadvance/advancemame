@@ -392,6 +392,25 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(scyclone)
+{
+	state_save_register_global_2d_array(vram);
+	state_save_register_global(videowritemask);
+	state_save_register_global(videowritemask2);
+	state_save_register_global(sprite_xpos);
+	state_save_register_global(sprite_ypos);
+	state_save_register_global(sprite_colour);
+	state_save_register_global(sprite_tile);
+	state_save_register_global(starscroll);
+	state_save_register_global(hascollided);
+	state_save_register_global(frame_count);
+	state_save_register_global(speech_data);
+	state_save_register_global(shift_data);
+	state_save_register_global(shift_count);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(scyclone)
 
 	/* basic machine hardware */
@@ -407,6 +426,8 @@ static MACHINE_DRIVER_START(scyclone)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(scyclone)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

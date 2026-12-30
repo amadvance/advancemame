@@ -57,6 +57,9 @@ void lordgun_update_gun(int i);
 VIDEO_START(lordgun);
 VIDEO_UPDATE(lordgun);
 
+/* state of the functions */
+static UINT8 lordgun_eeprom_old;
+
 static DRIVER_INIT(lordgun)
 {
 	int i;
@@ -121,7 +124,6 @@ static READ8_HANDLER(lordgun_eeprom_r)
 
 static WRITE8_HANDLER(lordgun_eeprom_w)
 {
-	static UINT8 old;
 	int i;
 
 	if (data & ~0xfd) {
@@ -132,7 +134,7 @@ static WRITE8_HANDLER(lordgun_eeprom_w)
 
 	/* Update light guns positions */
 	for (i = 0; i < 2; i++)
-		if ((data & (0x04 << i)) && !(old & (0x04 << i)))
+		if ((data & (0x04 << i)) && !(lordgun_eeprom_old & (0x04 << i)))
 			lordgun_update_gun(i);
 
 	/* latch the bit */
@@ -146,7 +148,7 @@ static WRITE8_HANDLER(lordgun_eeprom_w)
 
 	lordgun_whitescreen = data & 0x80;
 
-	old = data;
+	lordgun_eeprom_old = data;
 }
 
 static READ8_HANDLER(aliencha_dip_r)
@@ -605,6 +607,16 @@ static struct YM3812interface lordgun_ym3812_interface =
 	soundirq
 };
 
+static MACHINE_START(lordgun)
+{
+	state_save_register_global(lordgun_priority);
+	state_save_register_global(aliencha_dip_sel);
+	state_save_register_global(aliencha_protection_data);
+	state_save_register_global(lordgun_eeprom_old);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(lordgun)
 	MDRV_CPU_ADD_TAG("main", M68000, 10000000)
 	MDRV_CPU_PROGRAM_MAP(lordgun_map, 0)
@@ -617,6 +629,7 @@ static MACHINE_DRIVER_START(lordgun)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(lordgun)
 	MDRV_MACHINE_RESET(lordgun)
 
 	MDRV_NVRAM_HANDLER(lordgun)
@@ -679,6 +692,7 @@ static MACHINE_DRIVER_START(aliencha)
 	MDRV_CPU_IO_MAP(aliencha_soundio_map, 0)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(lordgun)
 	MDRV_MACHINE_RESET(aliencha)
 	MDRV_NVRAM_HANDLER(93C46)
 	MDRV_GFXDECODE(lordgun_gfxdecodeinfo)

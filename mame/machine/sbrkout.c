@@ -102,3 +102,11 @@ WRITE8_HANDLER(sbrkout_serve_led_w)
 	set_led_status(2, ~offset & 1);
 }
 
+/**
+ * Register the state of the machine
+ */
+void sbrkout_machine_state_save_register(void)
+{
+	state_save_register_global(sbrkout_game_switch);
+}
+

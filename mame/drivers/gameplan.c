@@ -892,6 +892,21 @@ static struct AY8910interface ay8910_interface =
 	input_port_7_r,
 };
 
+static MACHINE_START(gameplan)
+{
+	state_save_register_global(cmd);
+	state_save_register_global(portA);
+	state_save_register_global(xpos);
+	state_save_register_global(ypos);
+	state_save_register_global(current_port);
+	state_save_register_global(sound_cmd);
+	state_save_register_global(sound_ack);
+	state_save_register_global(ca2);
+	timer_register_callback(via_irq_delayed);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(gameplan)
 
 	/* basic machine hardware */
@@ -908,6 +923,7 @@ static MACHINE_DRIVER_START(gameplan)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
 
+	MDRV_MACHINE_START(gameplan)
 	MDRV_MACHINE_RESET(gameplan)
 
 	/* video hardware */

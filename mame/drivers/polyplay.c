@@ -123,6 +123,9 @@ static struct Samplesinterface custom_interface =
 	polyplay_sh_start
 };
 
+/* state of the functions */
+static int coin_interrupt_last = 0;
+
 static MACHINE_RESET(polyplay)
 {
 	channel1_active = 0;
@@ -145,16 +148,14 @@ static INTERRUPT_GEN(periodic_interrupt)
 
 static INTERRUPT_GEN(coin_interrupt)
 {
-	static int last = 0;
-
 	if (readinputport(0) & 0x80) {
-		last = 0;
+		coin_interrupt_last = 0;
 	} else {
-		if (last == 0) { /* coin inserted */
+		if (coin_interrupt_last == 0) { /* coin inserted */
 			cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0x50);
 		}
 
-		last = 1;
+		coin_interrupt_last = 1;
 	}
 }
 
@@ -294,6 +295,28 @@ static const gfx_decode gfxdecodeinfo[] =
 
 /* the machine driver */
 
+void polyplay_video_state_save_register(void);
+void polyplay_sound_state_save_register(void);
+
+static void polyplay_driver_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void polyplay_state_save_register(void)
+{
+	polyplay_driver_state_save_register();
+	polyplay_video_state_save_register();
+	polyplay_sound_state_save_register();
+}
+
+static MACHINE_START(polyplay)
+{
+	polyplay_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(polyplay)
 
 	/* basic machine hardware */
@@ -305,6 +328,7 @@ static MACHINE_DRIVER_START(polyplay)
 
 	MDRV_FRAMES_PER_SECOND(50)
 
+	MDRV_MACHINE_START(polyplay)
 	MDRV_MACHINE_RESET(polyplay)
 
 	/* video hardware */
@@ -417,11 +441,29 @@ static struct z80_irq_daisy_chain polyplay2_daisy[] =
 	{ 0, 0, 0, 0, -1 }
 };
 
+/**
+ * Register the state of the driver
+ */
+static void polyplay_driver_state_save_register(void)
+{
+	state_save_register_global(prescale1);
+	state_save_register_global(prescale2);
+	state_save_register_global(channel1_active);
+	state_save_register_global(channel1_const);
+	state_save_register_global(channel2_active);
+	state_save_register_global(channel2_const);
+	state_save_register_global(coin_interrupt_last);
+	state_save_register_global_array(polyplay2_level);
+}
+
 static MACHINE_START(polyplay2)
 {
 	z80ctc_init(0, &polyplay2_ctc);
 	z80pio_init(0, &polyplay2_pio);
 	z80sio_init(0, &polyplay2_sio);
+
+	polyplay_state_save_register();
+
 	return 0;
 }
 static MACHINE_RESET(polyplay2)

@@ -241,7 +241,7 @@ WRITE16_HANDLER(seta2_sound_bank_w)
 			logerror("CPU #0 PC %06X: invalid sound bank %04X\n", activecpu_get_pc(), data);
 			data %= banks;
 		}
-		memcpy(ROM + offset * 0x20000, ROM + 0x100000 + data * 0x20000, 0x20000);
+		memory_region_copy(ROM + offset * 0x20000, ROM + 0x100000 + data * 0x20000, 0x20000);
 	}
 }
 
@@ -1546,6 +1546,13 @@ static struct x1_010_interface x1_010_sound_intf =
 	0x0000, /* address */
 };
 
+static MACHINE_START(seta2)
+{
+	state_save_register_global(keyboard_row);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mj4simai)
 
 	/* basic machine hardware */
@@ -1556,6 +1563,7 @@ static MACHINE_DRIVER_START(mj4simai)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta2)
 	MDRV_MACHINE_RESET(tmp68301)
 
 	/* video hardware */

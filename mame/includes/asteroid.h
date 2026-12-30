@@ -38,3 +38,5 @@ extern struct discrete_sound_block llander_discrete_interface[];
 WRITE8_HANDLER(llander_snd_reset_w);
 WRITE8_HANDLER(llander_sounds_w);
 
+void asteroid_machine_state_save_register(void);
+

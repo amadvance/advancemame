@@ -240,6 +240,15 @@ static struct YM2203interface ym2203_interface =
 	soundlatch_r
 };
 
+void momoko_video_state_save_register(void);
+
+static MACHINE_START(momoko)
+{
+	momoko_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(momoko)
 
 	/* basic machine hardware */
@@ -253,6 +262,8 @@ static MACHINE_DRIVER_START(momoko)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(momoko)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

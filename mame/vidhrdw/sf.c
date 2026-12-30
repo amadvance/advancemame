@@ -8,6 +8,10 @@ static int sf_active = 0;
 
 static tilemap* bg_tilemap, * fg_tilemap, * tx_tilemap;
 
+/* state of the functions */
+static UINT16 sf_bg_scroll;
+static UINT16 sf_fg_scroll;
+
 static void get_bg_tile_info(int tile_index)
 {
 	unsigned char* base = memory_region(REGION_GFX5) + 2 * tile_index;
@@ -59,6 +63,10 @@ VIDEO_START(sf)
 	tilemap_set_transparent_pen(fg_tilemap, 15);
 	tilemap_set_transparent_pen(tx_tilemap, 3);
 
+	state_save_register_global(sf_active);
+	state_save_register_global(sf_bg_scroll);
+	state_save_register_global(sf_fg_scroll);
+
 	return 0;
 }
 
@@ -72,16 +80,14 @@ WRITE16_HANDLER(sf_videoram_w)
 
 WRITE16_HANDLER(sf_bg_scroll_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrollx(bg_tilemap, 0, scroll);
+	COMBINE_DATA(&sf_bg_scroll);
+	tilemap_set_scrollx(bg_tilemap, 0, sf_bg_scroll);
 }
 
 WRITE16_HANDLER(sf_fg_scroll_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrollx(fg_tilemap, 0, scroll);
+	COMBINE_DATA(&sf_fg_scroll);
+	tilemap_set_scrollx(fg_tilemap, 0, sf_fg_scroll);
 }
 
 WRITE16_HANDLER(sf_gfxctrl_w)

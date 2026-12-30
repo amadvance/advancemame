@@ -402,6 +402,16 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(gauntlet)
+{
+	state_save_register_global(speech_val);
+	state_save_register_global(last_speech_write);
+	state_save_register_global(sound_reset_val);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(gauntlet)
 
 	/* basic machine hardware */
@@ -415,6 +425,7 @@ static MACHINE_DRIVER_START(gauntlet)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(gauntlet)
 	MDRV_MACHINE_RESET(gauntlet)
 	MDRV_NVRAM_HANDLER(atarigen)
 

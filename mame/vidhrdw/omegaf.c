@@ -237,7 +237,28 @@ static int videoram_alloc(int size)
 	if ((bitmap_sp = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == NULL)
 		return 1;
 
+	state_save_register_global_pointer(omegaf_bg0_videoram, size);
+
+	state_save_register_global_pointer(omegaf_bg1_videoram, size);
+
+	state_save_register_global_pointer(omegaf_bg2_videoram, size);
+	state_save_register_global_bitmap(bitmap_sp);
+
 	return 0;
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void omegaf_video_state_save_register(void)
+{
+	state_save_register_global(omegaf_bg0_bank);
+	state_save_register_global(omegaf_bg1_bank);
+	state_save_register_global(omegaf_bg2_bank);
+	state_save_register_global(bg0_enabled);
+	state_save_register_global(bg1_enabled);
+	state_save_register_global(bg2_enabled);
+	state_save_register_global(sprite_overdraw_enabled);
 }
 
 VIDEO_START(omegaf)
@@ -262,6 +283,8 @@ VIDEO_START(omegaf)
 	tilemap_set_transparent_pen(bg1_tilemap, 15);
 	tilemap_set_transparent_pen(bg2_tilemap, 15);
 
+	omegaf_video_state_save_register();
+
 	return 0;
 }
 
@@ -285,6 +308,8 @@ VIDEO_START(robokid)
 	tilemap_set_transparent_pen(fg_tilemap, 15);
 	tilemap_set_transparent_pen(bg1_tilemap, 15);
 	tilemap_set_transparent_pen(bg2_tilemap, 15);
+
+	omegaf_video_state_save_register();
 
 	return 0;
 }

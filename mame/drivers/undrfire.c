@@ -714,6 +714,18 @@ static INTERRUPT_GEN(undrfire_interrupt)
 	cpunum_set_input_line(0, 4, HOLD_LINE);
 }
 
+static MACHINE_START(undrfire)
+{
+	state_save_register_global(coin_word);
+	state_save_register_global(port_sel);
+	state_save_register_global(frame_counter);
+	timer_register_callback(undrfire_interrupt5);
+
+	taito_f3_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(undrfire)
 
 	/* basic machine hardware */
@@ -728,6 +740,7 @@ static MACHINE_DRIVER_START(undrfire)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(undrfire)
 	MDRV_MACHINE_RESET(undrfire)
 	MDRV_NVRAM_HANDLER(undrfire)
 
@@ -769,6 +782,7 @@ static MACHINE_DRIVER_START(cbombers)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(undrfire)
 	MDRV_MACHINE_RESET(undrfire)
 	MDRV_NVRAM_HANDLER(undrfire)
 

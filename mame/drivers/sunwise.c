@@ -46,10 +46,12 @@ VIDEO_START(othldrby);
 VIDEO_EOF(othldrby);
 VIDEO_UPDATE(othldrby);
 
+/* state of the functions */
+static int pip_toggle = 0xff;
+
 static READ16_HANDLER(pip)
 {
-	static int toggle = 0xff;
-	return toggle ^= 1;
+	return pip_toggle ^= 1;
 }
 
 static READ16_HANDLER(pap)
@@ -503,6 +505,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(sunwise)
+{
+	state_save_register_global(pip_toggle);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(othldrby)
 
 	/* basic machine hardware */
@@ -512,6 +521,8 @@ static MACHINE_DRIVER_START(othldrby)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(sunwise)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -542,6 +553,8 @@ static MACHINE_DRIVER_START(monkichi)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(sunwise)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -568,6 +581,7 @@ static MACHINE_DRIVER_START(pwrkick)
 	MDRV_CPU_PROGRAM_MAP(pwrkick_readmem, pwrkick_writemem)
 	MDRV_CPU_VBLANK_INT(irq4_line_hold, 1)
 
+	MDRV_MACHINE_START(sunwise)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	MDRV_FRAMES_PER_SECOND(60)

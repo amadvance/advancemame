@@ -200,12 +200,27 @@ static UINT8 analog_data;
 
 UINT8 rb_input_select;
 
+void redbaron_sound_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void bzone_state_save_register(void)
+{
+	atari_vg_state_save_register();
+	mathbox_state_save_register();
+}
+
 /**
  * Save state registration
  */
 static MACHINE_START(bzone)
 {
 	state_save_register_global(analog_data);
+
+	bzone_state_save_register();
+	bzone_sound_state_save_register();
+
 	return 0;
 }
 
@@ -213,6 +228,10 @@ static MACHINE_START(redbaron)
 {
 	state_save_register_global(analog_data);
 	state_save_register_global(rb_input_select);
+
+	bzone_state_save_register();
+	redbaron_sound_state_save_register();
+
 	return 0;
 }
 

@@ -734,9 +734,21 @@ static void get_tile_info_bg(int tile_index)
 	SET_TILE_INFO(1, code, palette, (flipx ? TILE_FLIPX : 0) | (flipy ? TILE_FLIPY : 0));
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void cclimber_video_state_save_register(void)
+{
+	state_save_register_global(palettebank);
+	state_save_register_global(sidepanel_enabled);
+}
+
 VIDEO_START(toprollr)
 {
 	bg_tilemap = tilemap_create(get_tile_info_bg, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
+
+	cclimber_video_state_save_register();
+
 	return 0;
 }
 

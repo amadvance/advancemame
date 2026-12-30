@@ -1264,6 +1264,18 @@ static struct POKEYinterface warlords_pokey_interface =
 	{ input_port_4_r, input_port_5_r, input_port_6_r, input_port_7_r }
 };
 
+static MACHINE_START(centiped)
+{
+	state_save_register_global_array(oldpos);
+	state_save_register_global_array(sign);
+	state_save_register_global(dsw_select);
+	state_save_register_global(control_select);
+	timer_register_callback(generate_interrupt);
+	atari_vg_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(centiped)
 
 	/* basic machine hardware */
@@ -1273,6 +1285,7 @@ static MACHINE_DRIVER_START(centiped)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1460)
 
+	MDRV_MACHINE_START(centiped)
 	MDRV_MACHINE_RESET(centiped)
 	MDRV_NVRAM_HANDLER(atari_vg)
 
@@ -1396,6 +1409,7 @@ static MACHINE_DRIVER_START(bullsdrt)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1460)
 
+	MDRV_MACHINE_START(centiped)
 	MDRV_NVRAM_HANDLER(atari_vg)
 
 	/* video hardware */

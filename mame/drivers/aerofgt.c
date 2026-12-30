@@ -1374,6 +1374,13 @@ static struct YM3812interface ym3812_interface =
 	irqhandler /* IRQ Line */
 };
 
+static MACHINE_START(aerofgt)
+{
+	state_save_register_global(pending_command);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pspikes)
 
 	/* basic machine hardware */
@@ -1389,6 +1396,7 @@ static MACHINE_DRIVER_START(pspikes)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(aerofgt)
 	MDRV_MACHINE_RESET(aerofgt)
 
 	/* video hardware */
@@ -1421,6 +1429,8 @@ static MACHINE_DRIVER_START(pspikesb)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(aerofgt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1455,6 +1465,7 @@ static MACHINE_DRIVER_START(karatblz)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(aerofgt)
 	MDRV_MACHINE_RESET(aerofgt)
 
 	/* video hardware */
@@ -1493,6 +1504,7 @@ static MACHINE_DRIVER_START(spinlbrk)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(aerofgt)
 	MDRV_MACHINE_RESET(aerofgt)
 
 	/* video hardware */
@@ -1531,6 +1543,7 @@ static MACHINE_DRIVER_START(turbofrc)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(aerofgt)
 	MDRV_MACHINE_RESET(aerofgt)
 
 	/* video hardware */
@@ -1570,6 +1583,7 @@ static MACHINE_DRIVER_START(aerofgtb)
 	MDRV_VBLANK_DURATION(500)
 	/* wrong but improves sprite-background synchronization */
 
+	MDRV_MACHINE_START(aerofgt)
 	MDRV_MACHINE_RESET(aerofgt)
 
 	/* video hardware */
@@ -1609,6 +1623,7 @@ static MACHINE_DRIVER_START(aerofgt)
 	MDRV_VBLANK_DURATION(400)
 	/* wrong but improves sprite-background synchronization */
 
+	MDRV_MACHINE_START(aerofgt)
 	MDRV_MACHINE_RESET(aerofgt)
 
 	/* video hardware */
@@ -1646,6 +1661,8 @@ static MACHINE_DRIVER_START(aerfboot)
 	MDRV_VBLANK_DURATION(500)
 	/* wrong but improves sprite-background synchronization */
 
+	MDRV_MACHINE_START(aerofgt)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -1676,6 +1693,8 @@ static MACHINE_DRIVER_START(wbbc97)
 	/* IRQs are triggered by the YM3812 */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(aerofgt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT)
@@ -1713,6 +1732,8 @@ static MACHINE_DRIVER_START(kickball)
 	/* IRQs are triggered by the YM3812 */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(aerofgt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

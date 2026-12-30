@@ -194,10 +194,30 @@ static void reset_sound_region(void)
 	memory_set_bankptr(10, memory_region(REGION_CPU2) + (banknum * 0x4000) + 0x10000);
 }
 
+/**
+ * Register the state of the driver
+ */
+static void slapshot_state_save_register(void)
+{
+	timer_register_callback(slapshot_interrupt6);
+	taitoic_io_state_save_register();
+}
+
+static MACHINE_START(slapshot_driver)
+{
+	taitosound_state_register();
+	slapshot_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_START(slapshot)
 {
 	state_save_register_global(banknum);
 	state_save_register_func_postload(reset_sound_region);
+
+	slapshot_state_save_register();
+
 	return 0;
 }
 
@@ -540,6 +560,7 @@ static MACHINE_DRIVER_START(opwolf3)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(slapshot_driver)
 	MDRV_NVRAM_HANDLER(timekeeper_0)
 	MDRV_NVRAM_TAG("mk48t08")
 

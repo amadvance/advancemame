@@ -467,9 +467,51 @@ INTERRUPT_GEN(gottlieb_interrupt)
 	cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
+void gottlieb_sound_state_save_register(void);
+
+void ldv1000_machine_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void gottlieb_state_save_register(void)
+{
+	state_save_register_global_array(track);
+	state_save_register_global(joympx);
+	state_save_register_global(current_frame);
+	state_save_register_global(laserdisc_playing);
+	state_save_register_global(lasermpx);
+	state_save_register_global_array(ld_audio_buffer);
+	state_save_register_global(ld_audio_address);
+	state_save_register_global(ld_audio_bit_count);
+	state_save_register_global(ld_audio_bits);
+	state_save_register_global(ld_zero_seen);
+	state_save_register_global(audioready);
+	state_save_register_global_array(ld_last_samples);
+	state_save_register_global(ld_last_clock);
+	state_save_register_global(ld_last_time);
+	state_save_register_global(discready);
+	state_save_register_global(lastcmd);
+	state_save_register_global(odd_field);
+	state_save_register_global(access_time);
+	state_save_register_global(laserdisc_command_count);
+	gottlieb_sound_state_save_register();
+}
+
+static MACHINE_START(gottlieb)
+{
+	gottlieb_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_START(gottlieb_laserdisc)
 {
 	laserdisc_raw_set_audio_hook(laserdisc_audio_process);
+
+	gottlieb_state_save_register();
+	ldv1000_machine_state_save_register();
+
 	return ldv1000_init();
 }
 
@@ -1691,6 +1733,7 @@ static MACHINE_DRIVER_START(gottlieb)
 	MDRV_FRAMES_PER_SECOND(61)
 	MDRV_VBLANK_DURATION(1018) /* frames per second, vblank duration */
 
+	MDRV_MACHINE_START(gottlieb)
 	MDRV_MACHINE_RESET(gottlieb)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 
@@ -1767,6 +1810,7 @@ static MACHINE_DRIVER_START(gottlieb2)
 	MDRV_FRAMES_PER_SECOND(61)
 	MDRV_VBLANK_DURATION(1018) /* frames per second, vblank duration */
 
+	MDRV_MACHINE_START(gottlieb)
 	MDRV_MACHINE_RESET(gottlieb)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 

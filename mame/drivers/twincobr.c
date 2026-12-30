@@ -580,6 +580,15 @@ static struct YM3812interface ym3812_interface =
 	irqhandler
 };
 
+void crtc6845_state_save_register(void);
+
+static MACHINE_START(twincobr)
+{
+	crtc6845_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(twincobr)
 
 	/* basic machine hardware */
@@ -600,6 +609,7 @@ static MACHINE_DRIVER_START(twincobr)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(twincobr)
 	MDRV_MACHINE_RESET(twincobr_reset) /* Reset fshark bootleg 8741 MCU data */
 
 	/* video hardware */

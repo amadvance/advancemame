@@ -232,6 +232,13 @@ static struct YM2151interface ym2151_interface =
 	aliens_snd_bankswitch_w
 };
 
+static MACHINE_START(aliens)
+{
+	state_save_register_global(palette_selected);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(aliens)
 
 	/* basic machine hardware */
@@ -246,6 +253,7 @@ static MACHINE_DRIVER_START(aliens)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(aliens)
 	MDRV_MACHINE_RESET(aliens)
 
 	/* video hardware */

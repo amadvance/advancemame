@@ -228,3 +228,25 @@ void iteagle_es1373_bus_master(int enable)
 	bus_master = enable;
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void iteagle_sound_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < 3; ++i) {
+		state_save_register_item("channel", i, channel[i].base);
+		state_save_register_item("channel", i, channel[i].length);
+		state_save_register_item("channel", i, channel[i].position);
+		state_save_register_item("channel", i, channel[i].count);
+		state_save_register_item("channel", i, channel[i].word);
+		state_save_register_item("channel", i, channel[i].lane);
+	}
+	state_save_register_global_array(regs);
+	state_save_register_global_array(cache);
+	state_save_register_global_array(src_ram);
+	state_save_register_global_array(codec);
+	state_save_register_global(bus_master);
+}
+

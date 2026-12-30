@@ -157,6 +157,16 @@ static const gfx_decode troangel_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void troangel_video_state_save_register(void);
+
+static MACHINE_START(troangel)
+{
+	irem_sound_state_save_register();
+	troangel_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(troangel)
 
 	/* basic machine hardware */
@@ -168,6 +178,8 @@ static MACHINE_DRIVER_START(troangel)
 	MDRV_VBLANK_DURATION(1790) /* accurate frequency, measured on a Moon Patrol board, is 56.75Hz. */
 	/* the Lode Runner manual (similar but different hardware) */
 	/* talks about 55Hz and 1790ms vblank duration. */
+
+	MDRV_MACHINE_START(troangel)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

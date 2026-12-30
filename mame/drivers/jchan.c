@@ -134,6 +134,18 @@ static VIDEO_START(jchan)
 
 	skns_sprite_kludge(0, 0);
 
+	state_save_register_global_pointer(jchan_sprite_ram32_1, (0x4000) / 4);
+
+	state_save_register_global_pointer(jchan_sprite_ram32_2, (0x4000) / 4);
+
+	state_save_register_global_pointer(jchan_sprite_regs32_1, (0x40) / 4);
+
+	state_save_register_global_pointer(jchan_sprite_regs32_2, (0x40) / 4);
+
+	state_save_register_global_bitmap(sprite_bitmap_1);
+
+	state_save_register_global_bitmap(sprite_bitmap_2);
+
 	return video_start_kaneko16_1xVIEW2();
 }
 
@@ -370,6 +382,19 @@ static MACHINE_RESET(jchan)
 	timer_set(cpu_getscanlinetime(11), 11, jchan_scanline);
 }
 
+void kaneko16_machine_state_save_register(void);
+
+static MACHINE_START(jchan)
+{
+	state_save_register_global(jchan_irq_sub_enable);
+	state_save_register_global_array(jchan_mcu_com);
+	timer_register_callback(jchan_scanline);
+
+	kaneko16_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(jchan)
 
 	MDRV_CPU_ADD(M68000, 16000000)
@@ -379,6 +404,8 @@ static MACHINE_DRIVER_START(jchan)
 	MDRV_CPU_PROGRAM_MAP(jchan_sub, 0)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
+
+	MDRV_MACHINE_START(jchan)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_FRAMES_PER_SECOND(28636363.0 / (4 * 460 * 261))

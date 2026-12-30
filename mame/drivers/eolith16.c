@@ -98,6 +98,8 @@ VIDEO_START(eolith16)
 {
 	vram = auto_malloc(0x10000 * 2);
 
+	state_save_register_global_pointer(vram, (0x10000 * 2) / 2);
+
 	return 0;
 }
 
@@ -155,6 +157,13 @@ PALETTE_INIT(eolith16)
 	}
 }
 
+static MACHINE_START(eolith16)
+{
+	state_save_register_global(vbuffer);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(eolith16)
 	MDRV_CPU_ADD(E116T, 60000000) /* 60 MHz */
 	MDRV_CPU_PROGRAM_MAP(eolith16_map, 0)
@@ -162,6 +171,7 @@ static MACHINE_DRIVER_START(eolith16)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(eolith16)
 	MDRV_NVRAM_HANDLER(eolith16_eeprom)
 
 	/* video hardware */

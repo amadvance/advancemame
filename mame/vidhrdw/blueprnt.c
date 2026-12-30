@@ -95,6 +95,8 @@ VIDEO_START(blueprnt)
 	tilemap_set_transparent_pen(bg_tilemap, 0);
 	tilemap_set_scroll_cols(bg_tilemap, 32);
 
+	state_save_register_global(gfx_bank);
+
 	return 0;
 }
 

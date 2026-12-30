@@ -303,6 +303,17 @@ static const gfx_decode videopin_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(videopin)
+{
+	state_save_register_global(time_pushed);
+	state_save_register_global(time_released);
+	state_save_register_global(prev);
+	state_save_register_global(mask);
+	timer_register_callback(interrupt_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(videopin)
 
 	/* basic machine hardware */
@@ -311,6 +322,7 @@ static MACHINE_DRIVER_START(videopin)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(23. * 1000000 / 15750)
+	MDRV_MACHINE_START(videopin)
 	MDRV_MACHINE_RESET(videopin)
 
 	/* video hardware */

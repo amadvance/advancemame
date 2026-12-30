@@ -25,6 +25,9 @@ static int deco32_ace_ram_dirty, has_ace_ram;
 int deco32_raster_display_position;
 UINT16* deco32_raster_display_list;
 
+/* state of the functions */
+static int last_pf3_bank;
+
 WRITE32_HANDLER(deco32_pf1_data_w)
 {
 	const UINT32 oldword = deco32_pf1_data[offset];
@@ -927,6 +930,27 @@ static void get_ll_pf4_tile_info(int tile_index)
 	SET_TILE_INFO(2, (tile & 0x0fff) | deco32_pf4_bank, (tile >> 12) & 3, flags);
 }
 
+static void deco32_video_postload(void);
+
+/**
+ * Register the state of the video hardware
+ */
+static void deco32_video_state_save_register(void)
+{
+	state_save_register_global(deco32_pf1_bank);
+	state_save_register_global(deco32_pf2_bank);
+	state_save_register_global(deco32_pf3_bank);
+	state_save_register_global(deco32_pf4_bank);
+	state_save_register_global(deco32_pf1_flip);
+	state_save_register_global(deco32_pf2_flip);
+	state_save_register_global(deco32_pf3_flip);
+	state_save_register_global(deco32_pf4_flip);
+	state_save_register_global(deco32_ace_ram_dirty);
+	state_save_register_global(deco32_raster_display_position);
+	state_save_register_global(last_pf3_bank);
+	state_save_register_func_postload(deco32_video_postload);
+}
+
 VIDEO_START(captaven)
 {
 	pf1_tilemap = tilemap_create(get_pf1_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
@@ -946,6 +970,10 @@ VIDEO_START(captaven)
 	deco32_pf2_colourbank = 16;
 	deco32_pf4_colourbank = 0;
 	has_ace_ram = 0;
+
+	state_save_register_global_pointer(deco32_raster_display_list, (10 * 256) / 2);
+
+	deco32_video_state_save_register();
 
 	return 0;
 }
@@ -970,6 +998,8 @@ VIDEO_START(fghthist)
 	deco32_raster_display_list = 0;
 	deco32_pf2_colourbank = deco32_pf4_colourbank = 0;
 	has_ace_ram = 0;
+
+	deco32_video_state_save_register();
 
 	return 0;
 }
@@ -999,6 +1029,10 @@ VIDEO_START(dragngun)
 	state_save_register_global(dragngun_sprite_ctrl);
 	has_ace_ram = 0;
 
+	state_save_register_global_pointer(deco32_raster_display_list, (10 * 256) / 2);
+
+	deco32_video_state_save_register();
+
 	return 0;
 }
 
@@ -1026,6 +1060,10 @@ VIDEO_START(lockload)
 	alpha_set_level(0x80);
 	state_save_register_global(dragngun_sprite_ctrl);
 	has_ace_ram = 0;
+
+	state_save_register_global_pointer(deco32_raster_display_list, (10 * 256) / 2);
+
+	deco32_video_state_save_register();
 
 	return 0;
 }
@@ -1057,6 +1095,11 @@ VIDEO_START(nslasher)
 	state_save_register_global(deco32_pri);
 	alpha_set_level(0x80);
 	has_ace_ram = 1;
+
+	deco32_video_state_save_register();
+	state_save_register_global_bitmap(sprite0_mix_bitmap);
+	state_save_register_global_bitmap(sprite1_mix_bitmap);
+	state_save_register_global_bitmap(tilemap_alpha_bitmap);
 
 	return 0;
 }
@@ -1186,7 +1229,6 @@ static void deco32_setup_scroll(tilemap* pf_tilemap, UINT16 height, UINT8 contro
 VIDEO_UPDATE(captaven)
 {
 	int pf1_enable, pf2_enable, pf3_enable;
-	static int last_pf3_bank;
 
 	flip_screen_set(deco32_pf12_control[0] & 0x80);
 	tilemap_set_flip(ALL_TILEMAPS, flip_screen ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
@@ -1584,5 +1626,14 @@ VIDEO_UPDATE(nslasher)
 	mixDualAlphaSprites(bitmap, Machine->gfx[3], Machine->gfx[4], alphaTilemap);
 
 	tilemap_draw(bitmap, cliprect, pf1_tilemap, 0, 0);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void deco32_video_postload(void)
+{
+	if (dirty_palette)
+		memset(dirty_palette, 1, 4096);
 }
 

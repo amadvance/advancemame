@@ -555,6 +555,13 @@ static struct YMF278B_interface ymf278b_interface =
 	irqhandler
 };
 
+static MACHINE_START(psikyosh)
+{
+	state_save_register_global(sample_offs);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(psikyo3v1)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", SH2, MASTER_CLOCK / 2)
@@ -564,6 +571,7 @@ static MACHINE_DRIVER_START(psikyo3v1)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(psikyosh)
 	MDRV_NVRAM_HANDLER(93C56)
 
 	/* video hardware */

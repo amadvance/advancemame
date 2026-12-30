@@ -195,6 +195,7 @@ typedef struct _memory_block memory_block;
 #define BANK_PTR_UNKNOWN 0 /* not saved, or the one of the current entry */
 #define BANK_PTR_REGION 1 /* in a memory region */
 #define BANK_PTR_RECORD 2 /* in a record of the save state */
+#define BANK_PTR_NULL 3 /* without memory */
 
 struct _bank_data {
 	UINT8 used; /* is this bank used? */
@@ -2100,8 +2101,13 @@ static void detach_banks(void)
 		bdata->ptrindex = 0;
 		bdata->ptroffset = 0;
 
-		if (!bdata->used || bdata->dynamic || !ptr)
+		if (!bdata->used || bdata->dynamic)
 			continue;
+
+		if (!ptr) {
+			bdata->ptrtype = BANK_PTR_NULL;
+			continue;
+		}
 
 		/* the pointer could be changed after setting the entry */
 		if (bdata->curentry != MAX_BANK_ENTRIES && ptr == bdata->entry[bdata->curentry])
@@ -2151,6 +2157,8 @@ static void reattach_banks(void)
 				UINT8* ptr = state_save_get_pointer(bdata->ptrindex, bdata->ptroffset);
 				if (ptr)
 					bank_ptr[banknum] = ptr;
+			} else if (bdata->ptrtype == BANK_PTR_NULL) {
+				bank_ptr[banknum] = NULL;
 			}
 		}
 }

@@ -1434,6 +1434,13 @@ static struct PSXSPUinterface ns10_spu_interface =
 	&g_p_n_psxram, psx_irq_set, psx_dma_install_read_handler, psx_dma_install_write_handler
 };
 
+static MACHINE_START(namcos10mem)
+{
+	state_save_register_global(nand_warned);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ns10_memn)
 	MDRV_CPU_ADD_TAG("main", PSXCPU, 101491200 / 4)
 	MDRV_CPU_PROGRAM_MAP(memn_map, 0)
@@ -1442,6 +1449,7 @@ static MACHINE_DRIVER_START(ns10_memn)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
 
+	MDRV_MACHINE_START(namcos10mem)
 	MDRV_MACHINE_RESET(namcos10)
 	MDRV_NVRAM_HANDLER(namcos10)
 

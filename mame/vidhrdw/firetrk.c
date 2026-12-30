@@ -240,6 +240,30 @@ WRITE8_HANDLER(firetrk_playfield_w)
 	firetrk_playfield_ram[offset] = data;
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void firetrk_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global_array(firetrk_skid);
+	state_save_register_global_array(firetrk_crash);
+	state_save_register_global(blink);
+	state_save_register_global(flash);
+	state_save_register_global(drone_hpos);
+	state_save_register_global(drone_vpos);
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("car", i, car[i].layout);
+		state_save_register_item("car", i, car[i].number);
+		state_save_register_item("car", i, car[i].x);
+		state_save_register_item("car", i, car[i].y);
+		state_save_register_item("car", i, car[i].flipx);
+		state_save_register_item("car", i, car[i].flipy);
+		state_save_register_item("car", i, car[i].color);
+	}
+}
+
 VIDEO_START(firetrk)
 {
 	helper1 = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
@@ -271,6 +295,12 @@ VIDEO_START(firetrk)
 		car[0].layout = 3;
 		car[1].layout = 4;
 	}
+
+	firetrk_video_state_save_register();
+
+	state_save_register_global_bitmap(helper1);
+
+	state_save_register_global_bitmap(helper2);
 
 	return 0;
 }

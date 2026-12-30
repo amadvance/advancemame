@@ -58,16 +58,17 @@ extern PALETTE_INIT(sonson);
 extern VIDEO_START(sonson);
 extern VIDEO_UPDATE(sonson);
 
+/* state of the functions */
+static int sonson_sh_irqtrigger_last;
+
 WRITE8_HANDLER(sonson_sh_irqtrigger_w)
 {
-	static int last;
-
-	if (last == 0 && data == 1) {
+	if (sonson_sh_irqtrigger_last == 0 && data == 1) {
 		/* setting bit 0 low then high triggers IRQ on the sound CPU */
 		cpunum_set_input_line(1, M6809_FIRQ_LINE, HOLD_LINE);
 	}
 
-	last = data;
+	sonson_sh_irqtrigger_last = data;
 }
 
 static ADDRESS_MAP_START(readmem, ADDRESS_SPACE_PROGRAM, 8)
@@ -221,6 +222,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(sonson)
+{
+	state_save_register_global(sonson_sh_irqtrigger_last);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sonson)
 
 	/* basic machine hardware */
@@ -235,6 +243,8 @@ static MACHINE_DRIVER_START(sonson)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(sonson)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

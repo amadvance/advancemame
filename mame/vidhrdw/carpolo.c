@@ -167,6 +167,16 @@ VIDEO_START(carpolo)
 	if ((sprite_border_collision_bitmap = auto_bitmap_alloc(SPRITE_WIDTH, SPRITE_HEIGHT)) == 0)
 		return 1;
 
+	state_save_register_global_bitmap(sprite_sprite_collision_bitmap1);
+
+	state_save_register_global_bitmap(sprite_sprite_collision_bitmap2);
+
+	state_save_register_global_bitmap(sprite_goal_collision_bitmap1);
+
+	state_save_register_global_bitmap(sprite_goal_collision_bitmap2);
+
+	state_save_register_global_bitmap(sprite_border_collision_bitmap);
+
 	return 0;
 }
 

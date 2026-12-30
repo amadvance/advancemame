@@ -260,6 +260,13 @@ static const gfx_decode jcross_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(jcross)
+{
+	state_save_register_global(sound_cpu_busy);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(jcross)
 
 	MDRV_CPU_ADD(Z80, 3360000)
@@ -279,6 +286,8 @@ static MACHINE_DRIVER_START(jcross)
 	MDRV_FRAMES_PER_SECOND(61)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(jcross)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

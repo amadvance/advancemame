@@ -225,6 +225,10 @@ int directionset = 0;
  */
 static void irq_trigger_callback(int cpu) { cpunum_set_input_line(cpu, 0, HOLD_LINE); }
 
+/* state of the functions */
+static int old_joydir[2];
+static int dial_select[2];
+
 INTERRUPT_GEN(snk_irq_AB)
 {
 	cpunum_set_input_line(0, 0, HOLD_LINE);
@@ -389,8 +393,6 @@ static int snk_rot12(int which)
 	};
 	int value = readinputport(which + 1);
 	int joydir = value >> 4;
-	static int old_joydir[2];
-	static int dial_select[2];
 
 	int delta = (joydir - old_joydir[which]) & 0xf;
 	old_joydir[which] = joydir;
@@ -917,6 +919,19 @@ static const gfx_decode tdfever2_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(snk)
+{
+	state_save_register_global(direction);
+	state_save_register_global(directionb);
+	state_save_register_global(directionset);
+	state_save_register_global(snk_sound_register);
+	state_save_register_global_array(old_joydir);
+	state_save_register_global_array(dial_select);
+	timer_register_callback(irq_trigger_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tnk3)
 
 	/* basic machine hardware */
@@ -936,6 +951,8 @@ static MACHINE_DRIVER_START(tnk3)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(snk)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
@@ -975,6 +992,8 @@ static MACHINE_DRIVER_START(athena)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(300)
+
+	MDRV_MACHINE_START(snk)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
@@ -1019,6 +1038,8 @@ static MACHINE_DRIVER_START(ikari)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(snk)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
 	MDRV_SCREEN_SIZE(36 * 8, 28 * 8)
@@ -1062,6 +1083,8 @@ static MACHINE_DRIVER_START(victroad)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(snk)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
 	MDRV_SCREEN_SIZE(36 * 8, 28 * 8)
@@ -1104,6 +1127,8 @@ static MACHINE_DRIVER_START(gwar)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(snk)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1149,6 +1174,8 @@ static MACHINE_DRIVER_START(bermudat)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(snk)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(400, 224)
@@ -1191,6 +1218,8 @@ static MACHINE_DRIVER_START(psychos)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(snk)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1235,6 +1264,8 @@ static MACHINE_DRIVER_START(chopper1)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(snk)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(400, 224)
@@ -1276,6 +1307,8 @@ static MACHINE_DRIVER_START(tdfever)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000)
 	MDRV_INTERLEAVE(300)
+
+	MDRV_MACHINE_START(snk)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS | VIDEO_UPDATE_AFTER_VBLANK)
@@ -1319,6 +1352,8 @@ static MACHINE_DRIVER_START(tdfever2)
 	MDRV_VBLANK_DURATION(1000)
 	MDRV_INTERLEAVE(300)
 
+	MDRV_MACHINE_START(snk)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS | VIDEO_UPDATE_AFTER_VBLANK)
 	MDRV_SCREEN_SIZE(400, 224)
@@ -1361,6 +1396,8 @@ static MACHINE_DRIVER_START(ftsoccer)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(snk)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS | VIDEO_UPDATE_AFTER_VBLANK)

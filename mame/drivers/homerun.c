@@ -302,12 +302,20 @@ static INPUT_PORTS_START(ganjaja)
 	PORT_DIPSETTING(0x00, "Hop Step & Jump")
 INPUT_PORTS_END
 
+static MACHINE_START(homerun)
+{
+	state_save_register_global(homerun_has_voice);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(homerun)
 	MDRV_CPU_ADD_TAG("main", Z80, 5000000)
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
 	MDRV_CPU_IO_MAP(readport, writeport)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
+	MDRV_MACHINE_START(homerun)
 	MDRV_MACHINE_RESET(homerun)
 
 	/* video hardware */

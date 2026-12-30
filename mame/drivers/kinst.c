@@ -548,6 +548,15 @@ static struct mips3_config config =
 	16384 /* data cache size */
 };
 
+static MACHINE_START(kinst)
+{
+	state_save_register_global_ptr(video_base);
+	timer_register_callback(irq0_stop);
+	timer_register_callback(end_spin);
+
+	return 0;
+}
+
 MACHINE_DRIVER_START(kinst)
 
 	/* basic machine hardware */
@@ -559,6 +568,7 @@ MACHINE_DRIVER_START(kinst)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(kinst)
 	MDRV_MACHINE_RESET(kinst)
 
 	/* video hardware */

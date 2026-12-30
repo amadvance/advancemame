@@ -18,6 +18,11 @@ tilemap* armedf_tx_tilemap;
 
 static int scroll_type, sprite_offy, mcu_mode, old_mcu_mode;
 
+/* state of the functions */
+static UINT16 armedf_bg_scrollx_scroll;
+static UINT16 armedf_bg_scrolly_scroll;
+static int armedf_oldmode = -1;
+
 void armedf_setgfxtype(int type)
 {
 	scroll_type = type;
@@ -103,6 +108,8 @@ static void get_bg_tile_info(int tile_index)
 		0);
 }
 
+static void armedf_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -131,6 +138,8 @@ VIDEO_START(armedf)
 		tilemap_set_scrollx(armedf_tx_tilemap, 0, -128);
 	}
 
+	armedf_video_state_save_register();
+
 	return 0;
 }
 
@@ -158,6 +167,8 @@ VIDEO_START(legion)
 	if (scroll_type != 1) {
 		tilemap_set_scrollx(armedf_tx_tilemap, 0, -128);
 	}
+
+	armedf_video_state_save_register();
 
 	return 0;
 }
@@ -230,16 +241,14 @@ WRITE16_HANDLER(armedf_fg_scrolly_w)
 
 WRITE16_HANDLER(armedf_bg_scrollx_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrollx(bg_tilemap, 0, scroll);
+	COMBINE_DATA(&armedf_bg_scrollx_scroll);
+	tilemap_set_scrollx(bg_tilemap, 0, armedf_bg_scrollx_scroll);
 }
 
 WRITE16_HANDLER(armedf_bg_scrolly_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrolly(bg_tilemap, 0, scroll);
+	COMBINE_DATA(&armedf_bg_scrolly_scroll);
+	tilemap_set_scrolly(bg_tilemap, 0, armedf_bg_scrolly_scroll);
 }
 
 WRITE16_HANDLER(armedf_mcu_cmd)
@@ -456,12 +465,11 @@ VIDEO_UPDATE(armedf)
 	if (sprite_enable) draw_sprites(bitmap, cliprect, 0);
 
 	if (scroll_type == 3) { /* legion */
-		static int oldmode = -1;
 
 		int mode = terraf_text_videoram[1] & 0xff;
 
-		if (mode != oldmode) {
-			oldmode = mode;
+		if (mode != armedf_oldmode) {
+			armedf_oldmode = mode;
 			switch (mode) {
 			case 0x01 : copy_textmap(4); break; /* title screen */
 			case 0x06 : copy_textmap(7); break; /* portraits on title screen */
@@ -477,5 +485,23 @@ VIDEO_UPDATE(armedf)
 VIDEO_EOF(armedf)
 {
 	buffer_spriteram16_w(0, 0, 0);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void armedf_video_state_save_register(void)
+{
+	state_save_register_global(armedf_vreg);
+	state_save_register_global(armedf_fg_scrollx);
+	state_save_register_global(armedf_fg_scrolly);
+	state_save_register_global(terraf_scroll_msb);
+	state_save_register_global(scroll_type);
+	state_save_register_global(mcu_mode);
+	state_save_register_global(old_mcu_mode);
+	state_save_register_global(waiting_msb);
+	state_save_register_global(armedf_bg_scrollx_scroll);
+	state_save_register_global(armedf_bg_scrolly_scroll);
+	state_save_register_global(armedf_oldmode);
 }
 

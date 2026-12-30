@@ -215,6 +215,14 @@ static struct YM2203interface ym2203_interface_2 =
 	input_port_2_r
 };
 
+static MACHINE_START(labyrunr)
+{
+	K007121_state_save_register();
+	K051733_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(labyrunr)
 
 	/* basic machine hardware */
@@ -224,6 +232,8 @@ static MACHINE_DRIVER_START(labyrunr)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(labyrunr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

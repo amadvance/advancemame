@@ -217,6 +217,15 @@ static const gfx_decode denjinmk_gfxdecodeinfo[] =
 
 SEIBU_SOUND_SYSTEM_YM2151_HARDWARE
 
+static MACHINE_START(denjinmk)
+{
+	seibu_sound_state_save_register();
+	seicop_state_save_register();
+	state_save_register_global(denjinmk_layer_disable);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(denjinmk)
 
 	/* basic machine hardware */
@@ -228,6 +237,7 @@ static MACHINE_DRIVER_START(denjinmk)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(denjinmk)
 	MDRV_MACHINE_RESET(seibu_sound_1)
 
 	/* video hardware */

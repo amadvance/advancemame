@@ -224,6 +224,15 @@ struct VLM5030interface sbasketb_vlm5030_interface =
 	0 /* memory size    */
 };
 
+void trackfld_sound_state_save_register(void);
+
+static MACHINE_START(sbasketb)
+{
+	trackfld_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sbasketb)
 
 	/* basic machine hardware */
@@ -237,6 +246,8 @@ static MACHINE_DRIVER_START(sbasketb)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(sbasketb)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

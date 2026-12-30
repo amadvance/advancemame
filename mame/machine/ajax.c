@@ -218,3 +218,11 @@ INTERRUPT_GEN(ajax_interrupt)
 		cpunum_set_input_line(0, KONAMI_IRQ_LINE, HOLD_LINE);
 }
 
+/**
+ * Register the state of the machine
+ */
+void ajax_machine_state_save_register(void)
+{
+	state_save_register_global(firq_enable);
+}
+

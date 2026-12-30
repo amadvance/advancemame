@@ -29,6 +29,9 @@ extern VIDEO_UPDATE(bogeyman);
 
 static int psg_latch;
 
+/* state of the functions */
+static int bogeyman_8910_control_last;
+
 static WRITE8_HANDLER(bogeyman_8910_latch_w)
 {
 	psg_latch = data;
@@ -36,30 +39,28 @@ static WRITE8_HANDLER(bogeyman_8910_latch_w)
 
 static WRITE8_HANDLER(bogeyman_8910_control_w)
 {
-	static int last;
-
 	/* bit 0 is flipscreen */
 	flip_screen_set(data & 0x01);
 
 	/* bit 5 goes to 8910 #0 BDIR pin */
-	if ((last & 0x20) == 0x20 && (data & 0x20) == 0x00) {
+	if ((bogeyman_8910_control_last & 0x20) == 0x20 && (data & 0x20) == 0x00) {
 		/* bit 4 goes to the 8910 #0 BC1 pin */
-		if (last & 0x10)
+		if (bogeyman_8910_control_last & 0x10)
 			AY8910_control_port_0_w(0, psg_latch);
 		else
 			AY8910_write_port_0_w(0, psg_latch);
 	}
 
 	/* bit 7 goes to 8910 #1 BDIR pin */
-	if ((last & 0x80) == 0x80 && (data & 0x80) == 0x00) {
+	if ((bogeyman_8910_control_last & 0x80) == 0x80 && (data & 0x80) == 0x00) {
 		/* bit 6 goes to the 8910 #1 BC1 pin */
-		if (last & 0x40)
+		if (bogeyman_8910_control_last & 0x40)
 			AY8910_control_port_1_w(0, psg_latch);
 		else
 			AY8910_write_port_1_w(0, psg_latch);
 	}
 
-	last = data;
+	bogeyman_8910_control_last = data;
 }
 
 /* Memory Map */
@@ -222,6 +223,14 @@ static const gfx_decode gfxdecodeinfo[] =
 
 /* Machine Driver */
 
+static MACHINE_START(bogeyman)
+{
+	state_save_register_global(psg_latch);
+	state_save_register_global(bogeyman_8910_control_last);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bogeyman)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6502, 2000000) /* 12 MHz clock on board */
@@ -230,6 +239,8 @@ static MACHINE_DRIVER_START(bogeyman)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(bogeyman)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_BEFORE_VBLANK)

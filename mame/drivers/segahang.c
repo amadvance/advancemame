@@ -616,6 +616,16 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(segahang)
+{
+	state_save_register_global(adc_select);
+	state_save_register_global(sound_control);
+	state_save_register_global(ppi_write_offset);
+	segaic16_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hangon_base)
 
 	/* basic machine hardware */
@@ -629,6 +639,7 @@ static MACHINE_DRIVER_START(hangon_base)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000000 * (262 - 224) / (262 * 60))
 
+	MDRV_MACHINE_START(segahang)
 	MDRV_MACHINE_RESET(hangon)
 	MDRV_INTERLEAVE(100)
 
@@ -682,6 +693,7 @@ static MACHINE_DRIVER_START(sound_board_2203)
 	MDRV_SOUND_CONFIG(segapcm_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
+	MDRV_MACHINE_START(segahang)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(sound_board_2203x2)
@@ -719,6 +731,7 @@ static MACHINE_DRIVER_START(sound_board_2203x2)
 	MDRV_SOUND_CONFIG(segapcm_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
+	MDRV_MACHINE_START(segahang)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(sound_board_2151)
@@ -740,6 +753,7 @@ static MACHINE_DRIVER_START(sound_board_2151)
 	MDRV_SOUND_CONFIG(segapcm_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
+	MDRV_MACHINE_START(segahang)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(hangon)

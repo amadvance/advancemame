@@ -151,6 +151,10 @@ VIDEO_START(ironhors)
 
 	tilemap_set_scroll_rows(bg_tilemap, 32);
 
+	state_save_register_global(palettebank);
+	state_save_register_global(charbank);
+	state_save_register_global(spriterambank);
+
 	return 0;
 }
 

@@ -72,12 +72,17 @@ static void modify_palette(void)
 VIDEO_START(astrof)
 {
 	colorram = auto_malloc(videoram_size);
+	state_save_register_global_pointer(colorram, videoram_size);
 	if (video_start_generic())
 		return 1;
 
 	do_modify_palette = 0;
 	palette_bank = -1;
 	red_on = -1;
+
+	state_save_register_global(do_modify_palette);
+	state_save_register_global(palette_bank);
+	state_save_register_global(red_on);
 
 	return 0;
 }

@@ -362,6 +362,15 @@ static void alloc_empty_tiles(void)
 			empty_tiles[16 * 16 * code + i] = code ^ 0x0f;
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void metro_video_state_save_register(void)
+{
+	state_save_register_global(metro_sprite_xoffs);
+	state_save_register_global(metro_sprite_yoffs);
+}
+
 VIDEO_START(metro_14100)
 {
 	support_8bpp = 0;
@@ -385,6 +394,10 @@ VIDEO_START(metro_14100)
 	tilemap_set_transparent_pen(bg_tilemap[0], 0);
 	tilemap_set_transparent_pen(bg_tilemap[1], 0);
 	tilemap_set_transparent_pen(bg_tilemap[2], 0);
+
+	state_save_register_global_pointer(metro_tiletable_old, (metro_tiletable_size) / 2);
+
+	metro_video_state_save_register();
 
 	return 0;
 }
@@ -417,6 +430,10 @@ VIDEO_START(metro_14220)
 	tilemap_set_scrolldx(bg_tilemap[1], -2, 2);
 	tilemap_set_scrolldx(bg_tilemap[2], -2, 2);
 
+	state_save_register_global_pointer(metro_tiletable_old, (metro_tiletable_size) / 2);
+
+	metro_video_state_save_register();
+
 	return 0;
 }
 
@@ -447,6 +464,10 @@ VIDEO_START(metro_14300)
 	tilemap_set_transparent_pen(tilemap_16x16[0], 0);
 	tilemap_set_transparent_pen(tilemap_16x16[1], 0);
 	tilemap_set_transparent_pen(tilemap_16x16[2], 0);
+
+	state_save_register_global_pointer(metro_tiletable_old, (metro_tiletable_size) / 2);
+
+	metro_video_state_save_register();
 
 	return 0;
 }

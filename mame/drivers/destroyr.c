@@ -66,6 +66,12 @@ static MACHINE_START(destroyr)
 	frame_timer = timer_alloc(destroyr_frame_callback);
 	dial_timer = timer_alloc(destroyr_dial_callback);
 	irq_timer = timer_alloc(destroyr_irq_callback);
+
+	state_save_register_global_array(destroyr_potmask);
+	state_save_register_global_array(destroyr_potsense);
+	state_save_register_global(destroyr_attract);
+	destroyr_video_state_save_register();
+
 	return 0;
 }
 

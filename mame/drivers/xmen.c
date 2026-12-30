@@ -433,10 +433,29 @@ static INTERRUPT_GEN(xmen_interrupt)
 	else irq3_line_hold();
 }
 
+/**
+ * Register the state of the driver
+ */
+static void xmen_state_save_register(void)
+{
+	state_save_register_global(xmen_current_frame);
+	state_save_register_global(init_eeprom_count);
+}
+
+static MACHINE_START(xmen_driver)
+{
+	xmen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_START(xmen)
 {
 	state_save_register_global(sound_curbank);
 	state_save_register_func_postload(sound_reset_bank);
+
+	xmen_state_save_register();
+
 	return 0;
 }
 
@@ -510,6 +529,7 @@ static MACHINE_DRIVER_START(xmen6p)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(xmen_driver)
 	MDRV_NVRAM_HANDLER(xmen)
 
 	MDRV_MACHINE_RESET(xmen6p)

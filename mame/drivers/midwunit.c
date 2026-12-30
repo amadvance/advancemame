@@ -594,6 +594,13 @@ static struct tms34010_config tms_config =
  * nbamht:   0014-0112 / 0120 (254)     0065-001F5 / 01F9 (400)
  */
 
+static MACHINE_START(midwunit)
+{
+	midwunit_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(wunit)
 
 	MDRV_CPU_ADD(TMS34010, 50000000 / TMS34010_CLOCK_DIVIDER)
@@ -602,6 +609,7 @@ static MACHINE_DRIVER_START(wunit)
 
 	MDRV_FRAMES_PER_SECOND(MKLA5_FPS)
 	MDRV_VBLANK_DURATION((1000000 * (288 - 254)) / (MKLA5_FPS * 288))
+	MDRV_MACHINE_START(midwunit)
 	MDRV_MACHINE_RESET(midwunit)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

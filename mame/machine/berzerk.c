@@ -72,3 +72,13 @@ INTERRUPT_GEN(berzerk_interrupt)
 	}
 }
 
+/**
+ * Register the state of the machine
+ */
+void berzerk_machine_state_save_register(void)
+{
+	state_save_register_global(irq_enabled);
+	state_save_register_global(nmi_enabled);
+	state_save_register_global(int_count);
+}
+

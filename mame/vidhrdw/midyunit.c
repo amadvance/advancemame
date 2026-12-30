@@ -62,10 +62,13 @@ static struct {
 static void update_partial(int scanline, int render);
 static void scanline0_callback(int param);
 
+static void midyunit_video_state_save_register(void);
+
 static VIDEO_START(common)
 {
 	/* allocate memory */
 	midyunit_cmos_ram = auto_malloc(0x2000 * 4);
+	state_save_register_global_pointer(midyunit_cmos_ram, (0x2000 * 4) / 2);
 	local_videoram = auto_malloc(0x80000);
 	pen_map = auto_malloc(65536 * sizeof(pen_map[0]));
 
@@ -84,6 +87,13 @@ static VIDEO_START(common)
 
 	/* set up scanline 0 timer */
 	timer_set(cpu_getscanlinetime(0), 0, scanline0_callback);
+
+	state_save_register_global_pointer(pen_map, 65536);
+
+	state_save_register_global_pointer(local_videoram, (0x80000) / 2);
+
+	midyunit_video_state_save_register();
+
 	return 0;
 }
 
@@ -666,5 +676,26 @@ VIDEO_UPDATE(midyunit)
 		erase.max_x = leftscroll - 1;
 		fillbitmap(bitmap, get_black_pen(), &erase);
 	}
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void midyunit_video_state_save_register(void)
+{
+	state_save_register_global(autoerase_enable);
+	state_save_register_global(videobank_select);
+	state_save_register_global(last_update_scanline);
+	state_save_register_global_array(dma_register);
+	state_save_register_item("dma_state", 0, dma_state.offset);
+	state_save_register_item("dma_state", 0, dma_state.rowbytes);
+	state_save_register_item("dma_state", 0, dma_state.xpos);
+	state_save_register_item("dma_state", 0, dma_state.ypos);
+	state_save_register_item("dma_state", 0, dma_state.width);
+	state_save_register_item("dma_state", 0, dma_state.height);
+	state_save_register_item("dma_state", 0, dma_state.palette);
+	state_save_register_item("dma_state", 0, dma_state.color);
+	timer_register_callback(scanline0_callback);
+	timer_register_callback(dma_callback);
 }
 

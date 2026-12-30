@@ -285,6 +285,14 @@ static INTERRUPT_GEN(fcombat_interrupt)
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
+static MACHINE_START(fcombat)
+{
+	state_save_register_global(tx);
+	state_save_register_global(ty);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(fcombat)
 
 	MDRV_CPU_ADD(Z80, 10000000 / 3)
@@ -295,6 +303,8 @@ static MACHINE_DRIVER_START(fcombat)
 	MDRV_CPU_PROGRAM_MAP(fcombat_readmem2, fcombat_writemem2)
 
 	MDRV_FRAMES_PER_SECOND(60)
+
+	MDRV_MACHINE_START(fcombat)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

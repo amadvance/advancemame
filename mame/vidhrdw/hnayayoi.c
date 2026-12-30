@@ -15,6 +15,8 @@ static UINT8* pixmap[8];
 static int palbank;
 static int total_pixmaps;
 
+static void hnayayoi_video_state_save_register(void);
+
 static int common_vh_start(int num_pixmaps)
 {
 	int i;
@@ -27,6 +29,8 @@ static int common_vh_start(int num_pixmaps)
 		} else
 			pixmap[i] = NULL;
 	}
+
+	hnayayoi_video_state_save_register();
 
 	return 0;
 }
@@ -235,6 +239,24 @@ VIDEO_UPDATE(hnayayoi)
 		draw_layer_interleaved(bitmap, cliprect, 5, 4, col2, 1);
 		draw_layer_interleaved(bitmap, cliprect, 3, 2, col1, 1);
 		draw_layer_interleaved(bitmap, cliprect, 1, 0, col0, 1);
+	}
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void hnayayoi_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(palbank);
+	state_save_register_global(blit_layer);
+	state_save_register_global(blit_dest);
+	state_save_register_global(blit_src);
+
+	for (i = 0; i < sizeof(pixmap) / sizeof(pixmap[0]); ++i) {
+		if (pixmap[i])
+			state_save_register_item_pointer("pixmap", i, pixmap[i], 256 * 256);
 	}
 }
 

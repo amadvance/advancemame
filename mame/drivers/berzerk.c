@@ -7,6 +7,7 @@
 
 #include "driver.h"
 #include "includes/berzerk.h"
+#include "includes/exidy.h"
 #include "sound/samples.h"
 #include "sound/s14001a.h"
 
@@ -489,6 +490,19 @@ static DRIVER_INIT(moonwarp)
 	memory_install_read8_handler(0, ADDRESS_SPACE_IO, 0x4a, 0x4a, 0, 0, moonwarp_p2_r);
 }
 
+void berzerk_sound_state_save_register(void);
+void berzerk_machine_state_save_register(void);
+
+static MACHINE_START(berzerk)
+{
+	state_save_register_global_array(moonwarp_counter);
+	state_save_register_global_array(moonwarp_direction);
+	berzerk_sound_state_save_register();
+	berzerk_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(berzerk)
 
 	/* basic machine hardware */
@@ -500,6 +514,7 @@ static MACHINE_DRIVER_START(berzerk)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(2500) /* Needs to be long enough so 2 of the 8 */
 	/* interrupts fall inside the VBLANK */
+	MDRV_MACHINE_START(berzerk)
 	MDRV_MACHINE_RESET(berzerk)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
@@ -529,8 +544,16 @@ static MACHINE_DRIVER_START(frenzy)
 	MDRV_CPU_PROGRAM_MAP(frenzy_map, 0)
 MACHINE_DRIVER_END
 
+static MACHINE_START(moonwarp)
+{
+	exidy_sound_state_save_register();
+
+	return machine_start_berzerk();
+}
+
 static MACHINE_DRIVER_START(moonwarp)
 	MDRV_IMPORT_FROM(frenzy)
+	MDRV_MACHINE_START(moonwarp)
 	MDRV_MACHINE_RESET(moonwarp)
 	MDRV_SOUND_REMOVE("samples")
 	MDRV_SOUND_ADD(CUSTOM, 2500000 / 16 / 8)

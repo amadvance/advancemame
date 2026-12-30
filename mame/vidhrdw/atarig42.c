@@ -106,6 +106,13 @@ VIDEO_START(atarig42)
 	playfield_color_bank = 0;
 	playfield_xscroll = 0;
 	playfield_yscroll = 0;
+
+	state_save_register_global(current_control);
+	state_save_register_global(playfield_tile_bank);
+	state_save_register_global(playfield_color_bank);
+	state_save_register_global(playfield_xscroll);
+	state_save_register_global(playfield_yscroll);
+
 	return 0;
 }
 

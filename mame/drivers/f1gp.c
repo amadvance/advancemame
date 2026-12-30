@@ -471,6 +471,13 @@ static struct YM2610interface ym2610_interface =
 	REGION_SOUND2
 };
 
+static MACHINE_START(f1gp)
+{
+	state_save_register_global(pending_command);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(f1gp)
 
 	/* basic machine hardware */
@@ -489,6 +496,8 @@ static MACHINE_DRIVER_START(f1gp)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame */
+
+	MDRV_MACHINE_START(f1gp)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

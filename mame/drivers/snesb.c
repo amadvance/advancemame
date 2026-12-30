@@ -91,15 +91,19 @@ static INT8* shared_ram;
 static INT8* shared_ram2;
 static UINT8 ffight2b_coins;
 
+/* state of the functions */
+static INT32 sharedram_oldinput = 0;
+static INT32 ffight2b_coin_oldinput = 0;
+static UINT8 sb2b_75bd37_cnt = 0;
+
 static READ8_HANDLER(sharedram_r)
 {
-	static INT32 oldinput = 0;
 	INT32 coincnt;
 
 	INT32 input = readinputport(13);
 
 	if (input & 3) {
-		if (((input & 1) == 1) && ((oldinput & 1) == 0)) {
+		if (((input & 1) == 1) && ((sharedram_oldinput & 1) == 0)) {
 			shared_ram[0]++;
 		}
 
@@ -112,7 +116,7 @@ static READ8_HANDLER(sharedram_r)
 		shared_ram[0xb] = (coincnt / 10) + '0';
 		shared_ram[0xa] = (coincnt % 10) + '0';
 	}
-	oldinput = input;
+	sharedram_oldinput = input;
 	return shared_ram[offset];
 }
 
@@ -123,15 +127,14 @@ static WRITE8_HANDLER(sharedram_w)
 
 static READ8_HANDLER(ffight2b_coin_r)
 {
-	static INT32 oldinput = 0;
 	INT32 input = readinputport(13);
 
-	if (((input & 1) == 1) && ((oldinput & 1) == 0)) {
+	if (((input & 1) == 1) && ((ffight2b_coin_oldinput & 1) == 0)) {
 		INT32 coin_cnt = (ffight2b_coins & 0xf) + 10 * (ffight2b_coins >> 4);
 		if (++coin_cnt > 99) coin_cnt = 99;
 		ffight2b_coins = (coin_cnt % 10) | ((coin_cnt / 10) << 4);
 	}
-	oldinput = input;
+	ffight2b_coin_oldinput = input;
 	return ffight2b_coins;
 }
 
@@ -169,8 +172,7 @@ static READ8_HANDLER(denseib_770079_r)
 static READ8_HANDLER(sb2b_75bd37_r)
 {
 	/* protection check */
-	static UINT8 cnt = 0;
-	return ++cnt;
+	return ++sb2b_75bd37_cnt;
 }
 
 static READ8_HANDLER(sb2b_6a6xxx_r)
@@ -1312,6 +1314,25 @@ INPUT_PORTS_START(piratdwb)
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_COIN1)
 INPUT_PORTS_END
 
+void snes_sound_state_save_register(void);
+
+static MACHINE_START(snes_snesb)
+{
+	state_save_register_global(ffight2b_coins);
+	state_save_register_global(sharedram_oldinput);
+	state_save_register_global(ffight2b_coin_oldinput);
+	state_save_register_global(sb2b_75bd37_cnt);
+	state_save_register_global(cnt);
+	state_save_register_global(piratdwb_latch);
+	state_save_register_global(piratdwb_pending);
+	state_save_register_global(piratdwb_prot_nmi);
+	state_save_register_global(piratdwb_coin);
+
+	snes_sound_state_save_register();
+
+	return machine_start_snes();
+}
+
 static MACHINE_DRIVER_START(kinstb)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", G65816, 3580000) /* 2.68Mhz, also 3.58Mhz */
@@ -1325,7 +1346,7 @@ static MACHINE_DRIVER_START(kinstb)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_INTERLEAVE(400)
 
-	MDRV_MACHINE_START(snes)
+	MDRV_MACHINE_START(snes_snesb)
 	MDRV_MACHINE_RESET(snes)
 
 	/* video hardware */
@@ -1391,6 +1412,8 @@ static DRIVER_INIT(kinstb)
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x781000, 0x7810ff, 0, 0, sharedram_w);
 
 	init_snes_hirom();
+
+	state_save_register_global_pointer(shared_ram, 0x100);
 }
 
 static DRIVER_INIT(ffight2b)
@@ -1663,6 +1686,10 @@ static DRIVER_INIT(endless)
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x770079, 0x770079, 0, 0, iron_770079_r);
 
 	init_snes();
+
+	state_save_register_global_pointer(shared_ram, 0x22);
+
+	state_save_register_global_pointer(shared_ram2, 0x22);
 }
 
 static DRIVER_INIT(legendsb)
@@ -1812,6 +1839,10 @@ static DRIVER_INIT(venom)
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x770079, 0x770079, 0, 0, iron_770079_r);
 
 	init_snes();
+
+	state_save_register_global_pointer(shared_ram, 0x22);
+
+	state_save_register_global_pointer(shared_ram2, 0x22);
 }
 
 static DRIVER_INIT(rushbets)
@@ -1891,6 +1922,8 @@ static DRIVER_INIT(rushbets)
 	dst[0xfffd] = 0x80;
 
 	init_snes_hirom();
+
+	state_save_register_global_pointer(shared_ram, 0x10);
 }
 
 static DRIVER_INIT(wldgunsb)
@@ -1977,6 +2010,8 @@ static DRIVER_INIT(wldgunsb)
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x72443a, 0x72443a, 0, 0, wldgunsb_72443a_r);
 
 	init_snes();
+
+	state_save_register_global_pointer(shared_ram, 0x22);
 }
 
 static DRIVER_INIT(tmntmwb)
@@ -2050,6 +2085,8 @@ static DRIVER_INIT(tmntmwb)
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x7010f1, 0x7010f2, 0, 0, tmntmwb_7010f1_r);
 
 	init_snes();
+
+	state_save_register_global_pointer(shared_ram, 0x100);
 }
 
 /**

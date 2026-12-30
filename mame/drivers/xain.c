@@ -448,6 +448,13 @@ static struct YM2203interface ym2203_interface =
 	0, 0, 0, 0, irqhandler
 };
 
+static MACHINE_START(xain)
+{
+	state_save_register_global(vblank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(xsleena)
 
 	/* basic machine hardware */
@@ -464,6 +471,8 @@ static MACHINE_DRIVER_START(xsleena)
 
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(xain)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

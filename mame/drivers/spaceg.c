@@ -353,12 +353,25 @@ static struct SN76477interface spaceg_sn76477 =
 	0, CAP_U(0.1), RES_K(8.2), 5.0, RES_K(120), CAP_U(1.0), 0, 0
 };
 
+static MACHINE_START(spaceg)
+{
+	state_save_register_global(color_latch);
+	state_save_register_global(palette_latch);
+	state_save_register_global(pixel_shift);
+	state_save_register_global(gfx_control);
+	state_save_register_global(sound1);
+	state_save_register_global(sound3);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(spaceg)
 	MDRV_CPU_ADD(Z80, 2500000)
 	MDRV_CPU_PROGRAM_MAP(spaceg_map, 0)
 	MDRV_CPU_VBLANK_INT(nmi_line_pulse, 1)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(spaceg)
 	MDRV_MACHINE_RESET(spaceg)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)

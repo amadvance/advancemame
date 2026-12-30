@@ -495,6 +495,13 @@ static const gfx_decode gfxdecodeinfo[] = {
 };
 static struct Y8950interface y8950_interface1 = { 0, REGION_SOUND1 };
 static struct Y8950interface y8950_interface2 = { 0, REGION_SOUND2 };
+static MACHINE_START(cybertnk)
+{
+	state_save_register_global(mux_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cybertnk)
 	MDRV_CPU_ADD(M68000, 20000000 / 2)
 	MDRV_CPU_PROGRAM_MAP(master_mem, 0)
@@ -511,6 +518,8 @@ static MACHINE_DRIVER_START(cybertnk)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_INTERLEAVE(1000)
+
+	MDRV_MACHINE_START(cybertnk)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

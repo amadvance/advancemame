@@ -170,6 +170,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(kncljoe)
+{
+	irem_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(kncljoe)
 
 	/* basic machine hardware */
@@ -179,6 +186,8 @@ static MACHINE_DRIVER_START(kncljoe)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1500)
+
+	MDRV_MACHINE_START(kncljoe)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK)

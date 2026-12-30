@@ -124,7 +124,7 @@ static WRITE16_HANDLER(OKIM6295_bankswitch_w)
 	unsigned char* RAM = memory_region(REGION_SOUND1);
 
 	if (ACCESSING_LSB) {
-		memcpy(&RAM[0x30000], &RAM[0x40000 + (data & 0x0f) * 0x10000], 0x10000);
+		memory_region_copy(&RAM[0x30000], &RAM[0x40000 + (data & 0x0f) * 0x10000], 0x10000);
 	}
 }
 
@@ -232,6 +232,13 @@ INPUT_PORTS_START(glass)
 	PORT_BIT(0xfc00, IP_ACTIVE_LOW, IPT_UNKNOWN)
 INPUT_PORTS_END
 
+static MACHINE_START(glass)
+{
+	state_save_register_global(cause_interrupt);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(glass)
 
 	/* basic machine hardware */
@@ -242,6 +249,7 @@ static MACHINE_DRIVER_START(glass)
 	MDRV_FRAMES_PER_SECOND(57.42)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(glass)
 	MDRV_MACHINE_RESET(glass)
 
 	/* video hardware */

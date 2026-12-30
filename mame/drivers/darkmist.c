@@ -271,6 +271,15 @@ INTERRUPT_GEN(darkmist_interrupt)
 	darkmist_coin_hack();
 }
 
+static MACHINE_START(darkmist)
+{
+	state_save_register_global(darkmist_hw);
+	state_save_register_global(coin_stat);
+	t5182_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(darkmist)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 4000000) /* ? MHz */
@@ -283,6 +292,8 @@ static MACHINE_DRIVER_START(darkmist)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(darkmist)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

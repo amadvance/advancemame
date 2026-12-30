@@ -350,10 +350,20 @@ WRITE32_HANDLER(namcos23_textram_w)
 	COMBINE_DATA(&namcos23_textram[offset]);
 }
 
+/**
+ * Decode again the characters in RAM after loading a state
+ */
+static void ss23_video_postload(void)
+{
+	decodegfx(Machine->gfx[0], (UINT8*)namcos23_charram, 0, Machine->gfx[0]->total_elements);
+}
+
 VIDEO_START(ss23)
 {
 	bgtilemap = tilemap_create(TextTilemapGetInfo, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 64);
 	tilemap_set_transparent_pen(bgtilemap, 0xf);
+
+	state_save_register_func_postload(ss23_video_postload);
 
 	return 0;
 }

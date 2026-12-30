@@ -83,6 +83,8 @@ VIDEO_START(lazercmd)
 	if (video_start_generic())
 		return 1;
 
+	state_save_register_global(video_inverted);
+
 	return 0;
 }
 

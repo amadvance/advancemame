@@ -230,6 +230,8 @@ static UINT16* solid_ffff;
 
 /* sprite data */
 static UINT8 sprite_render_count;
+static UINT8 sprite_buffer; /* visible sprite buffer, 0 or 1 */
+static mame_bitmap* sprite_buffer_first; /* first of the two sprite buffers */
 static UINT8 sprite_control_latched[8];
 static UINT8 sprite_control[8];
 static UINT32* spriteram_32bit;
@@ -237,6 +239,7 @@ static UINT32* spriteram_32bit;
 static void get_tile_info(int tile_index);
 static void sprite_erase_buffer(void);
 static void sprite_swap_buffers(void);
+static void sprite_buffer_postload(void);
 static void sprite_render_list(void);
 
 static int common_start(int multi32)
@@ -279,16 +282,41 @@ static int common_start(int multi32)
 
 	/* initialize videoram */
 	system32_videoram[0x1ff00 / 2] = 0x8000;
+
+	state_save_register_global_pointer(spriteram_32bit, (0x20000) / 4);
+
+	/* the sprites are drawn only when the game asks for it, so save the result */
+	sprite_buffer = 0;
+	sprite_buffer_first = layer_data[MIXER_LAYER_SPRITES].bitmap;
+	state_save_register_bitmap("sprite_layer", 0, "bitmap", layer_data[MIXER_LAYER_SPRITES].bitmap);
+	state_save_register_bitmap("sprite_layer", 0, "blend", layer_data[MIXER_LAYER_SPRITES].blend);
+	state_save_register_bitmap("sprite_layer", 1, "bitmap", layer_data[MIXER_LAYER_SPRITES_2].bitmap);
+	state_save_register_bitmap("sprite_layer", 1, "blend", layer_data[MIXER_LAYER_SPRITES_2].blend);
+	if (multi32) {
+		state_save_register_bitmap("sprite_layer", 2, "bitmap", layer_data[MIXER_LAYER_MULTISPR].bitmap);
+		state_save_register_bitmap("sprite_layer", 2, "blend", layer_data[MIXER_LAYER_MULTISPR].blend);
+		state_save_register_bitmap("sprite_layer", 3, "bitmap", layer_data[MIXER_LAYER_MULTISPR_2].bitmap);
+		state_save_register_bitmap("sprite_layer", 3, "blend", layer_data[MIXER_LAYER_MULTISPR_2].blend);
+	}
+	state_save_register_global(sprite_buffer);
+	state_save_register_func_postload(sprite_buffer_postload);
+
 	return 0;
 }
 
+static void segas32_video_state_save_register(void);
+
 VIDEO_START(system32)
 {
+	segas32_video_state_save_register();
+
 	return common_start(0);
 }
 
 VIDEO_START(multi32)
 {
+	segas32_video_state_save_register();
+
 	return common_start(1);
 }
 
@@ -1334,9 +1362,11 @@ static void sprite_erase_buffer(void)
 		fillbitmap(layer_data[MIXER_LAYER_MULTISPR].bitmap, 0xffff, NULL);
 }
 
-static void sprite_swap_buffers(void)
+/**
+ * Swap the pointers of the two sprite buffers
+ */
+static void sprite_swap_pointers(void)
 {
-	/* swap between the two sprite buffers */
 	struct layer_info temp;
 	temp = layer_data[MIXER_LAYER_SPRITES];
 	layer_data[MIXER_LAYER_SPRITES] = layer_data[MIXER_LAYER_SPRITES_2];
@@ -1348,9 +1378,25 @@ static void sprite_swap_buffers(void)
 		layer_data[MIXER_LAYER_MULTISPR] = layer_data[MIXER_LAYER_MULTISPR_2];
 		layer_data[MIXER_LAYER_MULTISPR_2] = temp;
 	}
+}
+
+static void sprite_swap_buffers(void)
+{
+	/* swap between the two sprite buffers */
+	sprite_swap_pointers();
+	sprite_buffer ^= 1;
 
 	/* latch any pending info */
 	memcpy(sprite_control_latched, sprite_control, sizeof(sprite_control_latched));
+}
+
+/**
+ * Select the visible sprite buffer after loading a state
+ */
+static void sprite_buffer_postload(void)
+{
+	if ((layer_data[MIXER_LAYER_SPRITES].bitmap != sprite_buffer_first) != sprite_buffer)
+		sprite_swap_pointers();
 }
 
 /*
@@ -2619,4 +2665,18 @@ VIDEO_UPDATE(multi32)
  * 20: 007F 0366 0000 0364 - 0000 0070 0071 0070 - 0000 4000 4000 4000 - 4000 0000 0000 4000
  * 40: 0000 0000 0000 0000 - 0000 0000 9E05 0000 - 0000 0000 0000 0000 - 0000 0000 0000 0000
  */
+
+/**
+ * Register the state of the video hardware
+ */
+static void segas32_video_state_save_register(void)
+{
+	state_save_register_global_array(system32_displayenable);
+	state_save_register_global(system32_tilebank_external);
+	state_save_register_global_2d_array(mixer_control);
+	state_save_register_global(sprite_render_count);
+	state_save_register_global_array(sprite_control_latched);
+	state_save_register_global_array(sprite_control);
+	timer_register_callback(update_sprites);
+}
 

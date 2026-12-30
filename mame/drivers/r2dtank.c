@@ -294,6 +294,9 @@ MACHINE_START(r2dtank)
 	state_save_register_global(ay_selected);
 	state_save_register_global(display_sync);
 	state_save_register_global(r2dtank_video_flip);
+
+	crtc6845_state_save_register();
+
 	return 0;
 }
 

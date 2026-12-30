@@ -274,3 +274,20 @@ VIDEO_UPDATE(momoko)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void momoko_video_state_save_register(void)
+{
+	state_save_register_global(momoko_fg_scrollx);
+	state_save_register_global(momoko_fg_scrolly);
+	state_save_register_global(momoko_fg_select);
+	state_save_register_global(momoko_text_scrolly);
+	state_save_register_global(momoko_text_mode);
+	state_save_register_global(momoko_bg_select);
+	state_save_register_global(momoko_bg_priority);
+	state_save_register_global(momoko_bg_mask);
+	state_save_register_global(momoko_fg_mask);
+	state_save_register_global(momoko_flipscreen);
+}
+

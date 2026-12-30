@@ -129,6 +129,9 @@ static UINT8 tms5220_out_data;
 static UINT8 tms5220_in_data;
 static UINT8 tms5220_ctl;
 
+/* state of the functions */
+static UINT8 trakball_cur[2][2];
+
 static void update_interrupts(void)
 {
 	int newstate = 0;
@@ -221,7 +224,6 @@ static READ16_HANDLER(trakball_r)
 
 	/* Marble Madness trackball type -- rotated 45 degrees! */
 	if (trackball_type == 1) {
-		static UINT8 cur[2][2];
 		int player = (offset >> 1) & 1;
 		int which = offset & 1;
 
@@ -237,11 +239,11 @@ static READ16_HANDLER(trakball_r)
 				posy = (INT8)readinputport(3);
 			}
 
-			cur[player][0] = posx + posy;
-			cur[player][1] = posx - posy;
+			trakball_cur[player][0] = posx + posy;
+			trakball_cur[player][1] = posx - posy;
 		}
 
-		result = cur[player][which];
+		result = trakball_cur[player][which];
 	}
 	/* Road Blasters steering wheel */
 	else if (trackball_type == 2)
@@ -636,6 +638,20 @@ static struct YM2151interface ym2151_interface =
 	atarigen_ym2151_irq_gen
 };
 
+static MACHINE_START(atarisy1)
+{
+	state_save_register_global(joystick_int);
+	state_save_register_global(joystick_int_enable);
+	state_save_register_global(joystick_value);
+	state_save_register_global(tms5220_out_data);
+	state_save_register_global(tms5220_in_data);
+	state_save_register_global(tms5220_ctl);
+	state_save_register_global_2d_array(trakball_cur);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(atarisy1)
 
 	/* basic machine hardware */
@@ -649,6 +665,7 @@ static MACHINE_DRIVER_START(atarisy1)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(atarisy1)
 	MDRV_MACHINE_RESET(atarisy1)
 	MDRV_NVRAM_HANDLER(atarigen)
 

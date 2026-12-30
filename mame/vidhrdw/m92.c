@@ -55,6 +55,12 @@ extern void m92_sprite_interrupt(void);
 int m92_sprite_buffer_busy;
 static int m92_palette_bank;
 
+/* state of the functions */
+static int sprite_extent;
+static int last_pf1_ptr;
+static int last_pf2_ptr;
+static int last_pf3_ptr;
+
 static void spritebuffer_callback(int dummy)
 {
 	m92_sprite_buffer_busy = 0x80;
@@ -64,8 +70,6 @@ static void spritebuffer_callback(int dummy)
 
 WRITE8_HANDLER(m92_spritecontrol_w)
 {
-	static int sprite_extent;
-
 	m92_spritecontrol[offset] = data;
 
 	/* Sprite list size register - used in spriteroutine */
@@ -268,8 +272,6 @@ WRITE8_HANDLER(m92_pf3_control_w)
 
 WRITE8_HANDLER(m92_master_control_w)
 {
-	static int last_pf1_ptr, last_pf2_ptr, last_pf3_ptr;
-
 	pf4_control[offset] = data;
 
 	switch (offset) {
@@ -425,6 +427,13 @@ VIDEO_START(m92)
 	state_save_register_global(m92_palette_bank);
 
 	state_save_register_global_pointer(paletteram, 0x1000);
+
+	state_save_register_global(m92_raster_enable);
+	state_save_register_global(sprite_extent);
+	state_save_register_global(last_pf1_ptr);
+	state_save_register_global(last_pf2_ptr);
+	state_save_register_global(last_pf3_ptr);
+	timer_register_callback(spritebuffer_callback);
 
 	return 0;
 }

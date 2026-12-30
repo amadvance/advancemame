@@ -351,6 +351,13 @@ static struct K053260_interface k053260_interface =
 	REGION_SOUND1
 };
 
+static MACHINE_START(overdriv)
+{
+	state_save_register_global(cpuB_ctrl);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(overdriv)
 
 	/* basic machine hardware */
@@ -372,6 +379,7 @@ static MACHINE_DRIVER_START(overdriv)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(200)
 
+	MDRV_MACHINE_START(overdriv)
 	MDRV_MACHINE_RESET(overdriv)
 	MDRV_NVRAM_HANDLER(overdriv)
 

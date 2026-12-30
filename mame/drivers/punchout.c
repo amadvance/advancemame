@@ -763,6 +763,14 @@ static struct VLM5030interface vlm5030_interface =
 	0 /* memory size of speech rom */
 };
 
+static MACHINE_START(punchout)
+{
+	state_save_register_global(prot_mode_sel);
+	state_save_register_global_array(prot_mem);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(punchout)
 
 	/* basic machine hardware */
@@ -779,6 +787,7 @@ static MACHINE_DRIVER_START(punchout)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(punchout)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	/* video hardware */

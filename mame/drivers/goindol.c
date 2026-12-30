@@ -34,6 +34,9 @@ extern size_t goindol_fg_videoram_size;
 extern size_t goindol_bg_videoram_size;
 extern int goindol_char_bank;
 
+/* state of the functions */
+static int prot_f422_toggle;
+
 WRITE8_HANDLER(goindol_bankswitch_w)
 {
 	int bankaddress;
@@ -52,12 +55,10 @@ WRITE8_HANDLER(goindol_bankswitch_w)
 
 static READ8_HANDLER(prot_f422_r)
 {
-	static int toggle;
-
 	/* bit 7 = vblank? */
-	toggle ^= 0x80;
+	prot_f422_toggle ^= 0x80;
 
-	return toggle;
+	return prot_f422_toggle;
 }
 
 static UINT8* ram;
@@ -260,6 +261,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(goindol)
+{
+	state_save_register_global(prot_f422_toggle);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(goindol)
 
 	/* basic machine hardware */
@@ -274,6 +282,8 @@ static MACHINE_DRIVER_START(goindol)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(goindol)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

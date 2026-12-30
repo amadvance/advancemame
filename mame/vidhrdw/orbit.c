@@ -54,6 +54,8 @@ VIDEO_START(orbit)
 	if (bg_tilemap == NULL)
 		return 1;
 
+	state_save_register_global(orbit_flip_screen);
+
 	return 0;
 }
 

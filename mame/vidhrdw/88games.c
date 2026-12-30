@@ -43,6 +43,8 @@ VIDEO_START(88games)
 	if (K051316_vh_start_0(REGION_GFX3, 4, TILEMAP_TRANSPARENT, 0, zoom_callback))
 		return 1;
 
+	state_save_register_global(k88games_priority);
+
 	return 0;
 }
 

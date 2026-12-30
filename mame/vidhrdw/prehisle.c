@@ -117,6 +117,8 @@ VIDEO_START(prehisle)
 	tilemap_set_transparent_pen(bg_tilemap, 15);
 	tilemap_set_transparent_pen(fg_tilemap, 15);
 
+	state_save_register_global(invert_controls);
+
 	return 0;
 }
 

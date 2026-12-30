@@ -170,6 +170,10 @@ VIDEO_START(esripsys)
 	state_save_register_global(esripsys_video_firq_en);
 	state_save_register_global(esripsys_frame_vbl);
 	state_save_register_global(esripsys__12sel);
+
+	state_save_register_global(esripsys_scanline);
+	state_save_register_global_bitmap(raster);
+
 	return 0;
 }
 

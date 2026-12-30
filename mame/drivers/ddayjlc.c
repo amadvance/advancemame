@@ -417,6 +417,20 @@ static INTERRUPT_GEN(ddayjlc_snd_interrupt)
 		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
 
+static MACHINE_START(ddayjlc)
+{
+	state_save_register_global(char_bank);
+	state_save_register_global(bgadr);
+	state_save_register_global(sound_nmi_enable);
+	state_save_register_global(main_nmi_enable);
+	state_save_register_global(sound_irq_clock);
+	state_save_register_global_array(e00x_l);
+	state_save_register_global_2d_array(e00x_d);
+	state_save_register_global(protAdr);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ddayjlc)
 	MDRV_CPU_ADD(Z80, 12000000 / 4)
 	MDRV_CPU_PROGRAM_MAP(main_cpu, 0)
@@ -431,6 +445,8 @@ static MACHINE_DRIVER_START(ddayjlc)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(ddayjlc)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

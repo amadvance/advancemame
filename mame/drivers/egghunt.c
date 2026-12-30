@@ -128,6 +128,10 @@ VIDEO_START(egghunt)
 	egghunt_bgram = auto_malloc(0x1000);
 	egghunt_spram = auto_malloc(0x1000);
 
+	state_save_register_global_pointer(egghunt_bgram, 0x1000);
+
+	state_save_register_global_pointer(egghunt_spram, 0x1000);
+
 	return 0;
 }
 
@@ -361,6 +365,15 @@ static MACHINE_RESET(egghunt)
 	egghunt_okibanking = 0;
 }
 
+static MACHINE_START(egghunt)
+{
+	state_save_register_global(egghunt_vidram_bank);
+	state_save_register_global(egghunt_okibanking);
+	state_save_register_global(egghunt_gfx_banking);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(egghunt)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 12000000 / 2) /* 6 MHz ?*/
@@ -374,6 +387,7 @@ static MACHINE_DRIVER_START(egghunt)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(egghunt)
 	MDRV_MACHINE_RESET(egghunt)
 
 	/* video hardware */

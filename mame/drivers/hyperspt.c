@@ -31,6 +31,9 @@ extern WRITE8_HANDLER(hyperspt_sound_w);
 extern WRITE8_HANDLER(konami_SN76496_latch_w);
 extern WRITE8_HANDLER(konami_SN76496_0_w);
 
+/* state of the functions */
+static int konami_IN1_cheat = 0;
+
 static WRITE8_HANDLER(hyperspt_coin_counter_w)
 {
 	coin_counter_w(offset, data);
@@ -42,15 +45,14 @@ static WRITE8_HANDLER(hyperspt_coin_counter_w)
 static READ8_HANDLER(konami_IN1_r)
 {
 	int res;
-	static int cheat = 0;
 	static int bits[] = { 0xee, 0xff, 0xbb, 0xaa };
 
 	res = readinputportbytag("IN1");
 
 	if ((res & 0x80) == 0) {
 		res |= 0x55;
-		res &= bits[cheat];
-		cheat = (cheat + 1) % 4;
+		res &= bits[konami_IN1_cheat];
+		konami_IN1_cheat = (konami_IN1_cheat + 1) % 4;
 	}
 	return res;
 }
@@ -433,6 +435,17 @@ struct VLM5030interface hyperspt_vlm5030_interface =
 	0 /* memory size    */
 };
 
+void trackfld_sound_state_save_register(void);
+
+static MACHINE_START(hyperspt)
+{
+	state_save_register_global(konami_IN1_cheat);
+
+	trackfld_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hyperspt)
 
 	/* basic machine hardware */
@@ -447,6 +460,7 @@ static MACHINE_DRIVER_START(hyperspt)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(hyperspt)
 	MDRV_NVRAM_HANDLER(hyperspt)
 
 	/* video hardware */

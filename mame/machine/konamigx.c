@@ -34,6 +34,9 @@ static struct {
 
 static int ldw = 0;
 
+/* state of the functions */
+static int konamigx_mixer_parity = 0;
+
 void tms57002_init(void)
 {
 	tms57002.control = 0;
@@ -1246,6 +1249,7 @@ int konamigx_mixer_init(int objdma)
 
 	if (objdma) {
 		gx_spriteram = auto_malloc(0x1000);
+		state_save_register_global_pointer(gx_spriteram, 0x1000 / 2);
 		gx_objdma = 1;
 	} else
 		gx_spriteram = K053247_ram;
@@ -1273,7 +1277,6 @@ void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 {
 	static int xoffset[8] = { 0, 1, 4, 5, 16, 17, 20, 21 };
 	static int yoffset[8] = { 0, 2, 8, 10, 32, 34, 40, 42 };
-	static int parity = 0;
 
 	int objbuf[GX_MAX_OBJECTS];
 	int shadowon[3], shdpri[3], layerid[6], layerpri[6];
@@ -1291,7 +1294,7 @@ void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 
 	/* clear screen with backcolor and update flicker pulse */
 	K054338_fill_backcolor(bitmap, konamigx_wrport1_0 & 0x20);
-	parity ^= 1;
+	konamigx_mixer_parity ^= 1;
 
 	/* abort if video has been disabled */
 	if (!(disp = K055555_read_register(K55_INPUT_ENABLES))) return;
@@ -1675,7 +1678,7 @@ void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 						temp4 = K054338_set_alpha_level(temp2);
 
 						if (temp4 <= 0) continue;
-						if (temp4 < 255) k = (j == GXMIX_BLEND_FAST) ? ~parity : 1;
+						if (temp4 < 255) k = (j == GXMIX_BLEND_FAST) ? ~konamigx_mixer_parity : 1;
 					}
 
 					l = sub1flags & 0xf;
@@ -1703,7 +1706,7 @@ void konamigx_mixer(mame_bitmap* bitmap, const rectangle* cliprect,
 						temp4 = K054338_set_alpha_level(temp2);
 
 						if (temp4 <= 0) continue;
-						if (temp4 < 255) k = (j == GXMIX_BLEND_FAST) ? ~parity : 1;
+						if (temp4 < 255) k = (j == GXMIX_BLEND_FAST) ? ~konamigx_mixer_parity : 1;
 					}
 
 					l = sub2flags & 0xf;
@@ -2263,5 +2266,45 @@ void konamigx_esc_alert(UINT32* srcbase, int srcoffs, int count, int mode) /* (W
 
 #undef EXTRACT_ODD
 #undef EXTRACT_EVEN
+}
+
+/**
+ * Register the state of the machine
+ */
+void konamigx_machine_state_save_register(void)
+{
+	state_save_register_item("tms57002", 0, tms57002.control);
+	state_save_register_item_array("tms57002", 0, tms57002.program);
+	state_save_register_item_array("tms57002", 0, tms57002.tables);
+	state_save_register_item("tms57002", 0, tms57002.curpos);
+	state_save_register_item("tms57002", 0, tms57002.bytepos);
+	state_save_register_item("tms57002", 0, tms57002.tmp);
+	state_save_register_global(ldw);
+	state_save_register_global_2d_array(K053936_offset);
+	state_save_register_global_array(K053936_clip_enabled);
+	state_save_register_global(gx_roz_pixeldouble);
+	state_save_register_global(gx_spriteram_bank);
+	state_save_register_global_array(gx_terrain_priority_used);
+	state_save_register_global(konamigx_wrport1_0);
+	state_save_register_global(konamigx_wrport2);
+	state_save_register_global(K053246_objset1);
+	state_save_register_global_array(K053247_vrcbk);
+	state_save_register_global(K053247_coreg);
+	state_save_register_global(K053247_coregshift);
+	state_save_register_global(K053247_opset);
+	state_save_register_global(opri);
+	state_save_register_item("konamigx", 0, oinprion);
+	state_save_register_global_array(vcblk);
+	state_save_register_global(ocblk);
+	state_save_register_global(vinmix);
+	state_save_register_global(vmixon);
+	state_save_register_global(osinmix);
+	state_save_register_global(osmixon);
+	state_save_register_global(gx_objdma);
+	state_save_register_global(gx_primode);
+	state_save_register_global(K053247_dx);
+	state_save_register_global(K053247_dy);
+	state_save_register_global(konamigx_mixer_parity);
+	state_save_register_global_array(prot_data);
 }
 

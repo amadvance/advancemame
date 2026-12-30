@@ -17,12 +17,15 @@ UINT16* namcona1_sparevram;
 
 /* private variables */
 static char* dirtychar;
-static char dirtygfx;
+static INT8 dirtygfx;
 static UINT16* shaperam;
 static UINT16* cgram;
 static tilemap* bg_tilemap[NAMCONA1_NUM_TILEMAPS];
 static int tilemap_palette_bank[NAMCONA1_NUM_TILEMAPS];
 static int palette_is_dirty;
+
+/* mask of the last tile, used by the tilemap after returning from tilemap_get_info() */
+static UINT8 mask_data[8];
 
 static void tilemap_get_info(
 	int tile_index, const UINT16* tilemap_videoram, int tilemap_color)
@@ -30,7 +33,6 @@ static void tilemap_get_info(
 #ifdef LSB_FIRST
 	UINT16* source;
 #endif
-	static UINT8 mask_data[8];
 
 	int data = tilemap_videoram[tile_index];
 	int tile = data & 0xfff;
@@ -200,6 +202,8 @@ static void update_gfx(void)
 	}
 } /* update_gfx */
 
+static void namcona1_video_postload(void);
+
 VIDEO_START(namcona1)
 {
 	int i;
@@ -233,9 +237,15 @@ VIDEO_START(namcona1)
 			gfx1->total_colors = Machine->drv->total_colors / 2;
 			Machine->gfx[1] = gfx1;
 
+			state_save_register_global_pointer(shaperam, (0x1000 * 4 * 2) / 2);
+			state_save_register_global_pointer(cgram, (0x1000 * 0x20 * 2) / 2);
+			state_save_register_global_array(tilemap_palette_bank);
+			state_save_register_func_postload(namcona1_video_postload);
+
 			return 0;
 		}
 	}
+
 	return -1; /* error */
 } /* namcona1_vh_start */
 
@@ -562,8 +572,7 @@ VIDEO_UPDATE(namcona1)
 		}
 		update_gfx();
 		for ( which = 0; which < NAMCONA1_NUM_TILEMAPS; which++ ) {
-			static int tilemap_color;
-			tilemap_color = namcona1_vreg[0x58 + (which & 3)] & 0xf;
+			int tilemap_color = namcona1_vreg[0x58 + (which & 3)] & 0xf;
 			if (tilemap_color != tilemap_palette_bank[which]) {
 				tilemap_mark_all_tiles_dirty(bg_tilemap[which]);
 				tilemap_palette_bank[which] = tilemap_color;
@@ -581,4 +590,15 @@ VIDEO_UPDATE(namcona1)
 		draw_sprites(bitmap);
 	} /* gfx enabled */
 } /* namcona1_vh_screenrefresh */
+
+/**
+ * Draw again everything after loading a state
+ */
+static void namcona1_video_postload(void)
+{
+	if (dirtychar)
+		memset(dirtychar, 1, 0x1000);
+	dirtygfx = 1;
+	palette_is_dirty = 1;
+}
 

@@ -504,6 +504,14 @@ static struct YMF262interface ymf262_interface =
 	irqhandler /* irq */
 };
 
+static MACHINE_START(fuukifg3)
+{
+	state_save_register_global(fuuki32_raster_enable);
+	state_save_register_global_array(fuuki32_shared_ram);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(fuuki32)
 
 	/* basic machine hardware */
@@ -517,6 +525,8 @@ static MACHINE_DRIVER_START(fuuki32)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(fuukifg3)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER) /* | VIDEO_BUFFERS_SPRITERAM ) // Buffered by 2 frames */

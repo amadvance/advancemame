@@ -700,6 +700,14 @@ static void* namco_54xx_start(int sndindex, int clock, const void* config)
 	state_save_register_item_array("namco54xx", sndindex, chip->type_C_par);
 	state_save_register_item("namco54xx", sndindex, chip->chip_clock);
 	state_save_register_item("namco54xx", sndindex, chip->chip_sampfreq);
+	for (i = 0; i < 3; ++i) {
+		state_save_register_item("namco54xx_filter", sndindex * 3 + i, chip->filter54[i].x0);
+		state_save_register_item("namco54xx_filter", sndindex * 3 + i, chip->filter54[i].x1);
+		state_save_register_item("namco54xx_filter", sndindex * 3 + i, chip->filter54[i].x2);
+		state_save_register_item("namco54xx_filter", sndindex * 3 + i, chip->filter54[i].y0);
+		state_save_register_item("namco54xx_filter", sndindex * 3 + i, chip->filter54[i].y1);
+		state_save_register_item("namco54xx_filter", sndindex * 3 + i, chip->filter54[i].y2);
+	}
 
 	return chip;
 }

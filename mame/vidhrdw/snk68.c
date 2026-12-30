@@ -66,6 +66,15 @@ static void get_ikari3_tile_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void snk68_video_state_save_register(void)
+{
+	state_save_register_global(sprite_flip);
+	state_save_register_global(pow_charbase);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(pow)
@@ -76,6 +85,8 @@ VIDEO_START(pow)
 		return 1;
 
 	tilemap_set_transparent_pen(fix_tilemap, 0);
+
+	snk68_video_state_save_register();
 
 	return 0;
 }
@@ -89,6 +100,8 @@ VIDEO_START(searchar)
 
 	tilemap_set_transparent_pen(fix_tilemap, 0);
 
+	snk68_video_state_save_register();
+
 	return 0;
 }
 
@@ -100,6 +113,8 @@ VIDEO_START(ikari3)
 		return 1;
 
 	tilemap_set_transparent_pen(fix_tilemap, 0);
+
+	snk68_video_state_save_register();
 
 	return 0;
 }

@@ -31,6 +31,9 @@ UINT16* bionicc_txvideoram;
 
 static tilemap* tx_tilemap, * bg_tilemap, * fg_tilemap;
 
+/* state of the functions */
+static UINT16 bionicc_scroll[4];
+
 static void get_bg_tile_info(int tile_index)
 {
 	int attr = bionicc_bgvideoram[2 * tile_index + 1];
@@ -88,6 +91,8 @@ VIDEO_START(bionicc)
 	tilemap_set_transmask(fg_tilemap, 1, 0xffc1, 0x803e); /* split type 1 has pens 1-5 opaque in front half */
 	tilemap_set_transparent_pen(bg_tilemap, 15);
 
+	state_save_register_global_array(bionicc_scroll);
+
 	return 0;
 }
 
@@ -123,9 +128,7 @@ WRITE16_HANDLER(bionicc_paletteram_w)
 
 WRITE16_HANDLER(bionicc_scroll_w)
 {
-	static UINT16 scroll[4];
-
-	data = COMBINE_DATA(&scroll[offset]);
+	data = COMBINE_DATA(&bionicc_scroll[offset]);
 
 	switch (offset) {
 	case 0 :

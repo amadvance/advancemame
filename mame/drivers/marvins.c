@@ -470,6 +470,13 @@ static const gfx_decode marvins_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(marvins)
+{
+	state_save_register_global(sound_cpu_busy);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(marvins)
 
 	/* basic machine hardware */
@@ -490,6 +497,8 @@ static MACHINE_DRIVER_START(marvins)
 	MDRV_FRAMES_PER_SECOND(60.606060)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(marvins)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
@@ -535,6 +544,8 @@ static MACHINE_DRIVER_START(vangrd2)
 	MDRV_FRAMES_PER_SECOND(60.606060)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(marvins)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)

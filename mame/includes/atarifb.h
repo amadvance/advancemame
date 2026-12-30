@@ -45,3 +45,5 @@ WRITE8_HANDLER(atarifb_alphap2_vram_w);
 VIDEO_START(atarifb);
 VIDEO_UPDATE(atarifb);
 
+void atarifb_machine_state_save_register(void);
+

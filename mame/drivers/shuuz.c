@@ -19,6 +19,9 @@
 #include "shuuz.h"
 #include "sound/okim6295.h"
 
+/* state of the functions */
+static int leta_cur[2];
+
 static void update_interrupts(void)
 {
 	int newstate = 0;
@@ -46,7 +49,6 @@ static WRITE16_HANDLER(latch_w)
 static READ16_HANDLER(leta_r)
 {
 	/* trackball -- rotated 45 degrees? */
-	static int cur[2];
 	int which = offset & 1;
 
 	/* when reading the even ports, do a real analog port update */
@@ -54,12 +56,12 @@ static READ16_HANDLER(leta_r)
 		int dx = (INT8)readinputport(2);
 		int dy = (INT8)readinputport(3);
 
-		cur[0] = dx + dy;
-		cur[1] = dx - dy;
+		leta_cur[0] = dx + dy;
+		leta_cur[1] = dx - dy;
 	}
 
 	/* clip the result to -0x3f to +0x3f to remove directional ambiguities */
-	return cur[which];
+	return leta_cur[which];
 }
 
 static READ16_HANDLER(adpcm_r)
@@ -191,6 +193,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(shuuz)
+{
+	state_save_register_global_array(leta_cur);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(shuuz)
 
 	/* basic machine hardware */
@@ -200,6 +210,7 @@ static MACHINE_DRIVER_START(shuuz)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(shuuz)
 	MDRV_MACHINE_RESET(shuuz)
 	MDRV_NVRAM_HANDLER(atarigen)
 

@@ -266,6 +266,10 @@ VIDEO_START(darkseal)
 	tilemap_set_transparent_pen(pf1_tilemap, 0);
 	tilemap_set_transparent_pen(pf2_tilemap, 0);
 
+	state_save_register_global_array(darkseal_control_0);
+	state_save_register_global_array(darkseal_control_1);
+	state_save_register_global(flipscreen);
+
 	return 0;
 }
 

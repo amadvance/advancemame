@@ -37,3 +37,7 @@ READ8_HANDLER(starwars_m6532_r);
 WRITE8_HANDLER(starwars_sout_w);
 WRITE8_HANDLER(starwars_m6532_w);
 
+void starwars_sound_state_save_register(void);
+
+void starwars_machine_state_save_register(void);
+

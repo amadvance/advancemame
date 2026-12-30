@@ -744,9 +744,9 @@ void m3do_cdrom_machine_state_save_register(void)
 	state_save_register_item_array("3do_cdrom", 0, m_transfer_buffer);
 	state_save_register_item("3do_cdrom", 0, m_transfer_buffer_pos);
 	state_save_register_item("3do_cdrom", 0, m_cdrom_speed);
-	state_save_register_item_pointer("3do_cdrom", 0, ((UINT8*)&m_enabled), sizeof(m_enabled));
-	state_save_register_item_pointer("3do_cdrom", 0, ((UINT8*)&m_cmd), sizeof(m_cmd));
-	state_save_register_item_pointer("3do_cdrom", 0, ((UINT8*)&m_status_ready), sizeof(m_status_ready));
-	state_save_register_item_pointer("3do_cdrom", 0, ((UINT8*)&m_data_ready), sizeof(m_data_ready));
+	state_save_register_memory("3do_cdrom", 0, "m_enabled", &m_enabled, sizeof(m_enabled), 1);
+	state_save_register_memory("3do_cdrom", 0, "m_cmd", &m_cmd, sizeof(m_cmd), 1);
+	state_save_register_memory("3do_cdrom", 0, "m_status_ready", &m_status_ready, sizeof(m_status_ready), 1);
+	state_save_register_memory("3do_cdrom", 0, "m_data_ready", &m_data_ready, sizeof(m_data_ready), 1);
 }
 

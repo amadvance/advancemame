@@ -119,6 +119,14 @@ static struct z80_irq_daisy_chain daisy_chain[] =
 	{ 0, 0, 0, 0, -1 } /* end mark */
 };
 
+static MACHINE_START(cchasm)
+{
+	cchasm_sound_state_save_register();
+	cchasm_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cchasm)
 
 	/* basic machine hardware */
@@ -131,6 +139,8 @@ static MACHINE_DRIVER_START(cchasm)
 	MDRV_CPU_IO_MAP(sound_readport, sound_writeport)
 
 	MDRV_FRAMES_PER_SECOND(40)
+
+	MDRV_MACHINE_START(cchasm)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_VECTOR | VIDEO_RGB_DIRECT)

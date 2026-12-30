@@ -272,6 +272,13 @@ static struct POKEYinterface pokey_interface_2 =
 	input_port_4_r
 };
 
+static MACHINE_START(cloak)
+{
+	state_save_register_global(cloak_nvram_enabled);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cloak)
 
 	/* basic machine hardware */
@@ -287,6 +294,7 @@ static MACHINE_DRIVER_START(cloak)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(5)
 
+	MDRV_MACHINE_START(cloak)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	/* video hardware */

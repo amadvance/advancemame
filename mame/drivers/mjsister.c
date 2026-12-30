@@ -290,6 +290,22 @@ static struct AY8910interface ay8910_interface =
 	input_port_1_r
 };
 
+static MACHINE_START(mjsister)
+{
+	state_save_register_global(mjsister_input_sel1);
+	state_save_register_global(mjsister_input_sel2);
+	state_save_register_global(rombank0);
+	state_save_register_global(rombank1);
+	state_save_register_global(dac_adr);
+	state_save_register_global(dac_bank);
+	state_save_register_global(dac_adr_s);
+	state_save_register_global(dac_adr_e);
+	state_save_register_global(dac_busy);
+	timer_register_callback(dac_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mjsister)
 
 	/* basic machine hardware */
@@ -300,6 +316,7 @@ static MACHINE_DRIVER_START(mjsister)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(mjsister)
 	MDRV_MACHINE_RESET(mjsister)
 
 	/* video hardware */

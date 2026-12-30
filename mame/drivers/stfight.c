@@ -476,6 +476,15 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B /* 8KHz               */
 };
 
+void stfight_machine_state_save_register(void);
+
+static MACHINE_START(stfight)
+{
+	stfight_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(stfight)
 
 	/* basic machine hardware */
@@ -493,6 +502,7 @@ static MACHINE_DRIVER_START(stfight)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(stfight)
 	MDRV_MACHINE_RESET(stfight)
 
 	/* video hardware */

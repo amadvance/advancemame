@@ -26,6 +26,9 @@ extern UINT16* goal92_back_data, * goal92_fore_data, * goal92_textram, * goal92_
 
 static int msm5205next;
 
+/* state of the functions */
+static int goal92_adpcm_int_toggle = 0;
+
 static WRITE16_HANDLER(goal92_sound_command_w)
 {
 	if (ACCESSING_MSB) {
@@ -249,13 +252,11 @@ static struct YM2203interface ym2203_interface =
 
 static void goal92_adpcm_int(int data)
 {
-	static int toggle = 0;
-
 	MSM5205_data_w(0, msm5205next);
 	msm5205next >>= 4;
 
-	toggle ^= 1;
-	if (toggle)
+	goal92_adpcm_int_toggle ^= 1;
+	if (goal92_adpcm_int_toggle)
 		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
 
@@ -320,6 +321,14 @@ static const gfx_decode cupsocbl_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(goal92)
+{
+	state_save_register_global(msm5205next);
+	state_save_register_global(goal92_adpcm_int_toggle);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(goal92)
 
 	/* basic machine hardware */
@@ -334,6 +343,8 @@ static MACHINE_DRIVER_START(goal92)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(goal92)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -375,6 +386,8 @@ static MACHINE_DRIVER_START(cupsocbl)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(goal92)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -416,6 +416,13 @@ static struct YM2610interface ym2610_interface =
 	REGION_SOUND1
 };
 
+static MACHINE_START(inufuku)
+{
+	state_save_register_global(pending_command);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(inufuku)
 
 	/* basic machine hardware */
@@ -431,6 +438,7 @@ static MACHINE_DRIVER_START(inufuku)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(inufuku)
 	MDRV_MACHINE_RESET(inufuku)
 	MDRV_NVRAM_HANDLER(93C46)
 

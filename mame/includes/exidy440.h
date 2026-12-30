@@ -46,3 +46,5 @@ READ8_HANDLER(exidy440_vertical_pos_r);
 READ8_HANDLER(exidy440_horizontal_pos_r);
 WRITE8_HANDLER(exidy440_interrupt_clear_w);
 
+void exidy440_sound_state_save_register(void);
+

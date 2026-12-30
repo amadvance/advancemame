@@ -115,6 +115,46 @@ const char* fantasy_sample_names[] =
 	0
 };
 
+/* state of the functions */
+static UINT16 vanguard_table[16] =
+{
+	0x04000,
+	0x04325,
+	0x044a2,
+	0x045b7,
+	0x046ee,
+	0x04838,
+	0x04984,
+	0x04b01,
+	0x04c38,
+	0x04de6,
+	0x04f43,
+	0x05048,
+	0x05160,
+	0x05289,
+	0x0539e,
+	0x054ce
+};
+static UINT16 fantasy_table[16] =
+{
+	0x04000,
+	0x04297,
+	0x044b6,
+	0x04682,
+	0x04927,
+	0x04be0,
+	0x04cc2,
+	0x04e36,
+	0x05000,
+	0x05163,
+	0x052c9,
+	0x053fd,
+	0,
+	0,
+	0,
+	0
+};
+
 INLINE void validate_tone_channel(int channel)
 {
 	if (!tone_channels[channel].mute) {
@@ -840,51 +880,40 @@ static void rockola_speech_w(UINT8 data, UINT16* table, int start)
  */
 WRITE8_HANDLER(vanguard_speech_w)
 {
-	static UINT16 vanguard_table[16] =
-	{
-		0x04000,
-		0x04325,
-		0x044a2,
-		0x045b7,
-		0x046ee,
-		0x04838,
-		0x04984,
-		0x04b01,
-		0x04c38,
-		0x04de6,
-		0x04f43,
-		0x05048,
-		0x05160,
-		0x05289,
-		0x0539e,
-		0x054ce
-	};
-
 	rockola_speech_w(data, vanguard_table, 2);
 }
 
 WRITE8_HANDLER(fantasy_speech_w)
 {
-	static UINT16 fantasy_table[16] =
-	{
-		0x04000,
-		0x04297,
-		0x044b6,
-		0x04682,
-		0x04927,
-		0x04be0,
-		0x04cc2,
-		0x04e36,
-		0x05000,
-		0x05163,
-		0x052c9,
-		0x053fd,
-		0,
-		0,
-		0,
-		0
-	};
-
 	rockola_speech_w(data, fantasy_table, 0);
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void rockola_sound_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < 3; ++i) {
+		state_save_register_item("tone_channels", i, tone_channels[i].mute);
+		state_save_register_item("tone_channels", i, tone_channels[i].offset);
+		state_save_register_item("tone_channels", i, tone_channels[i].base);
+		state_save_register_item("tone_channels", i, tone_channels[i].mask);
+		state_save_register_item("tone_channels", i, tone_channels[i].sample_rate);
+		state_save_register_item("tone_channels", i, tone_channels[i].sample_step);
+		state_save_register_item("tone_channels", i, tone_channels[i].sample_cur);
+		state_save_register_item_array("tone_channels", i, tone_channels[i].form);
+	}
+	state_save_register_global(tone_clock_expire);
+	state_save_register_global(tone_clock);
+	state_save_register_global(Sound0StopOnRollover);
+	state_save_register_global(LastPort1);
+	state_save_register_global(hd38880_cmd);
+	state_save_register_global(hd38880_addr);
+	state_save_register_global(hd38880_data_bytes);
+	state_save_register_global(hd38880_speed);
+	state_save_register_global_array(vanguard_table);
+	state_save_register_global_array(fantasy_table);
 }
 

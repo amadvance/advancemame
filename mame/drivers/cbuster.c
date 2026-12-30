@@ -344,6 +344,13 @@ static struct YM2151interface ym2151_interface =
 	sound_irq
 };
 
+static MACHINE_START(cbuster)
+{
+	state_save_register_global(prot);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(twocrude)
 
 	/* basic machine hardware */
@@ -356,6 +363,8 @@ static MACHINE_DRIVER_START(twocrude)
 
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(529)
+
+	MDRV_MACHINE_START(cbuster)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_BUFFERS_SPRITERAM)

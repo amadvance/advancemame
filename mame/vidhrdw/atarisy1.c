@@ -160,6 +160,11 @@ VIDEO_START(atarisy1)
 	scanline_timer = timer_alloc(int3_callback);
 	int3off_timer = timer_alloc(int3off_callback);
 	yscroll_reset_timer = timer_alloc(reset_yscroll_callback);
+
+	state_save_register_global(playfield_tile_bank);
+	state_save_register_global(playfield_priority_pens);
+	state_save_register_global(next_timer_scanline);
+
 	return 0;
 }
 

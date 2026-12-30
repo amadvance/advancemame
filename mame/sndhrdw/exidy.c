@@ -619,3 +619,48 @@ READ8_HANDLER(mtrap_voiceio_r)
 	return 0;
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void exidy_sound_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(pia_irq_state);
+	state_save_register_global(riot_irq_state);
+	state_save_register_global(riot_irq_flag);
+	state_save_register_global(riot_timer_irq_enable);
+	state_save_register_global(riot_PA7_irq_enable);
+	state_save_register_global(riot_porta_data);
+	state_save_register_global(riot_porta_ddr);
+	state_save_register_global(riot_portb_data);
+	state_save_register_global(riot_portb_ddr);
+	state_save_register_global(riot_interval);
+	state_save_register_global(riot_state);
+	for (i = 0; i < 3; ++i) {
+		state_save_register_item("sh6840_timer", i, sh6840_timer[i].cr);
+		state_save_register_item("sh6840_timer", i, sh6840_timer[i].state);
+		state_save_register_item("sh6840_timer", i, sh6840_timer[i].leftovers);
+		state_save_register_item("sh6840_timer", i, sh6840_timer[i].timer);
+		state_save_register_item("sh6840_timer", i, sh6840_timer[i].clocks);
+		state_save_register_item("sh6840_timer", i, sh6840_timer[i].counter.w);
+	}
+	state_save_register_global_array(sh6840_volume);
+	state_save_register_global(sh6840_MSB);
+	state_save_register_global(sh6840_noise_state);
+	state_save_register_global(sh6840_noise_history);
+	state_save_register_global(sh6840_clocks_per_sample);
+	state_save_register_global(sh6840_clock_count);
+	state_save_register_global(exidy_sfxctrl);
+	for (i = 0; i < 3; ++i) {
+		state_save_register_item("sh8253_timer", i, sh8253_timer[i].clstate);
+		state_save_register_item("sh8253_timer", i, sh8253_timer[i].enable);
+		state_save_register_item("sh8253_timer", i, sh8253_timer[i].count);
+		state_save_register_item("sh8253_timer", i, sh8253_timer[i].step);
+		state_save_register_item("sh8253_timer", i, sh8253_timer[i].fraction);
+	}
+	state_save_register_global(has_hc55516);
+	state_save_register_global(has_tms5220);
+	state_save_register_global(freq_to_step);
+}
+

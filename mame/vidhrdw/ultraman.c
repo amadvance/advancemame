@@ -62,6 +62,10 @@ VIDEO_START(ultraman)
 	K051316_set_offset(1, 8, 0);
 	K051316_set_offset(2, 8, 0);
 
+	state_save_register_global(bank0);
+	state_save_register_global(bank1);
+	state_save_register_global(bank2);
+
 	return 0;
 }
 

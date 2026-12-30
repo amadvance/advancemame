@@ -268,6 +268,17 @@ static void K037122_tile_info_1(int tile_index)
 	K037122_tile_info(1, tile_index);
 }
 
+/**
+ * Decode again all the characters
+ */
+static void K037122_postload(void* param)
+{
+	K037122_chip* k = param;
+
+	memset(k->dirty_map, 1, K037122_NUM_TILES);
+	k->char_dirty = 1;
+}
+
 static int K037122_vh_start(int which)
 {
 	K037122_chip* k = &K037122[which];
@@ -297,6 +308,13 @@ static int K037122_vh_start(int which)
 	memset(k->char_ram, 0, 0x200000);
 	memset(k->tile_ram, 0, 0x20000);
 	memset(k->dirty_map, 0, K037122_NUM_TILES);
+
+	state_save_register_item_pointer("K037122", which, k->char_ram, 0x200000 / 4);
+	state_save_register_item_pointer("K037122", which, k->tile_ram, 0x20000 / 4);
+	state_save_register_item("K037122", which, k->tilemap_base);
+	state_save_register_item("K037122", which, k->palette_base);
+	state_save_register_item_array("K037122", which, k->reg);
+	state_save_register_func_postload_ptr(K037122_postload, k);
 
 	Machine->gfx[k->gfx_index] = allocgfx(&K037122_char_layout);
 	if (!Machine->gfx[k->gfx_index])
@@ -574,6 +592,8 @@ VIDEO_START(hornet_2board)
 	scope_irq_timer = timer_alloc(scope_irq_callback);
 	voodoo_set_vblank_callback(0, voodoo_vblank_0);
 	voodoo_set_vblank_callback(1, voodoo_vblank_1);
+
+	state_save_register_global_bitmap(scope_bitmap);
 
 	return 0;
 }
@@ -1096,6 +1116,15 @@ static MACHINE_RESET(hornet)
 		x76f041_reset(0);
 }
 
+static void hornet_driver_state_save_register(void);
+
+static MACHINE_START(hornet)
+{
+	hornet_driver_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hornet)
 
 	/* basic machine hardware */
@@ -1114,6 +1143,7 @@ static MACHINE_DRIVER_START(hornet)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(hornet)
 	MDRV_MACHINE_RESET(hornet)
 
 	MDRV_NVRAM_HANDLER(timekeeper_0)
@@ -1539,6 +1569,26 @@ static DRIVER_INIT(sscope2)
 	ds2401_init(0, lan_serial);
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x7d040004, 0x7d040007, 0, 0x80000000, lan_serial_r);
 	memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0x7d040004, 0x7d040007, 0, 0x80000000, lan_serial_w);
+}
+
+/**
+ * Register the state of the driver
+ */
+static void hornet_driver_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global_array(sndto68k);
+	state_save_register_global_array(sndtoppc);
+	state_save_register_global(comm_rombank);
+	state_save_register_global(m68k_irq1_enable);
+	state_save_register_global_array(pci_3dfx_reg);
+	state_save_register_global_array(jamma_rdata);
+
+	for (i = 0; i < sizeof(sharc_dataram) / sizeof(sharc_dataram[0]); ++i) {
+		if (sharc_dataram[i])
+			state_save_register_item_pointer("sharc_dataram", i, sharc_dataram[i], 0x100000);
+	}
 }
 
 ROM_START(sscope)

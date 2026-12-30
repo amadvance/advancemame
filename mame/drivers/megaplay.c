@@ -35,6 +35,8 @@
 #include "driver.h"
 #include "genesis.h"
 
+extern UINT8 hintpending;
+
 #define MASTER_CLOCK 53693100
 
 /* Megaplay BIOS specific */
@@ -736,6 +738,29 @@ static ADDRESS_MAP_START(megaplay_bios_writeport, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0xbe, 0xbf) AM_WRITE(megatech_bios_port_be_bf_w) /* VDP */
 ADDRESS_MAP_END
 
+static MACHINE_START(megaplay)
+{
+	state_save_register_global_array(bios_ctrl);
+	state_save_register_global(bios_bank);
+	state_save_register_global(game_banksel);
+	state_save_register_global(bios_mode);
+	state_save_register_global(bios_width);
+	state_save_register_global(bios_6600);
+	state_save_register_global_array(ioc_queue);
+	state_save_register_global(ioc_count);
+	state_save_register_global(ioc_seen);
+	state_save_register_global(ioc_last);
+	state_save_register_global(bios_6403);
+	state_save_register_global(bios_6402_latch);
+	state_save_register_global(bios_6404);
+	state_save_register_global_array(ic37_ram);
+	state_save_register_global(readpos);
+	state_save_register_global(mp_bios_bank_addr);
+	state_save_register_global(hintpending);
+
+	return machine_start_genesis();
+}
+
 static MACHINE_DRIVER_START(megaplay)
 
 	/* basic machine hardware */
@@ -751,6 +776,8 @@ static MACHINE_DRIVER_START(megaplay)
 	MDRV_VBLANK_DURATION((int)(((262. - 224.) / 262.) * 1000000. / 60.))
 
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(megaplay)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS)

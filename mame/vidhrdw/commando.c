@@ -10,6 +10,10 @@ UINT8* commando_videoram2, * commando_colorram2;
 
 static tilemap* bg_tilemap, * fg_tilemap;
 
+/* state of the functions */
+static UINT8 commando_scrollx_scroll[2];
+static UINT8 commando_scrolly_scroll[2];
+
 WRITE8_HANDLER(commando_videoram_w)
 {
 	if (videoram[offset] != data) {
@@ -44,18 +48,14 @@ WRITE8_HANDLER(commando_colorram2_w)
 
 WRITE8_HANDLER(commando_scrollx_w)
 {
-	static UINT8 scroll[2];
-
-	scroll[offset] = data;
-	tilemap_set_scrollx(bg_tilemap, 0, scroll[0] | (scroll[1] << 8));
+	commando_scrollx_scroll[offset] = data;
+	tilemap_set_scrollx(bg_tilemap, 0, commando_scrollx_scroll[0] | (commando_scrollx_scroll[1] << 8));
 }
 
 WRITE8_HANDLER(commando_scrolly_w)
 {
-	static UINT8 scroll[2];
-
-	scroll[offset] = data;
-	tilemap_set_scrolly(bg_tilemap, 0, scroll[0] | (scroll[1] << 8));
+	commando_scrolly_scroll[offset] = data;
+	tilemap_set_scrolly(bg_tilemap, 0, commando_scrolly_scroll[0] | (commando_scrolly_scroll[1] << 8));
 }
 
 WRITE8_HANDLER(commando_c804_w)
@@ -106,6 +106,9 @@ VIDEO_START(commando)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 3);
+
+	state_save_register_global_array(commando_scrollx_scroll);
+	state_save_register_global_array(commando_scrolly_scroll);
 
 	return 0;
 }

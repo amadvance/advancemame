@@ -7,10 +7,18 @@
 #include "sound/ay8910.h"
 #include "sound/sp0250.h"
 
+/* state of the functions */
+static int gottlieb_speech_queue[100];
+static int gottlieb_speech_pos;
+static int stooges_sound_control_last;
+static UINT8 psg_data_latch;
+static int cobram3_sound_control_last;
+
+static int score_sample = 7;
+static int random_offset;
+
 WRITE8_HANDLER(gottlieb_sh_w)
 {
-	static int score_sample = 7;
-	static int random_offset = 0;
 	data &= 0x3f;
 
 	if ((data & 0x0f) != 0xf) { /* interrupt trigered by four low bits (not all 1's) */
@@ -108,17 +116,15 @@ static const char* PhonemeTable[65] =
 
 WRITE8_HANDLER(gottlieb_speech_w)
 {
-	static int queue[100], pos;
-
 	data ^= 255;
 
 	logerror("Votrax: intonation %d, phoneme %02x %s\n", data >> 6, data & 0x3f, PhonemeTable[data & 0x3f]);
 
-	queue[pos++] = data & 0x3f;
+	gottlieb_speech_queue[gottlieb_speech_pos++] = data & 0x3f;
 
 	if ((data & 0x3f) == 0x3f) {
 
-		pos = 0;
+		gottlieb_speech_pos = 0;
 	}
 
 	/* generate a NMI after a while to make the CPU continue to send data */
@@ -234,12 +240,10 @@ WRITE8_HANDLER(stooges_sp0250_latch_w)
 
 WRITE8_HANDLER(stooges_sound_control_w)
 {
-	static int last;
-
 	common_sound_control_w(offset, data);
 
 	/* bit 2 goes to 8913 BDIR pin */
-	if ((last & 0x04) == 0x04 && (data & 0x04) == 0x00) {
+	if ((stooges_sound_control_last & 0x04) == 0x04 && (data & 0x04) == 0x00) {
 		/* bit 3 selects which of the two 8913 to enable */
 		if (data & 0x08) {
 			/* bit 4 goes to the 8913 BC1 pin */
@@ -259,13 +263,13 @@ WRITE8_HANDLER(stooges_sound_control_w)
 	/* bit 5 goes to the speech chip DIRECT DATA TEST pin */
 
 	/* bit 6 = speech chip DATA PRESENT pin; high then low to make the chip read data */
-	if ((last & 0x40) == 0x40 && (data & 0x40) == 0x00) {
+	if ((stooges_sound_control_last & 0x40) == 0x40 && (data & 0x40) == 0x00) {
 		sp0250_w(0, sp0250_latch);
 	}
 
 	/* bit 7 goes to the speech chip RESET pin */
 
-	last = data & 0x44;
+	stooges_sound_control_last = data & 0x44;
 }
 
 /**
@@ -273,9 +277,6 @@ WRITE8_HANDLER(stooges_sound_control_w)
  */
 WRITE8_HANDLER(cobram3_sound_control_w)
 {
-	static UINT8 psg_data_latch;
-	static int last;
-
 	common_sound_control_w(offset, data);
 
 	/* bit 4 selects between latching the data and writing address and data to the 8913 */
@@ -290,10 +291,10 @@ WRITE8_HANDLER(cobram3_sound_control_w)
 	}
 
 	/* bit 6 = speech chip DATA PRESENT pin; the chip reads the data on the rising edge */
-	if ((last & 0x40) == 0x00 && (data & 0x40) == 0x40)
+	if ((cobram3_sound_control_last & 0x40) == 0x00 && (data & 0x40) == 0x40)
 		sp0250_w(0, sp0250_latch);
 
-	last = data & 0x40;
+	cobram3_sound_control_last = data & 0x40;
 }
 
 WRITE8_HANDLER(gottlieb_nmi_rate_w)
@@ -304,5 +305,25 @@ WRITE8_HANDLER(gottlieb_nmi_rate_w)
 WRITE8_HANDLER(gottlieb_cause_dac_nmi_w)
 {
 	cpunum_set_input_line(cpu_gettotalcpu() - 2, INPUT_LINE_NMI, PULSE_LINE);
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void gottlieb_sound_state_save_register(void)
+{
+	state_save_register_global_array(gottlieb_speech_queue);
+	state_save_register_global(gottlieb_speech_pos);
+	state_save_register_global_array(riot_regs);
+	state_save_register_global(psg_latch);
+	state_save_register_global(nmi_rate);
+	state_save_register_global(sp0250_drq);
+	state_save_register_global(sp0250_latch);
+	state_save_register_global(stooges_sound_control_last);
+	state_save_register_global(psg_data_latch);
+	state_save_register_global(cobram3_sound_control_last);
+	state_save_register_global(score_sample);
+	state_save_register_global(random_offset);
+	timer_register_callback(gottlieb_nmi_generate);
 }
 

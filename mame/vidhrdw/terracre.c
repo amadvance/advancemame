@@ -190,8 +190,12 @@ VIDEO_START(amazon)
 	foreground = tilemap_create(get_fg_tile_info, tilemap_scan_cols, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 	if (background && foreground) {
 		tilemap_set_transparent_pen(foreground, 0xf);
+		state_save_register_global(xscroll);
+		state_save_register_global(yscroll);
+
 		return 0;
 	}
+
 	return 1;
 }
 

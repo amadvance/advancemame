@@ -332,6 +332,9 @@ VIDEO_START(pgm2)
 	tilemap_set_scroll_rows(m_bg_tilemap, 1024);
 	m_sprite_bitmap = auto_bitmap_alloc_depth(512, 256, 16);
 	fillbitmap(m_sprite_bitmap, 0x8000, NULL);
+
+	state_save_register_global_bitmap(m_sprite_bitmap);
+
 	return m_sprite_bitmap == NULL;
 }
 void pgm2_draw_sprites(void) { draw_sprites(&Machine->visible_area); }

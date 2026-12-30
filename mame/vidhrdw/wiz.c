@@ -42,6 +42,8 @@ VIDEO_START(wiz)
 	state_save_register_global(flipy);
 	state_save_register_global(bgpen);
 
+	state_save_register_global(palette_bank);
+
 	return 0;
 }
 

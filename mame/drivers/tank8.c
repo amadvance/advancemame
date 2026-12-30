@@ -367,6 +367,13 @@ static const gfx_decode tank8_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(tank8)
+{
+	state_save_register_global(collision_index);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tank8)
 
 	/* basic machine hardware */
@@ -375,6 +382,7 @@ static MACHINE_DRIVER_START(tank8)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(30 * 1000000 / 15681)
+	MDRV_MACHINE_START(tank8)
 	MDRV_MACHINE_RESET(tank8)
 
 	/* video hardware */

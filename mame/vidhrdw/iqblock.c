@@ -45,6 +45,8 @@ VIDEO_START(iqblock)
 	tilemap_set_transparent_pen(bg_tilemap, 0);
 	tilemap_set_scroll_cols(fg_tilemap, 64);
 
+	state_save_register_global(iqblock_videoenable);
+
 	return 0;
 }
 

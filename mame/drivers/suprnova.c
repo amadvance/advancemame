@@ -473,6 +473,30 @@ static INTERRUPT_GEN(skns_interrupt)
  *       "nova_input_port_0_r", "nova_input_port_3_r", "nova_input_port_dip_r"
  */
 
+/**
+ * Draw again everything after loading a state
+ */
+static void suprnova_driver_postload(void)
+{
+	UINT8* btiles = memory_region(REGION_GFX3);
+	int i;
+
+	/* the tiles in RAM are decoded from a copy with the bytes swapped */
+	for (i = 0; i < 0x40000 / 4; ++i) {
+		btiles[i * 4 + 0] = skns_v3t_ram[i] >> 24;
+		btiles[i * 4 + 1] = skns_v3t_ram[i] >> 16;
+		btiles[i * 4 + 2] = skns_v3t_ram[i] >> 8;
+		btiles[i * 4 + 3] = skns_v3t_ram[i];
+	}
+
+	for (i = 0; i < sizeof(skns_v3t_dirty) / sizeof(skns_v3t_dirty[0]); ++i)
+		skns_v3t_dirty[i] = 1;
+	for (i = 0; i < sizeof(skns_v3t_4bppdirty) / sizeof(skns_v3t_4bppdirty[0]); ++i)
+		skns_v3t_4bppdirty[i] = 1;
+	skns_v3t_somedirty = 1;
+	skns_v3t_4bpp_somedirty = 1;
+}
+
 static INPUT_PORTS_START(skns) /* 3 buttons, 2 players */
 
 	PORT_START_TAG("IN0") /* IN0 */
@@ -1050,6 +1074,58 @@ static struct YMZ280Binterface ymz280b_intf =
 	0 /* irq ? */
 };
 
+static MACHINE_START(suprnova)
+{
+	state_save_register_global(bright_spc_b);
+	state_save_register_global(bright_spc_g);
+	state_save_register_global(bright_spc_r);
+	state_save_register_global(bright_v3_b);
+	state_save_register_global(bright_v3_g);
+	state_save_register_global(bright_v3_r);
+	state_save_register_global(use_spc_bright);
+	state_save_register_global(use_v3_bright);
+	state_save_register_item("hit", 0, hit.x1p);
+	state_save_register_item("hit", 0, hit.y1p);
+	state_save_register_item("hit", 0, hit.z1p);
+	state_save_register_item("hit", 0, hit.x1s);
+	state_save_register_item("hit", 0, hit.y1s);
+	state_save_register_item("hit", 0, hit.z1s);
+	state_save_register_item("hit", 0, hit.x2p);
+	state_save_register_item("hit", 0, hit.y2p);
+	state_save_register_item("hit", 0, hit.z2p);
+	state_save_register_item("hit", 0, hit.x2s);
+	state_save_register_item("hit", 0, hit.y2s);
+	state_save_register_item("hit", 0, hit.z2s);
+	state_save_register_item("hit", 0, hit.org);
+	state_save_register_item("hit", 0, hit.x1_p1);
+	state_save_register_item("hit", 0, hit.x1_p2);
+	state_save_register_item("hit", 0, hit.y1_p1);
+	state_save_register_item("hit", 0, hit.y1_p2);
+	state_save_register_item("hit", 0, hit.z1_p1);
+	state_save_register_item("hit", 0, hit.z1_p2);
+	state_save_register_item("hit", 0, hit.x2_p1);
+	state_save_register_item("hit", 0, hit.x2_p2);
+	state_save_register_item("hit", 0, hit.y2_p1);
+	state_save_register_item("hit", 0, hit.y2_p2);
+	state_save_register_item("hit", 0, hit.z2_p1);
+	state_save_register_item("hit", 0, hit.z2_p2);
+	state_save_register_item("hit", 0, hit.x1tox2);
+	state_save_register_item("hit", 0, hit.y1toy2);
+	state_save_register_item("hit", 0, hit.z1toz2);
+	state_save_register_item("hit", 0, hit.x_in);
+	state_save_register_item("hit", 0, hit.y_in);
+	state_save_register_item("hit", 0, hit.z_in);
+	state_save_register_item("hit", 0, hit.flag);
+	state_save_register_item("hit", 0, hit.disconnect);
+	state_save_register_global_array(timer_0_temp);
+	state_save_register_global(spc_changed);
+	state_save_register_global(v3_changed);
+	state_save_register_global(palette_updated);
+	state_save_register_func_postload(suprnova_driver_postload);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(skns)
 	MDRV_CPU_ADD(SH2, 28638000)
 	MDRV_CPU_PROGRAM_MAP(skns_readmem, skns_writemem)
@@ -1058,6 +1134,7 @@ static MACHINE_DRIVER_START(skns)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(suprnova)
 	MDRV_MACHINE_RESET(skns)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 

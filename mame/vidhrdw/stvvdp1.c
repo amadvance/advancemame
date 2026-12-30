@@ -140,6 +140,8 @@ static void stv_clear_framebuffer(int which_framebuffer)
 	memset(stv_framebuffer[ which_framebuffer ], 0, 1024 * 256 * sizeof(UINT16) * 2);
 }
 
+static void stv_vdp1_state_save_register(void);
+
 int stv_vdp1_start(void)
 {
 	stv_vdp1_regs = auto_malloc(0x040000);
@@ -163,6 +165,12 @@ int stv_vdp1_start(void)
 	stv_vdp1_current_draw_framebuffer = 1;
 	stv_clear_framebuffer(stv_vdp1_current_draw_framebuffer);
 	stv_vdp1_clear_framebuffer_on_next_frame = 0;
+
+	state_save_register_global_pointer(stv_vdp1_regs, 0x040000 / 4);
+	state_save_register_global_pointer(stv_vdp1_vram, 0x100000 / 4);
+	state_save_register_item_pointer("stv_framebuffer", 0, stv_framebuffer[0], 1024 * 256 * 2);
+	state_save_register_item_pointer("stv_framebuffer", 1, stv_framebuffer[1], 1024 * 256 * 2);
+	stv_vdp1_state_save_register();
 	return 0;
 }
 
@@ -1534,5 +1542,67 @@ void video_update_vdp1(mame_bitmap* bitmap, const rectangle* cliprect)
 		logerror("Warning: Invalid PTM mode set for VDP1!\n");
 		break;
 	}
+}
+
+/**
+ * Build again the decoded RAM and the line pointers after loading a state
+ */
+static void stv_vdp1_postload(void)
+{
+	int i;
+
+	for (i = 0; i < 0x100000 / 4; ++i) {
+		stv_vdp1_gfx_decode[i * 4 + 0] = stv_vdp1_vram[i] >> 24;
+		stv_vdp1_gfx_decode[i * 4 + 1] = stv_vdp1_vram[i] >> 16;
+		stv_vdp1_gfx_decode[i * 4 + 2] = stv_vdp1_vram[i] >> 8;
+		stv_vdp1_gfx_decode[i * 4 + 3] = stv_vdp1_vram[i];
+	}
+
+	stv_prepare_framebuffers();
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void stv_vdp1_state_save_register(void)
+{
+	state_save_register_global(stv_framebuffer_width);
+	state_save_register_global(stv_framebuffer_height);
+	state_save_register_global(stv_framebuffer_mode);
+	state_save_register_global(stv_framebuffer_double_interlace);
+	state_save_register_global(stv_vdp1_fbcr_accessed);
+	state_save_register_global(stv_vdp1_current_display_framebuffer);
+	state_save_register_global(stv_vdp1_current_draw_framebuffer);
+	state_save_register_global(stv_vdp1_clear_framebuffer_on_next_frame);
+	state_save_register_global(stvvdp1_local_x);
+	state_save_register_global(stvvdp1_local_y);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDCTRL);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDLINK);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDPMOD);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDCOLR);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDSRCA);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDSIZE);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDGRDA);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDXA);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDYA);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDXB);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDYB);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDXC);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDYC);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDXD);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.CMDYD);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.ispoly);
+	state_save_register_item("stv2_current_sprite", 0, stv2_current_sprite.isalpha);
+	state_save_register_item("stv_gouraud_shading", 0, stv_gouraud_shading.GA);
+	state_save_register_item("stv_gouraud_shading", 0, stv_gouraud_shading.GB);
+	state_save_register_item("stv_gouraud_shading", 0, stv_gouraud_shading.GC);
+	state_save_register_item("stv_gouraud_shading", 0, stv_gouraud_shading.GD);
+	state_save_register_item("stv_gouraud_shading", 0, stv_gouraud_shading.g_r);
+	state_save_register_item("stv_gouraud_shading", 0, stv_gouraud_shading.g_g);
+	state_save_register_item("stv_gouraud_shading", 0, stv_gouraud_shading.g_b);
+	state_save_register_item("stv_gouraud_shading", 0, stv_gouraud_shading.gdelta_r);
+	state_save_register_item("stv_gouraud_shading", 0, stv_gouraud_shading.gdelta_g);
+	state_save_register_item("stv_gouraud_shading", 0, stv_gouraud_shading.gdelta_b);
+	state_save_register_func_postload(stv_vdp1_postload);
 }
 

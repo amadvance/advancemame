@@ -1099,6 +1099,8 @@ static DRIVER_INIT(gyrodine)
 
 static DRIVER_INIT(srdmissn)
 {
+	UINT8* sub_ram;
+
 	/* shared RAM is mapped at 0xe000 as well */
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xe000, 0xe7ff, 0, 0, MRA8_BANK1);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xe000, 0xe7ff, 0, 0, MWA8_BANK1);
@@ -1107,7 +1109,10 @@ static DRIVER_INIT(srdmissn)
 	/* extra RAM on sub CPU */
 	memory_install_read8_handler(1, ADDRESS_SPACE_PROGRAM, 0x8800, 0x8fff, 0, 0, MRA8_BANK2);
 	memory_install_write8_handler(1, ADDRESS_SPACE_PROGRAM, 0x8800, 0x8fff, 0, 0, MWA8_BANK2);
-	memory_set_bankptr(2, auto_malloc(0x800));
+	sub_ram = auto_malloc(0x800);
+	memset(sub_ram, 0, 0x800);
+	memory_set_bankptr(2, sub_ram);
+	state_save_register_global_pointer(sub_ram, 0x800);
 }
 
 GAME(1984, gyrodine, 0, gyrodine, gyrodine, gyrodine, ROT90, "Crux", "Gyrodine", 0)

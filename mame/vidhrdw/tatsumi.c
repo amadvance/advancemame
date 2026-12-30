@@ -140,6 +140,25 @@ static void get_tile_info_bigfight_1(int tile_index)
 	SET_TILE_INFO(1, (tile & 0x3ff) + (bank << 10), (tile >> 12) & 0xf, 0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void tatsumi_video_state_save_register(void)
+{
+	state_save_register_global(bigfight_bank);
+	state_save_register_global(bigfight_last_bank);
+	state_save_register_global(roundupt_crt_selected_reg);
+	state_save_register_global_array(roundupt_crt_reg);
+}
+
+/**
+ * Decode again the characters in RAM after loading a state
+ */
+static void roundup5_video_postload(void)
+{
+	decodegfx(Machine->gfx[1], roundup5_vram, 0, Machine->gfx[1]->total_elements);
+}
+
 VIDEO_START(roundup5)
 {
 	tx_layer = tilemap_create(get_text_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 128, 64);
@@ -151,6 +170,14 @@ VIDEO_START(roundup5)
 
 	memset(shadow_pen_array, 0, 8192);
 	tilemap_set_transparent_pen(tx_layer, 0);
+
+	state_save_register_global_pointer(roundup5_vram, 0x48000 * 4);
+	state_save_register_func_postload(roundup5_video_postload);
+
+	state_save_register_global_pointer(shadow_pen_array, 8192);
+
+	tatsumi_video_state_save_register();
+
 	return 0;
 }
 
@@ -166,6 +193,11 @@ VIDEO_START(cyclwarr)
 		return 1;
 
 	memset(shadow_pen_array, 0, 8192);
+
+	state_save_register_global_pointer(shadow_pen_array, 8192);
+
+	tatsumi_video_state_save_register();
+
 	return 0;
 }
 
@@ -181,6 +213,11 @@ VIDEO_START(bigfight)
 		return 1;
 
 	memset(shadow_pen_array, 0, 8192);
+
+	state_save_register_global_pointer(shadow_pen_array, 8192);
+
+	tatsumi_video_state_save_register();
+
 	return 0;
 }
 

@@ -1075,6 +1075,14 @@ SEIBU_SOUND_SYSTEM_YM3812_HARDWARE
 
 SEIBU_SOUND_SYSTEM_YM2151_HARDWARE
 
+static MACHINE_START(legionna)
+{
+	seibu_sound_state_save_register();
+	legioncop_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(legionna)
 
 	/* basic machine hardware */
@@ -1087,6 +1095,7 @@ static MACHINE_DRIVER_START(legionna)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(legionna)
 	MDRV_MACHINE_RESET(legioncop)
 
 	/* video hardware */
@@ -1115,6 +1124,7 @@ static MACHINE_DRIVER_START(heatbrl)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(legionna)
 	MDRV_MACHINE_RESET(legioncop)
 
 	/* video hardware */
@@ -1144,6 +1154,7 @@ static MACHINE_DRIVER_START(godzilla)
 	MDRV_FRAMES_PER_SECOND(61)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(legionna)
 	MDRV_MACHINE_RESET(legioncop)
 
 	/* video hardware */
@@ -1172,6 +1183,7 @@ static MACHINE_DRIVER_START(sdgndmrb)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(legionna)
 	MDRV_MACHINE_RESET(legioncop)
 
 	/* video hardware */
@@ -1200,6 +1212,7 @@ static MACHINE_DRIVER_START(cupsoc)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(legionna)
 	MDRV_MACHINE_RESET(seibu_sound_1)
 
 	/* video hardware */

@@ -1277,6 +1277,26 @@ static READ16_HANDLER(fixeight_sec_cpu_r)
 	return response;
 }
 
+static int fixeight_shared_ready;
+
+/**
+ * Install the shared RAM of the secondary CPU, also after loading a state
+ */
+static void fixeight_install_shared(void)
+{
+	if (!fixeight_shared_ready)
+		return;
+
+	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f002, 0x28f003, 0, 0, MRA16_RAM);
+	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f004, 0x28f005, 0, 0, input_port_5_word_r); /* Dip Switch A - Wrong !!! */
+	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f006, 0x28f007, 0, 0, input_port_6_word_r); /* Dip Switch B - Wrong !!! */
+	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f008, 0x28f009, 0, 0, input_port_7_word_r); /* Territory Jumper block - Wrong !!! */
+	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f00a, 0x28fbff, 0, 0, MRA16_RAM);
+	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f002, 0x28f003, 0, 0, MWA16_RAM);
+	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f004, 0x28f009, 0, 0, MWA16_NOP);
+	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f00a, 0x28fbff, 0, 0, MWA16_RAM);
+}
+
 static WRITE16_HANDLER(fixeight_sec_cpu_w)
 {
 	if (ACCESSING_LSB) {
@@ -1288,14 +1308,8 @@ static WRITE16_HANDLER(fixeight_sec_cpu_w)
 			/* game keeping service mode. It writes/reads the settings to/from */
 			/* these shared RAM locations. The secondary CPU reads/writes them */
 			/* from/to nvram to store the settings (a 93C45 EEPROM) */
-			memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f002, 0x28f003, 0, 0, MRA16_RAM);
-			memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f004, 0x28f005, 0, 0, input_port_5_word_r); /* Dip Switch A - Wrong !!! */
-			memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f006, 0x28f007, 0, 0, input_port_6_word_r); /* Dip Switch B - Wrong !!! */
-			memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f008, 0x28f009, 0, 0, input_port_7_word_r); /* Territory Jumper block - Wrong !!! */
-			memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f00a, 0x28fbff, 0, 0, MRA16_RAM);
-			memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f002, 0x28f003, 0, 0, MWA16_RAM);
-			memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f004, 0x28f009, 0, 0, MWA16_NOP);
-			memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x28f00a, 0x28fbff, 0, 0, MWA16_RAM);
+			fixeight_shared_ready = 1;
+			fixeight_install_shared();
 
 			mcu_data = data;
 		} else {
@@ -1536,7 +1550,7 @@ static WRITE16_HANDLER(fixeighb_oki_bankswitch_w)
 		data &= 7;
 		if (data <= 4) {
 			UINT8* fixeighb_oki = memory_region(REGION_SOUND1);
-			memcpy(&fixeighb_oki[0x30000], &fixeighb_oki[(data * 0x10000) + 0x40000], 0x10000);
+			memory_region_copy(&fixeighb_oki[0x30000], &fixeighb_oki[(data * 0x10000) + 0x40000], 0x10000);
 		}
 	}
 }
@@ -3935,6 +3949,39 @@ static struct YMZ280Binterface ymz280b_interface =
 	bbakraid_irqhandler
 };
 
+static MACHINE_START(toaplan2)
+{
+	state_save_register_global(fixeight_shared_ready);
+	state_save_register_func_postload(fixeight_install_shared);
+	state_save_register_global_array(raizing_cpu_reply);
+	state_save_register_global(mcu_data);
+	state_save_register_global(video_status);
+	state_save_register_global(prev_scanline);
+	state_save_register_global(old_p1_paddle_h);
+	state_save_register_global(old_p2_paddle_h);
+	state_save_register_global(current_bank);
+	state_save_register_global(raizing_Z80_busreq);
+	state_save_register_global(current_scanline);
+	state_save_register_global(vblank_irq);
+	state_save_register_global(m_cmdavailable);
+	state_save_register_global(fadeout_ready);
+	state_save_register_global(fadeout_stop);
+	state_save_register_global(counter1);
+	state_save_register_global(sample_vol1);
+	state_save_register_global(playing1);
+	state_save_register_global(playing2);
+	state_save_register_global(playing3);
+	state_save_register_global(playing4);
+	state_save_register_global(playing5);
+	state_save_register_global(play_bat1);
+	state_save_register_global(thunder1);
+	state_save_register_global(thunder4);
+	state_save_register_global(scanline_start_time);
+	NMK112_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tekipaki)
 
 	/* basic machine hardware */
@@ -3950,6 +3997,7 @@ static MACHINE_DRIVER_START(tekipaki)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(toaplan2)
 
 	/* video hardware */
@@ -3985,6 +4033,7 @@ static MACHINE_DRIVER_START(ghox)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(ghox)
 
 	/* video hardware */
@@ -4019,6 +4068,7 @@ static MACHINE_DRIVER_START(dogyuun)
 	MDRV_FRAMES_PER_SECOND((27000000.0 / 4) / (432 * 263))
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(v25)
 
 	/* video hardware */
@@ -4058,6 +4108,7 @@ static MACHINE_DRIVER_START(dogyuunto)
 	MDRV_FRAMES_PER_SECOND((27000000.0 / 4) / (432 * 263))
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(dogyuun)
 
 	/* video hardware */
@@ -4097,6 +4148,7 @@ static MACHINE_DRIVER_START(kbash)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(v25)
 
 	/* video hardware */
@@ -4132,6 +4184,7 @@ static MACHINE_DRIVER_START(kbash2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(toaplan2)
 
 	/* video hardware */
@@ -4169,6 +4222,7 @@ static MACHINE_DRIVER_START(truxton2)
 	MDRV_FRAMES_PER_SECOND((27000000.0 / 4) / (432 * 263))
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(toaplan2)
 
 	/* video hardware */
@@ -4209,6 +4263,7 @@ static MACHINE_DRIVER_START(pipibibs)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(toaplan2)
 
 	/* video hardware */
@@ -4245,6 +4300,7 @@ static MACHINE_DRIVER_START(whoopee)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(toaplan2)
 
 	/* video hardware */
@@ -4280,6 +4336,7 @@ static MACHINE_DRIVER_START(pipibibi)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(toaplan2)
 
 	/* video hardware */
@@ -4314,6 +4371,7 @@ static MACHINE_DRIVER_START(fixeight)
 	MDRV_FRAMES_PER_SECOND((27000000.0 / 4) / (432 * 263))
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(v25)
 	MDRV_NVRAM_HANDLER(fixeight)
 
@@ -4350,6 +4408,7 @@ static MACHINE_DRIVER_START(fixeighb)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(toaplan2)
 
 	/* video hardware */
@@ -4385,6 +4444,7 @@ static MACHINE_DRIVER_START(vfive)
 	MDRV_FRAMES_PER_SECOND((27000000.0 / 4) / (432 * 263))
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(v25)
 
 	/* video hardware */
@@ -4419,6 +4479,7 @@ static MACHINE_DRIVER_START(batsugun)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(v25)
 
 	/* video hardware */
@@ -4455,6 +4516,7 @@ static MACHINE_DRIVER_START(snowbro2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(toaplan2)
 
 	/* video hardware */
@@ -4495,6 +4557,7 @@ static MACHINE_DRIVER_START(mahoudai)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(toaplan2)
 
 	/* video hardware */
@@ -4535,6 +4598,7 @@ static MACHINE_DRIVER_START(shippumd)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(toaplan2)
 
 	/* video hardware */
@@ -4575,6 +4639,7 @@ static MACHINE_DRIVER_START(battleg)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(toaplan2)
 
 	/* video hardware */
@@ -4616,6 +4681,7 @@ static MACHINE_DRIVER_START(batrider)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(batrider)
 
 	/* video hardware */
@@ -4662,6 +4728,7 @@ static MACHINE_DRIVER_START(bbakraid)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(262)
 
+	MDRV_MACHINE_START(toaplan2)
 	MDRV_MACHINE_RESET(toaplan2)
 	MDRV_NVRAM_HANDLER(bbakraid)
 

@@ -152,3 +152,19 @@ VIDEO_UPDATE(rollrace)
 
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void rollrace_video_state_save_register(void)
+{
+	state_save_register_global_array(ra_charbank);
+	state_save_register_global(ra_bkgpage);
+	state_save_register_global(ra_bkgflip);
+	state_save_register_global(ra_chrbank);
+	state_save_register_global(ra_bkgpen);
+	state_save_register_global(ra_bkgcol);
+	state_save_register_global(ra_flipy);
+	state_save_register_global(ra_flipx);
+	state_save_register_global(ra_spritebank);
+}
+

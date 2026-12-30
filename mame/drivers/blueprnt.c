@@ -316,6 +316,13 @@ static struct AY8910interface ay8910_interface_2 =
 
 /* Machine Driver */
 
+static MACHINE_START(blueprnt)
+{
+	state_save_register_global(dipsw);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(blueprnt)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 7000000 / 2) /* 3.5 MHz */
@@ -328,6 +335,8 @@ static MACHINE_DRIVER_START(blueprnt)
 	/* NMIs are caused by the main CPU */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(blueprnt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -363,6 +372,8 @@ static MACHINE_DRIVER_START(grasspin)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 4)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(blueprnt)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)

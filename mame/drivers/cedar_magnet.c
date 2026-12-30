@@ -705,6 +705,86 @@ static INTERRUPT_GEN(cedar_irq)
 	cpunum_set_input_line(CED_SPRITE, 0, ASSERT_LINE);
 }
 
+/**
+ * Register the state of the driver
+ */
+/**
+ * Install again the handlers of the selected bank after loading a state
+ */
+static void main_banks_postload(void)
+{
+	main_config_installed = -1;
+	update_main_banks();
+}
+
+static void cedar_magnet_state_save_register(void)
+{
+	int i, j;
+
+	/* disk image, it is writable */
+	state_save_register_memory("cedar_magnet", 0, "disk", memory_region(REGION_USER1), 1, CED_SAVE_SIZE);
+	state_save_register_global_array(main_ram);
+	state_save_register_global_array(sprite_ram);
+	state_save_register_global_2d_array(plane_fb);
+	state_save_register_global_array(sprite_fb);
+	state_save_register_global_2d_array(palette_rgb);
+	state_save_register_global(master_pa);
+	state_save_register_global(master_pb);
+	state_save_register_global(master_sound);
+	state_save_register_global(ram_palbank);
+	state_save_register_global(palette_address);
+	state_save_register_global(memory_config);
+	state_save_register_func_postload(main_banks_postload);
+	state_save_register_global_array(board_running);
+	state_save_register_global_array(protection_address);
+	state_save_register_global_array(plane_control);
+	state_save_register_global_array(plane_flip);
+	state_save_register_global_array(plane_scrollx);
+	state_save_register_global_array(plane_scrolly);
+	state_save_register_global_array(plane_x);
+	state_save_register_global_array(plane_y);
+	state_save_register_global(sprite_bank);
+	state_save_register_global(sprite_busbank);
+	state_save_register_global(sprite_scrollx);
+	state_save_register_global(sprite_scrolly);
+	state_save_register_global(sprite_size);
+	state_save_register_global(sprite_control);
+	state_save_register_global(sprite_codehi);
+	state_save_register_global(sprite_codelo);
+	state_save_register_global(sprite_x);
+	state_save_register_global(sprite_y);
+	state_save_register_global(sprite_gfxbank);
+	state_save_register_global(sprite_high_write);
+	state_save_register_global(floppy_command);
+	state_save_register_global(floppy_data);
+	state_save_register_global(floppy_status);
+	state_save_register_global(floppy_track);
+	state_save_register_global(floppy_sector);
+	state_save_register_global(floppy_offset);
+	for (i = 0; i < 9; ++i) {
+		for (j = 0; j < 2; ++j) {
+			state_save_register_item("pio", i * 2 + j, pio[i][j].mode);
+			state_save_register_item("pio", i * 2 + j, pio[i][j].direction);
+			state_save_register_item("pio", i * 2 + j, pio[i][j].output);
+			state_save_register_item("pio", i * 2 + j, pio[i][j].control);
+			state_save_register_item("pio", i * 2 + j, pio[i][j].next);
+		}
+	}
+	state_save_register_global(sound_command);
+	state_save_register_global(sound_pending);
+	state_save_register_global_array(sound_ctc_irq);
+	state_save_register_global(ay1_porta);
+	state_save_register_global_array(fifo);
+	state_save_register_global(fifo_read);
+	state_save_register_global(fifo_count);
+	state_save_register_global(fifo_shift_pending);
+	state_save_register_global_array(counter_mode);
+	state_save_register_global_array(counter_wait);
+	state_save_register_global_array(counter_active);
+	state_save_register_global_array(counter_constant);
+	state_save_register_global_array(counter_clock);
+}
+
 static MACHINE_START(cedar_magnet)
 {
 	int cpu, i;
@@ -716,6 +796,9 @@ static MACHINE_START(cedar_magnet)
 	clock_restart_timer = timer_alloc(clock_restart);
 	z80ctc_init(0, &ctc0_interface);
 	z80ctc_init(1, &ctc1_interface);
+
+	cedar_magnet_state_save_register();
+
 	return 0;
 }
 

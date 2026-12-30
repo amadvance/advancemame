@@ -79,6 +79,8 @@ VIDEO_START(shadfrce)
 
 	shadfrce_spvideoram_old = auto_malloc(spriteram_size);
 
+	state_save_register_global_pointer(shadfrce_spvideoram_old, (spriteram_size) / 2);
+
 	return 0;
 }
 

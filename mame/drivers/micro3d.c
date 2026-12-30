@@ -1416,6 +1416,68 @@ static NVRAM_HANDLER(botss)
 	}
 }
 
+void micro3d_sound_state_save_register(void);
+
+static MACHINE_START(micro3d)
+{
+	state_save_register_global(dpyadr);
+	state_save_register_global(dpyadrscan);
+	state_save_register_item("M68681", 0, M68681.MR1A);
+	state_save_register_item("M68681", 0, M68681.MR2A);
+	state_save_register_item("M68681", 0, M68681.SRA);
+	state_save_register_item("M68681", 0, M68681.CSRA);
+	state_save_register_item("M68681", 0, M68681.CRA);
+	state_save_register_item("M68681", 0, M68681.RBA);
+	state_save_register_item("M68681", 0, M68681.TBA);
+	state_save_register_item("M68681", 0, M68681.IPCR);
+	state_save_register_item("M68681", 0, M68681.ACR);
+	state_save_register_item("M68681", 0, M68681.ISR);
+	state_save_register_item("M68681", 0, M68681.IMR);
+	state_save_register_item("M68681", 0, M68681.CUR);
+	state_save_register_item("M68681", 0, M68681.CTUR);
+	state_save_register_item("M68681", 0, M68681.CLR);
+	state_save_register_item("M68681", 0, M68681.CTLR);
+	state_save_register_item("M68681", 0, M68681.MR1B);
+	state_save_register_item("M68681", 0, M68681.MR2B);
+	state_save_register_item("M68681", 0, M68681.SRB);
+	state_save_register_item("M68681", 0, M68681.CSRB);
+	state_save_register_item("M68681", 0, M68681.CRB);
+	state_save_register_item("M68681", 0, M68681.RBB);
+	state_save_register_item("M68681", 0, M68681.TBB);
+	state_save_register_item("M68681", 0, M68681.IVR);
+	state_save_register_item("M68681", 0, M68681.IPORT);
+	state_save_register_item("M68681", 0, M68681.OPCR);
+	state_save_register_item("M68681", 0, M68681.OPR);
+	state_save_register_item("M68681", 0, M68681.MRA_ptr);
+	state_save_register_item("M68681", 0, M68681.MRB_ptr);
+	state_save_register_global_array(ti_uart);
+	state_save_register_global(ti_uart_mode_cycle);
+	state_save_register_global(ti_uart_sync_cycle);
+	state_save_register_global(host_irq_pending);
+	state_save_register_global(sound_rx_enabled);
+	state_save_register_global_array(sound_tx_fifo);
+	state_save_register_global(sound_tx_head);
+	state_save_register_global(sound_tx_count);
+	state_save_register_global(botss_latch);
+	state_save_register_global(sram_r_addr);
+	state_save_register_global(sram_w_addr);
+	state_save_register_global(vtx_addr);
+	state_save_register_global(mrab11);
+	state_save_register_global(mac_stat);
+	state_save_register_global(mac_inst);
+	state_save_register_global(adc_channel);
+	state_save_register_global(adc_result);
+	state_save_register_global_array(am_uart_ptr);
+	state_save_register_global_array(sound_port_latch);
+	timer_register_callback(timera_int);
+	timer_register_callback(timerb_int);
+	timer_register_callback(timerc_int);
+	timer_register_callback(timerd_int);
+	micro3d_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(micro3d)
 	MDRV_CPU_ADD(M68000, 32000000 / 2)
 	MDRV_CPU_PROGRAM_MAP(hostmem, 0)
@@ -1437,6 +1499,7 @@ static MACHINE_DRIVER_START(micro3d)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(micro3d)
 	MDRV_MACHINE_RESET(micro3d)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 	MDRV_INTERLEAVE(50)

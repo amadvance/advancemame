@@ -245,6 +245,14 @@ static PALETTE_INIT(orbit)
 	palette_set_color(1, 0xFF, 0xFF, 0xFF);
 }
 
+static MACHINE_START(orbit)
+{
+	state_save_register_global(orbit_nmi_enable);
+	state_save_register_global(orbit_misc_flags);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(orbit)
 
 	/* basic machine hardware */
@@ -255,6 +263,7 @@ static MACHINE_DRIVER_START(orbit)
 
 	MDRV_FRAMES_PER_SECOND(60) /* interlaced */
 	MDRV_VBLANK_DURATION((int)((22. * 1000000) / (262. * 60) + 0.5))
+	MDRV_MACHINE_START(orbit)
 	MDRV_MACHINE_RESET(orbit)
 
 	/* video hardware */

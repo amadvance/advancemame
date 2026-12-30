@@ -103,10 +103,15 @@ static void outrun_generic_init(void)
 {
 	/* allocate memory for regions not automatically assigned */
 	segaic16_spriteram_0 = auto_malloc(0x01000);
+	state_save_register_global_pointer(segaic16_spriteram_0, 0x01000 / 2);
 	paletteram16 = auto_malloc(0x02000);
+	state_save_register_global_pointer(paletteram16, 0x02000 / 2);
 	segaic16_tileram_0 = auto_malloc(0x10000);
+	state_save_register_global_pointer(segaic16_tileram_0, 0x10000 / 2);
 	segaic16_textram_0 = auto_malloc(0x01000);
+	state_save_register_global_pointer(segaic16_textram_0, 0x01000 / 2);
 	workram = auto_malloc(0x08000);
+	state_save_register_global_pointer(workram, 0x08000 / 2);
 
 	/* init the memory mapper */
 	segaic16_memory_mapper_init(0, outrun_info, sound_data_w, NULL);
@@ -717,6 +722,22 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+void fd1094_state_save_register(void);
+
+static MACHINE_START(segaorun)
+{
+	state_save_register_global(adc_select);
+	state_save_register_global(irq2_state);
+	state_save_register_global(vblank_irq_state);
+	timer_register_callback(delayed_sound_data_w);
+	timer_register_callback(irq2_gen);
+	timer_register_callback(scanline_callback);
+	segaic16_machine_state_save_register();
+	fd1094_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(outrundx)
 
 	/* basic machine hardware */
@@ -734,6 +755,7 @@ static MACHINE_DRIVER_START(outrundx)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000000 * (262 - 224) / (262 * 60))
 
+	MDRV_MACHINE_START(segaorun)
 	MDRV_MACHINE_RESET(outrun)
 	MDRV_INTERLEAVE(100)
 

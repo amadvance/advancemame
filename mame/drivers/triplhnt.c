@@ -305,6 +305,17 @@ static PALETTE_INIT(triplhnt)
 	palette_set_color(7, 0x3F, 0x3F, 0x3F);
 }
 
+static MACHINE_START(triplhnt)
+{
+	state_save_register_global_array(triplhnt_cmos);
+	state_save_register_global(triplhnt_da_latch);
+	state_save_register_global(triplhnt_misc_flags);
+	state_save_register_global(triplhnt_cmos_latch);
+	state_save_register_global(triplhnt_hit_code);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(triplhnt)
 
 /* basic machine hardware */
@@ -315,6 +326,7 @@ static MACHINE_DRIVER_START(triplhnt)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((int)((22. * 1000000) / (262. * 60) + 0.5))
 
+	MDRV_MACHINE_START(triplhnt)
 	MDRV_NVRAM_HANDLER(triplhnt)
 
 	/* video hardware */

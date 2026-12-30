@@ -62,6 +62,14 @@ static UINT8* hal21_vreg, * hal21_sndfifo;
 static UINT8* textram;
 static UINT8* aso_scroll_sync;
 
+/* state of the functions */
+static int hal21_sound_scheduler_busy;
+static int hal21_sound_scheduler_hold;
+static int hal21_sound_scheduler_ffcount;
+static int hal21_sound_scheduler_ffhead;
+static int hal21_sound_scheduler_fftail;
+static int hal21_draw_background_color[2] = { 8, 8 };
+
 static WRITE8_HANDLER(aso_scroll_sync_w)
 {
 	if (data == 0x7f && (program_read_byte(0xdcd2) & 1)) data++;
@@ -70,36 +78,34 @@ static WRITE8_HANDLER(aso_scroll_sync_w)
 
 static void hal21_sound_scheduler(int mode, int data)
 {
-	static int busy, hold, ffcount, ffhead, fftail;
-
 	switch (mode) {
 	case 0 : /* init */
-		fftail = ffhead = ffcount = hold = busy = 0;
+		hal21_sound_scheduler_fftail = hal21_sound_scheduler_ffhead = hal21_sound_scheduler_ffcount = hal21_sound_scheduler_hold = hal21_sound_scheduler_busy = 0;
 		return;
 
 	case 1 : /* cut-through or capture */
-		if (data & ~0x1f) busy = 1; else if (data && busy) {
-			if (ffcount < 16) {
-				ffcount++;
-				hal21_sndfifo[ffhead] = data;
-				ffhead = (ffhead + 1) & 15;
+		if (data & ~0x1f) hal21_sound_scheduler_busy = 1; else if (data && hal21_sound_scheduler_busy) {
+			if (hal21_sound_scheduler_ffcount < 16) {
+				hal21_sound_scheduler_ffcount++;
+				hal21_sndfifo[hal21_sound_scheduler_ffhead] = data;
+				hal21_sound_scheduler_ffhead = (hal21_sound_scheduler_ffhead + 1) & 15;
 			}
 			return;
 		}
 		break;
 
 	case 2 : /* acknowledge */
-		if (busy) {
-			busy = 0; hold = 4;
+		if (hal21_sound_scheduler_busy) {
+			hal21_sound_scheduler_busy = 0; hal21_sound_scheduler_hold = 4;
 		}
 		return;
 
 	case 3 : /* release */
-		if (!busy) {
-			if (hold) hold--; else if (ffcount) {
-				ffcount--;
-				data = hal21_sndfifo[fftail];
-				fftail = (fftail + 1) & 15;
+		if (!hal21_sound_scheduler_busy) {
+			if (hal21_sound_scheduler_hold) hal21_sound_scheduler_hold--; else if (hal21_sound_scheduler_ffcount) {
+				hal21_sound_scheduler_ffcount--;
+				data = hal21_sndfifo[hal21_sound_scheduler_fftail];
+				hal21_sound_scheduler_fftail = (hal21_sound_scheduler_fftail + 1) & 15;
 				break;
 			}
 		}
@@ -188,6 +194,7 @@ PALETTE_INIT(aso)
 VIDEO_START(aso)
 {
 	snk_blink_parity = 0;
+	state_save_register_global(snk_blink_parity);
 
 	return 0;
 }
@@ -195,7 +202,6 @@ VIDEO_START(aso)
 static void hal21_draw_background(mame_bitmap* bitmap, int scrollx, int scrolly, int attrs,
 	const gfx_element* gfx)
 {
-	static int color[2] = { 8, 8 };
 	rectangle* cliprect;
 	int bankbase, c, x, y, offsx, offsy, dx, dy, sx, sy, offs, tile_number;
 
@@ -205,10 +211,10 @@ static void hal21_draw_background(mame_bitmap* bitmap, int scrollx, int scrolly,
 	if (c > 11) {
 		fillbitmap(bitmap, Machine->pens[(c << 4) + 8], cliprect); return;
 	}
-	if (c < 8 || color[0] < 14 || bankbase) {
+	if (c < 8 || hal21_draw_background_color[0] < 14 || bankbase) {
 		c ^= 0x08;
-		color[0] = c;
-		color[1] = (c & 0x08) ? c : 8;
+		hal21_draw_background_color[0] = c;
+		hal21_draw_background_color[1] = (c & 0x08) ? c : 8;
 	}
 
 	offsx = ((scrollx >> 3) + 0) & 0x3f;
@@ -222,7 +228,7 @@ static void hal21_draw_background(mame_bitmap* bitmap, int scrollx, int scrolly,
 			sx = (x << 3) + dx;
 			sy = (y << 3) + dy;
 			tile_number = bankbase + videoram[offs];
-			c = (tile_number & ~0x3f) ? color[0] : color[1];
+			c = (tile_number & ~0x3f) ? hal21_draw_background_color[0] : hal21_draw_background_color[1];
 
 			drawgfx(bitmap, gfx,
 				tile_number, c,
@@ -690,6 +696,8 @@ DRIVER_INIT(aso)
 {
 	hal21_vreg = auto_malloc(16);
 	snk_gamegroup = 0;
+
+	state_save_register_global_pointer(hal21_vreg, 16);
 }
 
 DRIVER_INIT(hal21)
@@ -697,6 +705,8 @@ DRIVER_INIT(hal21)
 	hal21_vreg = auto_malloc(24);
 	hal21_sndfifo = hal21_vreg + 8;
 	snk_gamegroup = 1;
+
+	state_save_register_global_pointer(hal21_vreg, 24);
 }
 
 MACHINE_RESET(aso)
@@ -704,6 +714,18 @@ MACHINE_RESET(aso)
 	memset(hal21_vreg, 0, 8);
 	hal21_sound_scheduler(0, 0);
 	snk_sound_busy_bit = 0;
+}
+
+static MACHINE_START(hal21)
+{
+	state_save_register_global(hal21_sound_scheduler_busy);
+	state_save_register_global(hal21_sound_scheduler_hold);
+	state_save_register_global(hal21_sound_scheduler_ffcount);
+	state_save_register_global(hal21_sound_scheduler_ffhead);
+	state_save_register_global(hal21_sound_scheduler_fftail);
+	state_save_register_global_array(hal21_draw_background_color);
+
+	return 0;
 }
 
 static MACHINE_DRIVER_START(aso)
@@ -725,6 +747,8 @@ static MACHINE_DRIVER_START(aso)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(hal21)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
@@ -767,6 +791,8 @@ static MACHINE_DRIVER_START(hal21)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(hal21)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_HIGHLIGHTS)

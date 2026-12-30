@@ -131,6 +131,11 @@ VIDEO_START(dbz)
 
 	K053247_set_SpriteOffset(-87, 32);
 
+	state_save_register_global(sprite_colorbase);
+	state_save_register_global_array(layer_colorbase);
+	state_save_register_global_array(layer);
+	state_save_register_global_array(layerpri);
+
 	return 0;
 }
 

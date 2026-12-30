@@ -140,3 +140,5 @@ VIDEO_EOF(leland);
 VIDEO_UPDATE(leland);
 VIDEO_UPDATE(ataxx);
 
+void leland_sound_state_save_register(void);
+

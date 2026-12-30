@@ -29,12 +29,17 @@ PALETTE_INIT(leprechn)
 	}
 }
 
+static void leprechn_video_state_save_register(void);
+
 VIDEO_START(leprechn)
 {
 	videoram_size = Machine->drv->screen_width * Machine->drv->screen_height;
 
 	/* allocate our own dirty buffer */
 	videoram = auto_malloc(videoram_size);
+	state_save_register_global_pointer(videoram, videoram_size);
+
+	leprechn_video_state_save_register();
 
 	return video_start_generic_bitmapped();
 }
@@ -123,5 +128,18 @@ WRITE8_HANDLER(leprechn_videoram_w)
 READ8_HANDLER(leprechn_videoram_r)
 {
 	return videoram[y * Machine->drv->screen_width + x];
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void leprechn_video_state_save_register(void)
+{
+	state_save_register_global(x);
+	state_save_register_global(y);
+	state_save_register_global(color);
+	state_save_register_global(graphics_command);
+	state_save_register_global(pending);
+	timer_register_callback(clear_screen_done_callback);
 }
 

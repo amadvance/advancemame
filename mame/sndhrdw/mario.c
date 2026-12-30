@@ -4,6 +4,11 @@
 #include "cpu/i8039/i8039.h"
 #include "sound/samples.h"
 
+/* state of the functions */
+static int mario_sh1_last;
+static int mario_sh2_last;
+static int mario_sh3_state[8];
+
 WRITE8_HANDLER(mario_sh_w)
 {
 	if (data)
@@ -17,10 +22,8 @@ WRITE8_HANDLER(mario_sh_w)
  */
 WRITE8_HANDLER(mario_sh1_w)
 {
-	static int last;
-
-	if (last != data) {
-		last = data;
+	if (mario_sh1_last != data) {
+		mario_sh1_last = data;
 		if (data && sample_playing(0) == 0) sample_start(0, 3, 0);
 	}
 }
@@ -30,10 +33,8 @@ WRITE8_HANDLER(mario_sh1_w)
  */
 WRITE8_HANDLER(mario_sh2_w)
 {
-	static int last;
-
-	if (last != data) {
-		last = data;
+	if (mario_sh2_last != data) {
+		mario_sh2_last = data;
 		if (data && sample_playing(1) == 0) sample_start(1, 4, 0);
 	}
 }
@@ -43,12 +44,10 @@ WRITE8_HANDLER(mario_sh2_w)
  */
 WRITE8_HANDLER(mario_sh3_w)
 {
-	static int state[8];
-
 	/* Don't trigger the sample if it's still playing */
-	if (state[offset] == data) return;
+	if (mario_sh3_state[offset] == data) return;
 
-	state[offset] = data;
+	mario_sh3_state[offset] = data;
 	if (data) {
 		switch (offset) {
 		case 2 : /* ice */
@@ -62,5 +61,15 @@ WRITE8_HANDLER(mario_sh3_w)
 			break;
 		}
 	}
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void mario_sound_state_save_register(void)
+{
+	state_save_register_global(mario_sh1_last);
+	state_save_register_global(mario_sh2_last);
+	state_save_register_global_array(mario_sh3_state);
 }
 

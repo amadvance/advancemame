@@ -54,11 +54,15 @@ struct Samplesinterface astinvad_samples_interface =
 	astinvad_sample_names
 };
 
+/* state of the functions */
+static int astinvad_sound1_state;
+static int astinvad_sound2_state;
+static int spaceint_sound1_state;
+static int spaceint_sound2_state;
+
 WRITE8_HANDLER(astinvad_sound1_w)
 {
-	static int state;
-
-	int bitsGoneHi = data & ~state;
+	int bitsGoneHi = data & ~astinvad_sound1_state;
 
 	sound_global_enable(data & 0x20);
 
@@ -73,14 +77,12 @@ WRITE8_HANDLER(astinvad_sound1_w)
 
 	astinvad_set_flash(data & 0x04); /* LT 20-3-1998 */
 
-	state = data;
+	astinvad_sound1_state = data;
 }
 
 WRITE8_HANDLER(astinvad_sound2_w)
 {
-	static int state;
-
-	int bitsGoneHi = data & ~state;
+	int bitsGoneHi = data & ~astinvad_sound2_state;
 
 	if (bitsGoneHi & 0x01) sample_start(5, SND_FLEET1, 0);
 	if (bitsGoneHi & 0x02) sample_start(5, SND_FLEET2, 0);
@@ -90,14 +92,12 @@ WRITE8_HANDLER(astinvad_sound2_w)
 
 	flip_screen_set(readinputport(3) & data & 0x20);
 
-	state = data;
+	astinvad_sound2_state = data;
 }
 
 WRITE8_HANDLER(spaceint_sound1_w)
 {
-	static int state;
-
-	int bitsGoneHi = data & ~state;
+	int bitsGoneHi = data & ~spaceint_sound1_state;
 
 	if (!(data & 0x08)) {
 		sample_stop(0);
@@ -113,14 +113,12 @@ WRITE8_HANDLER(spaceint_sound1_w)
 	if (bitsGoneHi & 0x40) sample_start(5, SND_FLEET3, 0);
 	if (bitsGoneHi & 0x80) sample_start(5, SND_FLEET4, 0);
 
-	state = data;
+	spaceint_sound1_state = data;
 }
 
 WRITE8_HANDLER(spaceint_sound2_w)
 {
-	static int state;
-
-	int bitsGoneHi = data & ~state;
+	int bitsGoneHi = data & ~spaceint_sound2_state;
 
 	sound_global_enable(data & 0x02);
 
@@ -128,6 +126,17 @@ WRITE8_HANDLER(spaceint_sound2_w)
 
 	flip_screen_set(readinputport(3) & data & 0x80);
 
-	state = data;
+	spaceint_sound2_state = data;
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void astinvad_sound_state_save_register(void)
+{
+	state_save_register_global(astinvad_sound1_state);
+	state_save_register_global(astinvad_sound2_state);
+	state_save_register_global(spaceint_sound1_state);
+	state_save_register_global(spaceint_sound2_state);
 }
 

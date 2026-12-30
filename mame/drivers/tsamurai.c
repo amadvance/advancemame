@@ -818,6 +818,17 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(tsamurai)
+{
+	state_save_register_global(nmi_enabled);
+	state_save_register_global(sound_command1);
+	state_save_register_global(sound_command2);
+	state_save_register_global(sound_command3);
+	state_save_register_global(vsgongf_sound_nmi_enabled);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tsamurai)
 
 	/* basic machine hardware */
@@ -836,6 +847,8 @@ static MACHINE_DRIVER_START(tsamurai)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(tsamurai)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -886,6 +899,8 @@ static MACHINE_DRIVER_START(m660)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(tsamurai)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -924,6 +939,8 @@ static MACHINE_DRIVER_START(vsgongf)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(tsamurai)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

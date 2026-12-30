@@ -194,3 +194,11 @@ WRITE8_HANDLER(m72_sample_w)
 	sample_addr = (sample_addr + 1) & (memory_region_length(REGION_SOUND1) - 1);
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void m72_sound_state_save_register(void)
+{
+	timer_register_callback(setvector_callback);
+}
+

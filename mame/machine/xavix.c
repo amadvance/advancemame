@@ -902,6 +902,44 @@ MACHINE_START(xavix)
 	rgn = memory_region(REGION_CPU1);
 	rgnlen = memory_region_length(REGION_CPU1);
 
+	state_save_register_global(xavix_video_ctrl);
+	state_save_register_global(xavix_arena_start);
+	state_save_register_global(xavix_arena_end);
+	state_save_register_global(xavix_arena_control);
+	state_save_register_global(irqsource);
+	state_save_register_global(vectorenable);
+	state_save_register_global(nmi_vector_lo_data);
+	state_save_register_global(nmi_vector_hi_data);
+	state_save_register_global(irq_vector_lo_data);
+	state_save_register_global(irq_vector_hi_data);
+	state_save_register_global_array(extbusctrl);
+	state_save_register_global(ioevent_enable);
+	state_save_register_global(ioevent_active);
+	state_save_register_global(io0_data);
+	state_save_register_global(io1_data);
+	state_save_register_global(io0_direction);
+	state_save_register_global(io1_direction);
+	state_save_register_global(timer_control);
+	state_save_register_global(timer_freq);
+	state_save_register_global(timer_currentval);
+	state_save_register_global(timer_baseval);
+	state_save_register_global(sound_irqstatus);
+	state_save_register_global_array(soundreg16_0);
+	state_save_register_global(sound_regbase);
+	state_save_register_global_array(sound_tp);
+	state_save_register_global(cyclerate);
+	state_save_register_global(adc_control);
+	state_save_register_global(adc_inlatch);
+	state_save_register_global(math_mpr);
+	state_save_register_global(math_mpd);
+	state_save_register_global_array(math_multresults);
+	state_save_register_global(math_mad);
+	state_save_register_global(math_sgn_mpd);
+	state_save_register_global(math_sgn_mpr);
+	state_save_register_global(freq_timer_start_time);
+	state_save_register_global(freq_timer_rate);
+	state_save_register_global(freq_timer_start_val);
+
 	return 0;
 }
 

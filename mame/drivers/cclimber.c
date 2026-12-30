@@ -583,6 +583,19 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void cclimber_sound_state_save_register(void);
+
+static void cclimber_driver_state_save_register(void);
+
+static MACHINE_START(cclimber)
+{
+	cclimber_driver_state_save_register();
+	cclimber_video_state_save_register();
+	cclimber_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cclimber)
 
 	/* basic machine hardware */
@@ -593,6 +606,7 @@ static MACHINE_DRIVER_START(cclimber)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(cclimber)
 	MDRV_MACHINE_RESET(cclimber)
 
 	/* video hardware */
@@ -630,6 +644,7 @@ static MACHINE_DRIVER_START(cannonb)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(cclimber)
 	MDRV_MACHINE_RESET(cclimber)
 
 	/* video hardware */
@@ -1195,6 +1210,9 @@ static DRIVER_INIT(cannonb)
 	int A;
 	unsigned char* rom = memory_region(REGION_CPU1);
 
+	/* written by cannonb_spritewrite() */
+	state_save_register_memory("cannonb", 0, "spriteram", rom + 0x9880, 1, 0x20);
+
 	for (A = 0x0000; A < 0x1000; A++) { /* only first ROM is encrypted */
 		unsigned char src;
 		int i;
@@ -1374,6 +1392,19 @@ static VIDEO_START(au)
 	swimmer_sidepanel_enable_w(0, 0);
 	swimmer_palettebank_w(0, 0);
 	return video_start_generic();
+}
+
+/**
+ * Register the state of the driver
+ */
+static void cclimber_driver_state_save_register(void)
+{
+	state_save_register_global(tangramq_wave_frequency);
+	state_save_register_global(tangramq_wave_counter);
+	state_save_register_global_array(tangramq_waveform);
+	state_save_register_global(tangramq_wave_position);
+	state_save_register_global_array(au_palette_ram);
+	timer_register_callback(disable_interrupts);
 }
 
 static ADDRESS_MAP_START(au_main_map, ADDRESS_SPACE_PROGRAM, 8)
@@ -1868,6 +1899,9 @@ static MACHINE_DRIVER_START(au)
 	MDRV_CPU_VBLANK_INT(nmi_line_pulse, 1)
 	MDRV_FRAMES_PER_SECOND(60.57)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(cclimber)
+
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)
 	MDRV_VISIBLE_AREA(0, 255, 16, 239)
@@ -1922,6 +1956,9 @@ static MACHINE_DRIVER_START(tangramq)
 	MDRV_CPU_PERIODIC_INT(cclimber_sound_nmi, TIME_IN_HZ(8000000.0 / 2 / 0x4000))
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(cclimber)
+
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)
 	MDRV_VISIBLE_AREA(0, 255, 16, 239)
@@ -1956,6 +1993,8 @@ static MACHINE_DRIVER_START(swimmer)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(cclimber)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

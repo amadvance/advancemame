@@ -60,9 +60,20 @@
 
 static UINT8 coin_counter[2];
 
+static int game_disabled;
+
+/**
+ * Install the ROM of the game, also after loading a state
+ */
+static void install_game(void)
+{
+	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x800000, 0x97ffff, 0, 0, game_disabled ? MRA16_NOP : MRA16_BANK2);
+}
+
 WRITE16_HANDLER(arcadia_multibios_change_game)
 {
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x800000, 0x97ffff, 0, 0, (data == 0) ? MRA16_BANK2 : MRA16_NOP);
+	game_disabled = data != 0;
+	install_game();
 }
 
 static UINT32 arcadia_coin_counter_r(void* param)
@@ -88,19 +99,30 @@ static UINT8 arcadia_cia_0_porta_r(void)
 	return readinputportbytag("CIA0PORTA");
 }
 
-static void arcadia_cia_0_porta_w(UINT8 data)
-{
-	/* switch banks as appropriate */
-	memory_set_bank(1, data & 1);
+static int rom_overlay;
 
+/**
+ * Install the handlers of the ROM overlay, also after loading a state
+ */
+static void install_rom_overlay(void)
+{
 	/* swap the write handlers between ROM and bank 1 based on the bit */
-	if ((data & 1) == 0)
+	if (!rom_overlay)
 		/* overlay disabled, map RAM on 0x000000 */
 		memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x000000, 0x07ffff, 0, 0, MWA16_BANK1);
 
 	else
 		/* overlay enabled, map Amiga system ROM on 0x000000 */
 		memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x000000, 0x07ffff, 0, 0, MWA16_ROM);
+}
+
+static void arcadia_cia_0_porta_w(UINT8 data)
+{
+	/* switch banks as appropriate */
+	memory_set_bank(1, data & 1);
+
+	rom_overlay = data & 1;
+	install_rom_overlay();
 
 	/* bit 2 = Power Led on Amiga */
 	set_led_status(0, (data & 2) ? 0 : 1);
@@ -230,6 +252,21 @@ static struct CustomSound_interface amiga_custom_interface =
 	amiga_sh_start
 };
 
+void amiga_machine_state_save_register(void);
+
+static MACHINE_START(arsystems)
+{
+	state_save_register_global(game_disabled);
+	state_save_register_func_postload(install_game);
+	state_save_register_global(rom_overlay);
+	state_save_register_func_postload(install_rom_overlay);
+	state_save_register_global_array(coin_counter);
+
+	amiga_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(arcadia)
 
 	/* basic machine hardware */
@@ -240,6 +277,7 @@ static MACHINE_DRIVER_START(arcadia)
 	MDRV_FRAMES_PER_SECOND(59.997)
 	MDRV_VBLANK_DURATION(0)
 
+	MDRV_MACHINE_START(arsystems)
 	MDRV_MACHINE_RESET(amiga)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

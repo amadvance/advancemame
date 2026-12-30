@@ -143,6 +143,8 @@ VIDEO_START(stfight)
 	tilemap_set_transparent_pen(fg_tilemap, 0x0F);
 	tilemap_set_transparent_pen(tx_tilemap, 256);
 
+	state_save_register_global(stfight_sprite_base);
+
 	return 0;
 }
 

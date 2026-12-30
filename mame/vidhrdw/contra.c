@@ -136,6 +136,11 @@ VIDEO_START(contra)
 	tx_clip.min_x = 0;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
+
+	state_save_register_global_pointer(private_spriteram_2, 0x800);
+
+	state_save_register_global_pointer(private_spriteram, 0x800);
+
 	return 0;
 }
 

@@ -377,6 +377,13 @@ static struct YM3812interface ym3812_interface =
 	sound_irq
 };
 
+static MACHINE_START(actfancr)
+{
+	state_save_register_global(trio_control_select);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(actfancr)
 
 	/* basic machine hardware */
@@ -390,6 +397,8 @@ static MACHINE_DRIVER_START(actfancr)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
+
+	MDRV_MACHINE_START(actfancr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -432,6 +441,8 @@ static MACHINE_DRIVER_START(triothep)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
+
+	MDRV_MACHINE_START(actfancr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)

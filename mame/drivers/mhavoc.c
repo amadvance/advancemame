@@ -568,6 +568,13 @@ static struct POKEYinterface pokey_interface =
 	input_port_3_r
 };
 
+static MACHINE_START(mhavoc)
+{
+	mhavoc_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mhavoc)
 
 	/* basic machine hardware */
@@ -578,6 +585,7 @@ static MACHINE_DRIVER_START(mhavoc)
 	MDRV_CPU_PROGRAM_MAP(gamma_readmem, gamma_writemem)
 
 	MDRV_FRAMES_PER_SECOND(50)
+	MDRV_MACHINE_START(mhavoc)
 	MDRV_MACHINE_RESET(mhavoc)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 	MDRV_NVRAM_TAG("eeprom")

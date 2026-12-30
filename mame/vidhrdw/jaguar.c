@@ -614,7 +614,6 @@ VIDEO_START(cojag)
 	state_save_register_global_array(blitter_regs);
 	state_save_register_global_array(gpu_regs);
 	state_save_register_global(cpu_irq_state);
-	state_save_register_func_postload(update_cpu_irq);
 	return 0;
 }
 

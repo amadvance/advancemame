@@ -237,6 +237,16 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(2, code, color, flags);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void psychic5_video_state_save_register(void)
+{
+	state_save_register_global(ps5_vram_page);
+	state_save_register_global(bg_clip_mode);
+	state_save_register_global(title_screen);
+}
+
 VIDEO_START(psychic5)
 {
 	bombsa_video = 0;
@@ -267,6 +277,20 @@ VIDEO_START(psychic5)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 15);
+
+	state_save_register_global_pointer(psychic5_bg_videoram, 0x1000);
+
+	state_save_register_global_pointer(ps5_dummy_bg_ram, 0x1000);
+
+	state_save_register_global_pointer(ps5_io_ram, 0x400);
+
+	state_save_register_global_pointer(ps5_palette_ram, 0xc00);
+
+	state_save_register_global_pointer(jal_blend_table, 0xc00);
+
+	state_save_register_global_pointer(psychic5_fg_videoram, 0x1000);
+
+	psychic5_video_state_save_register();
 
 	return 0;
 }
@@ -485,6 +509,17 @@ VIDEO_START(bombsa)
 	if (!bg_tilemap || !fg_tilemap)
 		return 1;
 	tilemap_set_transparent_pen(fg_tilemap, 15);
+
+	state_save_register_global_pointer(psychic5_bg_videoram, 0x2000);
+
+	state_save_register_global_pointer(ps5_io_ram, 0x800);
+
+	state_save_register_global_pointer(ps5_palette_ram, 0x1000);
+
+	state_save_register_global_pointer(psychic5_fg_videoram, 0x800);
+
+	psychic5_video_state_save_register();
+
 	return 0;
 }
 

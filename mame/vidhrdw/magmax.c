@@ -96,6 +96,10 @@ VIDEO_START(magmax)
 		prom_tab[i] = ((v & 0x1f) << 8) | ((v & 0x10) << 10) | ((v & 0xe0) >> 1); /*convert data into more useful format*/
 	}
 
+	state_save_register_global(magmax_vreg);
+	state_save_register_global(flipscreen);
+	state_save_register_global_array(pens_line_tab);
+
 	return 0;
 }
 

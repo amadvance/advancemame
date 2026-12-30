@@ -380,7 +380,7 @@ static int tumbleb_sound_lookup[256] = {
 void tumbleb2_set_music_bank(int bank)
 {
 	UINT8* oki = memory_region(REGION_SOUND1);
-	memcpy(&oki[0x38000], &oki[0x80000 + 0x38000 + 0x8000 * bank], 0x8000);
+	memory_region_copy(&oki[0x38000], &oki[0x80000 + 0x38000 + 0x8000 * bank], 0x8000);
 }
 
 void tumbleb2_play_sound(int data)
@@ -784,7 +784,7 @@ WRITE16_HANDLER(semicom_soundcmd_w)
 static WRITE8_HANDLER(oki_sound_bank_w)
 {
 	UINT8* oki = memory_region(REGION_SOUND1);
-	memcpy(&oki[0x30000], &oki[(data * 0x10000) + 0x40000], 0x10000);
+	memory_region_copy(&oki[0x30000], &oki[(data * 0x10000) + 0x40000], 0x10000);
 }
 
 static ADDRESS_MAP_START(semicom_sound_readmem, ADDRESS_SPACE_PROGRAM, 8)
@@ -868,7 +868,7 @@ WRITE8_HANDLER(jumpkids_oki_bank_w)
 	UINT8* sound2 = memory_region(REGION_SOUND2);
 	int bank = data & 0x03;
 
-	memcpy(sound1 + 0x20000, sound2 + bank * 0x20000, 0x20000);
+	memory_region_copy(sound1 + 0x20000, sound2 + bank * 0x20000, 0x20000);
 }
 
 static ADDRESS_MAP_START(jumpkids_sound_map, ADDRESS_SPACE_PROGRAM, 8)
@@ -2360,6 +2360,15 @@ static const gfx_decode jumppop_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static void tumbleb_driver_state_save_register(void);
+
+static MACHINE_START(tumbleb)
+{
+	tumbleb_driver_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tumblepb)
 
 	/* basic machine hardware */
@@ -2369,6 +2378,8 @@ static MACHINE_DRIVER_START(tumblepb)
 
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(529)
+
+	MDRV_MACHINE_START(tumbleb)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -2397,6 +2408,8 @@ static MACHINE_DRIVER_START(tumbleb2)
 
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(529)
+
+	MDRV_MACHINE_START(tumbleb)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -2430,6 +2443,8 @@ static MACHINE_DRIVER_START(jumpkids)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
 
+	MDRV_MACHINE_START(tumbleb)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(40 * 8, 32 * 8)
@@ -2456,6 +2471,8 @@ static MACHINE_DRIVER_START(fncywld)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
+
+	MDRV_MACHINE_START(tumbleb)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -2510,6 +2527,17 @@ static WRITE8_HANDLER(semicom_mcu_p2_w)
 	semicom_mcu_offset = data;
 }
 
+/**
+ * Register the state of the driver
+ */
+static void tumbleb_driver_state_save_register(void)
+{
+	state_save_register_global(tumblep_music_command);
+	state_save_register_global(tumblep_music_bank);
+	state_save_register_global(tumbleb2_music_is_playing);
+	state_save_register_global(semicom_mcu_offset);
+}
+
 static ADDRESS_MAP_START(semicom_mcu_program, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x1fff) AM_ROM
 ADDRESS_MAP_END
@@ -2551,6 +2579,7 @@ static MACHINE_DRIVER_START(htchctch)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(2400) /* ?? cookbib needs it above ~2400 or the Joystick on the How to Play screen is the wrong colour?! */
 
+	MDRV_MACHINE_START(tumbleb)
 	MDRV_MACHINE_RESET(htchctch)
 
 	/* video hardware */
@@ -2629,6 +2658,7 @@ MACHINE_DRIVER_START(sdfight)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
 
+	MDRV_MACHINE_START(tumbleb)
 	MDRV_MACHINE_RESET(htchctch)
 
 	/* video hardware */
@@ -2679,6 +2709,8 @@ static MACHINE_DRIVER_START(jumppop)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
 
+	MDRV_MACHINE_START(tumbleb)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(40 * 8, 32 * 8)
@@ -2715,6 +2747,8 @@ static MACHINE_DRIVER_START(suprtrio)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
 
+	MDRV_MACHINE_START(tumbleb)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(40 * 8, 32 * 8)
@@ -2744,6 +2778,8 @@ static MACHINE_DRIVER_START(pangpang)
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(1529)
 
+	MDRV_MACHINE_START(tumbleb)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(40 * 8, 32 * 8)
@@ -2770,6 +2806,8 @@ static MACHINE_DRIVER_START(magipur)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
+
+	MDRV_MACHINE_START(tumbleb)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

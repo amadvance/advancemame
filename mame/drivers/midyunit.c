@@ -1104,6 +1104,13 @@ static struct tms34010_config tms_config =
 
 #define COMPUTED_VBLANK(yvis, ytotal, fps) ((1000000 * (ytotal - yvis)) / (fps * ytotal))
 
+static MACHINE_START(midyunit)
+{
+	midyunit_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(zunit)
 
 	/* basic machine hardware */
@@ -1113,6 +1120,7 @@ static MACHINE_DRIVER_START(zunit)
 
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(COMPUTED_VBLANK(400, 432, 57))
+	MDRV_MACHINE_START(midyunit)
 	MDRV_MACHINE_RESET(midyunit)
 	MDRV_NVRAM_HANDLER(midyunit)
 
@@ -1139,6 +1147,7 @@ static MACHINE_DRIVER_START(yunit_core)
 
 	MDRV_FRAMES_PER_SECOND(MKLA5_FPS)
 	MDRV_VBLANK_DURATION(COMPUTED_VBLANK(256, 288, MKLA5_FPS))
+	MDRV_MACHINE_START(midyunit)
 	MDRV_MACHINE_RESET(midyunit)
 	MDRV_NVRAM_HANDLER(midyunit)
 

@@ -85,6 +85,8 @@ VIDEO_START(ccastles)
 
 	if ((sprite_bm = auto_bitmap_alloc(8, 16)) == 0)
 		return 1;
+	state_save_register_global_bitmap(sprite_bm);
+	state_save_register_global_bitmap(maskbitmap);
 
 	return 0;
 }

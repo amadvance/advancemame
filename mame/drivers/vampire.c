@@ -373,6 +373,15 @@ static DRIVER_INIT(vampire)
 	pit8253_init(1, &pit_config);
 }
 
+static MACHINE_START(vampire)
+{
+	state_save_register_global(pit_output);
+	state_save_register_global(latch_data);
+	state_save_register_global(latch_pending);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(vampire)
 	MDRV_CPU_ADD(M6809, 8000000)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -383,6 +392,7 @@ static MACHINE_DRIVER_START(vampire)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(vampire)
 	MDRV_MACHINE_RESET(vampire)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

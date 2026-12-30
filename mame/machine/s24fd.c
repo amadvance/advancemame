@@ -109,6 +109,16 @@ void s24_fd1094_kludge_reset_values(void)
 }
 
 /**
+ * Install the callbacks of the CPU
+ */
+static void s24_fd1094_install_callbacks(void)
+{
+	cpunum_set_info_fct(1, CPUINFO_PTR_M68K_CMPILD_CALLBACK, (genf*)s24_fd1094_cmp_callback);
+	cpunum_set_info_fct(1, CPUINFO_PTR_M68K_RTE_CALLBACK, (genf*)s24_fd1094_rte_callback);
+	cpunum_set_irq_callback(1, s24_fd1094_int_callback);
+}
+
+/**
  * Function, to be called from MACHINE_RESET (every reset)
  */
 void s24_fd1094_machine_init(void)
@@ -120,9 +130,7 @@ void s24_fd1094_machine_init(void)
 	s24_fd1094_setstate_and_decrypt(FD1094_STATE_RESET);
 	s24_fd1094_kludge_reset_values();
 
-	cpunum_set_info_fct(1, CPUINFO_PTR_M68K_CMPILD_CALLBACK, (genf*)s24_fd1094_cmp_callback);
-	cpunum_set_info_fct(1, CPUINFO_PTR_M68K_RTE_CALLBACK, (genf*)s24_fd1094_rte_callback);
-	cpunum_set_irq_callback(1, s24_fd1094_int_callback);
+	s24_fd1094_install_callbacks();
 }
 
 /**
@@ -164,6 +172,9 @@ static void s24_fd1094_postload(void)
 	fd1094_current_cacheposition = 0;
 
 	s24_fd1094_setstate_and_decrypt(fd1094_get_reload());
+
+	/* the game resets the CPU only at the start, and it could be not yet done when loading */
+	s24_fd1094_install_callbacks();
 }
 
 /**

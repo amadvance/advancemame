@@ -20,6 +20,8 @@ static mame_bitmap* motion_object_2_vid;
 static mame_bitmap* motion_object_2_clip;
 
 static UINT8 chardirty[256];
+static UINT8 charwritten[256]; /* characters defined in RAM and not in ROM */
+static UINT8* charrom; /* decoded characters of the ROM */
 static UINT8 update_complete;
 
 static UINT8 int_condition;
@@ -121,6 +123,10 @@ PALETTE_INIT(exidy)
 	memcpy(colortable, exidy_colortable, COLORTABLE_LEN * sizeof(colortable[0]));
 }
 
+static void exidy_video_postload(void);
+
+static void exidy_video_state_save_register(void);
+
 VIDEO_START(exidy)
 {
 	if (video_start_generic())
@@ -137,6 +143,17 @@ VIDEO_START(exidy)
 	motion_object_2_clip = auto_bitmap_alloc(16, 16);
 	if (!motion_object_2_clip)
 		return 1;
+
+	charrom = auto_malloc(Machine->gfx[0]->total_elements * Machine->gfx[0]->char_modulo);
+	memcpy(charrom, Machine->gfx[0]->gfxdata, Machine->gfx[0]->total_elements * Machine->gfx[0]->char_modulo);
+
+	exidy_video_state_save_register();
+
+	state_save_register_global_bitmap(motion_object_1_vid);
+
+	state_save_register_global_bitmap(motion_object_2_vid);
+
+	state_save_register_global_bitmap(motion_object_2_clip);
 
 	return 0;
 }
@@ -181,6 +198,7 @@ WRITE8_HANDLER(exidy_characterram_w)
 	if (exidy_characterram[offset] != data) {
 		exidy_characterram[offset] = data;
 		chardirty[offset / 8 % 256] = 1;
+		charwritten[offset / 8 % 256] = 1;
 	}
 }
 
@@ -416,5 +434,38 @@ VIDEO_UPDATE(exidy)
 
 	/* indicate that we already updated the background */
 	update_complete = 1;
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void exidy_video_postload(void)
+{
+	/*
+	 * Some games have the characters in ROM, and nothing in the RAM. Restore
+	 * the ROM ones, they may be replaced after saving the state.
+	 */
+	memcpy(Machine->gfx[0]->gfxdata, charrom, Machine->gfx[0]->total_elements * Machine->gfx[0]->char_modulo);
+	memcpy(chardirty, charwritten, sizeof(chardirty));
+	memset(dirtybuffer, 1, videoram_size);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void exidy_video_state_save_register(void)
+{
+	state_save_register_global_array(charwritten);
+	state_save_register_global(update_complete);
+	state_save_register_global(int_condition);
+	state_save_register_global(spriteno);
+	state_save_register_global(sprite_enable);
+	state_save_register_global(sprite1_xpos);
+	state_save_register_global(sprite1_ypos);
+	state_save_register_global(sprite2_xpos);
+	state_save_register_global(sprite2_ypos);
+	state_save_register_global_array(color_latch);
+	timer_register_callback(collision_irq_callback);
+	state_save_register_func_postload(exidy_video_postload);
 }
 

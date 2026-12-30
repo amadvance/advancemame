@@ -48,3 +48,7 @@ PALETTE_INIT(nsub);
 VIDEO_UPDATE(nsub);
 WRITE8_HANDLER(nsub_palette_bank_w);
 
+void vicdual_video_state_save_register(void);
+
+void vicdual_sound_state_save_register(void);
+

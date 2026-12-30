@@ -448,6 +448,16 @@ static struct AY8910interface ay8910_interface_1 =
 	port_b_r
 };
 
+static MACHINE_START(akazukin)
+{
+	state_save_register_global(nmi_mask);
+	state_save_register_global(nmi_sub_mask);
+	state_save_register_global_array(latch_data);
+	timer_register_callback(latch_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(akazukin)
 	MDRV_CPU_ADD(Z80, MASTER_CLOCK / 6)
 	MDRV_CPU_PROGRAM_MAP(main_readmem, main_writemem)
@@ -462,6 +472,7 @@ static MACHINE_DRIVER_START(akazukin)
 	MDRV_FRAMES_PER_SECOND(60.58)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+	MDRV_MACHINE_START(akazukin)
 	MDRV_MACHINE_RESET(akazukin)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

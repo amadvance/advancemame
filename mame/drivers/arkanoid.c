@@ -370,6 +370,15 @@ static struct AY8910interface ay8910_interface =
 
 /* Machine Drivers */
 
+static void arkanoid_driver_state_save_register(void);
+
+static MACHINE_START(arkanoid_driver)
+{
+	arkanoid_driver_state_save_register();
+
+	return machine_start_arkanoid();
+}
+
 static MACHINE_DRIVER_START(arkanoid)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", Z80, 6000000) /* 6 MHz ??? */
@@ -383,7 +392,7 @@ static MACHINE_DRIVER_START(arkanoid)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per second to synchronize between the MCU and the main CPU */
 
-	MDRV_MACHINE_START(arkanoid)
+	MDRV_MACHINE_START(arkanoid_driver)
 	MDRV_MACHINE_RESET(arkanoid)
 
 	/* video hardware */
@@ -796,4 +805,12 @@ GAME(1993, brixian, 0, brixian, brixian, brixian, ROT0, "Cheil Computer System",
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME(2000, akgcdx, arkanoid, bootleg, akgcdx, akgcdx, ROT90, "hack", "Arkanoid Deluxe (Game Corporation)", 0)
+
+/**
+ * Register the state of the driver
+ */
+static void arkanoid_driver_state_save_register(void)
+{
+	state_save_register_global(akgcdx_command);
+}
 

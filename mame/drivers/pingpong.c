@@ -295,6 +295,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(pingpong)
+{
+	state_save_register_global(intenable);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pingpong)
 
 	/* basic machine hardware */
@@ -304,6 +311,8 @@ static MACHINE_DRIVER_START(pingpong)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(pingpong)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

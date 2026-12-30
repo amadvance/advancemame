@@ -3235,6 +3235,35 @@ VIDEO_START(model2)
 	 */
 	state_save_register_memory("model2video", 0, "poly_list_index", &m_raster->poly_list_index, sizeof(UINT32), 1);
 	state_save_register_memory("model2video", 0, "render_done", &m_render_done, sizeof(int), 1);
+
+	state_save_register_global_pointer(m_destmap, DEST_W * DEST_H);
+
+	state_save_register_global(m_dirty_minx);
+	state_save_register_global(m_dirty_maxx);
+	state_save_register_global(m_dirty_miny);
+	state_save_register_global(m_dirty_maxy);
+	state_save_register_item("m_job", 0, m_job.id);
+	state_save_register_item("m_job", 0, m_job.draw);
+	state_save_register_item("m_job", 0, m_job.clip.min_x);
+	state_save_register_item("m_job", 0, m_job.clip.max_x);
+	state_save_register_item("m_job", 0, m_job.clip.min_y);
+	state_save_register_item("m_job", 0, m_job.clip.max_y);
+	state_save_register_item("m_job", 0, m_job.crtc_xoffset);
+	state_save_register_item("m_job", 0, m_job.crtc_yoffset);
+	state_save_register_item("m_job", 0, m_job.xoffs);
+	state_save_register_item("m_job", 0, m_job.yoffs);
+	state_save_register_item_array("m_job", 0, m_job.gun_flag);
+	state_save_register_item_array("m_job", 0, m_job.gun_x);
+	state_save_register_item_array("m_job", 0, m_job.gun_y);
+	state_save_register_item_array("m_job", 0, m_job.palram);
+	state_save_register_item_array("m_job", 0, m_job.colorxlat);
+	state_save_register_item_array("m_job", 0, m_job.lumaram);
+	state_save_register_global(model2_render_pending);
+	state_save_register_global(m_draw_count);
+	state_save_register_global_bitmap(m_overlay);
+	if (m_underlay)
+		state_save_register_global_bitmap(m_underlay);
+
 	return 0;
 }
 

@@ -197,6 +197,14 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(bank, code, color, 0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void kingobox_video_state_save_register(void)
+{
+	state_save_register_global(palette_bank);
+}
+
 VIDEO_START(kingofb)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_cols_flip_y,
@@ -212,6 +220,8 @@ VIDEO_START(kingofb)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
+
+	kingobox_video_state_save_register();
 
 	return 0;
 }
@@ -278,6 +288,8 @@ VIDEO_START(ringking)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
+
+	kingobox_video_state_save_register();
 
 	return 0;
 }

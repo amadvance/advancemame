@@ -42,6 +42,10 @@ VIDEO_START(crshrace)
 	tilemap_set_transparent_pen(tilemap1, 0x0f);
 	tilemap_set_transparent_pen(tilemap2, 0xff);
 
+	state_save_register_global(roz_bank);
+	state_save_register_global(gfxctrl);
+	state_save_register_global(flipscreen);
+
 	return 0;
 }
 

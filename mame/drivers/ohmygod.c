@@ -32,7 +32,7 @@ static MACHINE_RESET(ohmygod)
 	unsigned char* rom = memory_region(REGION_SOUND1);
 
 	sndbank = 0;
-	memcpy(rom + 0x20000, rom + 0x40000 + 0x20000 * sndbank, 0x20000);
+	memory_region_copy(rom + 0x20000, rom + 0x40000 + 0x20000 * sndbank, 0x20000);
 
 	nosound_kludge_step = 0;
 }
@@ -45,7 +45,7 @@ WRITE16_HANDLER(ohmygod_ctrl_w)
 		/* ADPCM bank switch */
 		if (sndbank != ((data >> adpcm_bank_shift) & 0x0f)) {
 			sndbank = (data >> adpcm_bank_shift) & 0x0f;
-			memcpy(rom + 0x20000, rom + 0x40000 + 0x20000 * sndbank, 0x20000);
+			memory_region_copy(rom + 0x20000, rom + 0x40000 + 0x20000 * sndbank, 0x20000);
 		}
 	}
 	if (ACCESSING_MSB) {
@@ -314,6 +314,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(ohmygod)
+{
+	state_save_register_global(sndbank);
+	state_save_register_global(nosound_kludge_step);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ohmygod)
 
 	/* basic machine hardware */
@@ -324,6 +332,7 @@ static MACHINE_DRIVER_START(ohmygod)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(ohmygod)
 	MDRV_MACHINE_RESET(ohmygod)
 	MDRV_WATCHDOG_VBLANK_INIT(DEFAULT_60HZ_3S_VBLANK_WATCHDOG)
 

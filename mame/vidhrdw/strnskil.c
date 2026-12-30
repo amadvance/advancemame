@@ -84,6 +84,9 @@ VIDEO_START(strnskil)
 
 	tilemap_set_scroll_rows(bg_tilemap, 32);
 
+	state_save_register_global(strnskil_scrl_ctrl);
+	state_save_register_global_array(strnskil_xscroll);
+
 	return 0;
 }
 

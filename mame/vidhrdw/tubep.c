@@ -381,6 +381,10 @@ PALETTE_INIT(tubep)
 	}
 }
 
+static void tubep_video_postload(void);
+
+static void tubep_video_state_save_register(void);
+
 VIDEO_START(tubep)
 {
 	dirtybuff = auto_malloc(0x800 / 2);
@@ -393,6 +397,10 @@ VIDEO_START(tubep)
 
 	if (tmpbitmap == NULL)
 		return 1;
+
+	state_save_register_global_pointer(spritemap, 256 * 256 * 2);
+
+	tubep_video_state_save_register();
 
 	return 0;
 }
@@ -840,5 +848,44 @@ VIDEO_UPDATE(rjammer)
 	/* copy the character mapped graphics */
 	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_PEN, Machine->pens[0]);
 
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void tubep_video_postload(void)
+{
+	if (dirtybuff)
+		memset(dirtybuff, 1, 0x800 / 2);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void tubep_video_state_save_register(void)
+{
+	state_save_register_global(background_romsel);
+	state_save_register_global(color_A4);
+	state_save_register_global(ls175_b7);
+	state_save_register_global(ls175_e8);
+	state_save_register_global(romD_addr);
+	state_save_register_global(romEF_addr);
+	state_save_register_global(E16_add_b);
+	state_save_register_global(HINV);
+	state_save_register_global(VINV);
+	state_save_register_global(XSize);
+	state_save_register_global(YSize);
+	state_save_register_global(mark_1);
+	state_save_register_global(mark_2);
+	state_save_register_global(colorram_addr_hi);
+	state_save_register_global(ls273_g6);
+	state_save_register_global(ls273_j6);
+	state_save_register_global(romHI_addr_mid);
+	state_save_register_global(romHI_addr_msb);
+	state_save_register_global(DISP);
+	state_save_register_global(ls377_data);
+	state_save_register_global(page);
+	timer_register_callback(sprite_timer_callback);
+	state_save_register_func_postload(tubep_video_postload);
 }
 

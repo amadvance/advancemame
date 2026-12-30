@@ -107,6 +107,9 @@ static ADDRESS_MAP_START(sound_writemem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x6000, 0xffff) AM_WRITE(MWA8_RAM)
 ADDRESS_MAP_END
 
+/* state of the functions */
+static int msmint_counter = 0;
+
 static WRITE8_HANDLER(control_w)
 {
 	nmi_enable = data & 1;
@@ -396,8 +399,6 @@ static INTERRUPT_GEN(kc_interrupt)
 static void msmint(int data)
 {
 
-	static int counter = 0;
-
 	if (msm_play_lo_nibble)
 		MSM5205_data_w(0, msm_data & 0x0f);
 	else
@@ -405,7 +406,7 @@ static void msmint(int data)
 
 	msm_play_lo_nibble ^= 1;
 
-	if (!(counter ^= 1)) {
+	if (!(msmint_counter ^= 1)) {
 		if (sound_nmi_enable) {
 			cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 		}
@@ -425,6 +426,17 @@ static INTERRUPT_GEN(sound_int)
 		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
 
+static MACHINE_START(kchamp)
+{
+	state_save_register_global(nmi_enable);
+	state_save_register_global(sound_nmi_enable);
+	state_save_register_global(msm_data);
+	state_save_register_global(msm_play_lo_nibble);
+	state_save_register_global(msmint_counter);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(kchampvs)
 
 	/* basic machine hardware */
@@ -441,6 +453,8 @@ static MACHINE_DRIVER_START(kchampvs)
 	/* nmi's from msm5205 */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(kchamp)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -485,6 +499,8 @@ static MACHINE_DRIVER_START(kchamp)
 	/* nmi's from 125 Hz clock */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(kchamp)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

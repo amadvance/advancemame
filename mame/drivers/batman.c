@@ -315,6 +315,14 @@ static const gfx_decode mm2_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(batman)
+{
+	state_save_register_global(latch_data);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(batman)
 
 	/* basic machine hardware */
@@ -324,6 +332,7 @@ static MACHINE_DRIVER_START(batman)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(batman)
 	MDRV_MACHINE_RESET(batman)
 	MDRV_NVRAM_HANDLER(atarigen)
 
@@ -351,6 +360,7 @@ static MACHINE_DRIVER_START(marblmd2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(batman)
 	MDRV_MACHINE_RESET(marblmd2)
 	MDRV_NVRAM_HANDLER(atarigen)
 

@@ -34,6 +34,10 @@ static UINT8 topsecex_last_yscroll;
 /* function prototypes */
 void exidy440_update_firq(void);
 
+static void exidy440_video_postload(void);
+
+static void exidy440_video_state_save_register(void);
+
 /**
  * Initialize the video system
  */
@@ -67,6 +71,12 @@ VIDEO_START(exidy440)
 	/* allocate a scanline dirty array */
 	scanline_dirty = auto_malloc(256);
 	memset(scanline_dirty, 1, 256);
+
+	state_save_register_global_pointer(local_videoram, 256 * 256 * 2);
+
+	state_save_register_global_pointer(local_paletteram, 512 * 2);
+
+	exidy440_video_state_save_register();
 
 	return 0;
 }
@@ -408,5 +418,33 @@ VIDEO_EOF(exidy440)
 		for (i = 0; i <= 12; i++, time += increment)
 			timer_set(time, beamx, beam_firq_callback);
 	}
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void exidy440_video_postload(void)
+{
+	if (scanline_dirty)
+		memset(scanline_dirty, 1, 256);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void exidy440_video_state_save_register(void)
+{
+	state_save_register_global(exidy440_firq_vblank);
+	state_save_register_global(exidy440_firq_beam);
+	state_save_register_global(topsecex_yscroll);
+	state_save_register_global(exidy440_latched_x);
+	state_save_register_global(firq_enable);
+	state_save_register_global(firq_select);
+	state_save_register_global(palettebank_io);
+	state_save_register_global(palettebank_vis);
+	state_save_register_global(topsecex_last_yscroll);
+	timer_register_callback(collide_firq_callback);
+	timer_register_callback(beam_firq_callback);
+	state_save_register_func_postload(exidy440_video_postload);
 }
 

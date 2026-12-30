@@ -26,6 +26,7 @@ VIDEO_START(qix)
 	state_save_register_global_pointer(videoram, 256 * 256);
 	state_save_register_global(qix_cocktail_flip);
 	state_save_register_global(qix_palettebank);
+	state_save_register_global(vram_mask);
 	state_save_register_global(leds);
 
 	return 0;

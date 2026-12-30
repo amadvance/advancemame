@@ -108,6 +108,7 @@ static void* stars_blink_timer;
 static void* stars_scroll_timer;
 static UINT8 timer_adjusted;
 void galaxian_init_stars(int colors_offset);
+void galaxian_stars_state_save_register(void);
 static void (*draw_stars)(mame_bitmap*); /* function to call to draw the star layer */
 static void noop_draw_stars(mame_bitmap* bitmap);
 void galaxian_draw_stars(mame_bitmap* bitmap);
@@ -429,6 +430,16 @@ PALETTE_INIT(mariner)
 /**
  * Start the video hardware emulation.
  */
+/**
+ * Register the state of the stars
+ */
+void galaxian_stars_state_save_register(void)
+{
+	state_save_register_global(stars_scrollpos);
+	state_save_register_global(stars_blink_state);
+	state_save_register_global(timer_adjusted);
+}
+
 static void state_save_register(void)
 {
 	state_save_register_global_array(gfxbank);
@@ -436,9 +447,7 @@ static void state_save_register(void)
 	state_save_register_global(flipscreen_y);
 
 	state_save_register_global(galaxian_stars_on);
-	state_save_register_global(stars_scrollpos);
-	state_save_register_global(stars_blink_state);
-	state_save_register_global(timer_adjusted);
+	galaxian_stars_state_save_register();
 
 	state_save_register_global(darkplnt_bullet_color);
 
@@ -2114,6 +2123,11 @@ VIDEO_START(dambustr)
 	if (!dambustr_background || !dambustr_tilemap2) return 1;
 	tilemap_set_transparent_pen(dambustr_tilemap2, 0);
 	tilemap_set_scroll_cols(dambustr_tilemap2, 32);
+	state_save_register_global(dambustr_color1);
+	state_save_register_global(dambustr_color2);
+	state_save_register_global(dambustr_priority);
+	state_save_register_global(dambustr_bank);
+	state_save_register_global(dambustr_split);
 	return 0;
 }
 

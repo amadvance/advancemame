@@ -30,3 +30,5 @@ WRITE8_HANDLER(irobot_paletteram_w);
 void irobot_poly_clear(void);
 void irobot_run_video(void);
 
+void irobot_machine_state_save_register(void);
+

@@ -152,3 +152,13 @@ WRITE8_HANDLER(grchamp_portB_2_w) /* IC 1B */
 
 }
 
+/**
+ * Register the state of the machine
+ */
+void grchamp_machine_state_save_register(void)
+{
+	state_save_register_global_array(grchamp_cpu_irq_enable);
+	state_save_register_global(comm_latch);
+	state_save_register_global_array(comm_latch2);
+}
+

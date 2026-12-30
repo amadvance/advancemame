@@ -97,7 +97,9 @@ LAYER_4BPP(3)
 VIDEO_START(fuuki32)
 {
 	buffered_spriteram32 = auto_malloc(spriteram_size);
+	state_save_register_global_pointer(buffered_spriteram32, spriteram_size / 4);
 	buffered_spriteram32_2 = auto_malloc(spriteram_size);
+	state_save_register_global_pointer(buffered_spriteram32_2, spriteram_size / 4);
 
 	tilemap_0 = tilemap_create(get_tile_info_0, tilemap_scan_rows,
 			TILEMAP_TRANSPARENT, 16, 16, 64, 32);
@@ -118,6 +120,8 @@ VIDEO_START(fuuki32)
 	tilemap_set_transparent_pen(tilemap_1, 0xff); /* 8 bits */
 	tilemap_set_transparent_pen(tilemap_2, 0x0f); /* 4 bits */
 	tilemap_set_transparent_pen(tilemap_3, 0x0f); /* 4 bits */
+
+	state_save_register_global_array(spr_buffered_tilebank);
 
 	return 0;
 }

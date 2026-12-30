@@ -37,3 +37,5 @@ void cyberbal_scanline_update(int param);
 extern UINT16* cyberbal_paletteram_0;
 extern UINT16* cyberbal_paletteram_1;
 
+void cyberbal_sound_state_save_register(void);
+

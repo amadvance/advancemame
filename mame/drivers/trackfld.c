@@ -830,6 +830,15 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B /* 8 kHz */
 };
 
+void trackfld_sound_state_save_register(void);
+
+static MACHINE_START(trackfld)
+{
+	trackfld_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(trackfld)
 
 	/* basic machine hardware */
@@ -844,6 +853,7 @@ static MACHINE_DRIVER_START(trackfld)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(trackfld)
 	MDRV_NVRAM_HANDLER(trackfld)
 
 	/* video hardware */
@@ -888,6 +898,7 @@ static MACHINE_DRIVER_START(hyprolyb)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(trackfld)
 	MDRV_NVRAM_HANDLER(trackfld)
 
 	/* video hardware */

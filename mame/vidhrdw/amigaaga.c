@@ -111,6 +111,36 @@ void aga_palette_write(int color_reg, UINT16 data)
 	aga_palette[color] = MAKE_RGB(cr, cg, cb);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void amigaaga_video_state_save_register(void)
+{
+	state_save_register_global_array(aga_palette);
+	state_save_register_global_array(aga_bpldat);
+	state_save_register_global(sprite_comparitor_enable_mask);
+	state_save_register_global(sprite_dma_reload_mask);
+	state_save_register_global(sprite_dma_live_mask);
+	state_save_register_global_array(sprite_shiftreg);
+	state_save_register_global_array(sprite_remain);
+	state_save_register_global(last_scanline);
+	state_save_register_global(ham_color);
+	state_save_register_global(copper_pc);
+	state_save_register_global(copper_waiting);
+	state_save_register_global(copper_waitblit);
+	state_save_register_global(copper_waitval);
+	state_save_register_global(copper_waitmask);
+	state_save_register_global(copper_pending_offset);
+	state_save_register_global(copper_pending_data);
+	state_save_register_global(sprite_ctl_written);
+	state_save_register_global_2d_array(aga_sprdata);
+	state_save_register_global_2d_array(aga_sprdatb);
+	state_save_register_global(aga_sprite_fetched_words);
+	state_save_register_global_array(aga_sprite_dma_used_words);
+	state_save_register_global(diwhigh_written);
+	state_save_register_global(genlock_color);
+}
+
 VIDEO_START(amiga_aga)
 {
 	int j;
@@ -127,6 +157,8 @@ VIDEO_START(amiga_aga)
 
 	sprite_ctl_written = 0;
 	diwhigh_written = 0;
+	amigaaga_video_state_save_register();
+
 	return video_start_generic_bitmapped();
 }
 

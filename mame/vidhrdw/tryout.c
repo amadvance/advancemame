@@ -168,6 +168,14 @@ static UINT32 get_bg_memory_offset(UINT32 col, UINT32 row, UINT32 num_cols, UINT
 	return a;
 }
 
+/**
+ * Decode again the characters in RAM after loading a state
+ */
+static void tryout_video_postload(void)
+{
+	decodegfx(Machine->gfx[2], tryout_vram_gfx, 0, Machine->gfx[2]->total_elements);
+}
+
 VIDEO_START(tryout)
 {
 	fg_tilemap = tilemap_create(get_fg_tile_info, get_fg_memory_offset, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
@@ -180,6 +188,13 @@ VIDEO_START(tryout)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
+
+	state_save_register_global_pointer(tryout_vram, 8 * 0x800);
+
+	state_save_register_global_pointer(tryout_vram_gfx, 0x6000);
+
+	state_save_register_func_postload(tryout_video_postload);
+	state_save_register_global(vram_bank);
 
 	return 0;
 }

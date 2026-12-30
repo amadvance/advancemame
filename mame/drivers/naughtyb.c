@@ -96,6 +96,9 @@
 #include "sound/tms36xx.h"
 #include "includes/phoenix.h"
 
+/* state of the functions */
+static int popflame_protection_count;
+
 static READ8_HANDLER(in0_port_r)
 {
 	int in0 = input_port_0_r(0);
@@ -129,10 +132,9 @@ static READ8_HANDLER(dsw0_port_r)
 READ8_HANDLER(popflame_protection_r) /* Not used by bootleg/hack */
 {
 	static int values[4] = { 0x78, 0x68, 0x48, 0x38 | 0x80 };
-	static int count;
 
-	count = (count + 1) % 4;
-	return values[count];
+	popflame_protection_count = (popflame_protection_count + 1) % 4;
+	return values[popflame_protection_count];
 
 }
 
@@ -329,6 +331,15 @@ static struct TMS36XXinterface tms3615_interface =
 
 };
 
+static void naughtyb_driver_state_save_register(void);
+
+static MACHINE_START(naughtyb)
+{
+	naughtyb_driver_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(naughtyb)
 
 	/* basic machine hardware */
@@ -338,6 +349,8 @@ static MACHINE_DRIVER_START(naughtyb)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(naughtyb)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -374,6 +387,8 @@ static MACHINE_DRIVER_START(popflame)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(naughtyb)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -674,4 +689,13 @@ GAME(1982, popflameb, popflame, popflame, naughtyb, 0, ROT90, "Jaleco", "Pop Fla
 GAME(1985, trvmstr, 0, naughtyb, trvmstr, trvmstr, ROT90, "Enerdyne Technologies Inc.", "Trivia Master (set 1)", 0)
 GAME(1985, trvmstra, trvmstr, naughtyb, trvmstr, trvmstr, ROT90, "Enerdyne Technologies Inc.", "Trivia Master (set 2)", 0)
 GAME(1985, trvgns, trvmstr, naughtyb, trvmstr, trvmstr, ROT90, "bootleg", "Trivia Genius", GAME_WRONG_COLORS)
+
+/**
+ * Register the state of the driver
+ */
+static void naughtyb_driver_state_save_register(void)
+{
+	state_save_register_global(popflame_protection_count);
+	state_save_register_global(question_offset);
+}
 

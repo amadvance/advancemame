@@ -42,6 +42,13 @@ VIDEO_START(artmagic)
 {
 	blitter_base = (UINT16*)memory_region(REGION_GFX1);
 	blitter_mask = memory_region_length(REGION_GFX1) / 2 - 1;
+
+	state_save_register_global_array(blitter_data);
+	state_save_register_global(blitter_page);
+#if (!INSTANT_BLIT)
+	state_save_register_global(blitter_busy_until);
+#endif
+
 	return 0;
 }
 

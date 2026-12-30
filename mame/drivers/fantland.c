@@ -44,6 +44,12 @@ VIDEO_UPDATE(fantland);
 
 static UINT8 fantland_nmi_enable;
 
+/* state of the functions */
+static int old_x[2];
+static int old_y[2];
+static int old_f[2];
+static UINT8 borntofi_inputs_ret[2];
+
 static WRITE8_HANDLER(fantland_nmi_enable_w)
 {
 	fantland_nmi_enable = data;
@@ -120,8 +126,6 @@ static WRITE8_HANDLER(borntofi_nmi_enable_w)
 static READ8_HANDLER(borntofi_inputs_r)
 {
 	int x, y, f;
-	static int old_x[2], old_y[2], old_f[2];
-	static UINT8 ret[2];
 
 	switch (readinputport(7) & 0x03) {
 	case 3 :
@@ -135,21 +139,21 @@ static READ8_HANDLER(borntofi_inputs_r)
 	y = readinputport(12 + offset * 2);
 	f = cpu_getcurrentframe();
 
-	ret[offset] = (ret[offset] & 0x14) | (readinputport(2 + offset) & 0xc3);
+	borntofi_inputs_ret[offset] = (borntofi_inputs_ret[offset] & 0x14) | (readinputport(2 + offset) & 0xc3);
 
 	x = (x & 0x7f) - (x & 0x80);
 	y = (y & 0x7f) - (y & 0x80);
 
 	if (old_x[offset] > 0) {
-		ret[offset] = (ret[offset] ^ 0x04) | ((ret[offset] & 0x04) << 1); old_x[offset]--;
+		borntofi_inputs_ret[offset] = (borntofi_inputs_ret[offset] ^ 0x04) | ((borntofi_inputs_ret[offset] & 0x04) << 1); old_x[offset]--;
 	} else if (old_x[offset] < 0) {
-		ret[offset] = (ret[offset] ^ 0x04) | (((~ret[offset]) & 0x04) << 1); old_x[offset]++;
+		borntofi_inputs_ret[offset] = (borntofi_inputs_ret[offset] ^ 0x04) | (((~borntofi_inputs_ret[offset]) & 0x04) << 1); old_x[offset]++;
 	}
 
 	if (old_y[offset] > 0) {
-		ret[offset] = (ret[offset] ^ 0x10) | ((ret[offset] & 0x10) << 1); old_y[offset]--;
+		borntofi_inputs_ret[offset] = (borntofi_inputs_ret[offset] ^ 0x10) | ((borntofi_inputs_ret[offset] & 0x10) << 1); old_y[offset]--;
 	} else if (old_y[offset] < 0) {
-		ret[offset] = (ret[offset] ^ 0x10) | (((~ret[offset]) & 0x10) << 1); old_y[offset]++;
+		borntofi_inputs_ret[offset] = (borntofi_inputs_ret[offset] ^ 0x10) | (((~borntofi_inputs_ret[offset]) & 0x10) << 1); old_y[offset]++;
 	}
 
 	if ((f - old_f[offset]) > 0) {
@@ -158,7 +162,7 @@ static READ8_HANDLER(borntofi_inputs_r)
 		old_f[offset] = f;
 	}
 
-	return ret[offset];
+	return borntofi_inputs_ret[offset];
 }
 
 static ADDRESS_MAP_START(borntofi_readmem, ADDRESS_SPACE_PROGRAM, 8)
@@ -703,6 +707,24 @@ static INTERRUPT_GEN(fantland_sound_irq)
 	cpunum_set_input_line_and_vector(1, 0, HOLD_LINE, 0x80 / 4);
 }
 
+static MACHINE_START(fantland)
+{
+	int i;
+
+	state_save_register_global(fantland_nmi_enable);
+	state_save_register_global_array(old_x);
+	state_save_register_global_array(old_y);
+	state_save_register_global_array(old_f);
+	state_save_register_global_array(borntofi_inputs_ret);
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("borntofi_adpcm", i, borntofi_adpcm[i].playing);
+		state_save_register_item_array("borntofi_adpcm", i, borntofi_adpcm[i].addr);
+		state_save_register_item("borntofi_adpcm", i, borntofi_adpcm[i].nibble);
+	}
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(fantland)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(I86, 8000000) /* ? */
@@ -719,6 +741,7 @@ static MACHINE_DRIVER_START(fantland)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(fantland)
 	MDRV_MACHINE_RESET(fantland)
 
 	MDRV_INTERLEAVE(8000 / 60) /* sound irq must feed the DAC at 8kHz */
@@ -768,6 +791,7 @@ static MACHINE_DRIVER_START(galaxygn)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(fantland)
 	MDRV_MACHINE_RESET(fantland)
 
 	/* video hardware */
@@ -818,6 +842,7 @@ static MACHINE_DRIVER_START(borntofi)
 	MDRV_FRAMES_PER_SECOND(54) /* 54 Hz */
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(fantland)
 	MDRV_MACHINE_RESET(borntofi)
 
 	/* video hardware */
@@ -856,6 +881,7 @@ static MACHINE_DRIVER_START(wheelrun)
 	MDRV_CPU_PROGRAM_MAP(wheelrun_sound_readmem, wheelrun_sound_writemem)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(fantland)
 	MDRV_MACHINE_RESET(fantland)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 224)

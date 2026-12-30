@@ -67,6 +67,7 @@ struct ioasic_state {
 	UINT16 fifo_out;
 	UINT16 fifo_bytes;
 	offs_t fifo_force_buffer_empty_pc;
+	UINT16 no_sound; /* value read without a sound board, inverted at each read */
 };
 
 static struct serial_state serial;
@@ -529,6 +530,7 @@ void midway_ioasic_init(int shuffle, int upper, int yearoffs, void (*irq_callbac
 	state_save_register_item("midway_ioasic", 0, ioasic.fifo_out);
 	state_save_register_item("midway_ioasic", 0, ioasic.fifo_bytes);
 	state_save_register_item("midway_ioasic", 0, ioasic.fifo_force_buffer_empty_pc);
+	state_save_register_item("midway_ioasic", 0, ioasic.no_sound);
 }
 
 void midway_ioasic_set_auto_ack(int auto_ack)
@@ -773,8 +775,8 @@ READ32_HANDLER(midway_ioasic_r)
 		} else if (ioasic.has_cage)
 			result = main_from_cage_r();
 		else {
-			static UINT16 val = 0;
-			result = val = ~val;
+			ioasic.no_sound = ~ioasic.no_sound;
+			result = ioasic.no_sound;
 		}
 		break;
 

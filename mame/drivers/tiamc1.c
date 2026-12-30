@@ -296,6 +296,14 @@ static void init_video_state(void)
 	layers_ctrl = 0;
 }
 
+/**
+ * Decode again the characters in RAM after loading a state
+ */
+static void tiamc1_video_postload(void)
+{
+	decodegfx(Machine->gfx[0], charram, 0, Machine->gfx[0]->total_elements);
+}
+
 static VIDEO_START(tiamc1)
 {
 	init_video_state();
@@ -317,6 +325,8 @@ static VIDEO_START(tiamc1)
 
 	tilemap_set_scrolldx(bg_tilemap1, 4, 4);
 	tilemap_set_scrolldx(bg_tilemap2, 4, 4);
+
+	state_save_register_func_postload(tiamc1_video_postload);
 
 	return 0;
 }
@@ -900,6 +910,42 @@ static const gfx_decode kot_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(tiamc1)
+{
+	int i;
+
+	state_save_register_global(layers_ctrl);
+	state_save_register_global(bg_vshift);
+	state_save_register_global(bg_hshift);
+	state_save_register_global(bg_bplctrl);
+	state_save_register_global(timer1_divider);
+	state_save_register_global_array(video_ram);
+	for (i = 0; i < 3; ++i) {
+		state_save_register_item("timer0", i, timer0.channel[i].count);
+		state_save_register_item("timer0", i, timer0.channel[i].cnval);
+		state_save_register_item("timer0", i, timer0.channel[i].bcdMode);
+		state_save_register_item("timer0", i, timer0.channel[i].cntMode);
+		state_save_register_item("timer0", i, timer0.channel[i].valMode);
+		state_save_register_item("timer0", i, timer0.channel[i].gate);
+		state_save_register_item("timer0", i, timer0.channel[i].output);
+		state_save_register_item("timer0", i, timer0.channel[i].loadCnt);
+		state_save_register_item("timer0", i, timer0.channel[i].enable);
+	}
+	for (i = 0; i < 3; ++i) {
+		state_save_register_item("timer1", i, timer1.channel[i].count);
+		state_save_register_item("timer1", i, timer1.channel[i].cnval);
+		state_save_register_item("timer1", i, timer1.channel[i].bcdMode);
+		state_save_register_item("timer1", i, timer1.channel[i].cntMode);
+		state_save_register_item("timer1", i, timer1.channel[i].valMode);
+		state_save_register_item("timer1", i, timer1.channel[i].gate);
+		state_save_register_item("timer1", i, timer1.channel[i].output);
+		state_save_register_item("timer1", i, timer1.channel[i].loadCnt);
+		state_save_register_item("timer1", i, timer1.channel[i].enable);
+	}
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tiamc1)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", 8080, CPU_CLOCK)
@@ -908,6 +954,7 @@ static MACHINE_DRIVER_START(tiamc1)
 
 	MDRV_FRAMES_PER_SECOND(PIXEL_CLOCK / (336.0 * 312))
 	MDRV_VBLANK_DURATION(3590)
+	MDRV_MACHINE_START(tiamc1)
 	MDRV_MACHINE_RESET(tiamc1)
 
 	/* video hardware */

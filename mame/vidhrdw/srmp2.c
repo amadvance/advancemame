@@ -440,3 +440,13 @@ VIDEO_UPDATE(mjyuugi)
 	mjyuugi_draw_sprites(bitmap);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void srmp2_video_state_save_register(void)
+{
+	state_save_register_global(srmp2_color_bank);
+	state_save_register_global(srmp3_gfx_bank);
+	state_save_register_global(mjyuugi_gfx_bank);
+}
+

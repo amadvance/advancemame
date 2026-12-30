@@ -142,6 +142,10 @@ static UINT8 p2portrd_state;
 
 static UINT16* rombank1, * rombank2;
 
+/* state of the functions */
+static double last_angle;
+static int leta_rotations;
+
 static void update_interrupts(void)
 {
 	if (atarigen_video_int_state)
@@ -323,8 +327,6 @@ static READ8_HANDLER(leta_r)
 		case 0 :
 		case 1 :
 		{
-			static double last_angle;
-			static int rotations;
 
 			int analogx = readinputport(7) - 128;
 			int analogy = readinputport(8) - 128;
@@ -337,9 +339,9 @@ static READ8_HANDLER(leta_r)
 
 			/* detect when we pass the 0 point in either direction */
 			if (last_angle < -90 && angle > 90)
-				rotations--;
+				leta_rotations--;
 			else if (last_angle > 90 && angle < -90)
-				rotations++;
+				leta_rotations++;
 			last_angle = angle;
 
 			/* offset 0 returns 0xff when the controller blocks one of two gaps */
@@ -350,8 +352,8 @@ static READ8_HANDLER(leta_r)
 			}
 			/* offset 1 returns dial value; 144 units = 1 full rotation */
 			else {
-				/* take the rotations * 144 plus the current angle */
-				return (rotations * 144 + (int)(angle * 144.0 / 360.0)) & 0xff;
+				/* take the leta_rotations * 144 plus the current angle */
+				return (leta_rotations * 144 + (int)(angle * 144.0 / 360.0)) & 0xff;
 			}
 			break;
 		}
@@ -1125,6 +1127,32 @@ static struct t11_setup t11_data =
 	0x36ff /* initial mode word has DAL15,14,11,8 pulled low */
 };
 
+/**
+ * Copy again the selected banks after loading a state
+ */
+static void atarisy2_bank_postload(void)
+{
+	bankselect_w(0, bankselect[0], 0);
+	bankselect_w(1, bankselect[1], 0);
+}
+
+static MACHINE_START(atarisy2)
+{
+	state_save_register_func_postload(atarisy2_bank_postload);
+	state_save_register_global(interrupt_enable);
+	state_save_register_global(tms5220_data);
+	state_save_register_global(tms5220_data_strobe);
+	state_save_register_global(which_adc);
+	state_save_register_global(p2portwr_state);
+	state_save_register_global(p2portrd_state);
+	state_save_register_global(last_angle);
+	state_save_register_global(leta_rotations);
+	timer_register_callback(delayed_int_enable_w);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(atarisy2)
 
 	/* basic machine hardware */
@@ -1140,6 +1168,7 @@ static MACHINE_DRIVER_START(atarisy2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(atarisy2)
 	MDRV_MACHINE_RESET(atarisy2)
 	MDRV_NVRAM_HANDLER(atarigen)
 

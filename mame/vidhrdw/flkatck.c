@@ -78,6 +78,9 @@ VIDEO_START(flkatck)
 	k007121_clip[1].max_x = 39;
 	k007121_clip[1].min_x = 0;
 
+	state_save_register_global(flkatck_irq_enabled);
+	state_save_register_global(k007121_flip_screen);
+
 	return 0;
 }
 

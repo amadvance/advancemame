@@ -639,6 +639,7 @@ WRITE8_HANDLER(nb1413m3_vcrctrl_w)
  */
 static void nb1413m3_state_save_register(void)
 {
+	state_save_register_item("nb1413m3", 0, nb1413m3_sndromregion);
 	state_save_register_item("nb1413m3", 0, nb1413m3_busyctr);
 	state_save_register_item("nb1413m3", 0, nb1413m3_busyflag);
 	state_save_register_item("nb1413m3", 0, nb1413m3_sndrombank1);

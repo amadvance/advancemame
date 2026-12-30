@@ -79,6 +79,14 @@ static void ultratnk_tile_info(int tile_index)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void sprint4_video_state_save_register(void)
+{
+	state_save_register_global_array(sprint4_collision);
+}
+
 VIDEO_START(sprint4)
 {
 	helper = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
@@ -92,6 +100,10 @@ VIDEO_START(sprint4)
 	if (playfield == NULL) {
 		return 1;
 	}
+
+	sprint4_video_state_save_register();
+
+	state_save_register_global_bitmap(helper);
 
 	return 0;
 }
@@ -109,6 +121,10 @@ VIDEO_START(ultratnk)
 	if (playfield == NULL) {
 		return 1;
 	}
+
+	sprint4_video_state_save_register();
+
+	state_save_register_global_bitmap(helper);
 
 	return 0;
 }

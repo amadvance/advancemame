@@ -674,6 +674,10 @@ static VIDEO_START(gunpey)
 	m_blit_rom = memory_region(REGION_GFX1);
 	render_bitmap = auto_bitmap_alloc_depth(320, 240, 16);
 	m_blitter_end_timer = timer_alloc(blitter_end);
+
+	state_save_register_global_pointer(m_vram, 0x400000);
+	state_save_register_global_bitmap(render_bitmap);
+
 	return render_bitmap ? 0 : 1;
 }
 static MACHINE_RESET(gunpey)
@@ -801,6 +805,35 @@ static INPUT_PORTS_START(gunpey)
 INPUT_PORTS_END
 
 static const struct YMZ280Binterface ymz_interface = { REGION_SOUND2, 0, 0, 0 };
+static MACHINE_START(gunpey)
+{
+	state_save_register_global(m_vram_bank);
+	state_save_register_global(m_vreg_addr);
+	state_save_register_global_array(m_blit_ram);
+	state_save_register_global(m_irq_cause);
+	state_save_register_global(m_irq_mask);
+	state_save_register_global(m_srcx);
+	state_save_register_global(m_srcxbase);
+	state_save_register_global(m_srcxcount);
+	state_save_register_global(m_srcy);
+	state_save_register_global(m_srcycount);
+	state_save_register_global(m_ysize);
+	state_save_register_global(m_xsize);
+	state_save_register_global(m_dstx);
+	state_save_register_global(m_dsty);
+	state_save_register_global(m_dstxbase);
+	state_save_register_global(m_dstxcount);
+	state_save_register_global(m_dstycount);
+	state_save_register_global(ymz_register);
+	state_save_register_global(ymz_read_latch);
+	state_save_register_global(ymz_read_enable);
+	state_save_register_global(ymz_address_hi);
+	state_save_register_global(ymz_address_mid);
+	state_save_register_global(ymz_address);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(gunpey)
 	MDRV_CPU_ADD(V30, 57242400 / 4)
 	MDRV_CPU_PROGRAM_MAP(mem_map, 0)
@@ -808,6 +841,7 @@ static MACHINE_DRIVER_START(gunpey)
 	MDRV_CPU_VBLANK_INT(gunpey_interrupt, 1)
 	MDRV_FRAMES_PER_SECOND((57242400.0 / 8) / (442 * 264))
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(gunpey)
 	MDRV_MACHINE_RESET(gunpey)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT)
 	MDRV_SCREEN_SIZE(320, 240)

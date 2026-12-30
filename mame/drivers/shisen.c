@@ -219,6 +219,15 @@ static struct YM2151interface ym2151_interface =
 	m72_ym2151_irq_handler
 };
 
+void m72_sound_state_save_register(void);
+
+static MACHINE_START(shisen)
+{
+	m72_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(shisen)
 
 	/* basic machine hardware */
@@ -236,6 +245,7 @@ static MACHINE_DRIVER_START(shisen)
 	MDRV_FRAMES_PER_SECOND(55)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(shisen)
 	MDRV_MACHINE_RESET(m72_sound)
 
 	/* video hardware */

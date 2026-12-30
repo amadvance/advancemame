@@ -1121,6 +1121,19 @@ static void bandit_ym3812_irq_w(int state)
 static struct YM2203interface bandit_ym2203_interface = { 0, 0, 0, 0, bandit_ym2203_irq_w };
 static struct YM3812interface bandit_ym3812_interface = { bandit_ym3812_irq_w };
 
+static MACHINE_START(dec0)
+{
+	state_save_register_global(bandit_mcu_command);
+	state_save_register_global(bandit_mcu_return);
+	state_save_register_global_array(bandit_mcu_ports);
+	state_save_register_global_array(bandit_track_reset);
+	state_save_register_global(bandit_ym2203_irq);
+	state_save_register_global(bandit_ym3812_irq);
+	dec0_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hbarrel)
 
 	/* basic machine hardware */
@@ -1134,6 +1147,8 @@ static MACHINE_DRIVER_START(hbarrel)
 
 	MDRV_FRAMES_PER_SECOND(57.41)
 	MDRV_VBLANK_DURATION(529) /* 57.41 Hz, 529us Vblank */
+
+	MDRV_MACHINE_START(dec0)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN)
@@ -1177,6 +1192,7 @@ static MACHINE_DRIVER_START(bandit)
 	MDRV_CPU_PROGRAM_MAP(bandit_mcu_program, 0)
 	MDRV_CPU_IO_MAP(bandit_mcu_io, 0)
 	MDRV_INTERLEAVE(100)
+	MDRV_MACHINE_START(dec0)
 	MDRV_MACHINE_RESET(bandit)
 
 	MDRV_FRAMES_PER_SECOND(57.41)
@@ -1223,6 +1239,8 @@ static MACHINE_DRIVER_START(baddudes)
 	MDRV_FRAMES_PER_SECOND(57.41)
 	MDRV_VBLANK_DURATION(529) /* 57.41 Hz, 529us Vblank */
 
+	MDRV_MACHINE_START(dec0)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -1264,6 +1282,8 @@ static MACHINE_DRIVER_START(birdtry)
 
 	MDRV_FRAMES_PER_SECOND(57.41)
 	MDRV_VBLANK_DURATION(529) /* 57.41 Hz, 529us Vblank */
+
+	MDRV_MACHINE_START(dec0)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN)
@@ -1311,6 +1331,8 @@ static MACHINE_DRIVER_START(robocop)
 	MDRV_VBLANK_DURATION(529) /* 57.41 Hz, 529us Vblank */
 	MDRV_INTERLEAVE(50) /* Interleave between HuC6280 & 68000 */
 
+	MDRV_MACHINE_START(dec0)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -1352,6 +1374,8 @@ static MACHINE_DRIVER_START(robocopb)
 
 	MDRV_FRAMES_PER_SECOND(57.41)
 	MDRV_VBLANK_DURATION(529) /* 57.41 Hz, 529us Vblank */
+
+	MDRV_MACHINE_START(dec0)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN)
@@ -1399,6 +1423,8 @@ static MACHINE_DRIVER_START(hippodrm)
 	MDRV_VBLANK_DURATION(529) /* 57.41 Hz, 529us Vblank */
 	MDRV_INTERLEAVE(5) /* Interleave between H6280 & 68000 */
 
+	MDRV_MACHINE_START(dec0)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -1441,6 +1467,8 @@ static MACHINE_DRIVER_START(slyspy)
 	MDRV_FRAMES_PER_SECOND(57.41)
 	MDRV_VBLANK_DURATION(529) /* 57.41 Hz, 529us Vblank */
 
+	MDRV_MACHINE_START(dec0)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -1482,6 +1510,8 @@ static MACHINE_DRIVER_START(midres)
 
 	MDRV_FRAMES_PER_SECOND(57.41)
 	MDRV_VBLANK_DURATION(529) /* 57.41 Hz, 529us Vblank */
+
+	MDRV_MACHINE_START(dec0)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

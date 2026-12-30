@@ -37,3 +37,5 @@ VIDEO_UPDATE(subs);
 WRITE8_HANDLER(subs_invert1_w);
 WRITE8_HANDLER(subs_invert2_w);
 
+void subs_machine_state_save_register(void);
+

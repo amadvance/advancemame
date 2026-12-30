@@ -224,6 +224,7 @@ static struct tms34010_config tms_config = { 0, 0, to_shiftreg, from_shiftreg, 0
 static VIDEO_START(skimaxx)
 {
 	bg_buffer = auto_malloc(0x100000);
+	state_save_register_global_pointer(bg_buffer, 0x100000 / 4);
 	memset(bg_buffer, 0, 0x100000);
 	*fpga_ctrl = 0;
 	select_buffer();
@@ -268,6 +269,18 @@ static VIDEO_UPDATE(skimaxx)
 	}
 }
 
+static MACHINE_START(skimaxx)
+{
+	state_save_register_global_ptr(bg_front);
+	state_save_register_global_ptr(bg_back);
+	state_save_register_global(src_x);
+	state_save_register_global(src_y);
+	state_save_register_global(src_dx);
+	state_save_register_global(src_dy);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(skimaxx)
 	MDRV_CPU_ADD(M68020, 40000000)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -280,6 +293,9 @@ static MACHINE_DRIVER_START(skimaxx)
 	MDRV_INTERLEAVE(100)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(2500)
+
+	MDRV_MACHINE_START(skimaxx)
+
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(1024, 256)
 	MDRV_VISIBLE_AREA(0, 639, 0, 239)

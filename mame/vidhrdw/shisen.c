@@ -72,6 +72,8 @@ VIDEO_START(sichuan2)
 	if (!bg_tilemap)
 		return 1;
 
+	state_save_register_global(gfxbank);
+
 	return 0;
 }
 

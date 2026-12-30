@@ -29,6 +29,8 @@ static void get_tile_info(int tile_index)
 		(attr & 0x80) ? TILE_FLIPX : 0);
 }
 
+static void mitchell_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -50,7 +52,12 @@ VIDEO_START(pang)
 
 	/* Palette RAM */
 	paletteram = auto_malloc(2 * Machine->drv->total_colors);
+	state_save_register_global_pointer(paletteram, 2 * Machine->drv->total_colors);
 	memset(paletteram, 0, 2 * Machine->drv->total_colors);
+
+	state_save_register_global_pointer(pang_objram, pang_videoram_size);
+
+	mitchell_video_state_save_register();
 
 	return 0;
 }
@@ -242,5 +249,15 @@ VIDEO_UPDATE(pang)
 	fillbitmap(bitmap, Machine->pens[0], cliprect);
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	draw_sprites(bitmap, cliprect);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void mitchell_video_state_save_register(void)
+{
+	state_save_register_global(flipscreen);
+	state_save_register_global(video_bank);
+	state_save_register_global(paletteram_bank);
 }
 

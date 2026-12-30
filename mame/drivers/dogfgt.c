@@ -13,6 +13,9 @@
 
 static UINT8* sharedram;
 
+/* state of the functions */
+static int dogfgt_soundcontrol_last;
+
 static READ8_HANDLER(sharedram_r)
 {
 	return sharedram[offset];
@@ -45,26 +48,24 @@ static WRITE8_HANDLER(dogfgt_soundlatch_w)
 
 static WRITE8_HANDLER(dogfgt_soundcontrol_w)
 {
-	static int last;
-
 	/* bit 5 goes to 8910 #0 BDIR pin */
-	if ((last & 0x20) == 0x20 && (data & 0x20) == 0x00) {
+	if ((dogfgt_soundcontrol_last & 0x20) == 0x20 && (data & 0x20) == 0x00) {
 		/* bit 4 goes to the 8910 #0 BC1 pin */
-		if (last & 0x10)
+		if (dogfgt_soundcontrol_last & 0x10)
 			AY8910_control_port_0_w(0, soundlatch);
 		else
 			AY8910_write_port_0_w(0, soundlatch);
 	}
 	/* bit 7 goes to 8910 #1 BDIR pin */
-	if ((last & 0x80) == 0x80 && (data & 0x80) == 0x00) {
+	if ((dogfgt_soundcontrol_last & 0x80) == 0x80 && (data & 0x80) == 0x00) {
 		/* bit 6 goes to the 8910 #1 BC1 pin */
-		if (last & 0x40)
+		if (dogfgt_soundcontrol_last & 0x40)
 			AY8910_control_port_1_w(0, soundlatch);
 		else
 			AY8910_write_port_1_w(0, soundlatch);
 	}
 
-	last = data;
+	dogfgt_soundcontrol_last = data;
 }
 
 static ADDRESS_MAP_START(main_readmem, ADDRESS_SPACE_PROGRAM, 8)
@@ -225,6 +226,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(dogfgt)
+{
+	state_save_register_global(soundlatch);
+	state_save_register_global(dogfgt_soundcontrol_last);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(dogfgt)
 
 	/* basic machine hardware */
@@ -238,6 +247,8 @@ static MACHINE_DRIVER_START(dogfgt)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(dogfgt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

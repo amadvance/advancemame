@@ -18,6 +18,9 @@ VIDEO_START(yboard)
 	/* allocate a bitmap for the yboard layer */
 	yboard_bitmap = auto_bitmap_alloc_depth(512, 512, 16);
 
+	/* the pixels not covered by the sprites keep the ones of the previous frames */
+	state_save_register_global_bitmap(yboard_bitmap);
+
 	/* initialize the sprites */
 	if (segaic16_sprites_init(0, SEGAIC16_SPRITES_YBOARD_16B, 0x800, 0))
 		return 1;

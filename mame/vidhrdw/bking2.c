@@ -241,6 +241,24 @@ VIDEO_START(bking2)
 		return 1;
 	}
 
+	state_save_register_global_array(pc3259_output);
+	state_save_register_global(pc3259_mask);
+	state_save_register_global(xld1);
+	state_save_register_global(xld2);
+	state_save_register_global(xld3);
+	state_save_register_global(yld1);
+	state_save_register_global(yld2);
+	state_save_register_global(yld3);
+	state_save_register_global(ball1_pic);
+	state_save_register_global(ball2_pic);
+	state_save_register_global(crow_pic);
+	state_save_register_global(crow_flip);
+	state_save_register_global(palette_bank);
+	state_save_register_global(controller);
+	state_save_register_global(hit);
+	state_save_register_global_bitmap(helper0);
+	state_save_register_global_bitmap(helper1);
+
 	return 0;
 }
 

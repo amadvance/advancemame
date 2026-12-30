@@ -138,6 +138,9 @@ static struct renegade_adpcm_state {
 	UINT8* base;
 } renegade_adpcm;
 
+/* state of the functions */
+static int renegade_interrupt_count;
+
 static void renegade_adpcm_callback(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int samples)
 {
 	struct renegade_adpcm_state* state = param;
@@ -209,6 +212,28 @@ static MACHINE_START(renegade)
 {
 	state_save_register_global(bank);
 	state_save_register_func_postload(setbank);
+
+	state_save_register_global(from_main);
+	state_save_register_global(from_mcu);
+	state_save_register_global(main_sent);
+	state_save_register_global(mcu_sent);
+	state_save_register_global(ddr_a);
+	state_save_register_global(ddr_b);
+	state_save_register_global(ddr_c);
+	state_save_register_global(port_a_out);
+	state_save_register_global(port_b_out);
+	state_save_register_global(port_c_out);
+	state_save_register_global(port_a_in);
+	state_save_register_global(port_c_in);
+	state_save_register_item("renegade_adpcm", 0, renegade_adpcm.adpcm.signal);
+	state_save_register_item("renegade_adpcm", 0, renegade_adpcm.adpcm.step);
+	state_save_register_item("renegade_adpcm", 0, renegade_adpcm.current);
+	state_save_register_item("renegade_adpcm", 0, renegade_adpcm.end);
+	state_save_register_item("renegade_adpcm", 0, renegade_adpcm.nibble);
+	state_save_register_item("renegade_adpcm", 0, renegade_adpcm.playing);
+	state_save_register_item_ptr("renegade_adpcm", 0, renegade_adpcm.base);
+	state_save_register_global(renegade_interrupt_count);
+
 	return 0;
 }
 
@@ -320,10 +345,8 @@ static WRITE8_HANDLER(bankswitch_w)
 
 static INTERRUPT_GEN(renegade_interrupt)
 {
-
-	static int count;
-	count = !count;
-	if (count)
+	renegade_interrupt_count = !renegade_interrupt_count;
+	if (renegade_interrupt_count)
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 	else
 		cpunum_set_input_line(0, 0, HOLD_LINE);

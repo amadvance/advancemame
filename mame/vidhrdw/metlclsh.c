@@ -141,6 +141,11 @@ VIDEO_START(metlclsh)
 	tilemap_set_transparent_pen(bg_tilemap, 0);
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
+	state_save_register_global_pointer(metlclsh_otherram, 0x800);
+
+	state_save_register_global(metlclsh_write_mask);
+	state_save_register_global(metlclsh_gfxbank);
+
 	return 0;
 }
 

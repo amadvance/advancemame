@@ -229,6 +229,7 @@ static VIDEO_START(subsino2)
 		tilemap_set_transparent_pen(layer_tmap[i], 0);
 
 		layer_videoram[i] = auto_malloc(0x80 * 0x40 * sizeof(UINT16));
+		state_save_register_item_pointer("layer_videoram", i, layer_videoram[i], 0x80 * 0x40);
 		memset(layer_videoram[i], 0, 0x80 * 0x40 * sizeof(UINT16));
 
 		layer_scroll_x[i] = 0;
@@ -244,6 +245,10 @@ static VIDEO_START(subsino2)
 		return 1;
 
 	ss9601_disable = 0;
+
+	state_save_register_global_pointer(reelram, 0x2000);
+
+	state_save_register_global_bitmap(reelbitmap);
 
 	return 0;
 }
@@ -653,6 +658,23 @@ static MACHINE_RESET(subsino2)
 	ramdac_int_index = 0;
 }
 
+static MACHINE_START(subsino2)
+{
+	state_save_register_global_array(layer_scroll_x);
+	state_save_register_global_array(layer_scroll_y);
+	state_save_register_global_array(layer_tilesize);
+	state_save_register_global(ss9601_byte_lo);
+	state_save_register_global(ss9601_disable);
+	state_save_register_global(dsw_mask);
+	state_save_register_global_array(io_data);
+	state_save_register_global_array(io_dir);
+	state_save_register_global_2d_array(ramdac_palram);
+	state_save_register_global(ramdac_index);
+	state_save_register_global(ramdac_int_index);
+
+	return 0;
+}
+
 MACHINE_DRIVER_START(subsino2)
 
 	/* basic machine hardware */
@@ -662,6 +684,7 @@ MACHINE_DRIVER_START(subsino2)
 	MDRV_FRAMES_PER_SECOND(58.7270)
 	MDRV_VBLANK_DURATION(2500) /* not accurate, the game reads the vblank state */
 
+	MDRV_MACHINE_START(subsino2)
 	MDRV_MACHINE_RESET(subsino2)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

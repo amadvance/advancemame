@@ -97,6 +97,9 @@ int j;
 static tilemap* dreamwld_bg_tilemap;
 static tilemap* dreamwld_bg2_tilemap;
 
+/* state of the functions */
+static int dreamwld_protdata_protindex = 0;
+
 static void draw_sprites(mame_bitmap* bitmap)
 {
 	UINT32* source = spritebuf32b;
@@ -204,6 +207,10 @@ static VIDEO_START(dreamwld)
 	spritebuf32a = auto_malloc(0x2000);
 	spritebuf32b = auto_malloc(0x2000);
 
+	state_save_register_global_pointer(spritebuf32a, (0x2000) / 4);
+
+	state_save_register_global_pointer(spritebuf32b, (0x2000) / 4);
+
 	return 0;
 }
 
@@ -292,10 +299,9 @@ VIDEO_EOF(dreamwld)
 
 static READ32_HANDLER(dreamwld_protdata_r)
 {
-	static int protindex = 0;
 	UINT8* protdata = memory_region(REGION_USER1);
 	size_t protsize = memory_region_length(REGION_USER1);
-	UINT8 dat = protdata[(0x3c + protindex++) % protsize];
+	UINT8 dat = protdata[(0x3c + dreamwld_protdata_protindex++) % protsize];
 	return dat << 24;
 }
 
@@ -321,7 +327,7 @@ static void dreamwld_oki_setbank(UINT8 chip, UINT8 bank)
 {
 	UINT8* sound = memory_region(chip ? REGION_SOUND1 : REGION_SOUND2);
 
-	memcpy(sound + 0x30000, sound + 0xb0000 + 0x10000 * bank, 0x10000);
+	memory_region_copy(sound + 0x30000, sound + 0xb0000 + 0x10000 * bank, 0x10000);
 }
 
 static WRITE32_HANDLER(dreamwld_6295_0_bank_w)
@@ -750,6 +756,15 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(dreamwld)
+{
+	state_save_register_global_array(dreamwld_tilebank);
+	state_save_register_global_array(dreamwld_tilebankold);
+	state_save_register_global(dreamwld_protdata_protindex);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(dreamwld)
 
 	/* basic machine hardware */
@@ -759,6 +774,8 @@ static MACHINE_DRIVER_START(dreamwld)
 
 	MDRV_FRAMES_PER_SECOND(57.793)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(0))
+
+	MDRV_MACHINE_START(dreamwld)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

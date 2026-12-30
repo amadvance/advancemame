@@ -28,6 +28,9 @@ static struct tms34061_interface tms34061intf =
 VIDEO_START(capbowl)
 {
 	/* initialize TMS34061 emulation */
+
+	state_save_register_global(blitter_addr);
+
 	return tms34061_start(&tms34061intf);
 }
 

@@ -253,13 +253,15 @@ READ8_HANDLER(polepos_sprite_r);
 WRITE16_HANDLER(polepos_view16_hscroll_w);
 WRITE16_HANDLER(polepos_road16_vscroll_w);
 
+/* state of the functions */
+static INT16 last_result;
+static INT8 last_signed;
+static UINT8 last_unsigned;
+
 READ16_HANDLER(polepos2_ic25_r)
 {
 	int result;
 	/* protection states */
-	static INT16 last_result;
-	static INT8 last_signed;
-	static UINT8 last_unsigned;
 
 	offset = offset & 0x1ff;
 	if (offset < 0x100) {
@@ -861,6 +863,20 @@ static struct Samplesinterface samples_interface =
 	polepos_sample_names
 };
 
+void polepos_sound_state_save_register(void);
+
+static MACHINE_START(polepos)
+{
+	state_save_register_global(last_result);
+	state_save_register_global(last_signed);
+	state_save_register_global(last_unsigned);
+	state_save_register_global(adc_input);
+	state_save_register_global(auto_start_mask);
+	polepos_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(polepos)
 
 	/* basic machine hardware */
@@ -882,6 +898,7 @@ static MACHINE_DRIVER_START(polepos)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* some interleaving */
 
+	MDRV_MACHINE_START(polepos)
 	MDRV_MACHINE_RESET(polepos)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 

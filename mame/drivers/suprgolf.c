@@ -192,6 +192,17 @@ static MACHINE_START(suprgolf)
 
 	/* Hold the decoder in reset after the sound core resets its chips. */
 	add_reset_callback(suprgolf_reset);
+
+	state_save_register_global_array(tile_ram);
+	state_save_register_global_array(palette_ram);
+	state_save_register_global_array(bg_vram);
+	state_save_register_global_2d_array(framebuffer);
+	state_save_register_global(video_regs);
+	state_save_register_global(pen);
+	state_save_register_global(adpcm_data);
+	state_save_register_global(adpcm_nibbles);
+	state_save_register_global(adpcm_nmi_enable);
+
 	return 0;
 }
 

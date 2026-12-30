@@ -59,6 +59,9 @@ WRITE8_HANDLER(cop01_background_w);
 WRITE8_HANDLER(cop01_foreground_w);
 WRITE8_HANDLER(cop01_vreg_w);
 
+/* state of the functions */
+static int cop01_sound_command_pulse;
+
 static WRITE8_HANDLER(cop01_sound_command_w)
 {
 	soundlatch_w(offset, data);
@@ -89,16 +92,15 @@ static MACHINE_RESET(mightguy)
 static READ8_HANDLER(cop01_sound_command_r)
 {
 	int res;
-	static int pulse;
 #define TIMER_RATE 12000 /* total guess */
 
 	res = (soundlatch_r(offset) & 0x7f) << 1;
 
 	/* bit 0 seems to be a timer */
 	if ((activecpu_gettotalcycles() / TIMER_RATE) & 1) {
-		if (pulse == 0) res |= 1;
-		pulse = 1;
-	} else pulse = 0;
+		if (cop01_sound_command_pulse == 0) res |= 1;
+		cop01_sound_command_pulse = 1;
+	} else cop01_sound_command_pulse = 0;
 
 	return res;
 }
@@ -414,6 +416,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(cop01)
+{
+	state_save_register_global(cop01_sound_command_pulse);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cop01)
 
 	/* basic machine hardware */
@@ -429,6 +438,8 @@ static MACHINE_DRIVER_START(cop01)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(cop01)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -468,6 +479,7 @@ static MACHINE_DRIVER_START(mightguy)
 	MDRV_CPU_PROGRAM_MAP(sound_readmem, sound_writemem)
 	MDRV_CPU_IO_MAP(mightguy_sound_readport, mightguy_sound_writeport)
 
+	MDRV_MACHINE_START(cop01)
 	MDRV_MACHINE_RESET(mightguy)
 	MDRV_INTERLEAVE(10)
 	MDRV_FRAMES_PER_SECOND(60)

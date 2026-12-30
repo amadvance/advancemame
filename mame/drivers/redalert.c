@@ -71,10 +71,33 @@ static void redalert_voice_clock(int param)
 	cpunum_set_info_int(2, CPUINFO_INT_I8085_SID, redalert_voice_clock_state);
 }
 
+void redalert_video_state_save_register(void);
+void redalert_sound_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void redalert_state_save_register(void)
+{
+	state_save_register_global(redalert_voice_clock_state);
+	redalert_video_state_save_register();
+	redalert_sound_state_save_register();
+}
+
+static MACHINE_START(redalert_driver)
+{
+	redalert_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_START(redalert)
 {
 	cpunum_set_info_fct(2, CPUINFO_PTR_I8085_SOD_CALLBACK, (genf*)redalert_voice_digit);
 	timer_pulse(TIME_IN_HZ(6000000 / 128), 0, redalert_voice_clock);
+
+	redalert_state_save_register();
+
 	return 0;
 }
 
@@ -499,6 +522,9 @@ static MACHINE_DRIVER_START(panther)
 	MDRV_CPU_PERIODIC_INT(irq0_line_hold, TIME_IN_HZ(1150))
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(redalert_driver)
+
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
 	MDRV_VISIBLE_AREA(0 * 8, 32 * 8 - 1, 1 * 8, 31 * 8 - 1)
@@ -526,6 +552,9 @@ static const pia6821_interface pia_0_intf =
 MACHINE_START(demoneye)
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &pia_0_intf);
+
+	redalert_state_save_register();
+
 	return 0;
 }
 

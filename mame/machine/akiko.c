@@ -60,6 +60,48 @@ static struct akiko_def {
 
 static void akiko_dma_proc(int param);
 static void akiko_frame_proc(int param);
+static void akiko_cd_delayed_cmd(int param);
+
+/**
+ * Connect the disc to the sound hardware, as the games do before playing. It
+ * is called before restoring the state of the disc, because it's registered
+ * before the sound hardware.
+ */
+static void akiko_postload(void)
+{
+	if (akiko.cdrom != NULL)
+		CDDA_set_cdrom(0, akiko.cdrom);
+}
+
+/**
+ * Register the state
+ */
+static void akiko_state_save_register(void)
+{
+	state_save_register_global_array(akiko.c2p_input_buffer);
+	state_save_register_global_array(akiko.c2p_output_buffer);
+	state_save_register_global_array(akiko.cdrom_status);
+	state_save_register_global_array(akiko.cdrom_address);
+	state_save_register_global(akiko.c2p_input_index);
+	state_save_register_global(akiko.c2p_output_index);
+	state_save_register_global(akiko.i2c_scl_out);
+	state_save_register_global(akiko.i2c_scl_dir);
+	state_save_register_global(akiko.i2c_sda_out);
+	state_save_register_global(akiko.i2c_sda_dir);
+	state_save_register_global(akiko.cdrom_track_index);
+	state_save_register_global(akiko.cdrom_lba_start);
+	state_save_register_global(akiko.cdrom_lba_end);
+	state_save_register_global(akiko.cdrom_lba_cur);
+	state_save_register_global(akiko.cdrom_readmask);
+	state_save_register_global(akiko.cdrom_readreqmask);
+	state_save_register_global(akiko.cdrom_dmacontrol);
+	state_save_register_global(akiko.cdrom_speed);
+	state_save_register_global(akiko.cdrom_cmd_start);
+	state_save_register_global(akiko.cdrom_cmd_end);
+	state_save_register_global(akiko.cdrom_cmd_resp);
+	state_save_register_func_postload(akiko_postload);
+	timer_register_callback(akiko_cd_delayed_cmd);
+}
 
 static void amiga_akiko_exit(void)
 {
@@ -99,6 +141,8 @@ void amiga_akiko_init(void)
 	akiko.cdrom_toc = NULL;
 	akiko.dma_timer = timer_alloc(akiko_dma_proc);
 	akiko.frame_timer = timer_alloc(akiko_frame_proc);
+
+	akiko_state_save_register();
 
 	add_exit_callback(amiga_akiko_exit);
 

@@ -44,6 +44,9 @@ static UINT16* bg_videoram, * mlow_videoram, * mhigh_videoram, * tx_videoram, * 
 static UINT16* bg_scrollram, * mlow_scrollram, * mhigh_scrollram, * vidattrram;
 static UINT16* mwarr_ram;
 
+/* state of the functions */
+static int sprites_commands_which = 0;
+
 static WRITE16_HANDLER(bg_videoram_w)
 {
 	int oldword = bg_videoram[offset];
@@ -83,9 +86,7 @@ static WRITE16_HANDLER(oki1_bank_w)
 
 static WRITE16_HANDLER(sprites_commands_w)
 {
-	static int which = 0;
-
-	if (which) {
+	if (sprites_commands_which) {
 		int i;
 
 		switch (data) {
@@ -94,7 +95,7 @@ static WRITE16_HANDLER(sprites_commands_w)
 			for ( i = 0; i < 0x800; i++) {
 				sprites_buffer[i] = 0;
 			}
-			which = 0;
+			sprites_commands_which = 0;
 			break;
 
 		default :
@@ -112,7 +113,7 @@ static WRITE16_HANDLER(sprites_commands_w)
 		}
 	}
 
-	which ^= 1;
+	sprites_commands_which ^= 1;
 }
 
 static WRITE16_HANDLER(mwarr_brightness_w)
@@ -329,6 +330,8 @@ VIDEO_START(mwarr)
 	tilemap_set_scroll_rows(mlow_tilemap, 256);
 	tilemap_set_scroll_rows(mhigh_tilemap, 256);
 
+	state_save_register_global_pointer(sprites_buffer, 0x800);
+
 	return 0;
 }
 
@@ -443,6 +446,13 @@ VIDEO_UPDATE(mwarr)
 	draw_sprites(bitmap, cliprect);
 }
 
+static MACHINE_START(mwarr)
+{
+	state_save_register_global(sprites_commands_which);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mwarr)
 	MDRV_CPU_ADD(M68000, 12000000)
 	MDRV_CPU_PROGRAM_MAP(mwarr_map, 0)
@@ -452,6 +462,8 @@ static MACHINE_DRIVER_START(mwarr)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
+
+	MDRV_MACHINE_START(mwarr)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)

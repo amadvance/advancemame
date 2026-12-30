@@ -52,6 +52,18 @@ static UINT16 mono[2];
 VIDEO_START(attckufo)
 {
 	mono[0] = 0;
+
+	state_save_register_global_array(attckufo_regs);
+	state_save_register_global(rasterline);
+	state_save_register_global(lastline);
+	state_save_register_global(chars_x);
+	state_save_register_global(chars_y);
+	state_save_register_global(xsize);
+	state_save_register_global(ysize);
+	state_save_register_global(chargenaddr);
+	state_save_register_global(videoaddr);
+	state_save_register_global_array(mono);
+
 	return video_start_generic_bitmapped();
 }
 

@@ -12,6 +12,9 @@ UINT8* trackfld_scroll2;
 static tilemap* bg_tilemap;
 static int bg_bank = 0, sprite_bank1 = 0, sprite_bank2 = 0;
 
+/* state of the functions */
+static int atlantol_gfxbank_old = 0;
+
 /**
  * Convert the color PROMs into a more useable format.
  *
@@ -95,30 +98,28 @@ WRITE8_HANDLER(trackfld_flipscreen_w)
 
 WRITE8_HANDLER(atlantol_gfxbank_w)
 {
-	static int old = 0;
-
 	if (data & 1) {
 		/* male / female sprites switch */
-		if ((old == 1 && (data & 1) == 1) ||
-			(old == 0 && (data & 1) == 1))
+		if ((atlantol_gfxbank_old == 1 && (data & 1) == 1) ||
+			(atlantol_gfxbank_old == 0 && (data & 1) == 1))
 			sprite_bank2 = 0x200;
 		else
 			sprite_bank2 = 0;
 
 		sprite_bank1 = 0;
 
-		old = data & 1;
+		atlantol_gfxbank_old = data & 1;
 	} else {
 		/* male / female sprites switch */
-		if ((old == 0 && (data & 1) == 0) ||
-			(old == 1 && (data & 1) == 0))
+		if ((atlantol_gfxbank_old == 0 && (data & 1) == 0) ||
+			(atlantol_gfxbank_old == 1 && (data & 1) == 0))
 			sprite_bank2 = 0;
 		else
 			sprite_bank2 = 0x200;
 
 		sprite_bank1 = 0;
 
-		old = data & 1;
+		atlantol_gfxbank_old = data & 1;
 	}
 
 	if ((data & 3) == 3) {
@@ -161,6 +162,11 @@ VIDEO_START(trackfld)
 		return 1;
 
 	tilemap_set_scroll_rows(bg_tilemap, 32);
+
+	state_save_register_global(bg_bank);
+	state_save_register_global(sprite_bank1);
+	state_save_register_global(sprite_bank2);
+	state_save_register_global(atlantol_gfxbank_old);
 
 	return 0;
 }

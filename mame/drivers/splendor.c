@@ -287,6 +287,21 @@ static const gfx_decode splndrbt_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+void equites_machine_state_save_register(void);
+
+void alpha8303_machine_state_save_register(void);
+
+static MACHINE_START(splendor)
+{
+	state_save_register_global(splndrbt_flip);
+
+	equites_machine_state_save_register();
+
+	alpha8303_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(splndrbt)
 
 	MDRV_CPU_ADD(M68000, 12000000 / 2)
@@ -295,6 +310,7 @@ static MACHINE_DRIVER_START(splndrbt)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(600)
+	MDRV_MACHINE_START(splendor)
 	MDRV_MACHINE_RESET(splendor)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK)

@@ -2349,3 +2349,84 @@ void gtmr_mcu_run(void)
 
 }
 
+/**
+ * Register the state of the machine
+ */
+void kaneko16_machine_state_save_register(void)
+{
+	state_save_register_item("hit", 0, hit.x1p);
+	state_save_register_item("hit", 0, hit.y1p);
+	state_save_register_item("hit", 0, hit.x1s);
+	state_save_register_item("hit", 0, hit.y1s);
+	state_save_register_item("hit", 0, hit.x2p);
+	state_save_register_item("hit", 0, hit.y2p);
+	state_save_register_item("hit", 0, hit.x2s);
+	state_save_register_item("hit", 0, hit.y2s);
+	state_save_register_item("hit", 0, hit.x12);
+	state_save_register_item("hit", 0, hit.y12);
+	state_save_register_item("hit", 0, hit.x21);
+	state_save_register_item("hit", 0, hit.y21);
+	state_save_register_item("hit", 0, hit.mult_a);
+	state_save_register_item("hit", 0, hit.mult_b);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.x1p);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.y1p);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.z1p);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.x1s);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.y1s);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.z1s);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.x2p);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.y2p);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.z2p);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.x2s);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.y2s);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.z2s);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.x1po);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.y1po);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.z1po);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.x1so);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.y1so);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.z1so);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.x2po);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.y2po);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.z2po);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.x2so);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.y2so);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.z2so);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.x12);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.y12);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.z12);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.x21);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.y21);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.z21);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.x_coll);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.y_coll);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.z_coll);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.x1tox2);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.y1toy2);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.z1toz2);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.mult_a);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.mult_b);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.flags);
+	state_save_register_item("shogwarr_hit", 0, shogwarr_hit.mode);
+	state_save_register_global(calc3_mcu_status);
+	state_save_register_global(calc3_mcu_command_offset);
+	state_save_register_global(calc3_decryption_key_byte);
+	state_save_register_global(calc3_alternateswaps);
+	state_save_register_global(calc3_shift);
+	state_save_register_global(calc3_subtracttype);
+	state_save_register_global(calc3_mode);
+	state_save_register_global(calc3_blocksize_offset);
+	state_save_register_global(calc3_dataend);
+	state_save_register_global(calc3_database);
+	state_save_register_global_array(data_header);
+	state_save_register_global(calc3_writeaddress);
+	state_save_register_global(calc3_writeaddress_current);
+	state_save_register_global(calc3_dsw_addr);
+	state_save_register_global(calc3_eeprom_addr);
+	state_save_register_global(calc3_poll_addr);
+	state_save_register_global(cakc3_checkumaddress);
+	state_save_register_global_array(toybox_eeprom);
+	state_save_register_global(toybox_eeprom_valid);
+	state_save_register_global_array(toybox_mcu_com);
+}
+

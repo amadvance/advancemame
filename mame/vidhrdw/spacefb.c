@@ -166,3 +166,12 @@ VIDEO_UPDATE(spacefb)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void spacefb_video_state_save_register(void)
+{
+	state_save_register_global(video_control);
+	state_save_register_global(colour_control);
+}
+

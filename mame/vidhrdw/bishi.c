@@ -40,6 +40,9 @@ VIDEO_START(bishi)
 	layer_colorbase[1] = 0x40; /* this one is wrong */
 	layer_colorbase[2] = 0x80;
 	layer_colorbase[3] = 0xc0;
+
+	state_save_register_global_array(layerpri);
+
 	return 0;
 }
 

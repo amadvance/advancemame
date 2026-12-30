@@ -103,6 +103,9 @@ static UINT8 sp_palbase;
 static UINT8 sound_banks; /* number of sound banks */
 static UINT8 bloxeed_sound; /* use kludge for bloxeed sound? */
 
+/* state of the functions */
+static UINT8 last_port;
+
 /**
  * Machine init
  *
@@ -116,6 +119,14 @@ static MACHINE_START(segac2)
 	state_save_register_global_array(misc_io_data);
 	state_save_register_global(prot_write_buf);
 	state_save_register_global(prot_read_buf);
+
+	state_save_register_global(alt_palette_mode);
+	state_save_register_global(palbank);
+	state_save_register_global(bg_palbase);
+	state_save_register_global(sp_palbase);
+	state_save_register_global(sound_banks);
+	state_save_register_global(last_port);
+
 	return 0;
 }
 
@@ -170,7 +181,6 @@ static WRITE16_HANDLER(ym3438_w)
 {
 	/* only works if we're accessing the low byte */
 	if (ACCESSING_LSB) {
-		static UINT8 last_port;
 
 		/* kludge for Bloxeed - it seems to accidentally trip timer 2 */
 		/* and has no recourse for clearing the interrupt; until we */

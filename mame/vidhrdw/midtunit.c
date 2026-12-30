@@ -117,6 +117,8 @@ static void midtunit_register_state(void)
 	state_save_register_func_postload(midtunit_postload);
 }
 
+static void midtunit_video_state_save_register(void);
+
 VIDEO_START(midtunit)
 {
 	int i;
@@ -140,6 +142,11 @@ VIDEO_START(midtunit)
 	dma_irq_callback_flag = 0;
 
 	midtunit_register_state();
+
+	state_save_register_global_pointer(pen_map, 65536);
+
+	midtunit_video_state_save_register();
+
 	return 0;
 }
 
@@ -803,5 +810,13 @@ VIDEO_UPDATE(midtunit)
 		draw_scanline16(bitmap, xoffs, v, width, &local_videoram[offset], pen_map, -1);
 		offset = (offset + 512) & 0x3ffff;
 	}
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void midtunit_video_state_save_register(void)
+{
+	timer_register_callback(dma_callback);
 }
 

@@ -988,6 +988,30 @@ void a600xl_mmu(UINT8 old_mmu, UINT8 new_mmu)
 	}
 }
 
+/**
+ * Install again the handlers selected by the port B
+ */
+static void a600xl_mmu_postload(void)
+{
+	a600xl_mmu(~atari_pia.w.pbout, atari_pia.w.pbout);
+}
+
+/**
+ * Register the state of the PIA of the 600XL
+ */
+void a600xl_pia_state_save_register(void)
+{
+	state_save_register_item("atari_pia", 0, atari_pia.r.painp);
+	state_save_register_item("atari_pia", 0, atari_pia.r.pbinp);
+	state_save_register_item("atari_pia", 0, atari_pia.w.paout);
+	state_save_register_item("atari_pia", 0, atari_pia.w.pbout);
+	state_save_register_item("atari_pia", 0, atari_pia.rw.pactl);
+	state_save_register_item("atari_pia", 0, atari_pia.rw.pbctl);
+	state_save_register_item("atari_pia", 0, atari_pia.h.pamsk);
+	state_save_register_item("atari_pia", 0, atari_pia.h.pbmsk);
+	state_save_register_func_postload(a600xl_mmu_postload);
+}
+
 void a800xl_mmu(UINT8 old_mmu, UINT8 new_mmu)
 {
 	UINT8 changes = new_mmu ^ old_mmu;

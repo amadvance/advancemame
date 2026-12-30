@@ -93,6 +93,8 @@ VIDEO_START(pbaction)
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
+	state_save_register_global(scroll);
+
 	return 0;
 }
 

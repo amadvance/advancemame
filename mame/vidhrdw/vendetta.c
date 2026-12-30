@@ -32,6 +32,17 @@ static void sprite_callback(int* code, int* color, int* priority_mask)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void vendetta_video_state_save_register(void)
+{
+	state_save_register_global_array(layer_colorbase);
+	state_save_register_global(bg_colorbase);
+	state_save_register_global(sprite_colorbase);
+	state_save_register_global_array(layerpri);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(vendetta)
@@ -42,6 +53,9 @@ VIDEO_START(vendetta)
 		return 1;
 	if (K053247_vh_start(REGION_GFX2, 53, 6, NORMAL_PLANE_ORDER, sprite_callback))
 		return 1;
+
+	vendetta_video_state_save_register();
+
 	return 0;
 }
 
@@ -53,6 +67,9 @@ VIDEO_START(esckids)
 		return 1;
 	if (K053247_vh_start(REGION_GFX2, 101, 6, NORMAL_PLANE_ORDER, sprite_callback))
 		return 1;
+
+	vendetta_video_state_save_register();
+
 	return 0;
 }
 

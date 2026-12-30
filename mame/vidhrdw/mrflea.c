@@ -92,6 +92,8 @@ static void draw_background(mame_bitmap* bitmap)
 
 VIDEO_START(mrflea)
 {
+	state_save_register_global(mrflea_gfx_bank);
+
 	return 0;
 }
 

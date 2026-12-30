@@ -88,11 +88,16 @@ extern WRITE8_HANDLER(mario_sh1_w);
 extern WRITE8_HANDLER(mario_sh2_w);
 extern WRITE8_HANDLER(mario_sh3_w);
 
+void mario_sound_state_save_register(void);
+
 static MACHINE_START(mario)
 {
 	state_save_register_global_array(p);
 	state_save_register_global_array(t);
 	state_save_register_global(last);
+
+	mario_sound_state_save_register();
+
 	return 0;
 }
 

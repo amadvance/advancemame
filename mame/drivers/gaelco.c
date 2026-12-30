@@ -202,6 +202,15 @@ TILELAYOUT16(0x100000);
 
 GFXDECODEINFO(0x100000, 64);
 
+static void gaelco_driver_state_save_register(void);
+
+static MACHINE_START(gaelco)
+{
+	gaelco_driver_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bigkarnk)
 
 	/* basic machine hardware */
@@ -216,6 +225,8 @@ static MACHINE_DRIVER_START(bigkarnk)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(gaelco)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -362,7 +373,7 @@ static WRITE16_HANDLER(OKIM6295_bankswitch_w)
 	unsigned char* RAM = memory_region(REGION_SOUND1);
 
 	if (ACCESSING_LSB) {
-		memcpy(&RAM[0x30000], &RAM[0x40000 + (data & 0x0f) * 0x10000], 0x10000);
+		memory_region_copy(&RAM[0x30000], &RAM[0x40000 + (data & 0x0f) * 0x10000], 0x10000);
 	}
 }
 
@@ -673,6 +684,8 @@ static MACHINE_DRIVER_START(maniacsq)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(gaelco)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 16, 32 * 16)
@@ -706,6 +719,9 @@ static MACHINE_DRIVER_START(xorwflat)
 	MDRV_CPU_IO_MAP(xorwflat_sound_readport, xorwflat_sound_writeport)
 	MDRV_FRAMES_PER_SECOND(57.42)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(gaelco)
+
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(512, 512)
 	/* The sprite coordinates place the self-test border at x = 80..335. */
@@ -1288,6 +1304,16 @@ WRITE16_HANDLER(thoop_encrypted_w)
 	COMBINE_DATA(&gaelco_screen[offset]);
 }
 
+/**
+ * Register the state of the driver
+ */
+static void gaelco_driver_state_save_register(void)
+{
+	state_save_register_global(lastpc);
+	state_save_register_global(lastword);
+	state_save_register_global(lastoffset);
+}
+
 static ADDRESS_MAP_START(squash_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM) /* ROM */
 	AM_RANGE(0x100000, 0x101fff) AM_READ(MRA16_RAM) /* Video RAM */
@@ -1324,6 +1350,8 @@ static MACHINE_DRIVER_START(squash)
 	MDRV_FRAMES_PER_SECOND(57.42)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(gaelco)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1484,6 +1512,8 @@ static MACHINE_DRIVER_START(thoop)
 	MDRV_FRAMES_PER_SECOND(57.42)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(gaelco)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

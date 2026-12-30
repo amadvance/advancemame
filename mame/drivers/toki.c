@@ -38,6 +38,9 @@ WRITE16_HANDLER(toki_background2_videoram16_w);
 WRITE16_HANDLER(toki_control_w);
 WRITE16_HANDLER(toki_foreground_videoram16_w);
 
+/* state of the functions */
+static int toki_adpcm_int_toggle = 0;
+
 static WRITE16_HANDLER(tokib_soundcommand16_w)
 {
 	soundlatch_w(0, data & 0xff);
@@ -53,13 +56,11 @@ static int msm5205next;
 
 static void toki_adpcm_int(int data)
 {
-	static int toggle = 0;
-
 	MSM5205_data_w(0, msm5205next);
 	msm5205next >>= 4;
 
-	toggle ^= 1;
-	if (toggle)
+	toki_adpcm_int_toggle ^= 1;
+	if (toki_adpcm_int_toggle)
 		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
 
@@ -429,6 +430,15 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S96_4B /* 4KHz               */
 };
 
+static MACHINE_START(toki)
+{
+	state_save_register_global(msm5205next);
+	state_save_register_global(toki_adpcm_int_toggle);
+	seibu_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(toki) /* KOYO 20.000MHz near the cpu */
 
 	/* basic machine hardware */
@@ -440,6 +450,7 @@ static MACHINE_DRIVER_START(toki) /* KOYO 20.000MHz near the cpu */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(toki)
 	MDRV_MACHINE_RESET(seibu_sound_1)
 
 	/* video hardware */
@@ -470,6 +481,8 @@ static MACHINE_DRIVER_START(tokib)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(toki)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)

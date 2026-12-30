@@ -1792,6 +1792,16 @@ static MACHINE_RESET(raiden2)
 }
 #define machine_reset_r2play machine_reset_raiden2
 
+static void raiden2_driver_state_save_register(void);
+
+static MACHINE_START(raiden2)
+{
+	raiden2_driver_state_save_register();
+	seibu_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(raiden2)
 	MDRV_CPU_ADD(V30, 32000000 / 2)
 	MDRV_CPU_PROGRAM_MAP(r2play_readmem, r2play_writemem)
@@ -1802,6 +1812,7 @@ static MACHINE_DRIVER_START(raiden2)
 
 	MDRV_FRAMES_PER_SECOND(55.47)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(raiden2)
 	MDRV_MACHINE_RESET(raiden2)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -2046,10 +2057,15 @@ ADDRESS_MAP_END
 static VIDEO_START(nzeroteam)
 {
 	r2play_back_data = auto_malloc(0x800);
+	state_save_register_global_pointer(r2play_back_data, 0x800);
 	r2play_fore_data = auto_malloc(0x800);
+	state_save_register_global_pointer(r2play_fore_data, 0x800);
 	r2play_mid_data = auto_malloc(0x800);
+	state_save_register_global_pointer(r2play_mid_data, 0x800);
 	videoram = auto_malloc(0x1000);
+	state_save_register_global_pointer(videoram, 0x1000);
 	paletteram = auto_malloc(0x1000);
+	state_save_register_global_pointer(paletteram, 0x1000);
 	if (!r2play_back_data || !r2play_fore_data || !r2play_mid_data || !videoram || !paletteram)
 		return 1;
 	memset(r2play_back_data, 0, 0x800);
@@ -2097,6 +2113,7 @@ static MACHINE_DRIVER_START(nzeroteam)
 
 	MDRV_FRAMES_PER_SECOND(55.47)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(raiden2)
 	MDRV_MACHINE_RESET(nzeroteam)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -2225,6 +2242,75 @@ static READ8_HANDLER(zerotm2k_inputs_r)
 	}
 }
 
+/**
+ * Register the state of the driver
+ */
+static void raiden2_driver_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(r2play_bg_bank);
+	state_save_register_global(r2play_mid_bank);
+	state_save_register_global(r2play_fg_bank);
+	state_save_register_global(r2play_tx_bank);
+	state_save_register_global_array(r2_scroll);
+	state_save_register_global(r2_layer_enable);
+	state_save_register_global(r2_prg_bank);
+	state_save_register_global(r2_is_raidendx);
+	state_save_register_global_array(r2_copram);
+	state_save_register_global_array(r2_cop_regs);
+	state_save_register_global(r2_cop_itoa);
+	state_save_register_global(r2_cop_status);
+	state_save_register_global(r2_cop_scale);
+	state_save_register_global(r2_cop_itoa_digit_count);
+	state_save_register_global(r2_cop_angle);
+	state_save_register_global(r2_cop_dist);
+	state_save_register_global(r2_cop_angle_target);
+	state_save_register_global(r2_cop_angle_step);
+	state_save_register_global_array(r2_cop_itoa_digits);
+	state_save_register_global(r2_cop_dma_mode);
+	state_save_register_global_array(r2_cop_dma_src);
+	state_save_register_global_array(r2_cop_dma_dst);
+	state_save_register_global_array(r2_cop_dma_size);
+	state_save_register_global(r2_cop_dma_v1);
+	state_save_register_global(r2_cop_dma_v2);
+	state_save_register_global(r2_cop_dma_adr_rel);
+	state_save_register_global(r2_sprites_cur_start);
+	state_save_register_global(r2_pal_brightness_val);
+	state_save_register_global(r2_cop_bank);
+	state_save_register_global(r2_sprite_prot_x);
+	state_save_register_global(r2_sprite_prot_y);
+	state_save_register_global(r2_dst1);
+	state_save_register_global(r2_cop_spr_maxx);
+	state_save_register_global(r2_cop_spr_off);
+	state_save_register_global_array(r2_sprite_prot_src_addr);
+	state_save_register_global(r2_cop_hit_status);
+	state_save_register_global(r2_cop_hit_baseadr);
+	state_save_register_global(r2_cop_hit_val_stat);
+	state_save_register_global_array(r2_cop_hit_val);
+	state_save_register_global(r2_cop_sort_ram_addr);
+	state_save_register_global(r2_cop_sort_lookup);
+	state_save_register_global(r2_cop_sort_param);
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item_array("r2_collision", i, r2_collision[i].pos);
+		state_save_register_item_array("r2_collision", i, r2_collision[i].dx);
+		state_save_register_item_array("r2_collision", i, r2_collision[i].size);
+		state_save_register_item("r2_collision", i, r2_collision[i].allow_swap);
+		state_save_register_item("r2_collision", i, r2_collision[i].flags_swap);
+		state_save_register_item("r2_collision", i, r2_collision[i].spradr);
+		state_save_register_item_array("r2_collision", i, r2_collision[i].min);
+		state_save_register_item_array("r2_collision", i, r2_collision[i].max);
+	}
+	state_save_register_global_array(r2_sprite_next);
+	state_save_register_global_array(r2_sprite_head);
+	state_save_register_global(nzt_i_dx);
+	state_save_register_global(nzt_i_dy);
+	state_save_register_global(nzt_i_angle);
+	state_save_register_global(nzt_i_sdist);
+	state_save_register_global(m_r2dxbank);
+	state_save_register_global(m_r2dxgameselect);
+}
+
 static ADDRESS_MAP_START(r2dx_v33_readmem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x00000, 0x003ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x00430, 0x00437) AM_READ(nzt_math_r)
@@ -2348,6 +2434,7 @@ static MACHINE_DRIVER_START(r2dx_v33)
 
 	MDRV_FRAMES_PER_SECOND(55.47)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(raiden2)
 	MDRV_MACHINE_RESET(r2dx_v33)
 	MDRV_NVRAM_HANDLER(r2dx_v33)
 
@@ -2377,6 +2464,7 @@ static MACHINE_DRIVER_START(zerotm2k)
 
 	MDRV_FRAMES_PER_SECOND(55.47)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(raiden2)
 	MDRV_MACHINE_RESET(nzeroteam)
 	MDRV_NVRAM_HANDLER(93C46)
 

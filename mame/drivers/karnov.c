@@ -55,6 +55,10 @@ static UINT16* karnov_ram;
 extern UINT16 karnov_scroll[2], * karnov_pf_data;
 static int microcontroller_id, coin_mask;
 
+/* state of the functions */
+static int chelnov_i8751_level;
+static int karnov_interrupt_latch;
+
 /**
  * Emulation of the protected microcontroller - for coins & general protection
  */
@@ -142,8 +146,6 @@ static void wndrplnt_i8751_w(int data)
 
 static void chelnov_i8751_w(int data)
 {
-	static int level;
-
 	/* Pending coin operations may cause protection commands to be queued */
 	if (i8751_needs_ack) {
 		i8751_command_queue = data;
@@ -159,11 +161,11 @@ static void chelnov_i8751_w(int data)
 	if (data == 0x100 && microcontroller_id == CHELNOVW) i8751_return = 0x71c; /* World version */
 
 	if (data >= 0x6000 && data < 0x8000) i8751_return = 1; /* patched */
-	if ((data & 0xf000) == 0x1000) level = 1; /* Level 1 */
-	if ((data & 0xf000) == 0x2000) level++; /* Level Increment */
+	if ((data & 0xf000) == 0x1000) chelnov_i8751_level = 1; /* Level 1 */
+	if ((data & 0xf000) == 0x2000) chelnov_i8751_level++; /* Level Increment */
 	if ((data & 0xf000) == 0x3000) { /* Sprite table mapping */
 		int b = data & 0xff;
-		switch (level) {
+		switch (chelnov_i8751_level) {
 		case 1 : /* Level 1, Sprite mapping tables */
 			if (microcontroller_id == CHELNOV) { /* USA */
 				if (b < 2) i8751_return = 0;
@@ -632,11 +634,9 @@ static const gfx_decode karnov_gfxdecodeinfo[] =
 
 static INTERRUPT_GEN(karnov_interrupt)
 {
-	static int latch;
-
 	/* Coin input to the i8751 generates an interrupt to the main cpu */
-	if (readinputport(3) == coin_mask) latch = 1;
-	if (readinputport(3) != coin_mask && latch) {
+	if (readinputport(3) == coin_mask) karnov_interrupt_latch = 1;
+	if (readinputport(3) != coin_mask && karnov_interrupt_latch) {
 		if (i8751_needs_ack) {
 			/* i8751 is busy - queue the command */
 			i8751_coin_pending = readinputport(3) | 0x8000;
@@ -645,7 +645,7 @@ static INTERRUPT_GEN(karnov_interrupt)
 			cpunum_set_input_line(0, 6, HOLD_LINE);
 			i8751_needs_ack = 1;
 		}
-		latch = 0;
+		karnov_interrupt_latch = 0;
 	}
 
 	cpunum_set_input_line(0, 7, HOLD_LINE); /* VBL */
@@ -666,6 +666,18 @@ static MACHINE_RESET(karnov)
 	memset(karnov_ram, 0, 0x4000 / 2); /* Chelnov likes ram clear on reset.. */
 }
 
+static MACHINE_START(karnov)
+{
+	state_save_register_global(i8751_return);
+	state_save_register_global(i8751_needs_ack);
+	state_save_register_global(i8751_coin_pending);
+	state_save_register_global(i8751_command_queue);
+	state_save_register_global(chelnov_i8751_level);
+	state_save_register_global(karnov_interrupt_latch);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(karnov)
 
 	/* basic machine hardware */
@@ -679,6 +691,7 @@ static MACHINE_DRIVER_START(karnov)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(karnov)
 	MDRV_MACHINE_RESET(karnov)
 
 	/* video hardware */
@@ -717,6 +730,7 @@ static MACHINE_DRIVER_START(wndrplnt)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(karnov)
 	MDRV_MACHINE_RESET(karnov)
 
 	/* video hardware */

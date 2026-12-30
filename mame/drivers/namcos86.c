@@ -1028,6 +1028,13 @@ static struct namco_63701x_interface namco_63701x_interface =
 	REGION_SOUND1 /* memory region */
 };
 
+static MACHINE_START(namcos86)
+{
+	state_save_register_global(wdog);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hopmappy)
 
 	/* basic machine hardware */
@@ -1048,6 +1055,7 @@ static MACHINE_DRIVER_START(hopmappy)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(800) /* heavy interleaving needed to avoid hangs in rthunder */
 
+	MDRV_MACHINE_START(namcos86)
 	MDRV_MACHINE_RESET(namco86)
 
 	/* video hardware */

@@ -254,6 +254,15 @@ static struct YM3812interface ym3812_interface =
 	irqhandler
 };
 
+void K007121_state_save_register(void);
+
+static MACHINE_START(hcastle)
+{
+	K007121_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hcastle)
 
 	/* basic machine hardware */
@@ -267,6 +276,8 @@ static MACHINE_DRIVER_START(hcastle)
 
 	MDRV_FRAMES_PER_SECOND(59)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION) /* frames per second verified by comparison with real board */
+
+	MDRV_MACHINE_START(hcastle)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)

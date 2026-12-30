@@ -534,6 +534,14 @@ static MACHINE_RESET(merit)
 	ppi8255_init(&ppi8255_intf);
 }
 
+static MACHINE_START(merit)
+{
+	state_save_register_global(extra_video_bank_bit);
+	state_save_register_global(question_address);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pitboss)
 	MDRV_CPU_ADD_TAG("main", Z80, 2500000) /* ?? */
 	MDRV_CPU_PROGRAM_MAP(pitboss_map, 0)
@@ -543,6 +551,7 @@ static MACHINE_DRIVER_START(pitboss)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(merit)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 	MDRV_MACHINE_RESET(merit)
 

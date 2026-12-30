@@ -182,7 +182,9 @@ static void get_bg_tile_info(int tile_index)
 VIDEO_START(phoenix)
 {
 	videoram_pg1 = auto_malloc(0x1000);
+	state_save_register_global_pointer(videoram_pg1, 0x1000);
 	videoram_pg2 = auto_malloc(0x1000);
+	state_save_register_global_pointer(videoram_pg2, 0x1000);
 
 	memory_configure_bank(1, 0, 1, videoram_pg1, 0);
 	memory_configure_bank(1, 1, 1, videoram_pg2, 0);
@@ -202,6 +204,16 @@ VIDEO_START(phoenix)
 	tilemap_set_scrolldy(fg_tilemap, 0, 48);
 	tilemap_set_scrolldx(bg_tilemap, 0, 8);
 	tilemap_set_scrolldy(bg_tilemap, 0, 48);
+
+	state_save_register_global_ptr(current_videoram_pg);
+	state_save_register_memory("phoenix", 0, "program_ram", memory_region(REGION_CPU1) + 0x4000, 1, 0x1000);
+	state_save_register_global(current_videoram_pg_index);
+	state_save_register_global(palette_bank);
+	state_save_register_global(cocktail_mode);
+	state_save_register_global(pleiads_protection_question);
+	state_save_register_global(survival_protection_value);
+	state_save_register_global_array(survival_input_latches);
+	state_save_register_global(survival_input_readc);
 
 	return 0;
 }

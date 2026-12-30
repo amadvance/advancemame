@@ -450,6 +450,10 @@ NVRAM_HANDLER(taito_f3)
 static MACHINE_START(f3)
 {
 	state_save_register_global_array(coin_word);
+
+	timer_register_callback(f3_interrupt3);
+	taito_f3_sound_state_save_register();
+
 	return 0;
 }
 

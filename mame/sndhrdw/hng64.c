@@ -390,3 +390,41 @@ static void l6028_reset(void* token)
 
 const struct CustomSound_interface hng64_dsp = { l6028_start, NULL, l6028_reset, NULL };
 
+/**
+ * Register the state of the sound hardware
+ */
+void hng64_sound_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item("m_voice", i, m_voice[i].loop_start);
+		state_save_register_item("m_voice", i, m_voice[i].start);
+		state_save_register_item("m_voice", i, m_voice[i].end);
+		state_save_register_item("m_voice", i, m_voice[i].step);
+		state_save_register_item("m_voice", i, m_voice[i].pos);
+		state_save_register_item("m_voice", i, m_voice[i].frac);
+		state_save_register_item("m_voice", i, m_voice[i].l_volume);
+		state_save_register_item("m_voice", i, m_voice[i].r_volume);
+		state_save_register_item("m_voice", i, m_voice[i].env_volume);
+		state_save_register_item("m_voice", i, m_voice[i].env_target);
+		state_save_register_item("m_voice", i, m_voice[i].env_step);
+		state_save_register_item("m_voice", i, m_voice[i].env_pos);
+		state_save_register_item("m_voice", i, m_voice[i].flt_freq);
+		state_save_register_item("m_voice", i, m_voice[i].flt_target);
+		state_save_register_item("m_voice", i, m_voice[i].flt_step);
+		state_save_register_item("m_voice", i, m_voice[i].flt_pos);
+		state_save_register_item("m_voice", i, m_voice[i].flt_resonance);
+		state_save_register_item("m_voice", i, m_voice[i].b);
+		state_save_register_item("m_voice", i, m_voice[i].l);
+		state_save_register_item("m_voice", i, m_voice[i].send_dest);
+		state_save_register_item("m_voice", i, m_voice[i].send_level);
+		state_save_register_item("m_voice", i, m_voice[i].sample_type);
+	}
+	state_save_register_global(m_key);
+	state_save_register_global(m_cur_channel);
+	state_save_register_global(m_cur_register);
+	state_save_register_global_2d_array(m_regs);
+	state_save_register_global_array(sample_ram);
+}
+

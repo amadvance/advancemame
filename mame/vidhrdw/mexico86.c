@@ -150,3 +150,11 @@ VIDEO_UPDATE(kikikai)
 }
 /* ZT */
 
+/**
+ * Register the state of the video hardware
+ */
+void mexico86_video_state_save_register(void)
+{
+	state_save_register_global(charbank);
+}
+

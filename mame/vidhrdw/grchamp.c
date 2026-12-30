@@ -190,6 +190,18 @@ VIDEO_START(grchamp)
 
 	tilemap_set_transparent_pen(bg_tilemap[1], 0);
 	tilemap_set_transparent_pen(bg_tilemap[2], 0);
+
+	state_save_register_global(grchamp_videoreg0);
+	state_save_register_global(grchamp_player_xpos);
+	state_save_register_global(grchamp_player_ypos);
+	state_save_register_global(grchamp_collision);
+	state_save_register_global(grchamp_tile_number);
+	state_save_register_global(grchamp_rain_xpos);
+	state_save_register_global(grchamp_rain_ypos);
+	state_save_register_global(bg_palette_bank);
+	state_save_register_global_array(grchamp_vreg1);
+	state_save_register_global_bitmap(work_bitmap);
+
 	return 0;
 }
 

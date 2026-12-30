@@ -88,6 +88,27 @@ PALETTE_INIT(amiga)
 		palette_set_color(i, pal4bit(i >> 8), pal4bit(i >> 4), pal4bit(i));
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void amiga_video_state_save_register(void)
+{
+	state_save_register_global(sprite_comparitor_enable_mask);
+	state_save_register_global(sprite_dma_reload_mask);
+	state_save_register_global(sprite_dma_live_mask);
+	state_save_register_global_array(sprite_shiftreg);
+	state_save_register_global_array(sprite_remain);
+	state_save_register_global(last_scanline);
+	state_save_register_global(ham_color);
+	state_save_register_global(copper_pc);
+	state_save_register_global(copper_waiting);
+	state_save_register_global(copper_waitblit);
+	state_save_register_global(copper_waitval);
+	state_save_register_global(copper_waitmask);
+	state_save_register_global(copper_pending_offset);
+	state_save_register_global(copper_pending_data);
+}
+
 VIDEO_START(amiga)
 {
 	int j;
@@ -100,6 +121,8 @@ VIDEO_START(amiga)
 		separate_bitplanes[0][j] = (pf1pix || !pf2pix) ? pf1pix : (pf2pix + 8);
 		separate_bitplanes[1][j] = pf2pix ? (pf2pix + 8) : pf1pix;
 	}
+
+	amiga_video_state_save_register();
 
 	return video_start_generic_bitmapped();
 }

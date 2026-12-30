@@ -964,6 +964,7 @@ VIDEO_START(hangplt)
 
 		hangplt_paletteram[i] = auto_malloc(0x4000 * sizeof(UINT32));
 		memset(hangplt_paletteram[i], 0, 0x4000 * sizeof(UINT32));
+		state_save_register_item_pointer("hangplt_paletteram", i, hangplt_paletteram[i], 0x4000);
 
 		if (k001604_start(i, i * 0x4000))
 			return 1;
@@ -974,6 +975,8 @@ VIDEO_START(hangplt)
 
 	voodoo_set_vblank_callback(0, hangplt_voodoo_vblank_0);
 	voodoo_set_vblank_callback(1, hangplt_voodoo_vblank_1);
+
+	state_save_register_global_bitmap(hangplt_screen_bitmap);
 
 	return 0;
 }
@@ -1051,6 +1054,21 @@ static MACHINE_RESET(hangplt)
 	cpunum_set_input_line(DSP2_CPU, INPUT_LINE_RESET, ASSERT_LINE);
 }
 
+static MACHINE_START(gticlub)
+{
+	state_save_register_global_array(lanc_ram);
+	state_save_register_global(lanc_status);
+	state_save_register_global(lanc_irq);
+	state_save_register_global_array(host_to_snd_regs);
+	state_save_register_global_array(snd_to_host_regs);
+	state_save_register_global(snd_int_pending);
+	state_save_register_global(snd_int_enabled);
+	state_save_register_global(sound_irq_enabled);
+	state_save_register_global(sound_irq_pending);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(gticlub)
 
 	/* basic machine hardware */
@@ -1070,6 +1088,7 @@ static MACHINE_DRIVER_START(gticlub)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
 
+	MDRV_MACHINE_START(gticlub)
 	MDRV_NVRAM_HANDLER(gticlub)
 	MDRV_MACHINE_RESET(gticlub)
 
@@ -1120,6 +1139,7 @@ static MACHINE_DRIVER_START(hangplt)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
 
+	MDRV_MACHINE_START(gticlub)
 	MDRV_NVRAM_HANDLER(gticlub)
 	MDRV_MACHINE_RESET(hangplt)
 
@@ -1648,6 +1668,8 @@ static void gticlub_init_common(int adc1038_gticlub_hack)
 	sharc_dataram = auto_malloc(0x100000 * sizeof(UINT32));
 	memset(sharc_dataram, 0, 0x100000 * sizeof(UINT32));
 	adc1038_init(adc1038_input_callback, adc1038_gticlub_hack);
+
+	state_save_register_global_pointer(sharc_dataram, 0x100000);
 }
 
 static DRIVER_INIT(gticlub)
@@ -1690,6 +1712,10 @@ static void hangplt_init_common(void)
 	sharc_dataram1 = auto_malloc(0x100000 * sizeof(UINT32));
 	memset(sharc_dataram1, 0, 0x100000 * sizeof(UINT32));
 	adc1038_init(adc1038_input_callback, 0);
+
+	state_save_register_global_pointer(sharc_dataram, 0x100000);
+
+	state_save_register_global_pointer(sharc_dataram1, 0x100000);
 }
 
 static DRIVER_INIT(hangplt)

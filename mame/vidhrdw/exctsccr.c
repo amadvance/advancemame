@@ -140,6 +140,8 @@ VIDEO_START(exctsccr)
 
 	timer_pulse(TIME_IN_HZ(75.0), 0, exctsccr_fm_callback); /* updates fm */
 
+	state_save_register_global(gfx_bank);
+
 	return 0;
 }
 

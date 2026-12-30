@@ -305,3 +305,40 @@ void eolith_sound_reset(void)
 	timer_set(TIME_NOW, 0, configure_cpus);
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void eolith_sound_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global_array(wave_regs);
+	state_save_register_global(serial_data);
+	state_save_register_global(qs_p2);
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item_array("voices", i, voices[i].regs);
+		state_save_register_item("voices", i, voices[i].acc);
+		state_save_register_item("voices", i, voices[i].addr);
+		state_save_register_item("voices", i, voices[i].adpcm_addr);
+		state_save_register_item("voices", i, voices[i].loop_start);
+		state_save_register_item("voices", i, voices[i].loop_end);
+		state_save_register_item("voices", i, voices[i].previous_sample);
+		state_save_register_item("voices", i, voices[i].adpcm_signal);
+		state_save_register_item("voices", i, voices[i].freq);
+		state_save_register_item("voices", i, voices[i].flags);
+		state_save_register_item("voices", i, voices[i].env_addr);
+		state_save_register_item("voices", i, voices[i].env_period);
+		state_save_register_item("voices", i, voices[i].release_period);
+		state_save_register_item("voices", i, voices[i].env_remaining);
+		state_save_register_item("voices", i, voices[i].env_level);
+		state_save_register_item("voices", i, voices[i].env_step);
+		state_save_register_item("voices", i, voices[i].env_target);
+		state_save_register_item("voices", i, voices[i].adpcm.signal);
+		state_save_register_item("voices", i, voices[i].adpcm.step);
+		state_save_register_item("voices", i, voices[i].adpcm.loop_signal);
+		state_save_register_item("voices", i, voices[i].adpcm.loop_step);
+		state_save_register_item("voices", i, voices[i].adpcm.saved);
+	}
+	timer_register_callback(configure_cpus);
+}
+

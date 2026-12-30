@@ -496,10 +496,33 @@ static PALETTE_INIT(snes)
 		colortable[i] = 0;
 }
 
+void snes_sound_state_save_register(void);
+
 static MACHINE_START(snesb51)
 {
 	overlay_vram = auto_malloc(0x2000);
 	memset(overlay_vram, 0, 0x2000);
+
+	state_save_register_global_pointer(overlay_vram, 0x2000);
+
+	state_save_register_global(overlay_vram_address);
+	state_save_register_global(mcu_p1);
+	state_save_register_global(mcu_p3);
+	state_save_register_global(mk3_controller);
+	state_save_register_global(mk3_controller_aux);
+	state_save_register_global(overlay_start);
+	state_save_register_global(overlay_y);
+	state_save_register_global(overlay_pen);
+	state_save_register_global(mcu_vblank);
+	state_save_register_global(mcu_hblank);
+	state_save_register_global(watch_active);
+	state_save_register_global_array(watch_tap_active);
+	state_save_register_global_array(watch_offset);
+	state_save_register_global_array(watch_offset_latch);
+	state_save_register_global_array(watch_status);
+
+	snes_sound_state_save_register();
+
 	return machine_start_snes();
 }
 

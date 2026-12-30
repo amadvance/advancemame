@@ -358,6 +358,19 @@ static struct r3000_config config =
 	4096 /* data cache size */
 };
 
+static MACHINE_START(policetr)
+{
+	state_save_register_global(control_data);
+	state_save_register_global(bsmt_reg);
+	state_save_register_global(bsmt_data_bank);
+	state_save_register_global(bsmt_data_offset);
+	state_save_register_global(last_cycles);
+	state_save_register_global(loop_count);
+	timer_register_callback(irq5_gen);
+
+	return 0;
+}
+
 MACHINE_DRIVER_START(policetr)
 
 	/* basic machine hardware */
@@ -369,6 +382,7 @@ MACHINE_DRIVER_START(policetr)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(policetr)
 	MDRV_NVRAM_HANDLER(policetr)
 
 	/* video hardware */

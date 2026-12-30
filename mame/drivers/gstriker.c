@@ -179,11 +179,13 @@ VIDEO_UPDATE(gstriker);
 VIDEO_START(gstriker);
 VIDEO_START(twrldc94);
 
+/* state of the functions */
+static int dmmy_8f_ret = 0xFFFF;
+
 static READ16_HANDLER(dmmy_8f)
 {
-	static int ret = 0xFFFF;
-	ret = ~ret;
-	return ret;
+	dmmy_8f_ret = ~dmmy_8f_ret;
+	return dmmy_8f_ret;
 }
 
 static int pending_command;
@@ -405,6 +407,14 @@ INPUT_PORTS_START(gstriker)
 	PORT_BIT(0xff00, IP_ACTIVE_LOW, IPT_UNKNOWN) /* probably unused */
 INPUT_PORTS_END
 
+static MACHINE_START(gstriker)
+{
+	state_save_register_global(dmmy_8f_ret);
+	state_save_register_global(pending_command);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(gstriker)
 	MDRV_CPU_ADD(M68000, 10000000)
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
@@ -417,6 +427,8 @@ static MACHINE_DRIVER_START(gstriker)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(5000) /* hand-tuned, it needs a bit */
+
+	MDRV_MACHINE_START(gstriker)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK)
 	MDRV_SCREEN_SIZE(64 * 8, 64 * 8)

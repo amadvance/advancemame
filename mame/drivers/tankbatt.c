@@ -265,6 +265,14 @@ static struct Samplesinterface samples_interface =
 	tankbatt_sample_names
 };
 
+static MACHINE_START(tankbatt)
+{
+	state_save_register_global(tankbatt_nmi_enable);
+	state_save_register_global(tankbatt_sound_enable);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tankbatt)
 
 	/* basic machine hardware */
@@ -274,6 +282,8 @@ static MACHINE_DRIVER_START(tankbatt)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(tankbatt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

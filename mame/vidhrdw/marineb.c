@@ -363,3 +363,12 @@ VIDEO_UPDATE(hopprobo)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void marineb_video_state_save_register(void)
+{
+	state_save_register_global(marineb_active_low_flipscreen);
+	state_save_register_global(palbank);
+}
+

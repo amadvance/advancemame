@@ -206,6 +206,8 @@ PALETTE_INIT(stactics)
 	}
 }
 
+static void stactics_video_postload(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -303,6 +305,23 @@ VIDEO_START(stactics)
 	stactics_vert_pos = 0;
 	stactics_horiz_pos = 0;
 	*stactics_motor_on = 0;
+
+	state_save_register_global(stactics_vblank_count);
+	state_save_register_global(stactics_shot_standby);
+	state_save_register_global(stactics_shot_arrive);
+	state_save_register_global(d_offset);
+	state_save_register_global(e_offset);
+	state_save_register_global(f_offset);
+	state_save_register_global(palette_select);
+	state_save_register_global(states_per_frame);
+	state_save_register_global(firebeam_state);
+	state_save_register_global(old_firebeam_state);
+	state_save_register_func_postload(stactics_video_postload);
+	state_save_register_global_bitmap(tmpbitmap2);
+	state_save_register_global_bitmap(bitmap_B);
+	state_save_register_global_bitmap(bitmap_D);
+	state_save_register_global_bitmap(bitmap_E);
+	state_save_register_global_bitmap(bitmap_F);
 
 	return 0;
 }
@@ -820,5 +839,28 @@ VIDEO_UPDATE(stactics)
 		dirty_chardata_f[i] &= 0x01;
 	}
 
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void stactics_video_postload(void)
+{
+	if (dirty_videoram_b)
+		memset(dirty_videoram_b, 1, videoram_size);
+	if (dirty_chardata_b)
+		memset(dirty_chardata_b, 1, DIRTY_CHARDATA_SIZE);
+	if (dirty_videoram_d)
+		memset(dirty_videoram_d, 1, videoram_size);
+	if (dirty_chardata_d)
+		memset(dirty_chardata_d, 1, DIRTY_CHARDATA_SIZE);
+	if (dirty_videoram_e)
+		memset(dirty_videoram_e, 1, videoram_size);
+	if (dirty_chardata_e)
+		memset(dirty_chardata_e, 1, DIRTY_CHARDATA_SIZE);
+	if (dirty_videoram_f)
+		memset(dirty_videoram_f, 1, videoram_size);
+	if (dirty_chardata_f)
+		memset(dirty_chardata_f, 1, DIRTY_CHARDATA_SIZE);
 }
 

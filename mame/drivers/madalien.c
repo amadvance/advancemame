@@ -115,6 +115,9 @@ static int madalien_headlight_source[128][128];
 
 static UINT8 madalien_sound_reg;
 
+/* state of the functions */
+static int madalien_interrupt_coin;
+
 PALETTE_INIT(madalien)
 {
 	int i, j, n, bit0, bit1, r, g, b;
@@ -248,6 +251,7 @@ VIDEO_START(madalien)
 		return 1;
 
 	madalien_bgram = auto_malloc(0x1000); /* ficticiuos background RAM for empty tile */
+	state_save_register_global_pointer(madalien_bgram, 0x1000);
 
 	memset(madalien_bgram, 0, 0x1000);
 
@@ -271,6 +275,8 @@ VIDEO_START(madalien)
 	for ( x = 0; x < 64; x++ )
 		for ( y = 0; y < 128; y++ )
 			madalien_headlight_source[y][64 + x] = madalien_headlight_source[y][63 - x];
+	state_save_register_global_bitmap(headlight_bitmap);
+	state_save_register_global_bitmap(flip_bitmap);
 
 	return 0;
 }
@@ -341,17 +347,15 @@ VIDEO_UPDATE(madalien)
 
 INTERRUPT_GEN(madalien_interrupt)
 {
-	static int coin;
-
 	int port = readinputport(3) & 0x01;
 
 	if (port != 0x00) { /* Coin insertion triggers an NMI */
-		if (coin == 0) {
-			coin = 1;
+		if (madalien_interrupt_coin == 0) {
+			madalien_interrupt_coin = 1;
 			cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 		}
 	} else
-		coin = 0;
+		madalien_interrupt_coin = 0;
 }
 
 READ8_HANDLER(madalien_shift_reg_lo_r)
@@ -633,6 +637,27 @@ INPUT_PORTS_START(madalien)
 	PORT_BIT(0xfe, IP_ACTIVE_HIGH, IPT_UNUSED)
 INPUT_PORTS_END
 
+static MACHINE_START(madalien)
+{
+	state_save_register_global(madalien_scroll_v);
+	state_save_register_global(madalien_scroll_l);
+	state_save_register_global(madalien_scroll_r);
+	state_save_register_global(madalien_scroll_light);
+	state_save_register_global(madalien_shift_counter);
+	state_save_register_global(madalien_shift_reg_lo);
+	state_save_register_global(madalien_shift_reg_hi);
+	state_save_register_global(madalien_video_register);
+	state_save_register_global(madalien_bg_map_selector);
+	state_save_register_global(madalien_select_color_1);
+	state_save_register_global(madalien_swap_colors);
+	state_save_register_global(madalien_headlight_on);
+	state_save_register_global(madalien_flip_screen);
+	state_save_register_global(madalien_sound_reg);
+	state_save_register_global(madalien_interrupt_coin);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(madalien)
 
 	/* basic machine hardware */
@@ -647,6 +672,8 @@ static MACHINE_DRIVER_START(madalien)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(3072)
+
+	MDRV_MACHINE_START(madalien)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

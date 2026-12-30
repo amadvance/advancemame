@@ -232,6 +232,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(goori)
+{
+	state_save_register_global(display_enable);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(goori)
 	MDRV_CPU_ADD(M68000, 16000000)
 	MDRV_CPU_PROGRAM_MAP(goori_map, 0)
@@ -240,6 +247,7 @@ static MACHINE_DRIVER_START(goori)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(goori)
 	MDRV_NVRAM_HANDLER(93C46)
 
 	/* video hardware */

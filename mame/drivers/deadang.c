@@ -307,6 +307,13 @@ static INTERRUPT_GEN(deadang_interrupt)
 
 /* Machine Drivers */
 
+static MACHINE_START(deadang)
+{
+	seibu_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(deadang)
 
 	/* basic machine hardware */
@@ -324,6 +331,7 @@ static MACHINE_DRIVER_START(deadang)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(200)
 
+	MDRV_MACHINE_START(deadang)
 	MDRV_MACHINE_RESET(seibu_sound_2)
 
 	/* video hardware */

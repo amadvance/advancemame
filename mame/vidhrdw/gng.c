@@ -11,6 +11,10 @@ unsigned char* gng_bgvideoram;
 
 static tilemap* bg_tilemap, * fg_tilemap;
 
+/* state of the functions */
+static unsigned char gng_bgscrollx_scrollx[2];
+static unsigned char gng_bgscrolly_scrolly[2];
+
 static void get_fg_tile_info(int tile_index)
 {
 	unsigned char attr = gng_fgvideoram[tile_index + 0x400];
@@ -47,6 +51,9 @@ VIDEO_START(gng)
 	tilemap_set_transmask(bg_tilemap, 0, 0xff, 0x00); /* split type 0 is totally transparent in front half */
 	tilemap_set_transmask(bg_tilemap, 1, 0x41, 0xbe); /* split type 1 has pens 0 and 6 transparent in front half */
 
+	state_save_register_global_array(gng_bgscrollx_scrollx);
+	state_save_register_global_array(gng_bgscrolly_scrolly);
+
 	return 0;
 }
 
@@ -64,16 +71,14 @@ WRITE8_HANDLER(gng_bgvideoram_w)
 
 WRITE8_HANDLER(gng_bgscrollx_w)
 {
-	static unsigned char scrollx[2];
-	scrollx[offset] = data;
-	tilemap_set_scrollx(bg_tilemap, 0, scrollx[0] + 256 * scrollx[1]);
+	gng_bgscrollx_scrollx[offset] = data;
+	tilemap_set_scrollx(bg_tilemap, 0, gng_bgscrollx_scrollx[0] + 256 * gng_bgscrollx_scrollx[1]);
 }
 
 WRITE8_HANDLER(gng_bgscrolly_w)
 {
-	static unsigned char scrolly[2];
-	scrolly[offset] = data;
-	tilemap_set_scrolly(bg_tilemap, 0, scrolly[0] + 256 * scrolly[1]);
+	gng_bgscrolly_scrolly[offset] = data;
+	tilemap_set_scrolly(bg_tilemap, 0, gng_bgscrolly_scrolly[0] + 256 * gng_bgscrolly_scrolly[1]);
 }
 
 WRITE8_HANDLER(gng_flipscreen_w)

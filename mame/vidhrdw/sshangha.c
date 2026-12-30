@@ -13,6 +13,10 @@ static UINT16 sshangha_control_0[8];
 static tilemap* pf1_8x8_tilemap, * pf1_16x16_tilemap, * pf2_tilemap;
 static int sshangha_pf1_bank, sshangha_pf2_bank, sshangha_video_control;
 
+/* state of the functions */
+static int last_pf1_bank;
+static int last_pf2_bank;
+
 WRITE16_HANDLER(sshangha_palette_24bit_w)
 {
 	int r, g, b;
@@ -166,12 +170,18 @@ VIDEO_START(sshangha)
 	tilemap_set_transparent_pen(pf1_8x8_tilemap, 0);
 	tilemap_set_transparent_pen(pf1_16x16_tilemap, 0);
 
+	state_save_register_global_array(sshangha_control_0);
+	state_save_register_global(sshangha_pf1_bank);
+	state_save_register_global(sshangha_pf2_bank);
+	state_save_register_global(sshangha_video_control);
+	state_save_register_global(last_pf1_bank);
+	state_save_register_global(last_pf2_bank);
+
 	return 0;
 }
 
 VIDEO_UPDATE(sshangha)
 {
-	static int last_pf1_bank, last_pf2_bank;
 	int offs;
 
 	flip_screen = sshangha_control_0[0] & 0x80;

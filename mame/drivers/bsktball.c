@@ -232,6 +232,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(bsktball)
+{
+	bsktball_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bsktball)
 
 	/* basic machine hardware */
@@ -241,6 +248,8 @@ static MACHINE_DRIVER_START(bsktball)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(bsktball)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

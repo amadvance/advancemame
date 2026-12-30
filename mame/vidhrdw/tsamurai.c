@@ -13,6 +13,9 @@ static int textbank1, textbank2;
 
 static tilemap* background, * foreground;
 
+/* state of the functions */
+static int draw_sprites_flicker;
+
 static void get_bg_tile_info(int tile_index)
 {
 	unsigned char attributes = tsamurai_videoram[2 * tile_index + 1];
@@ -38,6 +41,8 @@ static void get_fg_tile_info(int tile_index)
 		0);
 }
 
+static void tsamurai_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -51,6 +56,8 @@ VIDEO_START(tsamurai)
 
 	tilemap_set_transparent_pen(background, 0);
 	tilemap_set_transparent_pen(foreground, 0);
+
+	tsamurai_video_state_save_register();
 
 	return 0;
 }
@@ -119,8 +126,7 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 	gfx_element* gfx = Machine->gfx[2];
 	const unsigned char* source = spriteram + 32 * 4 - 4;
 	const unsigned char* finish = spriteram; /* ? */
-	static int flicker;
-	flicker = 1 - flicker;
+	draw_sprites_flicker = 1 - draw_sprites_flicker;
 
 	while (source >= finish) {
 		int attributes = source[2]; /* bit 0x10 is usually, but not always set */
@@ -207,6 +213,9 @@ VIDEO_START(vsgongf)
 {
 	foreground = tilemap_create(get_vsgongf_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 	if (!foreground) return 1;
+
+	tsamurai_video_state_save_register();
+
 	return 0;
 }
 
@@ -225,5 +234,17 @@ VIDEO_UPDATE(vsgongf)
 
 	tilemap_draw(bitmap, cliprect, foreground, 0, 0);
 	draw_sprites(bitmap, cliprect);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void tsamurai_video_state_save_register(void)
+{
+	state_save_register_global(bgcolor);
+	state_save_register_global(textbank1);
+	state_save_register_global(textbank2);
+	state_save_register_global(draw_sprites_flicker);
+	state_save_register_global(vsgongf_color);
 }
 

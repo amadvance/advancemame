@@ -82,3 +82,16 @@ WRITE8_HANDLER(mmonkey_protection_w)
 	else logerror("Unknown protection write=%02X.  PC=%04X  Offset=%04X\n", data, activecpu_get_pc(), offset);
 }
 
+/**
+ * Register the state of the machine
+ */
+void btime_machine_state_save_register(void)
+{
+	state_save_register_global(protection_command);
+	state_save_register_global(protection_status);
+	state_save_register_global(protection_value);
+	state_save_register_global(protection_ret);
+	/* source and decrypt tables, in the ROM region */
+	state_save_register_memory("btime", 0, "protection_ram", memory_region(REGION_CPU1) + BASE + 0x0d00, 1, 0x300);
+}
+

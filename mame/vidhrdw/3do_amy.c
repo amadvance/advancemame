@@ -77,6 +77,8 @@ VIDEO_UPDATE(three_do)
 void m3do_amy_video_state_save_register(void)
 {
 	state_save_register_global(clut_mask);
-	state_save_register_item_pointer("3do_amy", 0, ((UINT8*)&dac_enabled), sizeof(dac_enabled));
+	state_save_register_memory("3do_amy", 0, "clut", clut, 1, sizeof(clut));
+	state_save_register_bitmap("3do_amy", 0, "output", output);
+	state_save_register_memory("3do_amy", 0, "dac_enabled", &dac_enabled, sizeof(dac_enabled), 1);
 }
 

@@ -908,6 +908,17 @@ static struct z80_irq_daisy_chain daisy_chain_sound[] =
 	{ 0, 0, 0, 0, -1 } /* end mark */
 };
 
+static MACHINE_START(niyanpai)
+{
+	state_save_register_global(musobana_inputport);
+	state_save_register_global(musobana_outcoin_flag);
+	state_save_register_global_array(pio_dir);
+	state_save_register_global_array(pio_latch);
+	tmp68301_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(niyanpai)
 
 	/* basic machine hardware */
@@ -924,6 +935,7 @@ static MACHINE_DRIVER_START(niyanpai)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(niyanpai)
 	MDRV_MACHINE_RESET(niyanpai)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

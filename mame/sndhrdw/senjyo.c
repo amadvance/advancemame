@@ -88,3 +88,14 @@ void senjyo_sh_start(void)
 	timer_pulse(TIME_IN_HZ(Machine->refresh_rate), 0, senjyo_sh_update);
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void senjyo_sound_state_save_register(void)
+{
+	state_save_register_item("ctc_intf", 0, ctc_intf.baseclock);
+	state_save_register_item("ctc_intf", 0, ctc_intf.notimer);
+	state_save_register_global(single_rate);
+	state_save_register_global(single_volume);
+}
+

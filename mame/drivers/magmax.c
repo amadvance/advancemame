@@ -322,6 +322,17 @@ static struct AY8910interface ay8910_interface =
 	ay8910_portB_0_w /*write port B*/
 };
 
+static MACHINE_START(magmax)
+{
+	state_save_register_global(sound_latch);
+	state_save_register_global(LS74_clr);
+	state_save_register_global(LS74_q);
+	state_save_register_global(gain_control);
+	timer_register_callback(scanline_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(magmax)
 
 	/* basic machine hardware */
@@ -338,6 +349,7 @@ static MACHINE_DRIVER_START(magmax)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(magmax)
 	MDRV_MACHINE_RESET(magmax)
 
 	/* video hardware */

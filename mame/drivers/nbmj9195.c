@@ -4314,6 +4314,18 @@ static struct z80_irq_daisy_chain daisy_chain_sound[] =
 	{ 0, 0, 0, 0, -1 } /* end mark */
 };
 
+static MACHINE_START(nbmj9195)
+{
+	state_save_register_global(nbmj9195_inputport);
+	state_save_register_global(nbmj9195_dipswbitsel);
+	state_save_register_global(nbmj9195_outcoin_flag);
+	state_save_register_global(mscoutm_inputport);
+	state_save_register_global_array(pio_dir);
+	state_save_register_global_array(pio_latch);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(NBMJDRV1)
 
 	/* basic machine hardware */
@@ -4332,6 +4344,7 @@ static MACHINE_DRIVER_START(NBMJDRV1)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(nbmj9195)
 	MDRV_MACHINE_RESET(sailorws)
 
 	/* video hardware */

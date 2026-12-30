@@ -195,3 +195,12 @@ VIDEO_UPDATE(ikki)
 
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void ikki_video_state_save_register(void)
+{
+	state_save_register_global(ikki_flipscreen);
+	state_save_register_global_array(ikki_scroll);
+}
+

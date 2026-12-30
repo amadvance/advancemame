@@ -31,6 +31,9 @@ static mame_timer* mcu_timer;
 static INT8 digitA, digitB, digitC;
 static UINT8 lamps;
 
+/* state of the functions */
+static char maxaflex_text[100];
+
 /**
  * Port A:
  *  0   (in)  DSW
@@ -213,18 +216,16 @@ static MACHINE_RESET(maxaflex)
 
 VIDEO_UPDATE(maxaflex)
 {
-	static char text[100];
-
 	video_update_atari(screen, bitmap, cliprect);
 
 	if (digitA != -1) {
-		sprintf(text, "%d%d%d", digitA, digitB, digitC);
+		sprintf(maxaflex_text, "%d%d%d", digitA, digitB, digitC);
 	} else if (digitB != -1) {
-		sprintf(text, " %d%d", digitB, digitC);
+		sprintf(maxaflex_text, " %d%d", digitB, digitC);
 	} else if (digitC != -1) {
-		sprintf(text, "  %d", digitC);
+		sprintf(maxaflex_text, "  %d", digitC);
 	}
-	ui_draw_text(text, 160, 216);
+	ui_draw_text(maxaflex_text, 160, 216);
 	if (lamps & 0x01) ui_draw_text("COIN", 20, 216);
 	if (lamps & 0x02) ui_draw_text("PLAY", 70, 216);
 	if (lamps & 0x04) ui_draw_text("START", 250, 216);
@@ -457,6 +458,37 @@ static struct POKEYinterface pokey_interface = {
 	atari_interrupt_cb
 };
 
+void antic_video_state_save_register(void);
+
+void gtia_video_state_save_register(void);
+
+static MACHINE_START(maxaflex)
+{
+	state_save_register_global(portA_in);
+	state_save_register_global(portA_out);
+	state_save_register_global(ddrA);
+	state_save_register_global(portB_in);
+	state_save_register_global(portB_out);
+	state_save_register_global(ddrB);
+	state_save_register_global(portC_in);
+	state_save_register_global(portC_out);
+	state_save_register_global(ddrC);
+	state_save_register_global(tdr);
+	state_save_register_global(tcr);
+	state_save_register_global(digitA);
+	state_save_register_global(digitB);
+	state_save_register_global(digitC);
+	state_save_register_global(lamps);
+
+	antic_video_state_save_register();
+
+	gtia_video_state_save_register();
+
+	a600xl_pia_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(a600xl)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", M6502, FREQ_17_EXACT)
@@ -467,6 +499,8 @@ static MACHINE_DRIVER_START(a600xl)
 	MDRV_CPU_ADD(M68705, 3579545)
 	MDRV_CPU_PROGRAM_MAP(mcu_mem, 0)
 	MDRV_CPU_PERIODIC_INT(supervisor_board_check_coin_input, TIME_IN_HZ(10))
+
+	MDRV_MACHINE_START(maxaflex)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

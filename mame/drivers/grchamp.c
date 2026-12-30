@@ -381,6 +381,18 @@ static INTERRUPT_GEN(grchamp_interrupt)
 	}
 }
 
+static MACHINE_START(grchamp)
+{
+	state_save_register_global(grchamp_led_data0);
+	state_save_register_global(grchamp_led_data1);
+	state_save_register_global(grchamp_led_data2);
+	state_save_register_global_2d_array(grchamp_led_reg);
+	state_save_register_global(PC3259_data);
+	grchamp_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(grchamp)
 
 	/* basic machine hardware */
@@ -405,6 +417,8 @@ static MACHINE_DRIVER_START(grchamp)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(grchamp)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS | VIDEO_NEEDS_6BITS_PER_GUN)

@@ -85,6 +85,9 @@ VIDEO_START(shangha3)
 			palette_shadow_table[Machine->pens[i]] = Machine->pens[i + 128];
 	}
 
+	state_save_register_global(gfxlist_addr);
+	state_save_register_global_bitmap(rawbitmap);
+
 	return 0;
 }
 

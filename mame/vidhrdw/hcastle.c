@@ -13,6 +13,10 @@ static int gfx_bank;
 static tilemap* fg_tilemap, * bg_tilemap;
 static int pf2_bankbase, pf1_bankbase;
 
+/* state of the functions */
+static int old_pf1;
+static int old_pf2;
+
 PALETTE_INIT(hcastle)
 {
 	int i, chip, pal, clut;
@@ -96,6 +100,12 @@ VIDEO_START(hcastle)
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
+	state_save_register_global(gfx_bank);
+	state_save_register_global(pf2_bankbase);
+	state_save_register_global(pf1_bankbase);
+	state_save_register_global(old_pf1);
+	state_save_register_global(old_pf2);
+
 	return 0;
 }
 
@@ -159,8 +169,6 @@ static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, unsigne
 
 VIDEO_UPDATE(hcastle)
 {
-	static int old_pf1, old_pf2;
-
 	pf1_bankbase = 0x0000;
 	pf2_bankbase = 0x4000 * ((gfx_bank & 2) >> 1);
 

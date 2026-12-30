@@ -864,6 +864,21 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void nycaptor_machine_state_save_register(void);
+
+static MACHINE_START(nycaptor)
+{
+	state_save_register_global(generic_control_reg);
+	state_save_register_global(sound_nmi_enable);
+	state_save_register_global(pending_nmi);
+	state_save_register_global(snd_data);
+	state_save_register_global_array(vol_ctrl);
+	timer_register_callback(nmi_callback);
+	nycaptor_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(nycaptor)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 8000000 / 2) /* ??? */
@@ -887,6 +902,7 @@ static MACHINE_DRIVER_START(nycaptor)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(nycaptor)
 	MDRV_MACHINE_RESET(ta7630)
 
 	/* video hardware */
@@ -938,6 +954,7 @@ static MACHINE_DRIVER_START(cyclshtg)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(1)
+	MDRV_MACHINE_START(nycaptor)
 	MDRV_MACHINE_RESET(ta7630)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -986,6 +1003,7 @@ static MACHINE_DRIVER_START(bronx)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(2)
+	MDRV_MACHINE_START(nycaptor)
 	MDRV_MACHINE_RESET(ta7630)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)

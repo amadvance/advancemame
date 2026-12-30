@@ -176,7 +176,7 @@ WRITE16_HANDLER(galpani2_oki_0_bank_w)
 	if (ACCESSING_LSB) {
 		UINT8* ROM = memory_region(REGION_SOUND1);
 		logerror("CPU #0 PC %06X : OKI 0 bank %08X\n", activecpu_get_pc(), data);
-		memcpy(ROM + 0x30000, ROM + 0x40000 + 0x10000 * (~data & 0xf), 0x10000);
+		memory_region_copy(ROM + 0x30000, ROM + 0x40000 + 0x10000 * (~data & 0xf), 0x10000);
 	}
 }
 

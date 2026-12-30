@@ -49,9 +49,17 @@ VIDEO_START(djboy)
 {
 	background = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 64, 32);
 	buffered_spriteram = auto_malloc(spriteram_size);
+	state_save_register_global_pointer(buffered_spriteram, spriteram_size);
 	if (background) {
+		state_save_register_global(djboy_videoreg);
+		state_save_register_global(djboy_scrollx);
+		state_save_register_global(djboy_scrolly);
+		state_save_register_global(flipscreen);
+		state_save_register_global(scroll);
+
 		return 0;
 	}
+
 	return -1;
 }
 

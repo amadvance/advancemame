@@ -843,6 +843,15 @@ static struct YM2151interface ym2151_interface =
 	irqhandler
 };
 
+void dooyong_video_state_save_register(void);
+
+static MACHINE_START(dooyong)
+{
+	dooyong_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sound_2203)
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
@@ -853,6 +862,7 @@ static MACHINE_DRIVER_START(sound_2203)
 	MDRV_SOUND_ADD(YM2203, 4000000)
 	MDRV_SOUND_CONFIG(ym2203_interface_2)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.40)
+	MDRV_MACHINE_START(dooyong)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(sound_2151)
@@ -866,6 +876,7 @@ static MACHINE_DRIVER_START(sound_2151)
 	MDRV_SOUND_ADD(OKIM6295, 1000000 / 132)
 	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.60)
+	MDRV_MACHINE_START(dooyong)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(sound_2151_m68k)
@@ -879,6 +890,7 @@ static MACHINE_DRIVER_START(sound_2151_m68k)
 	MDRV_SOUND_ADD(OKIM6295, 1000000 / 132)
 	MDRV_SOUND_CONFIG(okim6295_interface_region_1)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.60)
+	MDRV_MACHINE_START(dooyong)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(lastday)

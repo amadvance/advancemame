@@ -356,6 +356,15 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(strnskil)
+{
+	state_save_register_global_array(packet_buffer);
+	state_save_register_global(packet_write_pos);
+	state_save_register_global(packet_reset);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(strnskil)
 
 	/* basic machine hardware */
@@ -371,6 +380,7 @@ static MACHINE_DRIVER_START(strnskil)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(strnskil)
 	MDRV_MACHINE_RESET(strnskil)
 
 	/* video hardware */

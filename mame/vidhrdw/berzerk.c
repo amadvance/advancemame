@@ -252,6 +252,9 @@ VIDEO_START(berzerk)
 	shifters_and_floppers_init();
 	alu_init();
 
+	state_save_register_global(latch_7c);
+	state_save_register_global(intercept);
+
 	return video_start_generic_bitmapped();
 }
 

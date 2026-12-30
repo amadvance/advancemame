@@ -802,6 +802,7 @@ static void get_bkungfu_bg_tile_info(int offs)
 VIDEO_START(bkungfu)
 {
 	m62_tileram = auto_malloc(0x4000);
+	state_save_register_global_pointer(m62_tileram, 0x4000);
 	memset(m62_tileram, 0, 0x4000);
 	return m62_start(get_bkungfu_bg_tile_info, 32, 0, 8, 8, 256, 32);
 }

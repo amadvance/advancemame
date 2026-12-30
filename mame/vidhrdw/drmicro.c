@@ -104,6 +104,10 @@ VIDEO_START(drmicro)
 
 	tilemap_set_transparent_pen(drmicro_bg2, 0);
 
+	state_save_register_global_pointer(drmicro_videoram, 0x1000);
+
+	state_save_register_global(flipscreen);
+
 	return 0;
 }
 

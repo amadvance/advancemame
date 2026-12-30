@@ -586,6 +586,18 @@ static INTERRUPT_GEN(jollyjgr_interrupt)
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
+static MACHINE_START(jollyjgr)
+{
+	state_save_register_global(nmi_enable);
+	state_save_register_global(jullyjgr_flip_screen_x);
+	state_save_register_global(jullyjgr_flip_screen_y);
+	state_save_register_global(bitmap_disable);
+	state_save_register_global(tilemap_bank);
+	state_save_register_global(pri);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(jollyjgr)
 	MDRV_CPU_ADD(Z80, 3579545) /* 3,579545 MHz */
 	MDRV_CPU_PROGRAM_MAP(jollyjgr_map, 0)
@@ -593,6 +605,8 @@ static MACHINE_DRIVER_START(jollyjgr)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(jollyjgr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -620,6 +634,8 @@ static MACHINE_DRIVER_START(fspider)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(jollyjgr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

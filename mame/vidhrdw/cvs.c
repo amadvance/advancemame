@@ -104,7 +104,8 @@ PALETTE_INIT(cvs)
 	character_2_ram = character_1_ram + 0x800;
 	character_3_ram = character_2_ram + 0x800;
 
-	memset(dirty_character, 0, 256);
+	/* the RAM characters are blank until written, as after loading a state */
+	memset(dirty_character, 1, 256);
 	memset(character_1_ram, 0, 1024);
 	memset(character_2_ram, 0, 1024);
 	memset(character_3_ram, 0, 1024);
@@ -119,6 +120,8 @@ PALETTE_INIT(cvs)
 	scroll[0] = 0;
 	scroll[6] = 0;
 	scroll[7] = 0;
+
+	state_save_register_global_pointer(character_1_ram, 0x2000);
 }
 
 WRITE8_HANDLER(cvs_video_fx_w)
@@ -321,13 +324,17 @@ READ8_HANDLER(cvs_2636_3_r)
 	}
 }
 
+static void cvs_video_postload(void);
+
 VIDEO_START(cvs)
 {
 	int generator = 0;
 	int x, y;
 
 	colorram = auto_malloc(0x400);
+	state_save_register_global_pointer(colorram, 0x400);
 	paletteram = auto_malloc(0x100);
+	state_save_register_global_pointer(paletteram, 0x100);
 
 	video_start_generic();
 
@@ -381,6 +388,18 @@ VIDEO_START(cvs)
 	if ((scrolled_background = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, 8)) == 0)
 		return 1;
 
+	state_save_register_global_array(scroll);
+	state_save_register_global(stars_on);
+	state_save_register_global(character_mode);
+	state_save_register_global(character_page);
+	state_save_register_global(scroll_reg);
+	state_save_register_global(stars_scroll);
+	state_save_register_global(CollisionRegister);
+	state_save_register_func_postload(cvs_video_postload);
+	state_save_register_global_bitmap(collision_bitmap);
+	state_save_register_global_bitmap(collision_background);
+	state_save_register_global_bitmap(scrolled_background);
+
 	return 0;
 }
 
@@ -420,7 +439,7 @@ VIDEO_UPDATE(cvs)
 	for (offs = videoram_size - 1; offs >= 0; offs--) {
 		character = videoram[offs];
 
-		if (dirtybuffer[offs] || dirty_character[character]) {
+		if (dirtybuffer[offs] || (dirty_character[character] && character > ModeOffset[character_mode])) {
 			int character_bank;
 			int forecolor;
 
@@ -639,5 +658,16 @@ VIDEO_UPDATE(cvs)
 		}
 
 	}
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void cvs_video_postload(void)
+{
+	/* quasar has the characters in ROM */
+	if (dirty_character)
+		memset(dirty_character, 1, 0x100);
+	s2636_postload();
 }
 

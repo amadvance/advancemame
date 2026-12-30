@@ -938,6 +938,8 @@ static DRIVER_INIT(higurashi)
 	decrypt_nand(0x1650, data, key);
 }
 
+static void y2_driver_state_save_register(void);
+
 static MACHINE_START(y2)
 {
 	y2_gfx_list = auto_malloc(2 * GFX_LIST_WORDS * sizeof(UINT32));
@@ -949,6 +951,10 @@ static MACHINE_START(y2)
 	for (unsigned x = 0; x < 8; ++x)
 		for (unsigned u = 0; u < 8; ++u)
 			y2_idct_basis[x][u] = (u ? 0.5 : sqrt(0.125)) * cos((2 * x + 1) * u * M_PI / 16);
+
+	state_save_register_global_pointer(y2_gfx_list, 2 * GFX_LIST_WORDS);
+
+	y2_driver_state_save_register();
 
 	return 0;
 }
@@ -1083,6 +1089,39 @@ static VIDEO_UPDATE(y2)
 		}
 	}
 }
+/**
+ * Register the state of the driver
+ */
+static void y2_driver_state_save_register(void)
+{
+	state_save_register_global_array(y2_rdc);
+	state_save_register_global_array(y2_voc);
+	state_save_register_global_array(y2_gec);
+	state_save_register_global_array(y2_int_select);
+	state_save_register_global(y2_irq_sources);
+	state_save_register_global_array(y2_dma);
+	state_save_register_global_array(y2_jvs_status);
+	state_save_register_global_array(y2_gfx_base);
+	state_save_register_global_array(y2_gfx_words);
+	state_save_register_global(y2_gfx_slot);
+	state_save_register_global_array(y2_mvc);
+	state_save_register_global_array(y2_mvc_sram);
+	state_save_register_global_array(y2_yuv);
+	state_save_register_global_array(y2_mvc_command_ready);
+	state_save_register_global_array(y2_mvc_block_ready);
+	state_save_register_global(y2_mvc_command_pos);
+	state_save_register_global(y2_mvc_block_pos);
+	state_save_register_global_2d_array(y2_timer);
+	state_save_register_global_array(y2_timer_epoch);
+	state_save_register_global_array(y2_rtc);
+	state_save_register_global(y2_coin_control);
+	state_save_register_global_array(y2_coin_pending);
+	state_save_register_global(old_coins);
+	state_save_register_global_array(io_ram);
+	state_save_register_global_array(jvs_ram);
+	timer_register_callback(y2_boot);
+}
+
 INPUT_PORTS_START(system_board_y2)
 	PORT_START_TAG("VOLUME")
 	PORT_ADJUSTER(100, "Board Volume")

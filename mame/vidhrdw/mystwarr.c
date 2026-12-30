@@ -15,6 +15,9 @@ static int roz_enable, roz_rombank;
 static tilemap* ult_936_tilemap;
 static char* orig_roms;
 
+/* state of the functions */
+static UINT16 ddd_053936_clip;
+
 /**
  * Do some trickery since we know the graphics decode doesn't touch the source data again
  * and we want the original data
@@ -159,6 +162,22 @@ static void get_gai_936_tile_info(int tile_index)
 	SET_TILE_INFO(0, tileno, colour, 0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void mystwarr_video_state_save_register(void)
+{
+	state_save_register_global_array(layer_colorbase);
+	state_save_register_global(oinprion);
+	state_save_register_global(cbparam);
+	state_save_register_global(sprite_colorbase);
+	state_save_register_global(sub1_colorbase);
+	state_save_register_global(last_psac_colorbase);
+	state_save_register_global(roz_enable);
+	state_save_register_global(roz_rombank);
+	state_save_register_global(ddd_053936_clip);
+}
+
 VIDEO_START(gaiapols)
 {
 	K055555_vh_start();
@@ -190,6 +209,8 @@ VIDEO_START(gaiapols)
 
 	ult_936_tilemap = tilemap_create(get_gai_936_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 512, 512);
 	tilemap_set_transparent_pen(ult_936_tilemap, 0);
+
+	mystwarr_video_state_save_register();
 
 	return 0;
 }
@@ -241,6 +262,8 @@ VIDEO_START(dadandrn)
 	ult_936_tilemap = tilemap_create(get_ult_936_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 512, 512);
 	tilemap_set_transparent_pen(ult_936_tilemap, 0);
 
+	mystwarr_video_state_save_register();
+
 	return 0;
 }
 
@@ -271,6 +294,8 @@ VIDEO_START(mystwarr)
 	K056832_set_LayerOffset(3, 3 - 3, 0);
 
 	cbparam = 0;
+
+	mystwarr_video_state_save_register();
 
 	return 0;
 }
@@ -307,6 +332,8 @@ VIDEO_START(metamrph)
 
 	K053250_set_LayerOffset(0, -7, 0);
 
+	mystwarr_video_state_save_register();
+
 	return 0;
 }
 
@@ -335,6 +362,8 @@ VIDEO_START(viostorm)
 	K056832_set_LayerOffset(1, 0 + 1, 0);
 	K056832_set_LayerOffset(2, 2 + 1, 0);
 	K056832_set_LayerOffset(3, 3 + 1, 0);
+
+	mystwarr_video_state_save_register();
 
 	return 0;
 }
@@ -366,6 +395,8 @@ VIDEO_START(martchmp)
 	K056832_set_LayerOffset(3, 3 - 4, 0);
 
 	K054338_invert_alpha(0);
+
+	mystwarr_video_state_save_register();
 
 	return 0;
 }
@@ -433,20 +464,19 @@ WRITE16_HANDLER(ddd_053936_enable_w)
 
 WRITE16_HANDLER(ddd_053936_clip_w)
 {
-	static UINT16 clip;
 	int old, clip_x, clip_y, size_x, size_y;
 	int minx, maxx, miny, maxy;
 
 	if (offset == 1) {
 		if (ACCESSING_MSB) K053936GP_clip_enable(0, data & 0x0100);
 	} else {
-		old = clip;
-		COMBINE_DATA(&clip);
-		if (clip != old) {
-			clip_x = (clip & 0x003f) >> 0;
-			clip_y = (clip & 0x0fc0) >> 6;
-			size_x = (clip & 0x3000) >> 12;
-			size_y = (clip & 0xc000) >> 14;
+		old = ddd_053936_clip;
+		COMBINE_DATA(&ddd_053936_clip);
+		if (ddd_053936_clip != old) {
+			clip_x = (ddd_053936_clip & 0x003f) >> 0;
+			clip_y = (ddd_053936_clip & 0x0fc0) >> 6;
+			size_x = (ddd_053936_clip & 0x3000) >> 12;
+			size_y = (ddd_053936_clip & 0xc000) >> 14;
 
 			switch (size_x) {
 			case 0x3 : size_x = 1; break;

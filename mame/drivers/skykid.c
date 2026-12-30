@@ -349,6 +349,13 @@ static struct namco_interface namco_interface =
 	0 /* stereo */
 };
 
+static MACHINE_START(skykid)
+{
+	state_save_register_global(inputport_selected);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(skykid)
 
 	/* basic machine hardware */
@@ -364,6 +371,8 @@ static MACHINE_DRIVER_START(skykid)
 	MDRV_FRAMES_PER_SECOND(60.606060)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* we need heavy synch */
+
+	MDRV_MACHINE_START(skykid)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -37,6 +37,12 @@ VIDEO_START(gridlee)
 
 	/* reset the palette */
 	palettebank_vis = 0;
+
+	state_save_register_global_pointer(local_videoram, 256 * 256);
+
+	state_save_register_global(gridlee_cocktail_flip);
+	state_save_register_global(palettebank_vis);
+
 	return 0;
 }
 

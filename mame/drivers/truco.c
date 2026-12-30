@@ -95,6 +95,9 @@ INPUT_PORTS_START(truco)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 INPUT_PORTS_END
 
+/* state of the functions */
+static int truco_interrupt_trigger = 0;
+
 static MACHINE_RESET(truco)
 {
 	int a;
@@ -128,15 +131,21 @@ static MACHINE_RESET(truco)
 static INTERRUPT_GEN(truco_interrupt)
 {
 	/* coinup */
-	static int trigger = 0;
 
 	if (readinputport(2) & 1) {
-		if (trigger == 0) {
+		if (truco_interrupt_trigger == 0) {
 			cpunum_set_input_line(0, M6809_IRQ_LINE, PULSE_LINE);
-			trigger++;
+			truco_interrupt_trigger++;
 		}
 	} else
-		trigger = 0;
+		truco_interrupt_trigger = 0;
+}
+
+static MACHINE_START(truco)
+{
+	state_save_register_global(truco_interrupt_trigger);
+
+	return 0;
 }
 
 static MACHINE_DRIVER_START(truco)
@@ -149,6 +158,7 @@ static MACHINE_DRIVER_START(truco)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_CPU_VBLANK_INT(truco_interrupt, 1)
 
+	MDRV_MACHINE_START(truco)
 	MDRV_MACHINE_RESET(truco);
 
 	/* video hardware */

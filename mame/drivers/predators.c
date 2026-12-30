@@ -818,6 +818,10 @@ static MACHINE_START(predators)
 	state_save_register_global(pred_serial_expect_mode);
 	state_save_register_global_array(pred_snd_irq);
 
+	timer_register_callback(pred_sequencer_run);
+	timer_register_callback(pred_publish_input);
+	timer_register_callback(pred_request_input);
+
 	return 0;
 }
 

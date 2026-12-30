@@ -700,6 +700,27 @@ static struct YM2203interface ym2203_interface =
 	input_port_4_r
 };
 
+void mexico86_video_state_save_register(void);
+void mexico86_machine_state_save_register(void);
+
+static MACHINE_START(mexico86)
+{
+	state_save_register_global(ddr1);
+	state_save_register_global(ddr2);
+	state_save_register_global(ddr3);
+	state_save_register_global(ddr4);
+	state_save_register_global(port1_in);
+	state_save_register_global(port3_in);
+	state_save_register_global(port1_out);
+	state_save_register_global(port2_out);
+	state_save_register_global(port3_out);
+	state_save_register_global(port4_out);
+	mexico86_video_state_save_register();
+	mexico86_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mexico86)
 
 	/* basic machine hardware */
@@ -722,6 +743,8 @@ static MACHINE_DRIVER_START(mexico86)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION) /* frames per second, vblank duration */
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+
+	MDRV_MACHINE_START(mexico86)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -767,6 +790,8 @@ static MACHINE_DRIVER_START(kicknrun)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION) /* frames per second, vblank duration */
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+
+	MDRV_MACHINE_START(mexico86)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

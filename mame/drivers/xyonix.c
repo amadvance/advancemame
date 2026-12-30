@@ -32,6 +32,9 @@ WRITE8_HANDLER(xyonix_vidram_w);
 VIDEO_START(xyonix);
 VIDEO_UPDATE(xyonix);
 
+/* state of the functions */
+static int prev_coin;
+
 static WRITE8_HANDLER(xyonix_irqack_w)
 {
 	cpunum_set_input_line(0, 0, CLEAR_LINE);
@@ -81,7 +84,6 @@ READ8_HANDLER(xyonix_io_r)
 		return e0_data;
 
 	if (regPC == 0x27c7) {
-		static int prev_coin;
 		int coin;
 
 		switch (e0_data) {
@@ -217,6 +219,16 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(xyonix)
+{
+	state_save_register_global(e0_data);
+	state_save_register_global(credits);
+	state_save_register_global(coins);
+	state_save_register_global(prev_coin);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(xyonix)
 
 	/* basic machine hardware */
@@ -228,6 +240,8 @@ static MACHINE_DRIVER_START(xyonix)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(xyonix)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

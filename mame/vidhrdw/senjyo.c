@@ -128,6 +128,10 @@ VIDEO_START(senjyo)
 
 	set_vh_global_attribute(NULL, 0);
 
+	state_save_register_global(senjyo_bgstripes);
+
+	state_save_register_global_bitmap(bgbitmap);
+
 	return 0;
 }
 

@@ -79,6 +79,9 @@ VIDEO_START(deadang)
 	tilemap_set_transparent_pen(pf1_layer, 15);
 	tilemap_set_transparent_pen(text_layer, 15);
 
+	state_save_register_global(deadangle_tilebank);
+	state_save_register_global(deadangle_oldtilebank);
+
 	return 0;
 }
 

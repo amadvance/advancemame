@@ -241,7 +241,6 @@ static MACHINE_START(pengadvb)
 	state_save_register_global_array(megarom_bank);
 	state_save_register_global_array(ram);
 	state_save_register_func_postload(update_banks);
-	state_save_register_func_postload(TMS9928A_post_load);
 	return 0;
 }
 

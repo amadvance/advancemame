@@ -211,3 +211,11 @@ VIDEO_EOF(tnzs)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void tnzs_video_state_save_register(void)
+{
+	state_save_register_global(tnzs_screenflip);
+}
+

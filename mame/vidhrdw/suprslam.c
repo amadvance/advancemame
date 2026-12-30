@@ -155,6 +155,9 @@ VIDEO_START(suprslam)
 
 	tilemap_set_transparent_pen(suprslam_screen_tilemap, 15);
 
+	state_save_register_global(screen_bank);
+	state_save_register_global(bg_bank);
+
 	return 0;
 }
 

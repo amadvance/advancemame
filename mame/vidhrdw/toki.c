@@ -127,6 +127,9 @@ VIDEO_START(toki)
 	tilemap_set_scroll_rows(foreground_layer, 512);
 	tilemap_set_scroll_rows(background_layer, 512);
 
+	state_save_register_global_array(toki_background_xscroll);
+	state_save_register_global_array(toki_foreground_xscroll);
+
 	return 0;
 }
 

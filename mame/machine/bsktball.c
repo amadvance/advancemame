@@ -11,6 +11,17 @@ static int LD1 = 0;
 static int LD2 = 0;
 static unsigned int NMION = 0;
 
+/* state of the functions */
+static int bsktball_interrupt_i256V = 0;
+static int bsktball_in0_DR0 = 0;
+static int bsktball_in0_DR1 = 0;
+static int bsktball_in0_DR2 = 0;
+static int bsktball_in0_DR3 = 0;
+static int last_p1_horiz = 0;
+static int last_p1_vert = 0;
+static int last_p2_horiz = 0;
+static int last_p2_vert = 0;
+
 WRITE8_HANDLER(bsktball_nmion_w)
 {
 	NMION = offset & 0x01;
@@ -21,12 +32,10 @@ WRITE8_HANDLER(bsktball_nmion_w)
  */
 INTERRUPT_GEN(bsktball_interrupt)
 {
-	static int i256V = 0;
-
 	/* We mod by 8 because we're interrupting 8x per frame, 1 per 32V */
-	i256V = (i256V + 1) % 8;
+	bsktball_interrupt_i256V = (bsktball_interrupt_i256V + 1) % 8;
 
-	if (i256V == 0)
+	if (bsktball_interrupt_i256V == 0)
 		cpunum_set_input_line(0, 0, HOLD_LINE);
 	else if (NMION)
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
@@ -44,16 +53,6 @@ WRITE8_HANDLER(bsktball_ld2_w)
 
 READ8_HANDLER(bsktball_in0_r)
 {
-	static int DR0 = 0; /* PL2 H DIR */
-	static int DR1 = 0; /* PL2 V DIR */
-	static int DR2 = 0; /* PL1 H DIR */
-	static int DR3 = 0; /* PL1 V DIR */
-
-	static int last_p1_horiz = 0;
-	static int last_p1_vert = 0;
-	static int last_p2_horiz = 0;
-	static int last_p2_vert = 0;
-
 	int p1_horiz;
 	int p1_vert;
 	int p2_horiz;
@@ -69,38 +68,38 @@ READ8_HANDLER(bsktball_in0_r)
 
 	/* P1 H DIR */
 	if (p1_horiz > last_p1_horiz) {
-		if ((p1_horiz - last_p1_horiz) > 128) DR2 = 0x40;
-		else DR2 = 0;
+		if ((p1_horiz - last_p1_horiz) > 128) bsktball_in0_DR2 = 0x40;
+		else bsktball_in0_DR2 = 0;
 	} else if (p1_horiz < last_p1_horiz) {
-		if ((last_p1_horiz - p1_horiz) > 128) DR2 = 0;
-		else DR2 = 0x40;
+		if ((last_p1_horiz - p1_horiz) > 128) bsktball_in0_DR2 = 0;
+		else bsktball_in0_DR2 = 0x40;
 	}
 
 	/* P1 V DIR */
 	if (p1_vert > last_p1_vert) {
-		if ((p1_vert - last_p1_vert) > 128) DR3 = 0;
-		else DR3 = 0x80;
+		if ((p1_vert - last_p1_vert) > 128) bsktball_in0_DR3 = 0;
+		else bsktball_in0_DR3 = 0x80;
 	} else if (p1_vert < last_p1_vert) {
-		if ((last_p1_vert - p1_vert) > 128) DR3 = 0x80;
-		else DR3 = 0;
+		if ((last_p1_vert - p1_vert) > 128) bsktball_in0_DR3 = 0x80;
+		else bsktball_in0_DR3 = 0;
 	}
 
 	/* P2 H DIR */
 	if (p2_horiz > last_p2_horiz) {
-		if ((p2_horiz - last_p2_horiz) > 128) DR0 = 0x10;
-		else DR0 = 0;
+		if ((p2_horiz - last_p2_horiz) > 128) bsktball_in0_DR0 = 0x10;
+		else bsktball_in0_DR0 = 0;
 	} else if (p2_horiz < last_p2_horiz) {
-		if ((last_p2_horiz - p2_horiz) > 128) DR0 = 0;
-		else DR0 = 0x10;
+		if ((last_p2_horiz - p2_horiz) > 128) bsktball_in0_DR0 = 0;
+		else bsktball_in0_DR0 = 0x10;
 	}
 
 	/* P2 V DIR */
 	if (p2_vert > last_p2_vert) {
-		if ((p2_vert - last_p2_vert) > 128) DR1 = 0;
-		else DR1 = 0x20;
+		if ((p2_vert - last_p2_vert) > 128) bsktball_in0_DR1 = 0;
+		else bsktball_in0_DR1 = 0x20;
 	} else if (p2_vert < last_p2_vert) {
-		if ((last_p2_vert - p2_vert) > 128) DR1 = 0x20;
-		else DR1 = 0;
+		if ((last_p2_vert - p2_vert) > 128) bsktball_in0_DR1 = 0x20;
+		else bsktball_in0_DR1 = 0;
 	}
 
 	last_p1_horiz = p1_horiz;
@@ -121,7 +120,7 @@ READ8_HANDLER(bsktball_in0_r)
 		/* NOTE:  This is an ADDED feature, not a part of the original hardware! */
 		temp = (temp) & (temp >> 2);
 
-		return temp | DR0 | DR1 | DR2 | DR3;
+		return temp | bsktball_in0_DR0 | bsktball_in0_DR1 | bsktball_in0_DR2 | bsktball_in0_DR3;
 	}
 }
 
@@ -133,5 +132,24 @@ WRITE8_HANDLER(bsktball_led1_w)
 WRITE8_HANDLER(bsktball_led2_w)
 {
 	set_led_status(1, offset & 0x01);
+}
+
+/**
+ * Register the state of the machine
+ */
+void bsktball_machine_state_save_register(void)
+{
+	state_save_register_global(LD1);
+	state_save_register_global(LD2);
+	state_save_register_global(NMION);
+	state_save_register_global(bsktball_interrupt_i256V);
+	state_save_register_global(bsktball_in0_DR0);
+	state_save_register_global(bsktball_in0_DR1);
+	state_save_register_global(bsktball_in0_DR2);
+	state_save_register_global(bsktball_in0_DR3);
+	state_save_register_global(last_p1_horiz);
+	state_save_register_global(last_p1_vert);
+	state_save_register_global(last_p2_horiz);
+	state_save_register_global(last_p2_vert);
 }
 

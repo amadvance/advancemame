@@ -71,3 +71,5 @@ READ16_HANDLER(system32_mixer_r);
 WRITE32_HANDLER(multi32_mixer_0_w);
 WRITE32_HANDLER(multi32_mixer_1_w);
 
+void segas32_machine_state_save_register(void);
+

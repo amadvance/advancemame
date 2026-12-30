@@ -76,7 +76,7 @@ static MACHINE_RESET(atetris)
 	/* reset the slapstic */
 	slapstic_reset();
 	current_bank = slapstic_bank() & 1;
-	memcpy(slapstic_base, &slapstic_source[current_bank * 0x4000], 0x4000);
+	memory_region_copy(slapstic_base, &slapstic_source[current_bank * 0x4000], 0x4000);
 
 	/* start interrupts going (32V clocked by 16V) */
 	timer_set(cpu_getscanlinetime(48), 48, interrupt_gen);
@@ -90,7 +90,7 @@ static READ8_HANDLER(atetris_slapstic_r)
 	/* update for the new bank */
 	if (new_bank != current_bank) {
 		current_bank = new_bank;
-		memcpy(slapstic_base, &slapstic_source[current_bank * 0x4000], 0x4000);
+		memory_region_copy(slapstic_base, &slapstic_source[current_bank * 0x4000], 0x4000);
 	}
 	return result;
 }
@@ -229,6 +229,15 @@ static struct POKEYinterface pokey_interface_2 =
 	input_port_1_r
 };
 
+static MACHINE_START(atetris)
+{
+	state_save_register_global(current_bank);
+	state_save_register_global(nvram_write_enable);
+	timer_register_callback(interrupt_gen);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(atetris)
 
 	/* basic machine hardware */
@@ -238,6 +247,7 @@ static MACHINE_DRIVER_START(atetris)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(atetris)
 	MDRV_MACHINE_RESET(atetris)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 	MDRV_NVRAM_TAG("eeprom")
@@ -273,6 +283,7 @@ static MACHINE_DRIVER_START(atetrsb2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(atetris)
 	MDRV_MACHINE_RESET(atetris)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 	MDRV_NVRAM_TAG("eeprom")

@@ -493,6 +493,32 @@ static MACHINE_RESET(polygonet)
 	cpunum_set_input_line(1, DSP56K_IRQ_MODB, CLEAR_LINE);
 }
 
+static MACHINE_START(plygonet)
+{
+	state_save_register_global(sys1);
+	state_save_register_global(sound_timer_enable);
+	state_save_register_global(sound_timer_state);
+	state_save_register_global(sound_active);
+	state_save_register_global(sound_volume);
+	state_save_register_global_array(psac_ctrl);
+	state_save_register_global_array(dsp_share);
+	state_save_register_global(dsp_portc);
+	state_save_register_global_pointer(poly_bitmap[0][0][0], sizeof(poly_bitmap) / sizeof(poly_bitmap[0][0][0][0]));
+	state_save_register_global_array(render_buf);
+	state_save_register_global_array(display_buf);
+	state_save_register_global(cur_sound_region);
+	state_save_register_global_array(dsp_ab0);
+	state_save_register_global_array(dsp_a6);
+	state_save_register_global_array(dsp_a7);
+	state_save_register_global_array(dsp_ae);
+	state_save_register_global_array(dsp_a8);
+	state_save_register_global_array(dsp_b6);
+	state_save_register_global_array(dsp_b7);
+	state_save_register_global_array(dsp_b8);
+
+	return 0;
+}
+
 MACHINE_DRIVER_START(plygonet)
 	MDRV_CPU_ADD(M68EC020, 16000000) /* 16 MHz (xtal is 32.0 MHz) */
 	MDRV_CPU_PROGRAM_MAP(polygonet_readmem, polygonet_writemem)
@@ -507,6 +533,7 @@ MACHINE_DRIVER_START(plygonet)
 	MDRV_CPU_PROGRAM_MAP(sound_readmem, sound_writemem)
 
 	MDRV_INTERLEAVE(100)
+	MDRV_MACHINE_START(plygonet)
 	MDRV_MACHINE_RESET(polygonet)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)

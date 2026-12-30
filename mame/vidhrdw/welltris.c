@@ -215,6 +215,13 @@ VIDEO_START(welltris)
 
 	tilemap_set_transparent_pen(char_tilemap, 15);
 
+	state_save_register_global_array(gfxbank);
+	state_save_register_global(charpalettebank);
+	state_save_register_global(spritepalettebank);
+	state_save_register_global(pixelpalettebank);
+	state_save_register_global(welltris_scrollx);
+	state_save_register_global(welltris_scrolly);
+
 	return 0;
 }
 

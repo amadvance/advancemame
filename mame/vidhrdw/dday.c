@@ -236,6 +236,13 @@ VIDEO_START(dday)
 
 	start_countdown_timer();
 
+	state_save_register_global(control);
+	state_save_register_global(sl_image);
+	state_save_register_global(sl_enable);
+	state_save_register_global(timer_value);
+
+	state_save_register_global_bitmap(main_bitmap);
+
 	return 0;
 }
 

@@ -137,6 +137,12 @@ DISCRETE_SOUND_END
 
 #endif
 
+/* state of the functions */
+static UINT8 subroc3d_sound_B_last = 0;
+static UINT8 subroc3d_sound_C_last = 0;
+static int buckrog_sound_A_last = -1;
+static int buckrog_sound_B_last = -1;
+
 static void turbo_update_samples(void)
 {
 	/* accelerator sounds */
@@ -269,38 +275,34 @@ WRITE8_HANDLER(subroc3d_sound_A_w)
 
 WRITE8_HANDLER(subroc3d_sound_B_w)
 {
-	static UINT8 last = 0;
-
 	float volume = (15 - subroc3d_volume) / 15.0;
 
-	if ((data & 1) && !(last & 1))
+	if ((data & 1) && !(subroc3d_sound_B_last & 1))
 		sample_set_volume(0, volume);
-	if ((data & 2) && !(last & 2))
+	if ((data & 2) && !(subroc3d_sound_B_last & 2))
 		sample_set_volume(1, volume);
-	if ((data & 4) && !(last & 4))
+	if ((data & 4) && !(subroc3d_sound_B_last & 4))
 		sample_set_volume(2, volume);
-	if ((data & 8) && !(last & 8))
+	if ((data & 8) && !(subroc3d_sound_B_last & 8))
 		sample_set_volume(3, volume);
 
-	last = data;
+	subroc3d_sound_B_last = data;
 }
 
 WRITE8_HANDLER(subroc3d_sound_C_w)
 {
-	static UINT8 last = 0;
-
-	if ((data & 0x01) && !(last & 0x01))
+	if ((data & 0x01) && !(subroc3d_sound_C_last & 0x01))
 		sample_start(4, (data & 0x02) ? 6 : 5, 0);
-	if ((data & 0x04) && !(last & 0x04))
+	if ((data & 0x04) && !(subroc3d_sound_C_last & 0x04))
 		sample_start(6, 7, 0);
-	if ((data & 0x08) && !(last & 0x08))
+	if ((data & 0x08) && !(subroc3d_sound_C_last & 0x08))
 		sample_start(3, subroc3d_select ? 4 : 3, 0);
-	if ((data & 0x10) && !(last & 0x10))
+	if ((data & 0x10) && !(subroc3d_sound_C_last & 0x10))
 		sample_start(5, (data & 0x20) ? 10 : 9, 0);
 
 	sample_set_volume(7, (data & 0x40) ? 0 : 1.0);
 
-	last = data;
+	subroc3d_sound_C_last = data;
 
 	sound_global_enable(!(data & 0x80));
 }
@@ -308,37 +310,35 @@ WRITE8_HANDLER(subroc3d_sound_C_w)
 WRITE8_HANDLER(buckrog_sound_A_w)
 {
 	/* sound controls */
-	static int last = -1;
 
-	if ((last & 0x10) && !(data & 0x10)) {
+	if ((buckrog_sound_A_last & 0x10) && !(data & 0x10)) {
 		buckrog_hit = data & 0x07;
 		buckrog_update_samples();
 	}
 
-	if ((last & 0x20) && !(data & 0x20)) {
+	if ((buckrog_sound_A_last & 0x20) && !(data & 0x20)) {
 		buckrog_myship = data & 0x0f;
 		buckrog_update_samples();
 	}
 
-	if ((last & 0x40) && !(data & 0x40)) sample_start(5, 0, 0); /* alarm0 */
-	if ((last & 0x80) && !(data & 0x80)) sample_start(5, 1, 0); /* alarm1 */
+	if ((buckrog_sound_A_last & 0x40) && !(data & 0x40)) sample_start(5, 0, 0); /* alarm0 */
+	if ((buckrog_sound_A_last & 0x80) && !(data & 0x80)) sample_start(5, 1, 0); /* alarm1 */
 
-	last = data;
+	buckrog_sound_A_last = data;
 }
 
 WRITE8_HANDLER(buckrog_sound_B_w)
 {
 	/* sound controls */
-	static int last = -1;
 
-	if ((last & 0x01) && !(data & 0x01)) sample_start(5, 2, 0); /* alarm2 */
-	if ((last & 0x02) && !(data & 0x02)) sample_start(5, 3, 0); /* alarm3 */
-	if ((last & 0x04) && !(data & 0x04)) sample_start(2, 5, 0); /* fire */
-	if ((last & 0x08) && !(data & 0x08)) sample_start(3, 4, 0); /* exp */
-	if ((last & 0x10) && !(data & 0x10)) {
+	if ((buckrog_sound_B_last & 0x01) && !(data & 0x01)) sample_start(5, 2, 0); /* alarm2 */
+	if ((buckrog_sound_B_last & 0x02) && !(data & 0x02)) sample_start(5, 3, 0); /* alarm3 */
+	if ((buckrog_sound_B_last & 0x04) && !(data & 0x04)) sample_start(2, 5, 0); /* fire */
+	if ((buckrog_sound_B_last & 0x08) && !(data & 0x08)) sample_start(3, 4, 0); /* exp */
+	if ((buckrog_sound_B_last & 0x10) && !(data & 0x10)) {
 		sample_start(1, 7, 0); buckrog_update_samples();
 	} /* hit */
-	if ((last & 0x20) && !(data & 0x20)) sample_start(4, 6, 0); /* rebound */
+	if ((buckrog_sound_B_last & 0x20) && !(data & 0x20)) sample_start(4, 6, 0); /* rebound */
 
 	if ((data & 0x40) && !sample_playing(0)) {
 		sample_start(0, 8, 1); /* ship */
@@ -349,6 +349,28 @@ WRITE8_HANDLER(buckrog_sound_B_w)
 
 	sound_global_enable(data & 0x80);
 
-	last = data;
+	buckrog_sound_B_last = data;
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void turbo_sound_state_save_register(void)
+{
+	state_save_register_global(osel);
+	state_save_register_global(bsel);
+	state_save_register_global(turbo_accel);
+	state_save_register_global(buckrog_hit);
+	state_save_register_global(buckrog_myship);
+	state_save_register_global(subroc3d_volume);
+	state_save_register_global(subroc3d_select);
+	state_save_register_global(subroc3d_sound_B_last);
+	state_save_register_global(subroc3d_sound_C_last);
+	state_save_register_global(buckrog_sound_A_last);
+	state_save_register_global(buckrog_sound_B_last);
+#if (DISCRETE_TEST)
+	state_save_register_global(last_sound_A);
+	timer_register_callback(update_sound_A);
+#endif
 }
 

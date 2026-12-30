@@ -273,6 +273,13 @@ VIDEO_START(midzeus)
 
 	/* hack */
 	is_mk4b = strcmp(Machine->gamedrv->name, "mk4b") == 0;
+
+	state_save_register_global(log_fifo);
+	state_save_register_global_ptr(zeus_renderbase);
+	state_save_register_global(zeus_unkbase);
+	state_save_register_global(yoffs);
+	state_save_register_global(texel_width);
+
 	return 0;
 }
 

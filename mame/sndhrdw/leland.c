@@ -86,6 +86,10 @@ static UINT32 dac_bufout[2];
 
 static sound_stream* dac_stream;
 
+/* state of the functions */
+static UINT8 i186_internal_port_even_byte;
+static UINT8 dac_10bit_even_byte;
+
 static void leland_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int length)
 {
 	stream_sample_t* buffer = outputs[0];
@@ -1076,17 +1080,63 @@ static READ8_HANDLER(i186_internal_port_r)
 	return 0x00;
 }
 
+static UINT16 i186_relocation;
+
+static WRITE8_HANDLER(i186_internal_port_w);
+
+static void install_peripheral(void)
+{
+	int temp;
+
+	temp = (i186.mem.peripheral & 0xffc0) << 4;
+	if (i186.mem.middle_size & 0x0040) {
+		memory_install_read8_handler(2, ADDRESS_SPACE_PROGRAM, temp, temp + 0x2ff, 0, 0, peripheral_r);
+		memory_install_write8_handler(2, ADDRESS_SPACE_PROGRAM, temp, temp + 0x2ff, 0, 0, peripheral_w);
+	} else {
+		temp &= 0xffff;
+		memory_install_read8_handler(2, ADDRESS_SPACE_IO, temp, temp + 0x2ff, 0, 0, peripheral_r);
+		memory_install_write8_handler(2, ADDRESS_SPACE_IO, temp, temp + 0x2ff, 0, 0, peripheral_w);
+	}
+}
+
+static void install_internal_port(void)
+{
+	int temp;
+
+	temp = (i186_relocation & 0x0fff) << 8;
+	if (i186_relocation & 0x1000) {
+		memory_install_read8_handler(2, ADDRESS_SPACE_PROGRAM, temp, temp + 0xff, 0, 0, i186_internal_port_r);
+		memory_install_write8_handler(2, ADDRESS_SPACE_PROGRAM, temp, temp + 0xff, 0, 0, i186_internal_port_w);
+	} else {
+		temp &= 0xffff;
+		memory_install_read8_handler(2, ADDRESS_SPACE_IO, temp, temp + 0xff, 0, 0, i186_internal_port_r);
+		memory_install_write8_handler(2, ADDRESS_SPACE_IO, temp, temp + 0xff, 0, 0, i186_internal_port_w);
+	}
+}
+
+/**
+ * Install again the handlers of the registers written before saving the state
+ */
+static void i186_postload(void)
+{
+	if (i186.mem.middle_size) {
+		install_peripheral();
+		cpunum_set_irq_callback(2, int_callback);
+	}
+	if (i186_relocation)
+		install_internal_port();
+}
+
 static WRITE8_HANDLER(i186_internal_port_w)
 {
-	static UINT8 even_byte;
 	int temp, which, data16;
 
 	/* warning: this assumes all port writes here are word-sized */
 	if (!(offset & 1)) {
-		even_byte = data;
+		i186_internal_port_even_byte = data;
 		return;
 	}
-	data16 = (data << 8) | even_byte;
+	data16 = (data << 8) | i186_internal_port_even_byte;
 
 	switch (offset & ~1) {
 	case 0x22 :
@@ -1229,15 +1279,7 @@ static WRITE8_HANDLER(i186_internal_port_w)
 		if (LOG_PORTS) logerror("%05X:80186 middle P chip select = %04X\n", activecpu_get_pc(), data16);
 		i186.mem.middle_size = data16 | 0x8038;
 
-		temp = (i186.mem.peripheral & 0xffc0) << 4;
-		if (i186.mem.middle_size & 0x0040) {
-			memory_install_read8_handler(2, ADDRESS_SPACE_PROGRAM, temp, temp + 0x2ff, 0, 0, peripheral_r);
-			memory_install_write8_handler(2, ADDRESS_SPACE_PROGRAM, temp, temp + 0x2ff, 0, 0, peripheral_w);
-		} else {
-			temp &= 0xffff;
-			memory_install_read8_handler(2, ADDRESS_SPACE_IO, temp, temp + 0x2ff, 0, 0, peripheral_r);
-			memory_install_write8_handler(2, ADDRESS_SPACE_IO, temp, temp + 0x2ff, 0, 0, peripheral_w);
-		}
+		install_peripheral();
 
 		/* we need to do this at a time when the I86 context is swapped in */
 		/* this register is generally set once at startup and never again, so it's a good */
@@ -1299,15 +1341,8 @@ static WRITE8_HANDLER(i186_internal_port_w)
 		/* we assume here there that this doesn't happen too often */
 		/* plus, we can't really remove the old memory range, so we also assume that it's */
 		/* okay to leave us mapped where we were */
-		temp = (data16 & 0x0fff) << 8;
-		if (data16 & 0x1000) {
-			memory_install_read8_handler(2, ADDRESS_SPACE_PROGRAM, temp, temp + 0xff, 0, 0, i186_internal_port_r);
-			memory_install_write8_handler(2, ADDRESS_SPACE_PROGRAM, temp, temp + 0xff, 0, 0, i186_internal_port_w);
-		} else {
-			temp &= 0xffff;
-			memory_install_read8_handler(2, ADDRESS_SPACE_IO, temp, temp + 0xff, 0, 0, i186_internal_port_r);
-			memory_install_write8_handler(2, ADDRESS_SPACE_IO, temp, temp + 0xff, 0, 0, i186_internal_port_w);
-		}
+		i186_relocation = data16;
+		install_internal_port();
 		break;
 
 	default :
@@ -1633,7 +1668,6 @@ static WRITE8_HANDLER(redline_dac_w)
 
 static WRITE8_HANDLER(dac_10bit_w)
 {
-	static UINT8 even_byte;
 	struct dac_state* d = &dac[6];
 	int count = (d->bufin - d->bufout) & DAC_BUFFER_SIZE_MASK;
 	int data16;
@@ -1641,10 +1675,10 @@ static WRITE8_HANDLER(dac_10bit_w)
 	/* warning: this assumes all port writes here are word-sized */
 	/* if the offset is even, just stash the value */
 	if (!(offset & 1)) {
-		even_byte = data;
+		dac_10bit_even_byte = data;
 		return;
 	}
-	data16 = (data << 8) | even_byte;
+	data16 = (data << 8) | dac_10bit_even_byte;
 
 	/* set the new value */
 	d->value = (INT16)data16 - 0x200;
@@ -1874,4 +1908,78 @@ ADDRESS_MAP_END
  *         FFD9D:80186 middle chip select = 01FC       -> 00000-7FFFF, 128k chunks, 512k total
  *         FFD9D:80186 middle P chip select = C0BC
  */
+
+/**
+ * Register the state of the sound hardware
+ */
+void leland_sound_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global_array(dac_bufin);
+	state_save_register_global_array(dac_bufout);
+	state_save_register_global(has_ym2151);
+	state_save_register_global(is_redline);
+	state_save_register_global(last_control);
+	state_save_register_global(clock_active);
+	state_save_register_global(clock_tick);
+	state_save_register_global_array(sound_command);
+	state_save_register_global(sound_response);
+	state_save_register_global(ext_start);
+	state_save_register_global(ext_stop);
+	state_save_register_global(ext_active);
+	for (i = 0; i < 3; ++i) {
+		state_save_register_item("i186", i, i186.timer[i].control);
+		state_save_register_item("i186", i, i186.timer[i].maxA);
+		state_save_register_item("i186", i, i186.timer[i].maxB);
+		state_save_register_item("i186", i, i186.timer[i].count);
+		state_save_register_item("i186", i, i186.timer[i].time_timer_active);
+		state_save_register_item("i186", i, i186.timer[i].last_time);
+	}
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("i186", i, i186.dma[i].source);
+		state_save_register_item("i186", i, i186.dma[i].dest);
+		state_save_register_item("i186", i, i186.dma[i].count);
+		state_save_register_item("i186", i, i186.dma[i].control);
+		state_save_register_item("i186", i, i186.dma[i].finished);
+	}
+	state_save_register_item("i186", 0, i186.intr.pending);
+	state_save_register_item("i186", 0, i186.intr.ack_mask);
+	state_save_register_item("i186", 0, i186.intr.priority_mask);
+	state_save_register_item("i186", 0, i186.intr.in_service);
+	state_save_register_item("i186", 0, i186.intr.request);
+	state_save_register_item("i186", 0, i186.intr.status);
+	state_save_register_item("i186", 0, i186.intr.poll_status);
+	state_save_register_item("i186", 0, i186.intr.timer);
+	state_save_register_item_array("i186", 0, i186.intr.dma);
+	state_save_register_item_array("i186", 0, i186.intr.ext);
+	state_save_register_item("i186", 0, i186.mem.lower);
+	state_save_register_item("i186", 0, i186.mem.upper);
+	state_save_register_item("i186", 0, i186.mem.middle);
+	state_save_register_item("i186", 0, i186.mem.middle_size);
+	state_save_register_item("i186", 0, i186.mem.peripheral);
+	for (i = 0; i < 8; ++i) {
+		state_save_register_item("dac", i, dac[i].value);
+		state_save_register_item("dac", i, dac[i].volume);
+		state_save_register_item("dac", i, dac[i].frequency);
+		state_save_register_item("dac", i, dac[i].step);
+		state_save_register_item("dac", i, dac[i].fraction);
+		state_save_register_item_array("dac", i, dac[i].buffer);
+		state_save_register_item("dac", i, dac[i].bufin);
+		state_save_register_item("dac", i, dac[i].bufout);
+		state_save_register_item("dac", i, dac[i].buftarget);
+	}
+	for (i = 0; i < 9; ++i) {
+		state_save_register_item("counter", i, counter[i].count);
+		state_save_register_item("counter", i, counter[i].mode);
+		state_save_register_item("counter", i, counter[i].readbyte);
+		state_save_register_item("counter", i, counter[i].writebyte);
+	}
+	state_save_register_global(i186_internal_port_even_byte);
+	state_save_register_global(i186_relocation);
+	state_save_register_func_postload(i186_postload);
+	state_save_register_global(dac_10bit_even_byte);
+	timer_register_callback(command_lo_sync);
+	timer_register_callback(delayed_response_r);
+}
 

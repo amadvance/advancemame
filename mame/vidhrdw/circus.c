@@ -43,6 +43,8 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, 0, 0);
 }
 
+static void circus_video_state_save_register(void);
+
 VIDEO_START(circus)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
@@ -50,6 +52,8 @@ VIDEO_START(circus)
 
 	if (!bg_tilemap)
 		return 1;
+
+	circus_video_state_save_register();
 
 	return 0;
 }
@@ -136,6 +140,8 @@ VIDEO_START(trapeze)
 	if (video_start_circus()) return 1;
 	trapeze_bitmap = auto_bitmap_alloc(256, 256);
 	trapeze_rendered = 0;
+	state_save_register_global_bitmap(trapeze_bitmap);
+
 	return trapeze_bitmap == 0;
 }
 
@@ -309,5 +315,18 @@ VIDEO_UPDATE(ripcord)
 {
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	ripcord_draw_skydiver(bitmap);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void circus_video_state_save_register(void)
+{
+	state_save_register_global(clown_x);
+	state_save_register_global(clown_y);
+	state_save_register_global(clown_z);
+	/* read back by the CPU */
+	state_save_register_memory("circus", 0, "clown_z_ram", memory_region(REGION_CPU1) + 0x8000, 1, 1);
+	state_save_register_global(trapeze_rendered);
 }
 

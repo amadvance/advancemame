@@ -85,6 +85,9 @@ VIDEO_START(lethalen)
 	layer_colorbase[2] = 0x80;
 	layer_colorbase[3] = 0xc0;
 
+	state_save_register_global(sprite_colorbase);
+	state_save_register_global_array(layer_colorbase);
+
 	return 0;
 }
 

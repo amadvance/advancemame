@@ -13,6 +13,9 @@ static UINT16 gcpinbal_scrollx[3], gcpinbal_scrolly[3];
 static UINT16 bg0_gfxset = 0;
 static UINT16 bg1_gfxset = 0;
 
+/* state of the functions */
+static UINT16 tile_sets = 0;
+
 static void get_bg0_tile_info(int tile_index)
 {
 	UINT16 tilenum = gcpinbal_tilemapram[0 + tile_index * 2];
@@ -77,6 +80,12 @@ int gcpinbal_core_vh_start(void)
 
 VIDEO_START(gcpinbal)
 {
+	state_save_register_global_array(gcpinbal_scrollx);
+	state_save_register_global_array(gcpinbal_scrolly);
+	state_save_register_global(bg0_gfxset);
+	state_save_register_global(bg1_gfxset);
+	state_save_register_global(tile_sets);
+
 	return gcpinbal_core_vh_start();
 }
 
@@ -179,7 +188,6 @@ static void gcpinbal_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect
 
 VIDEO_UPDATE(gcpinbal)
 {
-	static UINT16 tile_sets = 0;
 	int i;
 	UINT8 layer[3];
 

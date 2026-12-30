@@ -1699,6 +1699,19 @@ static void model3_postload(void)
 	set_sound_bank(sound_bank);
 }
 
+void model3_machine_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void model3_state_save_register(void)
+{
+	state_save_register_global(model3_step);
+	state_save_register_global(port_gears);
+	state_save_register_global(port_shift);
+	model3_machine_state_save_register();
+}
+
 static MACHINE_START(model3)
 {
 	blank_end_timer = timer_alloc(blank_end_callback);
@@ -1749,6 +1762,8 @@ static MACHINE_START(model3)
 	state_save_register_global(gear);
 	state_save_register_global(gear_buttons);
 	state_save_register_func_postload(model3_postload);
+
+	model3_state_save_register();
 
 	return 0;
 }

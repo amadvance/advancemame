@@ -345,8 +345,6 @@ static void dau_write_pi_special(int i, double val)
 	fatalerror("Unimplemented dau_write_pi_special(%d)", i);
 }
 
-static int lastp;
-
 INLINE double dau_read_pi_double_1st(int pi, int multiplier)
 {
 	int p = (pi >> 3) & 15;

@@ -349,6 +349,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(calorie)
+{
+	state_save_register_global(calorie_bg);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(calorie)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 4000000) /* 4 MHz */
@@ -362,6 +369,8 @@ static MACHINE_DRIVER_START(calorie)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(calorie)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

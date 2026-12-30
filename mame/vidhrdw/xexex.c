@@ -58,6 +58,11 @@ VIDEO_START(xexex)
 
 	K054338_invert_alpha(0);
 
+	state_save_register_global(sprite_colorbase);
+	state_save_register_global_array(layer_colorbase);
+	state_save_register_global_array(layerpri);
+	state_save_register_global(cur_alpha);
+
 	return 0;
 }
 

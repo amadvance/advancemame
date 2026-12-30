@@ -12,16 +12,17 @@ static int steer_dir[4];
 static int steer_flag[4];
 static int gear[4];
 
+/* state of the functions */
+static UINT8 input_dial[4];
+
 static void input_callback(int dummy)
 {
-	static UINT8 dial[4];
-
 	/* handle steering wheels and gear shift levers */
 
 	int i;
 
 	for (i = 0; i < 4; i++) {
-		signed char delta = readinputport(9 + i) - dial[i];
+		signed char delta = readinputport(9 + i) - input_dial[i];
 
 		if (delta < 0) {
 			steer_dir[i] = 0;
@@ -30,7 +31,7 @@ static void input_callback(int dummy)
 			steer_dir[i] = 1;
 		}
 
-		steer_flag[i] = dial[i] & 1;
+		steer_flag[i] = input_dial[i] & 1;
 
 		switch (readinputport(13 + i)) {
 		case 1 : gear[i] = 1; break;
@@ -39,7 +40,7 @@ static void input_callback(int dummy)
 		case 8 : gear[i] = 4; break;
 		}
 
-		dial[i] += delta;
+		input_dial[i] += delta;
 	}
 }
 
@@ -485,6 +486,18 @@ static const gfx_decode ultratnk_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(sprint4)
+{
+	state_save_register_global(da_latch);
+	state_save_register_global_array(steer_dir);
+	state_save_register_global_array(steer_flag);
+	state_save_register_global_array(gear);
+	state_save_register_global_array(input_dial);
+	timer_register_callback(nmi_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sprint4)
 
 	/* basic machine hardware */
@@ -494,6 +507,7 @@ static MACHINE_DRIVER_START(sprint4)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(38 * 1000000 / 15750)
 	MDRV_WATCHDOG_VBLANK_INIT(8)
+	MDRV_MACHINE_START(sprint4)
 	MDRV_MACHINE_RESET(sprint4)
 
 	/* video hardware */
@@ -528,6 +542,7 @@ static MACHINE_DRIVER_START(ultratnk)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(38 * 1000000 / 15750)
 	MDRV_WATCHDOG_VBLANK_INIT(8)
+	MDRV_MACHINE_START(sprint4)
 	MDRV_MACHINE_RESET(ultratnk)
 
 	/* video hardware */

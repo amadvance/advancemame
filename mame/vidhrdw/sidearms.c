@@ -168,6 +168,16 @@ VIDEO_START(sidearms)
 
 	flipon = charon = staron = objon = bgon = 0;
 
+	state_save_register_global(bgon);
+	state_save_register_global(objon);
+	state_save_register_global(staron);
+	state_save_register_global(charon);
+	state_save_register_global(flipon);
+	state_save_register_global(hflop_74a_n);
+	state_save_register_global(hcount_191);
+	state_save_register_global(vcount_191);
+	state_save_register_global(latch_374);
+
 	return 0;
 }
 

@@ -212,6 +212,14 @@ static struct YM2151interface ym2151_interface =
 	irqhandler
 };
 
+static MACHINE_START(surpratk)
+{
+	state_save_register_memory("banked", 0, "ram", memory_region(REGION_CPU1) + 0x48000, 1, 0x9000);
+	state_save_register_global(videobank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(surpratk)
 
 	/* basic machine hardware */
@@ -222,6 +230,7 @@ static MACHINE_DRIVER_START(surpratk)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(surpratk)
 	MDRV_MACHINE_RESET(surpratk)
 
 	/* video hardware */

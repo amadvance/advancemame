@@ -281,6 +281,13 @@ INPUT_PORTS_START(spiders)
 
 INPUT_PORTS_END
 
+static MACHINE_START(spiders_driver)
+{
+	crtc6845_state_save_register();
+
+	return machine_start_spiders();
+}
+
 static MACHINE_DRIVER_START(spiders)
 
 	/* basic machine hardware */
@@ -295,7 +302,7 @@ static MACHINE_DRIVER_START(spiders)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_START(spiders)
+	MDRV_MACHINE_START(spiders_driver)
 	MDRV_MACHINE_RESET(spiders)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

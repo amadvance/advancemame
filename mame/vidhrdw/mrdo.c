@@ -141,6 +141,8 @@ VIDEO_START(mrdo)
 	tilemap_set_transparent_pen(bg_tilemap, 0);
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
+	state_save_register_global(flipscreen);
+
 	return 0;
 }
 

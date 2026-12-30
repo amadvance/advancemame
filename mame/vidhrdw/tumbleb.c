@@ -433,6 +433,16 @@ static void pangpang_get_fg_tile_info(int tile_index)
 		0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void tumbleb_video_state_save_register(void)
+{
+	state_save_register_global_array(tumblepb_control_0);
+	state_save_register_global(flipscreen);
+	state_save_register_global(bcstory_tilebank);
+}
+
 VIDEO_START(pangpang)
 {
 	pf1_tilemap = tilemap_create(pangpang_get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
@@ -445,6 +455,8 @@ VIDEO_START(pangpang)
 	tilemap_set_transparent_pen(pf1_tilemap, 0);
 	tilemap_set_transparent_pen(pf1_alt_tilemap, 0);
 	bcstory_tilebank = 0;
+
+	tumbleb_video_state_save_register();
 
 	return 0;
 }
@@ -462,6 +474,8 @@ VIDEO_START(tumblepb)
 	tilemap_set_transparent_pen(pf1_alt_tilemap, 0);
 	bcstory_tilebank = 0;
 
+	tumbleb_video_state_save_register();
+
 	return 0;
 }
 
@@ -477,6 +491,8 @@ VIDEO_START(fncywld)
 	tilemap_set_transparent_pen(pf1_tilemap, 15);
 	tilemap_set_transparent_pen(pf1_alt_tilemap, 15);
 	bcstory_tilebank = 0;
+
+	tumbleb_video_state_save_register();
 
 	return 0;
 }
@@ -496,6 +512,8 @@ VIDEO_START(jumppop)
 	tilemap_set_flip(pf2_tilemap, TILEMAP_FLIPX);
 	tilemap_set_flip(pf2_alt_tilemap, TILEMAP_FLIPX);
 	bcstory_tilebank = 0;
+
+	tumbleb_video_state_save_register();
 
 	return 0;
 }
@@ -745,6 +763,8 @@ VIDEO_START(suprtrio)
 
 	tilemap_set_transparent_pen(pf1_alt_tilemap, 0);
 	bcstory_tilebank = 0;
+
+	tumbleb_video_state_save_register();
 
 	return 0;
 }

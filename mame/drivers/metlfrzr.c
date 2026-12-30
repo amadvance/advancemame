@@ -260,6 +260,15 @@ static INTERRUPT_GEN(metlfrzr_interrupt)
 		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xcf); /* RST 08h */
 }
 
+static MACHINE_START(metlfrzr)
+{
+	state_save_register_global(fg_tilebank);
+	state_save_register_global(rowscroll_enable);
+	t5182_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(metlfrzr)
 	MDRV_CPU_ADD(Z80, XTAL2 / 2)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -271,6 +280,8 @@ static MACHINE_DRIVER_START(metlfrzr)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(metlfrzr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

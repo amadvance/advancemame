@@ -376,6 +376,15 @@ static MACHINE_RESET(eolith)
 	eolith_sound_reset();
 }
 
+void eolith_sound_state_save_register(void);
+
+static MACHINE_START(eolith)
+{
+	eolith_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(eolith)
 	MDRV_CPU_ADD_TAG("main", E132N, 45000000) /* 45 MHz */
 	MDRV_CPU_PROGRAM_MAP(eolith_map, 0)
@@ -389,6 +398,7 @@ static MACHINE_DRIVER_START(eolith)
 	MDRV_CPU_DATA_MAP(eolith_qs_data, 0)
 	MDRV_CPU_IO_MAP(eolith_qs_ports, 0)
 	MDRV_INTERLEAVE(1000)
+	MDRV_MACHINE_START(eolith)
 	MDRV_MACHINE_RESET(eolith)
 
 	MDRV_FRAMES_PER_SECOND(60)

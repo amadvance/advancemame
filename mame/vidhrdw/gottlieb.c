@@ -167,15 +167,45 @@ static int gottlieb_video_start_common(void)
 	return 0;
 }
 
+/**
+ * Decode again the characters in RAM after loading a state
+ */
+static void gottlieb_video_postload(void)
+{
+	/* only for the games with the characters in RAM */
+	if (Machine->drv->gfxdecodeinfo[0].memory_region == 0)
+		decodegfx(Machine->gfx[0], gottlieb_charram, 0, Machine->gfx[0]->total_elements);
+	else if (swap_bg_ramrom) /* vidvince has half characters in RAM and half in ROM */
+		decodegfx(Machine->gfx[0], gottlieb_charram, 0, 0x1000 / 32);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void gottlieb_video_state_save_register(void)
+{
+	state_save_register_func_postload(gottlieb_video_postload);
+	state_save_register_global(background_priority);
+	state_save_register_global(spritebank);
+	state_save_register_global(last_video_outputs);
+	state_save_register_global(laserdisc_video_outputs);
+}
+
 VIDEO_START(gottlieb)
 {
 	swap_bg_ramrom = 0x00;
+
+	gottlieb_video_state_save_register();
+
 	return gottlieb_video_start_common();
 }
 
 VIDEO_START(vidvince)
 {
 	swap_bg_ramrom = 0x80;
+
+	gottlieb_video_state_save_register();
+
 	return gottlieb_video_start_common();
 }
 
@@ -222,6 +252,7 @@ VIDEO_START(gottlieb_laserdisc)
 {
 	laserdisc_video_outputs = 0;
 	laserdisc_bitmap = auto_bitmap_alloc_depth(720, 524, 32);
+
 	return video_start_gottlieb();
 }
 

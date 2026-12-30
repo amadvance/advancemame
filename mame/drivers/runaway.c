@@ -333,6 +333,14 @@ static struct POKEYinterface pokey_interface_2 =
 	{ runaway_pot_r, runaway_pot_r, runaway_pot_r, runaway_pot_r, runaway_pot_r, runaway_pot_r, runaway_pot_r, runaway_pot_r }
 };
 
+static MACHINE_START(runaway)
+{
+	timer_register_callback(interrupt_callback);
+	atari_vg_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(runaway)
 
 	/* basic machine hardware */
@@ -342,6 +350,7 @@ static MACHINE_DRIVER_START(runaway)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(23. * 1000000 / 15750)
 
+	MDRV_MACHINE_START(runaway)
 	MDRV_MACHINE_RESET(runaway)
 	MDRV_NVRAM_HANDLER(atari_vg)
 

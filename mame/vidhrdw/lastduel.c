@@ -12,6 +12,9 @@ static tilemap* bg_tilemap, * fg_tilemap, * tx_tilemap;
 
 static int sprite_flipy_mask, sprite_pri_mask;
 
+/* state of the functions */
+static UINT16 lastduel_scroll[4];
+
 static void ld_get_bg_tile_info(int tile_index)
 {
 	int tile = lastduel_scroll2[2 * tile_index] & 0x1fff;
@@ -66,6 +69,14 @@ static void get_fix_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void lastduel_video_state_save_register(void)
+{
+	state_save_register_global_array(lastduel_scroll);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(lastduel)
@@ -83,6 +94,8 @@ VIDEO_START(lastduel)
 
 	sprite_flipy_mask = 0x40;
 	sprite_pri_mask = 0x00;
+
+	lastduel_video_state_save_register();
 
 	return 0;
 }
@@ -103,6 +116,8 @@ VIDEO_START(madgear)
 	sprite_flipy_mask = 0x80;
 	sprite_pri_mask = 0x10;
 
+	lastduel_video_state_save_register();
+
 	return 0;
 }
 
@@ -120,9 +135,7 @@ WRITE16_HANDLER(lastduel_flip_w)
 
 WRITE16_HANDLER(lastduel_scroll_w)
 {
-	static UINT16 scroll[4];
-
-	data = COMBINE_DATA(&scroll[offset]);
+	data = COMBINE_DATA(&lastduel_scroll[offset]);
 	switch (offset) {
 	case 0 : tilemap_set_scrolly(fg_tilemap, 0, data); break;
 	case 1 : tilemap_set_scrollx(fg_tilemap, 0, data); break;

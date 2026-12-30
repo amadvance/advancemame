@@ -46,6 +46,9 @@ WRITE8_HANDLER(prosoccr_charram_w);
 WRITE8_HANDLER(prosoccr_char_bank_w);
 void prosoccr_video_reset(void);
 
+/* state of the functions */
+static int deco16_interrupt_latch = 0;
+
 static READ8_HANDLER(deco16_bank_r)
 {
 	const UINT8* ROM = memory_region(REGION_USER1);
@@ -619,15 +622,22 @@ static const gfx_decode prosport_gfxdecodeinfo[] =
 
 static INTERRUPT_GEN(deco16_interrupt)
 {
-	static int latch = 0;
 	int p = ~readinputport(3);
-	if (p & 0x43 && !latch) {
+	if (p & 0x43 && !deco16_interrupt_latch) {
 		cpunum_set_input_line(0, DECO16_IRQ_LINE, ASSERT_LINE);
-		latch = 1;
+		deco16_interrupt_latch = 1;
 	} else {
 		if (!(p & 0x43))
-			latch = 0;
+			deco16_interrupt_latch = 0;
 	}
+}
+
+static MACHINE_START(liberate)
+{
+	state_save_register_global(deco16_bank);
+	state_save_register_global(deco16_interrupt_latch);
+
+	return 0;
 }
 
 static MACHINE_DRIVER_START(liberate)
@@ -646,6 +656,8 @@ static MACHINE_DRIVER_START(liberate)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529) /* 529ms Vblank duration?? */
 	MDRV_INTERLEAVE(200)
+
+	MDRV_MACHINE_START(liberate)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -708,6 +720,7 @@ static MACHINE_DRIVER_START(prosoccr)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529) /* 529ms Vblank duration?? */
 	MDRV_INTERLEAVE(200)
+	MDRV_MACHINE_START(liberate)
 	MDRV_MACHINE_RESET(prosoccr)
 
 	/* video hardware */
@@ -753,6 +766,7 @@ static MACHINE_DRIVER_START(prosport)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1529) /* 529ms Vblank duration?? */
 	MDRV_INTERLEAVE(200)
+	MDRV_MACHINE_START(liberate)
 	MDRV_MACHINE_RESET(prosport)
 
 	/* video hardware */

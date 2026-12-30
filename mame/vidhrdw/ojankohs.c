@@ -22,6 +22,9 @@ static mame_bitmap* ojankoc_tmpbitmap;
 
 WRITE8_HANDLER(ojankoc_videoram_w);
 
+/* state of the functions */
+static int ojankoc_flipscreen_old = 0;
+
 PALETTE_INIT(ojankoy)
 {
 	int i;
@@ -201,7 +204,6 @@ INLINE void ojankoy_get_tile_info(int tile_index)
 
 void ojankoc_flipscreen(int data)
 {
-	static int ojankoc_flipscreen_old = 0;
 	int x, y;
 	unsigned char color1, color2;
 
@@ -261,6 +263,19 @@ WRITE8_HANDLER(ojankoc_videoram_w)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void ojankohs_video_state_save_register(void)
+{
+	state_save_register_global(ojankohs_gfxreg);
+	state_save_register_global(ojankohs_flipscreen);
+	state_save_register_global(ojankohs_scrollx);
+	state_save_register_global(ojankohs_scrolly);
+	state_save_register_global(ojankoc_screen_refresh);
+	state_save_register_global(ojankoc_flipscreen_old);
+}
+
+/**
  * Start the video hardware emulation
  */
 VIDEO_START(ojankohs)
@@ -271,6 +286,14 @@ VIDEO_START(ojankohs)
 	ojankohs_paletteram = auto_malloc(0x800);
 
 	if (!ojankohs_tilemap) return 1;
+
+	state_save_register_global_pointer(ojankohs_videoram, 0x2000);
+
+	state_save_register_global_pointer(ojankohs_colorram, 0x1000);
+
+	state_save_register_global_pointer(ojankohs_paletteram, 0x800);
+
+	ojankohs_video_state_save_register();
 
 	return 0;
 }
@@ -284,6 +307,14 @@ VIDEO_START(ojankoy)
 
 	if (!ojankohs_tilemap) return 1;
 
+	state_save_register_global_pointer(ojankohs_videoram, 0x2000);
+
+	state_save_register_global_pointer(ojankohs_colorram, 0x1000);
+
+	state_save_register_global_pointer(ojankohs_paletteram, 0x800);
+
+	ojankohs_video_state_save_register();
+
 	return 0;
 }
 
@@ -294,6 +325,13 @@ VIDEO_START(ojankoc)
 	ojankohs_paletteram = auto_malloc(0x20);
 
 	if (!ojankoc_tmpbitmap) return 1;
+
+	state_save_register_global_pointer(ojankohs_videoram, 0x8000);
+
+	state_save_register_global_pointer(ojankohs_paletteram, 0x20);
+
+	ojankohs_video_state_save_register();
+	state_save_register_global_bitmap(ojankoc_tmpbitmap);
 
 	return 0;
 }

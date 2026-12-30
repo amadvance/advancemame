@@ -503,6 +503,18 @@ static const gfx_decode equites_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void equites_machine_state_save_register(void);
+
+static MACHINE_START(equites)
+{
+	state_save_register_global(disablejoyport2);
+	state_save_register_global(equites_flip);
+	state_save_register_global(gekisou_status);
+	equites_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(equites)
 
 	/* basic machine hardware */
@@ -512,6 +524,8 @@ static MACHINE_DRIVER_START(equites)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(600)
+
+	MDRV_MACHINE_START(equites)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK)

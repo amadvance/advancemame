@@ -31,13 +31,19 @@ WRITE8_HANDLER(cosmic_background_enable_w);
 
 static unsigned int pixel_clock = 0;
 
+/* state of the functions */
+static int panic_sound_output_sound_enabled = 1;
+static int march_select;
+static int gun_die_select;
+static int cosmicg_output_sound_enabled;
+static int cosmica_sound_output_sound_enabled = 1;
+static int dive_bomb_b_select = 0;
+
 /**
  * Schematics show 12 triggers for discrete sound circuits
  */
 static WRITE8_HANDLER(panic_sound_output_w)
 {
-	static int sound_enabled = 1;
-
 	/* Sound Enable / Disable */
 
 	if (offset == 11) {
@@ -45,10 +51,10 @@ static WRITE8_HANDLER(panic_sound_output_w)
 		if (data == 0)
 			for (count = 0; count < 9; count++) sample_stop(count);
 
-		sound_enabled = data;
+		panic_sound_output_sound_enabled = data;
 	}
 
-	if (sound_enabled) {
+	if (panic_sound_output_sound_enabled) {
 		switch (offset) {
 		case 0 :  if (data) sample_start(0, 0, 0); break; /* Walk */
 		case 1 :  if (data) sample_start(0, 5, 0); break; /* Enemy Die 1 */
@@ -109,21 +115,17 @@ WRITE8_HANDLER(panic_sound_output2_w)
 
 WRITE8_HANDLER(cosmicg_output_w)
 {
-	static int march_select;
-	static int gun_die_select;
-	static int sound_enabled;
-
 	/* Sound Enable / Disable */
 
 	if (offset == 12) {
 		int count;
 
-		sound_enabled = data;
+		cosmicg_output_sound_enabled = data;
 		if (data == 0)
 			for (count = 0; count < 9; count++) sample_stop(count);
 	}
 
-	if (sound_enabled) {
+	if (cosmicg_output_sound_enabled) {
 		switch (offset) {
 		/* The schematics show a direct link to the sound amp */
 		/* as other cosmic series games, but it never seems to */
@@ -170,9 +172,6 @@ WRITE8_HANDLER(cosmicg_output_w)
 
 static WRITE8_HANDLER(cosmica_sound_output_w)
 {
-	static int sound_enabled = 1;
-	static int dive_bomb_b_select = 0;
-
 	/* Sound Enable / Disable */
 	if (offset == 11) {
 		int count;
@@ -182,10 +181,10 @@ static WRITE8_HANDLER(cosmica_sound_output_w)
 			sample_start(0, 0, 1); /*Background Noise*/
 		}
 
-		sound_enabled = data;
+		cosmica_sound_output_sound_enabled = data;
 	}
 
-	if (sound_enabled) {
+	if (cosmica_sound_output_sound_enabled) {
 		switch (offset) {
 		case 0 :  if (data) sample_start(1, 2, 0); break; /*Dive Bombing Type A*/
 
@@ -1094,6 +1093,22 @@ static struct Samplesinterface cosmica_samples_interface =
 	cosmica_sample_names
 };
 
+void cosmic_video_state_save_register(void);
+
+static MACHINE_START(cosmic)
+{
+	state_save_register_global(pixel_clock);
+	state_save_register_global(panic_sound_output_sound_enabled);
+	state_save_register_global(march_select);
+	state_save_register_global(gun_die_select);
+	state_save_register_global(cosmicg_output_sound_enabled);
+	state_save_register_global(cosmica_sound_output_sound_enabled);
+	state_save_register_global(dive_bomb_b_select);
+	cosmic_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cosmic)
 
 	/* basic machine hardware */
@@ -1101,6 +1116,8 @@ static MACHINE_DRIVER_START(cosmic)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(cosmic)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1180,6 +1197,8 @@ static MACHINE_DRIVER_START(cosmicg)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
+
+	MDRV_MACHINE_START(cosmic)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

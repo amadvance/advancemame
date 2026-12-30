@@ -55,6 +55,9 @@ static UINT8* twins_videoram;
 static UINT16* twins_pal;
 static UINT16 paloff = 0;
 
+/* state of the functions */
+static UINT8 spider_pal_low;
+
 /**
  * Port 4 is eeprom
  */
@@ -146,6 +149,9 @@ ADDRESS_MAP_END
 VIDEO_START(twins)
 {
 	twins_pal = auto_malloc(0x100 * 2);
+
+	state_save_register_global_pointer(twins_pal, (0x100 * 2) / 2);
+
 	return 0;
 }
 
@@ -221,6 +227,15 @@ static struct AY8910interface ay8910_interface =
 	input_port_1_r
 };
 
+static void twins_driver_state_save_register(void);
+
+static MACHINE_START(twins)
+{
+	twins_driver_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(twinsed1)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", V30, 8000000)
@@ -230,6 +245,8 @@ static MACHINE_DRIVER_START(twinsed1)
 
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(twins)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -426,18 +443,51 @@ static WRITE8_HANDLER(spider_clear_w)
 }
 static WRITE8_HANDLER(spider_pal_w)
 {
-	static UINT8 low;
 	int r, g, b, val;
 	if (!offset) {
-		low = data; return;
+		spider_pal_low = data; return;
 	}
-	val = low | (data << 8);
+	val = spider_pal_low | (data << 8);
 	if (spider_pal_index) {
 		spider_palette[spider_pal_index - 1] = val;
 		r = val & 31; g = (val >> 5) & 31; b = (val >> 10) & 31;
 		palette_set_color(spider_pal_index - 1, (r << 3) | (r >> 2), (g << 3) | (g >> 2), (b << 3) | (b >> 2));
 	}
 	if (++spider_pal_index == 0x101) spider_pal_index = 0;
+}
+
+/**
+ * Register the state of the driver
+ */
+static void twins_driver_state_save_register(void)
+{
+	state_save_register_global(paloff);
+	state_save_register_global(ramdac_index);
+	state_save_register_global(ramdac_component);
+	state_save_register_global_array(ramdac_rgb);
+	state_save_register_global_array(spider_ram);
+	state_save_register_global_array(spider_fg);
+	state_save_register_global_array(spider_bg);
+	state_save_register_global_array(spider_eeprom);
+	state_save_register_global_array(spider_palette);
+	state_save_register_global(spider_bank);
+	state_save_register_global(spider_pal_index);
+	state_save_register_global(spider_blit_state);
+	state_save_register_global(spider_blit_addr);
+	state_save_register_global(spider_blit_width);
+	state_save_register_global(spider_last_pc);
+	state_save_register_global(spider_last_addr);
+	state_save_register_global(spider_skip_high);
+	state_save_register_global(spider_skip_operation);
+	state_save_register_global(i2c_scl);
+	state_save_register_global(i2c_sda);
+	state_save_register_global(i2c_out);
+	state_save_register_global(i2c_state);
+	state_save_register_global(i2c_bits);
+	state_save_register_global(i2c_byte);
+	state_save_register_global(i2c_addr);
+	state_save_register_global(i2c_next);
+	state_save_register_global(spider_pal_low);
 }
 
 static ADDRESS_MAP_START(spider_map, ADDRESS_SPACE_PROGRAM, 8)
@@ -484,6 +534,7 @@ static MACHINE_DRIVER_START(spider)
 	MDRV_CPU_VBLANK_INT(nmi_line_pulse, 1)
 	MDRV_FRAMES_PER_SECOND(50.080128)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(twins)
 	MDRV_MACHINE_RESET(spider)
 	MDRV_NVRAM_HANDLER(spider)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -344,9 +344,37 @@ static const s3c2410_interface soc_interface =
 	{ 0 }, { 0 },
 	{ s3c2410_nand_command_w, s3c2410_nand_address_w, s3c2410_nand_data_r, s3c2410_nand_data_w }
 };
+void eolith_sound_state_save_register(void);
+
+void s3c2410_machine_state_save_register(void);
+
 static MACHINE_START(ghosteo)
 {
-	s3c2410_init(&soc_interface); return 0;
+	s3c2410_init(&soc_interface);
+
+	state_save_register_global(security_count);
+	state_save_register_global_array(bballoon_port);
+	state_save_register_item("nand", 0, nand.page_addr);
+	state_save_register_item("nand", 0, nand.byte_addr);
+	state_save_register_item("nand", 0, nand.addr_load_ptr);
+	state_save_register_global_array(eeprom);
+	state_save_register_global(m_scl);
+	state_save_register_global(m_sdaw);
+	state_save_register_global(m_sdar);
+	state_save_register_global(m_state);
+	state_save_register_global(m_bits);
+	state_save_register_global(m_shift);
+	state_save_register_global(m_devsel);
+	state_save_register_global(m_byteaddr);
+	state_save_register_global(m_page_offset);
+	state_save_register_global(qs_bank);
+	timer_register_callback(eolith_qs_configure);
+
+	eolith_sound_state_save_register();
+
+	s3c2410_machine_state_save_register();
+
+	return 0;
 }
 static MACHINE_RESET(ghosteo)
 {

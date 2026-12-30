@@ -60,6 +60,9 @@
 
 static tilemap* bg_tilemap;
 
+/* state of the functions */
+static int looping_sound_sw_r[8];
+
 PALETTE_INIT(looping)
 {
 	int i;
@@ -227,9 +230,8 @@ WRITE8_HANDLER(looping_sound_sw)
 	 * this can be improved by adding the missing
 	 * signals for decay etc. (see schematics)
 	 */
-	static int r[8];
-	r[offset] = data ^ 1;
-	DAC_data_w(0, ((r[1] << 7) + (r[2] << 6)) * r[6]);
+	looping_sound_sw_r[offset] = data ^ 1;
+	DAC_data_w(0, ((looping_sound_sw_r[1] << 7) + (looping_sound_sw_r[2] << 6)) * looping_sound_sw_r[6]);
 }
 
 static ADDRESS_MAP_START(looping_readmem, ADDRESS_SPACE_PROGRAM, 8)
@@ -325,6 +327,13 @@ static struct AY8910interface ay8910_interface =
 	soundlatch_r,
 };
 
+static MACHINE_START(looping)
+{
+	state_save_register_global_array(looping_sound_sw_r);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(looping)
 
 	/* basic machine hardware */
@@ -339,6 +348,8 @@ static MACHINE_DRIVER_START(looping)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(2500)
+
+	MDRV_MACHINE_START(looping)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

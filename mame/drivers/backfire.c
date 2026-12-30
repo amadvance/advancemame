@@ -87,6 +87,8 @@ VIDEO_START(backfire)
 
 	backfire_left = auto_bitmap_alloc_depth(80 * 8, 32 * 8, 16);
 	backfire_right = auto_bitmap_alloc_depth(80 * 8, 32 * 8, 16);
+	state_save_register_global_bitmap(backfire_left);
+	state_save_register_global_bitmap(backfire_right);
 
 	return 0;
 }

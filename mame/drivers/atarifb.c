@@ -470,6 +470,15 @@ static const gfx_decode soccer_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(atarifb)
+{
+	state_save_register_global(atarifb_lamp1);
+	state_save_register_global(atarifb_lamp2);
+	atarifb_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(atarifb)
 
 	/* basic machine hardware */
@@ -479,6 +488,8 @@ static MACHINE_DRIVER_START(atarifb)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(2037) /* 16.3ms * 1/8 = 2037.5. Is it 1/8th or 3/32nds? (1528?) */
+
+	MDRV_MACHINE_START(atarifb)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

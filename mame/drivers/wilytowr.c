@@ -564,6 +564,18 @@ static INTERRUPT_GEN(snd_irq)
 	sound_irq = 1;
 }
 
+static MACHINE_START(wilytowr)
+{
+	state_save_register_global(pal_bank);
+	state_save_register_global(fg_flag);
+	state_save_register_global(sound_irq);
+	state_save_register_global(sound_status);
+	state_save_register_global(p1);
+	state_save_register_global(p2);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(wilytowr)
 
 	/* basic machine hardware */
@@ -579,6 +591,8 @@ static MACHINE_DRIVER_START(wilytowr)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(wilytowr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -618,6 +632,8 @@ static MACHINE_DRIVER_START(atomboy)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(wilytowr)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -654,6 +670,8 @@ static MACHINE_DRIVER_START(fghtbskt)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(wilytowr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

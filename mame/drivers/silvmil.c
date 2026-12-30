@@ -361,6 +361,15 @@ static MACHINE_RESET(silvmil)
 	tilemap_set_scrolly(bg_layer, 0, 8);
 }
 
+static MACHINE_START(silvmil)
+{
+	state_save_register_global_array(tilebank);
+	state_save_register_global(whichbank);
+	state_save_register_global_array(scroll_regs);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(silvmil)
 	MDRV_CPU_ADD(M68000, 12000000)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -369,6 +378,7 @@ static MACHINE_DRIVER_START(silvmil)
 	MDRV_CPU_PROGRAM_MAP(sound_map, 0)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
+	MDRV_MACHINE_START(silvmil)
 	MDRV_MACHINE_RESET(silvmil)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(512, 512)

@@ -1155,11 +1155,44 @@ static struct ES5505interface es5505_interface =
 	REGION_SOUND1 /* Bank 1: All games seem to use this */
 };
 
+static MACHINE_START(taitojc)
+{
+	state_save_register_item("jc", 0, jc.m_texture_x);
+	state_save_register_item("jc", 0, jc.m_texture_y);
+	state_save_register_item("jc", 0, jc.m_dsp_rom_pos);
+	state_save_register_item("jc", 0, jc.m_dsp_tex_address);
+	state_save_register_item("jc", 0, jc.m_dsp_tex_offset);
+	state_save_register_item("jc", 0, jc.m_first_dsp_reset);
+	state_save_register_item_array("jc", 0, jc.m_viewport_data);
+	state_save_register_item("jc", 0, jc.m_projected_point_x);
+	state_save_register_item("jc", 0, jc.m_projected_point_y);
+	state_save_register_item_array("jc", 0, jc.m_projection_data);
+	state_save_register_item("jc", 0, jc.m_clip_flags);
+	state_save_register_item("jc", 0, jc.m_clip_or);
+	state_save_register_item("jc", 0, jc.m_clip_and);
+	state_save_register_item_array("jc", 0, jc.m_intersection_data);
+	state_save_register_item("jc", 0, jc.m_gfx_index);
+	state_save_register_item_pointer("jc", 0, jc.m_polygon_fifo, POLYGON_FIFO_SIZE);
+	state_save_register_item("jc", 0, jc.m_polygon_fifo_ptr);
+	state_save_register_item("jc", 0, jc.m_mcu_comm_main);
+	state_save_register_item("jc", 0, jc.m_mcu_comm_hc11);
+	state_save_register_item("jc", 0, jc.m_mcu_data_main);
+	state_save_register_item("jc", 0, jc.m_mcu_data_hc11);
+	state_save_register_item("jc", 0, jc.m_dsp_idle_pc);
+	state_save_register_item("jc", 0, jc.m_has_dsp_hack);
+	state_save_register_global(jc_irq_pending);
+
+	taito_f3_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(taitojc)
 	MDRV_CPU_ADD_TAG("maincpu", M68040, 25000000)
 	MDRV_CPU_PROGRAM_MAP(taitojc_map, 0)
 	MDRV_CPU_VBLANK_INT(taitojc_vblank, 1)
 
+	MDRV_MACHINE_START(taitojc)
 	MDRV_MACHINE_RESET(taitojc)
 	MDRV_NVRAM_HANDLER(93C46)
 

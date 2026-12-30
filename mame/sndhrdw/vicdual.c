@@ -125,6 +125,10 @@ struct Samplesinterface frogs_samples_interface =
 	frogs_sample_names
 };
 
+/* state of the functions */
+static int last_croak = 0;
+static int last_buzzz = 0;
+
 void croak_callback(int param)
 {
 	sample_stop(2);
@@ -132,8 +136,6 @@ void croak_callback(int param)
 
 WRITE8_HANDLER(frogs_sh_port2_w)
 {
-	static int last_croak = 0;
-	static int last_buzzz = 0;
 	int new_croak = data & 0x08;
 	int new_buzzz = data & 0x10;
 
@@ -416,5 +418,16 @@ WRITE8_HANDLER(tranqgun_audio_w)
 		else
 			sample_stop(channel);
 	}
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void vicdual_sound_state_save_register(void)
+{
+	state_save_register_global(last_croak);
+	state_save_register_global(last_buzzz);
+	state_save_register_global(nsub_sound_state);
+	state_save_register_global(tranqgun_sound_state);
 }
 

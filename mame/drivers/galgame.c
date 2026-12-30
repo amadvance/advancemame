@@ -239,11 +239,28 @@ static MACHINE_RESET(galaxygame)
 
 static struct t11_setup t11_data = { 5 << 13, 1 };
 
+static MACHINE_START(galgame)
+{
+	state_save_register_global(m_clk);
+	state_save_register_global(m_x);
+	state_save_register_global(m_y);
+	state_save_register_global(m_mq);
+	state_save_register_global(m_ac);
+	state_save_register_item_pointer("m_point_work_list", 0, ((UINT16*)m_point_work_list), MAX_POINTS * (sizeof(m_point_work_list[0]) / sizeof(UINT16)));
+	state_save_register_item_pointer("m_point_display_list", 0, ((UINT16*)m_point_display_list), MAX_POINTS * (sizeof(m_point_display_list[0]) / sizeof(UINT16)));
+	state_save_register_global(m_point_work_list_index);
+	state_save_register_global(m_point_display_list_index);
+	state_save_register_global(m_interrupt);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(galaxygame)
 	MDRV_CPU_ADD(T11, 3000000)
 	MDRV_CPU_CONFIG(t11_data)
 	MDRV_CPU_PROGRAM_MAP(galaxygame_map, 0)
 	MDRV_CPU_PERIODIC_INT(galaxygame_irq, TIME_IN_HZ(60))
+	MDRV_MACHINE_START(galgame)
 	MDRV_MACHINE_RESET(galaxygame)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)

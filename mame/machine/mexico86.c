@@ -145,3 +145,17 @@ WRITE8_HANDLER(mexico86_68705_ddrB_w)
 	ddrB = data;
 }
 
+/**
+ * Register the state of the machine
+ */
+void mexico86_machine_state_save_register(void)
+{
+	state_save_register_global(portA_in);
+	state_save_register_global(portA_out);
+	state_save_register_global(ddrA);
+	state_save_register_global(portB_out);
+	state_save_register_global(ddrB);
+	state_save_register_global(address);
+	state_save_register_global(latch);
+}
+

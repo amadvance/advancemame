@@ -800,6 +800,29 @@ VIDEO_START(hng64)
 	hng64_texture_rom = memory_region(REGION_GFX3);
 	hng64_poly = poly_alloc(2048, sizeof(struct polygon), 0);
 	polys = auto_malloc(MAX_ONSCREEN_POLYS * sizeof(struct polygon));
+
+	state_save_register_global_pointer(depthBuffer, 512 * 512);
+
+	state_save_register_global_pointer(hng64_3d_buffer, 512 * 512);
+
+	state_save_register_global_2d_array(hng64_packets);
+	state_save_register_global(hng64_packet_count);
+	state_save_register_global_array(hng64_texture_wrap);
+	state_save_register_global(hng64_sprite_groups);
+	state_save_register_global_array(projectionMatrix);
+	state_save_register_global_array(cameraMatrix);
+	state_save_register_global(paletteState);
+	state_save_register_global(textureScrollX);
+	state_save_register_global(textureScrollY);
+	state_save_register_global_array(modelScale);
+	state_save_register_global_array(hng64_tileflags);
+	state_save_register_global(hng64_anim_mask);
+	state_save_register_global(hng64_anim_bits);
+
+	state_save_register_global_bitmap(hng64_sprite_bitmap);
+
+	state_save_register_global_bitmap(hng64_sprite_depth);
+
 	return 0;
 }
 

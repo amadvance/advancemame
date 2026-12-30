@@ -36,6 +36,7 @@ void hdsnd_init(void)
 	rombase = (UINT8*)memory_region(REGION_SOUND1);
 	romsize = memory_region_length(REGION_SOUND1);
 	comram = (UINT16*)auto_malloc(0x400);
+	state_save_register_global_pointer(comram, 0x400 / 2);
 	last_bio_cycles = 0;
 }
 
@@ -291,5 +292,22 @@ READ16_HANDLER(hdsnddsp_compare_r)
 {
 	logerror("%06X:hdsnddsp_compare_r(%04X)\n", activecpu_get_previouspc(), offset);
 	return 0;
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void harddriv_sound_state_save_register(void)
+{
+	state_save_register_global(soundflag);
+	state_save_register_global(mainflag);
+	state_save_register_global(sounddata);
+	state_save_register_global(maindata);
+	state_save_register_global(cramen);
+	state_save_register_global(irq68k);
+	state_save_register_global(sound_rom_offs);
+	state_save_register_global(romsize);
+	state_save_register_global(last_bio_cycles);
+	timer_register_callback(delayed_68k_w);
 }
 

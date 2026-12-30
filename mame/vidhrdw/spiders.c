@@ -36,6 +36,9 @@ VIDEO_START(spiders)
 	}
 	screenbuffer = auto_malloc(SCREENBUFFER_SIZE * sizeof(int));
 	memset(screenbuffer, 1, SCREENBUFFER_SIZE * sizeof(int));
+
+	state_save_register_global_pointer(screenbuffer, SCREENBUFFER_SIZE);
+
 	return 0;
 }
 

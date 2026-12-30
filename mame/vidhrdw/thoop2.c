@@ -66,6 +66,21 @@ WRITE16_HANDLER(thoop2_vram_w)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void thoop2_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global_array(sprite_count);
+
+	for (i = 0; i < sizeof(sprite_table) / sizeof(sprite_table[0]); ++i) {
+		if (sprite_table[i])
+			state_save_register_item_pointer("sprite_table", i, sprite_table[i], 512);
+	}
+}
+
+/**
  * Start/Stop the video hardware emulation.
  */
 VIDEO_START(thoop2)
@@ -84,6 +99,8 @@ VIDEO_START(thoop2)
 	for (i = 0; i < 5; i++) {
 		sprite_table[i] = auto_malloc(512 * sizeof(int));
 	}
+
+	thoop2_video_state_save_register();
 
 	return 0;
 }

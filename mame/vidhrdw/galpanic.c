@@ -10,6 +10,8 @@ int galpanic_clear_sprites;
 static mame_bitmap* sprites_bitmap;
 static int galpanic_bitmap_palette_base;
 
+static void galpanic_video_state_save_register(void);
+
 VIDEO_START(galpanic)
 {
 	galpanic_bitmap_palette_base = 1024;
@@ -20,6 +22,9 @@ VIDEO_START(galpanic)
 		return 1;
 
 	galpanic_clear_sprites = 1;
+
+	galpanic_video_state_save_register();
+	state_save_register_global_bitmap(sprites_bitmap);
 
 	return 0;
 }
@@ -299,5 +304,14 @@ VIDEO_UPDATE(galsnew)
 		for (layer = 0; layer < 2; ++layer)
 			tilemap_draw(bitmap, cliprect, galsnew_layers[layer], priority, 0);
 	kaneko16_draw_sprites(bitmap, cliprect, -1);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void galpanic_video_state_save_register(void)
+{
+	state_save_register_global(galpanic_clear_sprites);
+	state_save_register_global_array(galsnew_banks);
 }
 

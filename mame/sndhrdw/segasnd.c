@@ -137,6 +137,17 @@ static void speech_drq_w(int level)
 	speech_drq = (level == ASSERT_LINE);
 }
 
+/**
+ * Register the state of the speech board
+ */
+void sega_speech_state_save_register(void)
+{
+	state_save_register_item("segasnd", 0, speech_latch);
+	state_save_register_item("segasnd", 0, speech_t0);
+	state_save_register_item("segasnd", 0, speech_p2);
+	state_save_register_item("segasnd", 0, speech_drq);
+}
+
 static void delayed_speech_w(int data)
 {
 	UINT8 old = speech_latch;
@@ -677,10 +688,6 @@ static void segasnd_state_save_register(void)
 {
 	int i, j;
 
-	state_save_register_item("segasnd", 0, speech_latch);
-	state_save_register_item("segasnd", 0, speech_t0);
-	state_save_register_item("segasnd", 0, speech_p2);
-	state_save_register_item("segasnd", 0, speech_drq);
 	state_save_register_item("usb", 0, usb.cpunum);
 	state_save_register_item("usb", 0, usb.in_latch);
 	state_save_register_item("usb", 0, usb.out_latch);

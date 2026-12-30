@@ -118,6 +118,11 @@ VIDEO_START(glass)
 	tilemap_set_transparent_pen(pant[0], 0);
 	tilemap_set_transparent_pen(pant[1], 0);
 
+	state_save_register_global_array(glass_blitter_serial_buffer);
+	state_save_register_global(current_command);
+	state_save_register_global(glass_current_bit);
+	state_save_register_global_bitmap(screen_bitmap);
+
 	return 0;
 }
 

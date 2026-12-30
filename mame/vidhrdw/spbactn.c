@@ -182,6 +182,8 @@ VIDEO_START(spbactn)
 
 	if (!tile_bitmap_bg || !tile_bitmap_fg)
 		return 1;
+	state_save_register_global_bitmap(tile_bitmap_bg);
+	state_save_register_global_bitmap(tile_bitmap_fg);
 
 	return 0;
 }

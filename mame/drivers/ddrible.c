@@ -329,6 +329,14 @@ static struct VLM5030interface vlm5030_interface =
 	0x10000 /* memory size 64Kbyte * 2 bank */
 };
 
+static MACHINE_START(ddrible)
+{
+	state_save_register_global(ddrible_int_enable_0);
+	state_save_register_global(ddrible_int_enable_1);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ddribble)
 
 	/* basic machine hardware */
@@ -346,6 +354,8 @@ static MACHINE_DRIVER_START(ddribble)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* we need heavy synch */
+
+	MDRV_MACHINE_START(ddrible)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

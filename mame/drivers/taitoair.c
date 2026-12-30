@@ -403,6 +403,7 @@ static MACHINE_RESET(taitoair)
 
 static MACHINE_START(taitoair)
 {
+	taitosound_state_register();
 	state_save_register_global(dsp_HOLD_signal);
 	state_save_register_global(taitoair_gradbank);
 	state_save_register_global(dsp_test_x);
@@ -419,6 +420,9 @@ static MACHINE_START(taitoair)
 
 	state_save_register_global(banknum);
 	state_save_register_func_postload(reset_sound_region);
+
+	taitoic_io_state_save_register();
+
 	return 0;
 }
 

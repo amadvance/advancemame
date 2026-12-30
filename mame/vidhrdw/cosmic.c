@@ -571,3 +571,12 @@ VIDEO_UPDATE(nomnlnd)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void cosmic_video_state_save_register(void)
+{
+	state_save_register_global_array(color_registers);
+	state_save_register_global(background_enable);
+}
+

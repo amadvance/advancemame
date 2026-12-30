@@ -482,6 +482,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(zodiack)
+{
+	state_save_register_global(percuss_hardware);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(zodiack)
 
 	/* basic machine hardware */
@@ -497,6 +504,7 @@ static MACHINE_DRIVER_START(zodiack)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* frames per second, vblank duration */
 
+	MDRV_MACHINE_START(zodiack)
 	MDRV_MACHINE_RESET(zodiack)
 
 	/* video hardware */

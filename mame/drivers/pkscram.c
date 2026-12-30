@@ -242,6 +242,13 @@ static struct YM2203interface ym2203_interface =
 	irqhandler
 };
 
+static MACHINE_START(pkscram)
+{
+	state_save_register_global(out);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pkscramble)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68000, 8000000)
@@ -251,6 +258,7 @@ static MACHINE_DRIVER_START(pkscramble)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(pkscram)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	/* video hardware */

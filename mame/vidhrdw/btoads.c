@@ -35,6 +35,19 @@ VIDEO_START(btoads)
 	/* initialize the swapped pointers */
 	vram_fg_draw = (UINT8*)btoads_vram_fg0;
 	vram_fg_display = (UINT8*)btoads_vram_fg1;
+
+	state_save_register_global_ptr(vram_fg_draw);
+	state_save_register_global_ptr(vram_fg_display);
+	state_save_register_global(xscroll0);
+	state_save_register_global(yscroll0);
+	state_save_register_global(xscroll1);
+	state_save_register_global(yscroll1);
+	state_save_register_global(screen_control);
+	state_save_register_global(sprite_source_offs);
+	state_save_register_global_ptr(sprite_dest_base);
+	state_save_register_global(sprite_dest_offs);
+	state_save_register_global(misc_control);
+
 	return 0;
 }
 

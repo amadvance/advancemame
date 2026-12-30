@@ -18,6 +18,8 @@ static void get_playfield_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
+static void blstroid_video_state_save_register(void);
+
 VIDEO_START(blstroid)
 {
 	static const struct atarimo_desc modesc =
@@ -65,6 +67,9 @@ VIDEO_START(blstroid)
 	/* initialize the motion objects */
 	if (!atarimo_init(0, &modesc))
 		return 1;
+
+	blstroid_video_state_save_register();
+
 	return 0;
 }
 
@@ -130,5 +135,14 @@ VIDEO_UPDATE(blstroid)
 					mo[x] = 0;
 				}
 		}
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void blstroid_video_state_save_register(void)
+{
+	timer_register_callback(irq_on);
+	timer_register_callback(irq_off);
 }
 

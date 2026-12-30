@@ -78,6 +78,8 @@ static void get_tx_tile_info(int tile_index)
 		0);
 }
 
+static void deniam_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -92,6 +94,8 @@ VIDEO_START(deniam)
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 	tilemap_set_transparent_pen(tx_tilemap, 0);
+
+	deniam_video_state_save_register();
 
 	return 0;
 }
@@ -345,5 +349,16 @@ VIDEO_UPDATE(deniam)
 	tilemap_draw(bitmap, cliprect, tx_tilemap, 0, 4);
 
 	draw_sprites(bitmap, cliprect);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void deniam_video_state_save_register(void)
+{
+	state_save_register_global(display_enable);
+	state_save_register_global_array(bg_page);
+	state_save_register_global_array(fg_page);
+	state_save_register_global(coinctrl);
 }
 

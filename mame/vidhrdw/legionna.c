@@ -119,6 +119,8 @@ static void get_text_tile_info(int tile_index)
 	SET_TILE_INFO(0, tile, color, 0);
 }
 
+static void legionna_video_state_save_register(void);
+
 VIDEO_START(cupsoc)
 {
 	background_layer = tilemap_create(get_back_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
@@ -135,6 +137,10 @@ VIDEO_START(cupsoc)
 	tilemap_set_transparent_pen(midground_layer, 15);
 	tilemap_set_transparent_pen(foreground_layer, 15);
 	tilemap_set_transparent_pen(text_layer, 15);
+
+	state_save_register_global_pointer(legionna_scrollram16, (0x60) / 2);
+
+	legionna_video_state_save_register();
 
 	return 0;
 }
@@ -269,9 +275,13 @@ static void cop_get_fore_tile_info(int tile_index)
 static int cop_video_start(void (*mid_tile_info)(int))
 {
 	legionna_back_data = auto_malloc(0x800);
+	state_save_register_global_pointer(legionna_back_data, 0x800 / 2);
 	legionna_fore_data = auto_malloc(0x800);
+	state_save_register_global_pointer(legionna_fore_data, 0x800 / 2);
 	legionna_mid_data = auto_malloc(0x800);
+	state_save_register_global_pointer(legionna_mid_data, 0x800 / 2);
 	legionna_textram = auto_malloc(0x1000);
+	state_save_register_global_pointer(legionna_textram, 0x1000 / 2);
 	legionna_dma_palette = auto_malloc(0x1000);
 	legionna_scrollram16 = auto_malloc(0x60);
 	memset(legionna_back_data, 0, 0x800);
@@ -290,16 +300,25 @@ static int cop_video_start(void (*mid_tile_info)(int))
 	tilemap_set_transparent_pen(foreground_layer, 15);
 	tilemap_set_transparent_pen(midground_layer, 15);
 	tilemap_set_transparent_pen(text_layer, 15);
+
+	state_save_register_global_pointer(legionna_scrollram16, (0x60) / 2);
+
+	state_save_register_global_pointer(legionna_dma_palette, (0x1000) / 2);
+
 	return 0;
 }
 
 VIDEO_START(legioncop)
 {
+	legionna_video_state_save_register();
+
 	return cop_video_start(cop_get_mid_tile_info);
 }
 
 VIDEO_START(heatbrl)
 {
+	legionna_video_state_save_register();
+
 	return cop_video_start(get_mid_tile_info);
 }
 
@@ -401,5 +420,14 @@ VIDEO_UPDATE(godzilla)
 VIDEO_UPDATE(heatbrl)
 {
 	cop_video_update(bitmap, cliprect, COP_HEATBRL);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void legionna_video_state_save_register(void)
+{
+	state_save_register_global(gfx_bank);
+	state_save_register_global(legionna_layer_disable);
 }
 

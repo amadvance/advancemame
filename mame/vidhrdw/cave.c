@@ -483,20 +483,30 @@ int cave_vh_start(int num)
 	return 0;
 }
 
+static void cave_video_state_save_register(void);
+
 VIDEO_START(cave_1_layer)
 {
+	cave_video_state_save_register();
+
 	return cave_vh_start(1);
 }
 VIDEO_START(cave_2_layers)
 {
+	cave_video_state_save_register();
+
 	return cave_vh_start(2);
 }
 VIDEO_START(cave_3_layers)
 {
+	cave_video_state_save_register();
+
 	return cave_vh_start(3);
 }
 VIDEO_START(cave_4_layers)
 {
+	cave_video_state_save_register();
+
 	return cave_vh_start(4);
 }
 
@@ -512,6 +522,8 @@ VIDEO_START(sailormn_3_layers)
 	tilemap_set_transparent_pen(tilemap_2, 0);
 	tilemap_set_scroll_rows(tilemap_2, 1);
 	tilemap_set_scroll_cols(tilemap_2, 1);
+
+	cave_video_state_save_register();
 
 	return 0;
 }
@@ -760,6 +772,8 @@ static int sprite_init_cave(void)
 
 	memset(sprite_table, 0, sizeof(sprite_table));
 	cave_sprite_draw = sprite_draw_donpachi;
+
+	state_save_register_global_bitmap(sprite_zbuf);
 
 	return 0;
 }
@@ -1541,5 +1555,39 @@ void cave_get_sprite_info(void)
 			(*get_sprite_info)();
 		}
 	}
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void cave_video_state_save_register(void)
+{
+	state_save_register_global(tiledim_0);
+	state_save_register_global(old_tiledim_0);
+	state_save_register_global(tiledim_1);
+	state_save_register_global(old_tiledim_1);
+	state_save_register_global(tiledim_2);
+	state_save_register_global(old_tiledim_2);
+	state_save_register_global(tiledim_3);
+	state_save_register_global(old_tiledim_3);
+	state_save_register_global(cave_spritetype2);
+	state_save_register_global(screen_width);
+	state_save_register_global(screen_height);
+	state_save_register_item("blit", 0, blit.clip_left);
+	state_save_register_item("blit", 0, blit.clip_right);
+	state_save_register_item("blit", 0, blit.clip_top);
+	state_save_register_item("blit", 0, blit.clip_bottom);
+	state_save_register_item("blit", 0, blit.line_offset);
+	state_save_register_item("blit", 0, blit.line_offset_zbuf);
+	state_save_register_global(num_sprites);
+	state_save_register_global(sprite_zbuf_baseval);
+	state_save_register_global(spriteram_bank);
+	state_save_register_global(spriteram_bank_delay);
+	state_save_register_global(sailormn_tilebank);
+	state_save_register_global(cave_layers_offs_x);
+	state_save_register_global(cave_layers_offs_y);
+	state_save_register_global(cave_row_effect_offs_n);
+	state_save_register_global(cave_row_effect_offs_f);
+	state_save_register_global(background_color);
 }
 

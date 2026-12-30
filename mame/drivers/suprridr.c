@@ -235,6 +235,15 @@ static struct AY8910interface ay8910_interface =
 	sound_data_r
 };
 
+static MACHINE_START(suprridr)
+{
+	state_save_register_global(nmi_enable);
+	state_save_register_global(sound_data);
+	timer_register_callback(delayed_sound_w);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(suprridr)
 
 	/* basic machine hardware */
@@ -250,6 +259,8 @@ static MACHINE_DRIVER_START(suprridr)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(suprridr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

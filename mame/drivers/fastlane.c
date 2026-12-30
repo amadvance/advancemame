@@ -259,6 +259,14 @@ static struct K007232_interface k007232_interface_2 =
 	volume_callback1
 };
 
+static MACHINE_START(fastlane)
+{
+	K007121_state_save_register();
+	K051733_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(fastlane)
 
 	/* basic machine hardware */
@@ -268,6 +276,8 @@ static MACHINE_DRIVER_START(fastlane)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(fastlane)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

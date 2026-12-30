@@ -428,3 +428,32 @@ READ8_HANDLER(buckrog_port_3_r)
 		(((inp1 >> 1) & 1) << 0);
 }
 
+/**
+ * Register the state of the machine
+ */
+void turbo_machine_state_save_register(void)
+{
+	state_save_register_global(turbo_opa);
+	state_save_register_global(turbo_opb);
+	state_save_register_global(turbo_opc);
+	state_save_register_global(turbo_ipa);
+	state_save_register_global(turbo_ipb);
+	state_save_register_global(turbo_ipc);
+	state_save_register_global(turbo_fbpla);
+	state_save_register_global(turbo_fbcol);
+	state_save_register_global(turbo_speed);
+	state_save_register_global(subroc3d_col);
+	state_save_register_global(subroc3d_ply);
+	state_save_register_global(subroc3d_chofs);
+	state_save_register_global(buckrog_fchg);
+	state_save_register_global(buckrog_mov);
+	state_save_register_global(buckrog_obch);
+	state_save_register_global(segment_address);
+	state_save_register_global(segment_increment);
+	state_save_register_global(port_8279);
+	state_save_register_global(buckrog_command);
+	state_save_register_global_array(old_segment_data);
+	state_save_register_global_array(new_segment_data);
+	state_save_register_global(segment_init);
+}
+

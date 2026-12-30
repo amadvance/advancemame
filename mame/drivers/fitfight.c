@@ -742,6 +742,13 @@ static const gfx_decode prot_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(fitfight)
+{
+	state_save_register_global(fitfight_700000_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(fitfight)
 	MDRV_CPU_ADD_TAG("main", M68000, 12000000)
 	MDRV_CPU_PROGRAM_MAP(fitfight_main_map, 0)
@@ -758,6 +765,8 @@ static MACHINE_DRIVER_START(fitfight)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
+
+	MDRV_MACHINE_START(fitfight)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(40 * 8, 32 * 8)
@@ -783,6 +792,8 @@ static MACHINE_DRIVER_START(bbprot)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_GFXDECODE(prot_gfxdecodeinfo)
+
+	MDRV_MACHINE_START(fitfight)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(40 * 8, 32 * 8)

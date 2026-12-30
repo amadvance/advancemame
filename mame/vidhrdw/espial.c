@@ -73,6 +73,14 @@ static void get_tile_info(int tile_index)
 		TILE_FLIPYX(attr >> 2));
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void espial_video_state_save_register(void)
+{
+	state_save_register_global(flipscreen);
+}
+
 VIDEO_START(espial)
 {
 	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
@@ -81,6 +89,8 @@ VIDEO_START(espial)
 		return 1;
 
 	tilemap_set_scroll_cols(bg_tilemap, 32);
+
+	espial_video_state_save_register();
 
 	return 0;
 }
@@ -95,6 +105,8 @@ VIDEO_START(netwars)
 
 	tilemap_set_scroll_cols(bg_tilemap, 32);
 	tilemap_set_scrolldy(bg_tilemap, 0, 0x100);
+
+	espial_video_state_save_register();
 
 	return 0;
 }

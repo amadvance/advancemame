@@ -451,6 +451,7 @@ static VIDEO_START(apache3)
 
 	for (i = 0; i < SPRITE_CLUT_SIZE * 2; ++i)
 		apache3_clut_shadow[i] = apache3_clut_index[i] == 255;
+	state_save_register_global_bitmap(apache3_shadow_bitmap);
 
 	return 0;
 }
@@ -815,6 +816,14 @@ static MACHINE_RESET(apache3)
 	cpunum_set_info_fct(1, CPUINFO_PTR_M68K_RESET_CALLBACK, (genf*)apache3_68000_reset);
 }
 
+static MACHINE_START(apache3)
+{
+	state_save_register_global_array(apache3_clut_pen);
+	state_save_register_global(apache3_ym2151_busy_end);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(apache3)
 
 	/* basic machine hardware */
@@ -838,6 +847,7 @@ static MACHINE_DRIVER_START(apache3)
 	MDRV_VBLANK_DURATION(2560) /* 40 lines of 64 usec */
 	MDRV_INTERLEAVE(108) /* 6000 Hz */
 
+	MDRV_MACHINE_START(apache3)
 	MDRV_MACHINE_RESET(apache3)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

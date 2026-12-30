@@ -159,8 +159,10 @@ static WRITE8_HANDLER(wardner_ramrom_bank_sw)
 
 void wardner_restore_bank(void)
 {
-	wardner_ramrom_bank_sw(0, 1); /* Dummy value to ensure restoration */
-	wardner_ramrom_bank_sw(0, wardner_membank);
+	int bank = wardner_membank;
+
+	wardner_membank = -1; /* dummy value to ensure restoration */
+	wardner_ramrom_bank_sw(0, bank);
 }
 
 static ADDRESS_MAP_START(main_program_map, ADDRESS_SPACE_PROGRAM, 8)

@@ -30,6 +30,9 @@ static int steering[2];
 static int gear[2];
 static int game;
 
+/* state of the functions */
+static UINT8 sprint2_dial[2];
+
 static DRIVER_INIT(sprint1)
 {
 	game = 1;
@@ -62,15 +65,13 @@ static int service_mode(void)
 
 static INTERRUPT_GEN(sprint2)
 {
-	static UINT8 dial[2];
-
 	/* handle steering wheels */
 
 	if (GAME_IS_SPRINT1 || GAME_IS_SPRINT2) {
 		int i;
 
 		for (i = 0; i < 2; i++) {
-			signed char delta = readinputport(6 + i) - dial[i];
+			signed char delta = readinputport(6 + i) - sprint2_dial[i];
 
 			if (delta < 0) {
 				steering[i] = 0x00;
@@ -79,7 +80,7 @@ static INTERRUPT_GEN(sprint2)
 				steering[i] = 0x40;
 			}
 
-			dial[i] += delta;
+			sprint2_dial[i] += delta;
 
 			switch (readinputport(4 + i) & 15) {
 			case 1 : gear[i] = 1; break;
@@ -488,6 +489,16 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(sprint2)
+{
+	state_save_register_global(attract);
+	state_save_register_global_array(steering);
+	state_save_register_global_array(gear);
+	state_save_register_global_array(sprint2_dial);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sprint2)
 
 	/* basic machine hardware */
@@ -498,6 +509,8 @@ static MACHINE_DRIVER_START(sprint2)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(38 * 1000000 / 15750)
+
+	MDRV_MACHINE_START(sprint2)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

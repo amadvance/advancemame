@@ -108,6 +108,8 @@ WRITE8_HANDLER(matmania_paletteram_w)
 	palette_set_color(offs2 + 64, r, g, b);
 }
 
+static void matmania_video_postload(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -126,6 +128,9 @@ VIDEO_START(matmania)
 	/* Mat Mania has a virtual screen twice as large as the visible screen */
 	if ((tmpbitmap2 = auto_bitmap_alloc(Machine->drv->screen_width, 2 * Machine->drv->screen_height)) == 0)
 		return 1;
+
+	state_save_register_func_postload(matmania_video_postload);
+	state_save_register_global_bitmap(tmpbitmap2);
 
 	return 0;
 }
@@ -308,5 +313,14 @@ VIDEO_UPDATE(maniach)
 			8 * sx, 8 * sy,
 			&Machine->visible_area, TRANSPARENCY_PEN, 0);
 	}
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void matmania_video_postload(void)
+{
+	if (dirtybuffer2)
+		memset(dirtybuffer2, 1, matmania_videoram3_size);
 }
 

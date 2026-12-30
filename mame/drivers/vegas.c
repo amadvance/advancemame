@@ -449,6 +449,10 @@ static void nile_uart_tx_done(int param);
 static void ide_interrupt(int state);
 static void remap_dynamic_addresses(void);
 
+/* state of the functions */
+static UINT32 gearshift_gear = 1;
+static int remap_dynamic_addresses_count = 0;
+
 static VIDEO_START(vegas_voodoo2)
 {
 	if (voodoo_start(0, VOODOO_2, 2, 4, 4))
@@ -1491,14 +1495,13 @@ static UINT32 keypad_r(void* param)
 
 static UINT32 gearshift_r(void* param)
 {
-	static UINT32 gear = 1;
 	int i;
 	UINT32 gear_Read = readinputportbytag("GEAR");
 	for (i = 0; i < 4; i++) {
 		if (gear_Read & (1 << i))
-			gear = 1 << i;
+			gearshift_gear = 1 << i;
 	}
-	return gear;
+	return gearshift_gear;
 }
 
 #define add_dynamic_address(s, e, r, w) _add_dynamic_address(s, e, r, w,#r,#w)
@@ -1675,9 +1678,8 @@ static void remap_dynamic_addresses(void)
 	}
 
 	if (LOG_DYNAMIC) {
-		static int count = 0;
-		++count;
-		ui_popup("Remaps = %d", count);
+		++remap_dynamic_addresses_count;
+		ui_popup("Remaps = %d", remap_dynamic_addresses_count);
 	}
 }
 
@@ -2335,6 +2337,39 @@ static struct mips3_config config =
 	SYSTEM_CLOCK /* system clock rate */
 };
 
+static MACHINE_START(vegas)
+{
+	state_save_register_global(nile_irq_state);
+	state_save_register_global(nile_uart_divisor);
+	state_save_register_global(nile_uart_ier);
+	state_save_register_global(nile_uart_empty);
+	state_save_register_global(nile_uart_pending);
+	state_save_register_global(ide_irq_state);
+	state_save_register_global_array(pci_bridge_regs);
+	state_save_register_global_array(pci_ide_regs);
+	state_save_register_global_array(pci_3dfx_regs);
+	state_save_register_global(vblank_state);
+	state_save_register_global_array(sio_data);
+	state_save_register_global(sio_irq_clear);
+	state_save_register_global(sio_irq_enable);
+	state_save_register_global(sio_irq_state);
+	state_save_register_global(sio_led_state);
+	state_save_register_global(pending_analog_read);
+	state_save_register_global(vegas_i40_select);
+	state_save_register_global(wheel_force);
+	state_save_register_global(wheel_offset);
+	state_save_register_global(wheel_calibrated);
+	state_save_register_global(keypad_select);
+	state_save_register_global_2d_array(denver_uart_regs);
+	state_save_register_global(cmos_unlocked);
+	state_save_register_global(voodoo_type);
+	state_save_register_global(dcs_idma_cs);
+	state_save_register_func_postload(remap_dynamic_addresses);
+	state_save_register_global(gearshift_gear);
+
+	return 0;
+}
+
 MACHINE_DRIVER_START(vegascore)
 
 	/* basic machine hardware */
@@ -2345,6 +2380,7 @@ MACHINE_DRIVER_START(vegascore)
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(vegas)
 	MDRV_MACHINE_RESET(vegas)
 	MDRV_NVRAM_HANDLER(timekeeper_save)
 
@@ -2601,6 +2637,8 @@ static void init_common(int ioasic, int serialnum)
 	/* allocate RAM for the timekeeper */
 	timekeeper_nvram_size = 0x8000;
 	timekeeper_nvram = auto_malloc(timekeeper_nvram_size);
+
+	state_save_register_global_pointer(timekeeper_nvram, (timekeeper_nvram_size) / 4);
 }
 
 static DRIVER_INIT(gauntleg)

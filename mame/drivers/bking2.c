@@ -512,6 +512,16 @@ static struct AY8910interface ay8910_interface =
 	portb_w
 };
 
+static MACHINE_START(bking2)
+{
+	state_save_register_global(sndnmi_enable);
+	state_save_register_global(bk3_l);
+	state_save_register_global(bk3_h);
+	state_save_register_global(mcu_val);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bking2)
 
 	/* basic machine hardware */
@@ -532,6 +542,8 @@ static MACHINE_DRIVER_START(bking2)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(bking2)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

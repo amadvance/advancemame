@@ -53,6 +53,8 @@ VIDEO_START(citycon)
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 	tilemap_set_scroll_rows(fg_tilemap, 32);
 
+	state_save_register_global(bg_image);
+
 	return 0;
 }
 

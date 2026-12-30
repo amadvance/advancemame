@@ -201,6 +201,19 @@ static MACHINE_START(paraca)
 {
 	count_timer = timer_alloc(count_tick);
 	pulse_timer = timer_alloc(pulse_tick);
+
+	state_save_register_global(port_command);
+	state_save_register_global_array(port_output);
+	state_save_register_global(timer_status);
+	state_save_register_global(count_length);
+	state_save_register_global(count_loaded);
+	state_save_register_global(count_phase);
+	state_save_register_global(timer_running);
+	state_save_register_global(timer_output);
+	state_save_register_global_array(dma_registers);
+	state_save_register_global(dma_mode);
+	state_save_register_global(dma_high);
+
 	return 0;
 }
 static MACHINE_RESET(paraca)

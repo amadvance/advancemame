@@ -68,6 +68,9 @@ VIDEO_UPDATE(bigtwin);
 VIDEO_UPDATE(wbeachvl);
 VIDEO_UPDATE(excelsr);
 
+/* state of the functions */
+static int old_bank = 0;
+
 static WRITE16_HANDLER(coinctrl_w)
 {
 	if (ACCESSING_MSB) {
@@ -186,8 +189,6 @@ static READ8_HANDLER(playmark_snd_flag_r)
 
 static WRITE8_HANDLER(playmark_oki_banking_w)
 {
-	static int old_bank = 0;
-
 	if (old_bank != (data & 7)) {
 		old_bank = data & 7;
 
@@ -334,7 +335,7 @@ static WRITE8_HANDLER(dumped_pic_bank_w)
 	int bank = data & dumped_pic_bank_mask;
 	if (bank != dumped_pic_bank) {
 		dumped_pic_bank = bank;
-		memcpy(memory_region(REGION_SOUND1) + 0x20000,
+		memory_region_copy(memory_region(REGION_SOUND1) + 0x20000,
 			dumped_pic_samples + bank * 0x20000, 0x20000);
 	}
 }
@@ -376,7 +377,8 @@ static MACHINE_RESET(wbeachvl_pic)
 static DRIVER_INIT(dumped_pic)
 {
 	int length = memory_region_length(REGION_SOUND1);
-	dumped_pic_samples = auto_malloc(length);
+	new_memory_region(REGION_USER8, length, 0); /* in a region, as required by memory_region_copy() */
+	dumped_pic_samples = memory_region(REGION_USER8);
 	memcpy(dumped_pic_samples, memory_region(REGION_SOUND1), length);
 	dumped_pic_bank_mask = length / 0x20000 - 1;
 	pic16c5x_config(0);
@@ -1021,12 +1023,25 @@ static const gfx_decode hrdtimes_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(playmark)
+{
+	state_save_register_global(playmark_snd_command);
+	state_save_register_global(playmark_snd_flag);
+	state_save_register_global(playmark_oki_control);
+	state_save_register_global(playmark_oki_command);
+	state_save_register_global(old_bank);
+	state_save_register_global(dumped_pic_bank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hrdtimes)
 	MDRV_CPU_ADD(M68000, 12000000)
 	MDRV_CPU_PROGRAM_MAP(hrdtimes_main_map, 0)
 	MDRV_CPU_VBLANK_INT(irq6_line_hold, 1)
 	MDRV_CPU_ADD(PIC16C57, 12000000 / PIC16C5x_CLOCK_DIVIDER)
 	MDRV_CPU_IO_MAP(hrdtimes_sound_io, 0)
+	MDRV_MACHINE_START(playmark)
 	MDRV_MACHINE_RESET(dumped_pic)
 	MDRV_INTERLEAVE(20)
 	MDRV_FRAMES_PER_SECOND(58)
@@ -1058,6 +1073,8 @@ static MACHINE_DRIVER_START(bigtwin)
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(playmark)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 64 * 8)
@@ -1088,6 +1105,7 @@ static MACHINE_DRIVER_START(wbeachvl)
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(playmark)
 	MDRV_NVRAM_HANDLER(wbeachvl)
 
 	/* video hardware */
@@ -1116,6 +1134,7 @@ static MACHINE_DRIVER_START(wbeachvl_pic)
 
 	MDRV_CPU_ADD(PIC16C57, 12000000 / PIC16C5x_CLOCK_DIVIDER)
 	MDRV_CPU_IO_MAP(dumped_pic_sound_io, 0)
+	MDRV_MACHINE_START(playmark)
 	MDRV_MACHINE_RESET(wbeachvl_pic)
 	MDRV_INTERLEAVE(20)
 	MDRV_FRAMES_PER_SECOND(58)
@@ -1153,6 +1172,8 @@ static MACHINE_DRIVER_START(excelsr)
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(playmark)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 64 * 8)
@@ -1181,6 +1202,7 @@ static MACHINE_DRIVER_START(hotmind)
 	MDRV_CPU_ADD(PIC16C57, (12000000 / PIC16C5x_CLOCK_DIVIDER)) /* 3MHz */
 	/* Program and Data Maps are internal to the MCU */
 	MDRV_CPU_IO_MAP(hrdtimes_sound_io, 0)
+	MDRV_MACHINE_START(playmark)
 	MDRV_MACHINE_RESET(dumped_pic)
 	MDRV_INTERLEAVE(20)
 
@@ -1494,7 +1516,8 @@ static DRIVER_INIT(hotmind)
 	init_bigtwin();
 
 	/* the OKI upper window is banked by the PIC, keep a copy of the samples */
-	dumped_pic_samples = auto_malloc(length);
+	new_memory_region(REGION_USER8, length, 0); /* in a region, as required by memory_region_copy() */
+	dumped_pic_samples = memory_region(REGION_USER8);
 	memcpy(dumped_pic_samples, memory_region(REGION_SOUND1), length);
 	dumped_pic_bank_mask = length / 0x20000 - 1;
 }

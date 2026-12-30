@@ -2219,6 +2219,20 @@ static struct AY8910interface ay8910_intf_eeprom =
  * 6-7]    rte
  */
 
+void kaneko16_machine_state_save_register(void);
+
+static MACHINE_START(kaneko16)
+{
+	state_save_register_global(sprite_irq);
+	state_save_register_global(unknown_irq);
+	state_save_register_global(vblank_irq);
+	state_save_register_global(latch1_full);
+	state_save_register_global(latch2_full);
+	kaneko16_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(berlwall)
 
 	/* basic machine hardware */
@@ -2229,6 +2243,7 @@ static MACHINE_DRIVER_START(berlwall)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(kaneko16)
 	MDRV_MACHINE_RESET(berlwall)
 
 	/* video hardware */
@@ -2268,6 +2283,7 @@ static MACHINE_DRIVER_START(packbang)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(kaneko16)
 	MDRV_MACHINE_RESET(berlwall)
 
 	/* video hardware */
@@ -2307,6 +2323,7 @@ static MACHINE_DRIVER_START(bakubrkr)
 	MDRV_FRAMES_PER_SECOND(59)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(kaneko16)
 	MDRV_MACHINE_RESET(bakubrkr)
 	MDRV_NVRAM_HANDLER(93C46)
 
@@ -2360,6 +2377,7 @@ static MACHINE_DRIVER_START(blazeon)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(kaneko16)
 	MDRV_MACHINE_RESET(blazeon)
 
 	/* video hardware */
@@ -2394,6 +2412,7 @@ static MACHINE_DRIVER_START(wingforc)
 	MDRV_FRAMES_PER_SECOND(59.1854)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(kaneko16)
 	MDRV_MACHINE_RESET(blazeon)
 
 	/* video hardware */
@@ -2439,6 +2458,7 @@ static MACHINE_DRIVER_START(gtmr)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(kaneko16)
 	MDRV_MACHINE_RESET(gtmr)
 	MDRV_NVRAM_HANDLER(toybox)
 
@@ -2515,6 +2535,7 @@ static MACHINE_DRIVER_START(mgcrystl)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(kaneko16)
 	MDRV_MACHINE_RESET(mgcrystl)
 	MDRV_NVRAM_HANDLER(93C46)
 
@@ -2576,6 +2597,7 @@ static MACHINE_DRIVER_START(sandscrp)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* eof callback */
 	MDRV_WATCHDOG_VBLANK_INIT(DEFAULT_60HZ_3S_VBLANK_WATCHDOG)
 
+	MDRV_MACHINE_START(kaneko16)
 	MDRV_MACHINE_RESET(sandscrp)
 
 	/* video hardware */
@@ -2679,6 +2701,7 @@ static MACHINE_DRIVER_START(shogwarr)
 	MDRV_FRAMES_PER_SECOND(59.1854)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(0))
 
+	MDRV_MACHINE_START(kaneko16)
 	MDRV_MACHINE_RESET(shogwarr)
 	MDRV_NVRAM_HANDLER(shogwarr)
 
@@ -2716,6 +2739,7 @@ static MACHINE_DRIVER_START(brapboys)
 	MDRV_FRAMES_PER_SECOND(59.1854)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(0))
 
+	MDRV_MACHINE_START(kaneko16)
 	MDRV_MACHINE_RESET(brapboys)
 	MDRV_NVRAM_HANDLER(shogwarr)
 

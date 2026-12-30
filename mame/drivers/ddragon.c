@@ -91,7 +91,9 @@ static int sprite_irq, sound_irq, ym_irq, snd_cpu;
 static int adpcm_pos[2], adpcm_end[2], adpcm_idle[2];
 static UINT8* darktowr_mcu_ports, * darktowr_ram;
 static int VBLK;
-static UINT8 bank_data;
+/* state of the functions */
+static int adpcm_data[2] = { -1, -1 };
+
 /**
  * End of private globals
  */
@@ -155,7 +157,6 @@ static WRITE8_HANDLER(ddragon_bankswitch_w)
 
 	memory_set_bankptr(1, &RAM[ 0x10000 + (0x4000 * ((data & 0xe0) >> 5)) ]);
 
-	bank_data = data;
 }
 
 static WRITE8_HANDLER(toffy_bankswitch_w)
@@ -358,8 +359,6 @@ static WRITE8_HANDLER(dd_adpcm_w)
 
 static void dd_adpcm_int(int chip)
 {
-	static int adpcm_data[2] = { -1, -1 };
-
 	if (adpcm_pos[chip] >= adpcm_end[chip] || adpcm_pos[chip] >= 0x10000) {
 		adpcm_idle[chip] = 1;
 		MSM5205_reset_w(chip, 1);
@@ -938,6 +937,31 @@ static INTERRUPT_GEN(ddragon_interrupt)
 
 #define DDRAGON_OVERCLOCK 2 /* overclock the game to avoid slowdowns */
 
+/**
+ * Register the state of the driver
+ */
+static void ddragon_state_save_register(void)
+{
+	state_save_register_global(dd_sub_cpu_busy);
+	state_save_register_global(sprite_irq);
+	state_save_register_global(sound_irq);
+	state_save_register_global(ym_irq);
+	state_save_register_global(snd_cpu);
+	state_save_register_global_array(adpcm_pos);
+	state_save_register_global_array(adpcm_end);
+	state_save_register_global_array(adpcm_idle);
+	state_save_register_global(VBLK);
+	state_save_register_global(darktowr_bank);
+	state_save_register_global_array(adpcm_data);
+}
+
+static MACHINE_START(ddragon_driver)
+{
+	ddragon_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ddragon)
 
 	/* basic machine hardware */
@@ -1007,6 +1031,7 @@ static MACHINE_DRIVER_START(darktowr)
 	MDRV_VBLANK_DURATION(0)
 	MDRV_INTERLEAVE(1000) /* heavy interleaving to sync up sprite<->main cpu's */
 
+	MDRV_MACHINE_START(ddragon_driver)
 	MDRV_MACHINE_RESET(ddragon)
 
 	/* video hardware */
@@ -1102,6 +1127,7 @@ static MACHINE_DRIVER_START(ddragon2)
 	MDRV_VBLANK_DURATION(0)
 	MDRV_INTERLEAVE(100) /* heavy interleaving to sync up sprite<->main cpu's */
 
+	MDRV_MACHINE_START(ddragon_driver)
 	MDRV_MACHINE_RESET(ddragon2)
 
 	/* video hardware */
@@ -1140,6 +1166,8 @@ static MACHINE_DRIVER_START(toffy)
 
 	MDRV_FRAMES_PER_SECOND(((12000000.0 / 256.0) / 3.0) / 272.0)
 	MDRV_VBLANK_DURATION(0)
+
+	MDRV_MACHINE_START(ddragon_driver)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1742,15 +1770,11 @@ ROM_END
  * INITS **
  * toffy / stoffy are 'encrytped
  */
-static void ddragon_restore_state(int dummy)
-{
-	ddragon_bankswitch_w(0, bank_data);
-}
-
 static MACHINE_START(ddragon)
 {
-	state_save_register_global(bank_data);
-	state_save_register_func_postload_int(ddragon_restore_state, 0);
+
+	ddragon_state_save_register();
+
 	return 0;
 }
 

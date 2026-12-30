@@ -81,7 +81,6 @@ static INTERRUPT_GEN(video_interrupt)
 static MACHINE_START(forte2)
 {
 	state_save_register_global(input_mask);
-	state_save_register_func_postload(TMS9928A_post_load);
 	return 0;
 }
 

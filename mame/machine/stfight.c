@@ -31,6 +31,10 @@ WRITE8_HANDLER(stfight_bank_w);
 
 static UINT8* decrypt;
 
+/* state of the functions */
+static int coin_mech_latch[2] = { 0x02, 0x01 };
+static int stfight_adpcm_int_toggle;
+
 DRIVER_INIT(empcity)
 {
 	UINT8* rom = memory_region(REGION_CPU1);
@@ -120,8 +124,6 @@ static int stfight_coin_mech_query;
 
 READ8_HANDLER(stfight_coin_r)
 {
-	static int coin_mech_latch[2] = { 0x02, 0x01 };
-
 	int coin_mech_data;
 	int i;
 
@@ -174,7 +176,6 @@ static int adpcm_data_end;
 
 void stfight_adpcm_int(int data)
 {
-	static int toggle;
 	UINT8* SAMPLES = memory_region(REGION_SOUND1);
 	int adpcm_data = SAMPLES[adpcm_data_offs & 0x7fff];
 
@@ -184,14 +185,14 @@ void stfight_adpcm_int(int data)
 		return;
 	}
 
-	if (toggle == 0)
+	if (stfight_adpcm_int_toggle == 0)
 		MSM5205_data_w(0, (adpcm_data >> 4) & 0x0f);
 	else {
 		MSM5205_data_w(0, adpcm_data & 0x0f);
 		adpcm_data_offs++;
 	}
 
-	toggle ^= 1;
+	stfight_adpcm_int_toggle ^= 1;
 }
 
 WRITE8_HANDLER(stfight_adpcm_control_w)
@@ -226,5 +227,19 @@ READ8_HANDLER(stfight_fm_r)
 	fm_data &= 0x7f;
 
 	return data;
+}
+
+/**
+ * Register the state of the machine
+ */
+void stfight_machine_state_save_register(void)
+{
+	state_save_register_global(stfight_coin_mech_query_active);
+	state_save_register_global(stfight_coin_mech_query);
+	state_save_register_global_array(coin_mech_latch);
+	state_save_register_global(adpcm_data_offs);
+	state_save_register_global(adpcm_data_end);
+	state_save_register_global(stfight_adpcm_int_toggle);
+	state_save_register_global(fm_data);
 }
 

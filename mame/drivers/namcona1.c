@@ -241,6 +241,10 @@ static const UINT8 QuiztouDefaultNvMem[] =
 
 static UINT8 namcona1_nvmem[NA1_NVRAM_SIZE];
 
+/* state of the functions */
+static unsigned char custom_key_keyseq;
+static UINT16 custom_key_count;
+
 static NVRAM_HANDLER(namcosna1)
 {
 	if (read_or_write) {
@@ -712,14 +716,12 @@ static WRITE16_HANDLER(mcu_command_w)
  */
 static READ16_HANDLER(custom_key_r)
 {
-	static unsigned char keyseq;
-	static UINT16 count;
 	int old_count;
 
-	old_count = count;
+	old_count = custom_key_count;
 	do{
-		count = mame_rand();
-	} while (old_count == count);
+		custom_key_count = mame_rand();
+	} while (old_count == custom_key_count);
 
 	switch (namcona1_gametype) {
 	case NAMCO_BKRTMAQ :
@@ -728,7 +730,7 @@ static READ16_HANDLER(custom_key_r)
 
 	case NAMCO_FA :
 		if (offset == 2) return 0x015d;
-		if (offset == 4) return count;
+		if (offset == 4) return custom_key_count;
 		break;
 
 	case NAMCO_EXBANIA :
@@ -737,27 +739,27 @@ static READ16_HANDLER(custom_key_r)
 
 	case NAMCO_CGANGPZL :
 		if (offset == 1) return 0x0164;
-		if (offset == 2) return count;
+		if (offset == 2) return custom_key_count;
 		break;
 
 	case NAMCO_SWCOURT :
 		if (offset == 1) return 0x0165;
-		if (offset == 2) return count;
+		if (offset == 2) return custom_key_count;
 		break;
 
 	case NAMCO_EMERALDA :
 		if (offset == 1) return 0x0166;
-		if (offset == 2) return count;
+		if (offset == 2) return custom_key_count;
 		break;
 
 	case NAMCO_NUMANATH :
 		if (offset == 1) return 0x0167;
-		if (offset == 2) return count;
+		if (offset == 2) return custom_key_count;
 		break;
 
 	case NAMCO_KNCKHEAD :
 		if (offset == 1) return 0x0168;
-		if (offset == 2) return count;
+		if (offset == 2) return custom_key_count;
 		break;
 
 	case NAMCO_QUIZTOU :
@@ -766,7 +768,7 @@ static READ16_HANDLER(custom_key_r)
 
 	case NAMCO_TINKLPIT :
 		if (offset == 7) return 0x016f;
-		if (offset == 4) keyseq = 0;
+		if (offset == 4) custom_key_keyseq = 0;
 		if (offset == 3) {
 			const UINT16 data[] =
 			{
@@ -775,13 +777,13 @@ static READ16_HANDLER(custom_key_r)
 				0x9b8e, 0x924f, 0xc643, 0x6471, 0x6db0, 0x19bc, 0xba8e, 0xb34b,
 				0xe745, 0x4576, 0x0cb7, 0x789b, 0xdb29, 0xc2ec, 0x16e2, 0xb491
 			};
-			return data[(keyseq++) & 0x1f];
+			return data[(custom_key_keyseq++) & 0x1f];
 		}
 		break;
 
 	case NAMCO_XDAY2 :
 		if (offset == 2) return 0x018a;
-		if (offset == 3) return count;
+		if (offset == 3) return custom_key_count;
 		break;
 
 	default :
@@ -1196,9 +1198,37 @@ static WRITE8_HANDLER(port8_w)
 	mcu_port8 = data;
 }
 
+/**
+ * Register the state of the driver
+ */
+static void namcona1_state_save_register(void)
+{
+	state_save_register_global_array(mCoinCount);
+	state_save_register_global(mCoinState);
+	state_save_register_global(mEnableInterrupts);
+	state_save_register_global_array(namcona1_nvmem);
+	state_save_register_global(custom_key_keyseq);
+	state_save_register_global(custom_key_count);
+	state_save_register_global_array(mcu_mailbox);
+	state_save_register_global(mcu_port4);
+	state_save_register_global(mcu_port5);
+	state_save_register_global(mcu_port6);
+	state_save_register_global(mcu_port8);
+}
+
+static MACHINE_START(namcona1_driver)
+{
+	namcona1_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_START(namcona1)
 {
 	C140_set_base(0, namcona1_workram);
+
+	namcona1_state_save_register();
+
 	return 0;
 }
 
@@ -1378,6 +1408,7 @@ static MACHINE_DRIVER_START(namcona2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(namcona1_driver)
 	MDRV_NVRAM_HANDLER(namcosna1)
 	MDRV_INTERLEAVE(40)
 

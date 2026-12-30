@@ -505,6 +505,14 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_SEX_4B /* vclk input mode    */
 };
 
+static MACHINE_START(rmhaihai)
+{
+	state_save_register_global(gfxbank);
+	state_save_register_global(keyboard_cmd);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(rmhaihai)
 
 	/* basic machine hardware */
@@ -515,6 +523,8 @@ static MACHINE_DRIVER_START(rmhaihai)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(rmhaihai)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_PIXEL_ASPECT_RATIO_1_2)

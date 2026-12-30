@@ -489,6 +489,16 @@ static NVRAM_HANDLER(namcofl)
 	}
 }
 
+static MACHINE_START(namcofl)
+{
+	state_save_register_global(fl_mcu_port6);
+	namcoc7x_state_save_register();
+
+	namcos2_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sysfl)
 	MDRV_CPU_ADD(I960, 20000000) /* i80960KA-20 == 20 MHz part */
 	MDRV_CPU_PROGRAM_MAP(sysfl_mem, 0)
@@ -503,6 +513,7 @@ static MACHINE_DRIVER_START(sysfl)
 	MDRV_INTERLEAVE(100)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(namcofl)
 	MDRV_NVRAM_HANDLER(namcofl)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK /* | VIDEO_RGB_DIRECT*/)
@@ -728,6 +739,8 @@ static void namcofl_common_init(void)
 
 	memory_set_bankptr(1, memory_region(REGION_CPU1));
 	memory_set_bankptr(2, namcofl_workram);
+
+	state_save_register_global_pointer(namcofl_workram, (0x100000) / 4);
 
 }
 

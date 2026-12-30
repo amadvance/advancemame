@@ -261,12 +261,17 @@ static INTERRUPT_GEN(slave_vblank_irq)
 		cpunum_set_input_line(1, 6, HOLD_LINE);
 }
 
+static void toypop_driver_state_save_register(void);
+
 static MACHINE_START(namcos16)
 {
 	toypop_scanline_timer = timer_alloc(master_scanline);
 	state_save_register_global(toypop_master_irq_enable);
 	state_save_register_global(toypop_slave_irq_enable);
 	state_save_register_global(toypop_pal_bank);
+
+	toypop_driver_state_save_register();
+
 	return 0;
 }
 
@@ -287,6 +292,14 @@ static MACHINE_RESET(namcos16)
 	/* CPU reset callbacks run after the driver callback, so assert afterwards. */
 	timer_set(TIME_NOW, 0, hold_subcpus);
 	timer_adjust(toypop_scanline_timer, TIME_NOW, 0, 0);
+}
+
+/**
+ * Register the state of the driver
+ */
+static void toypop_driver_state_save_register(void)
+{
+	timer_register_callback(hold_subcpus);
 }
 
 static INPUT_PORTS_START(liblrabl)

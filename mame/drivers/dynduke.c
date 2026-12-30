@@ -271,6 +271,13 @@ static INTERRUPT_GEN(dynduke_interrupt)
 
 /* Machine Driver */
 
+static MACHINE_START(dynduke)
+{
+	seibu_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(dynduke)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", V30, 16000000 / 2) /* NEC V30-8 CPU */
@@ -287,6 +294,7 @@ static MACHINE_DRIVER_START(dynduke)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(60)
 
+	MDRV_MACHINE_START(dynduke)
 	MDRV_MACHINE_RESET(seibu_sound_2)
 
 	/* video hardware */

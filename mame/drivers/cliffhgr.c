@@ -106,6 +106,8 @@ static INTERRUPT_GEN(cliffhgr_field)
 	TMS9928A_interrupt();
 }
 
+void ldv1000_machine_state_save_register(void);
+
 static MACHINE_START(cliffhgr)
 {
 	const char* expected = CRC(120fa83b) SHA1(b514326ca1f52d6d89056868f9d17eabd4e3f31d);
@@ -123,6 +125,15 @@ static MACHINE_START(cliffhgr)
 		fatalerror("Incorrect PR-8210 player firmware");
 
 	overlay = auto_bitmap_alloc_depth(286, 243, 32);
+
+	state_save_register_global(port_bank);
+	state_save_register_global(philips_code);
+	timer_register_callback(vbi_irq);
+
+	state_save_register_global_bitmap(overlay);
+
+	ldv1000_machine_state_save_register();
+
 	return pr8210_init();
 }
 

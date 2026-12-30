@@ -269,6 +269,13 @@ static const gfx_decode dcon_gfxdecodeinfo[] =
 SEIBU_SOUND_SYSTEM_YM3812_HARDWARE
 SEIBU_SOUND_SYSTEM_YM2151_HARDWARE
 
+static MACHINE_START(dcon)
+{
+	seibu_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(dcon)
 
 	/* basic machine hardware */
@@ -280,6 +287,7 @@ static MACHINE_DRIVER_START(dcon)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(dcon)
 	MDRV_MACHINE_RESET(seibu_sound_1)
 
 	/* video hardware */
@@ -307,6 +315,7 @@ static MACHINE_DRIVER_START(sdgndmps)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(dcon)
 	MDRV_MACHINE_RESET(seibu_sound_1)
 
 	/* video hardware */

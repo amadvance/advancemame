@@ -518,9 +518,23 @@ static void generate_sound_irq(int state)
 	cpunum_set_input_line(1, M6809_FIRQ_LINE, state ? ASSERT_LINE : CLEAR_LINE);
 }
 
+static void itech8_driver_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void itech8_state_save_register(void)
+{
+	itech8_driver_state_save_register();
+	tlc34076_state_save_register();
+}
+
 static MACHINE_START(itech8)
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &pia_interface);
+
+	itech8_state_save_register();
+
 	return 0;
 }
 
@@ -739,6 +753,20 @@ static NVRAM_HANDLER(itech8)
 	else if (!nvram_read(file, "nvram", main_ram, main_ram_size))
 		for (i = 0; i < main_ram_size; i++)
 			main_ram[i] = mame_rand();
+}
+
+/**
+ * Register the state of the driver
+ */
+static void itech8_driver_state_save_register(void)
+{
+	state_save_register_global(blitter_int);
+	state_save_register_global(tms34061_int);
+	state_save_register_global(periodic_int);
+	state_save_register_global(sound_data);
+	state_save_register_global(pia_porta_data);
+	state_save_register_global(pia_portb_data);
+	timer_register_callback(delayed_sound_data_w);
 }
 
 static ADDRESS_MAP_START(tmslo_map, ADDRESS_SPACE_PROGRAM, 8)

@@ -172,6 +172,15 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void rockola_video_state_save_register(void)
+{
+	state_save_register_global(charbank);
+	state_save_register_global(backcolor);
+}
+
 VIDEO_START(rockola)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
@@ -187,6 +196,8 @@ VIDEO_START(rockola)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
+
+	rockola_video_state_save_register();
 
 	return 0;
 }
@@ -320,6 +331,8 @@ VIDEO_START(satansat)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
+
+	rockola_video_state_save_register();
 
 	return 0;
 }

@@ -112,6 +112,8 @@ VIDEO_START(gotya)
 	if (!bg_tilemap)
 		return 1;
 
+	state_save_register_global(scroll_bit_8);
+
 	return 0;
 }
 

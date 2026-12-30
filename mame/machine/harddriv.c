@@ -171,6 +171,12 @@ static int next_msp_sync;
 static void hd68k_update_interrupts(void);
 static void duart_callback(int param);
 
+/* state of the functions */
+static int st68k_sloop_tweak_last_offset;
+static int st68k_protosloop_tweak_last_offset;
+
+static void harddriv_machine_state_save_register(void);
+
 MACHINE_START(harddriv)
 {
 	/* predetermine memory regions */
@@ -178,6 +184,10 @@ MACHINE_START(harddriv)
 	som_memory = (UINT16*)auto_malloc(0x8000);
 	sim_memory_size = memory_region_length(REGION_USER1) / 2;
 	adsp_pgm_memory_word = (UINT16*)((UINT8*)hdadsp_pgm_memory + 1);
+
+	state_save_register_global_pointer(som_memory, (0x8000) / 2);
+
+	harddriv_machine_state_save_register();
 
 	return 0;
 }
@@ -1665,9 +1675,7 @@ READ16_HANDLER(rd68k_slapstic_r)
 
 static int st68k_sloop_tweak(offs_t offset)
 {
-	static int last_offset;
-
-	if (last_offset == 0) {
+	if (st68k_sloop_tweak_last_offset == 0) {
 		switch (offset) {
 		case 0x78e8 :
 			st68k_sloop_bank = 0;
@@ -1683,7 +1691,7 @@ static int st68k_sloop_tweak(offs_t offset)
 			break;
 		}
 	}
-	last_offset = offset;
+	st68k_sloop_tweak_last_offset = offset;
 	return st68k_sloop_bank;
 }
 
@@ -1722,9 +1730,7 @@ READ16_HANDLER(st68k_sloop_alt_r)
 
 static int st68k_protosloop_tweak(offs_t offset)
 {
-	static int last_offset;
-
-	if (last_offset == 0) {
+	if (st68k_protosloop_tweak_last_offset == 0) {
 		switch (offset) {
 		case 0x0001 :
 			st68k_sloop_bank = 0;
@@ -1740,7 +1746,7 @@ static int st68k_protosloop_tweak(offs_t offset)
 			break;
 		}
 	}
-	last_offset = offset;
+	st68k_protosloop_tweak_last_offset = offset;
 	return st68k_sloop_bank;
 }
 
@@ -1882,5 +1888,90 @@ READ16_HANDLER(hdds3_speedup_r)
 	}
 
 	return data;
+}
+
+/**
+ * Register the state of the machine
+ */
+static void harddriv_machine_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(hd34010_host_access);
+	state_save_register_global(hddsk_pio_access);
+	state_save_register_global_array(gsp_speedup_count);
+	state_save_register_global_array(msp_speedup_count);
+	state_save_register_global_array(adsp_speedup_count);
+	state_save_register_global(irq_state);
+	state_save_register_global(gsp_irq_state);
+	state_save_register_global(msp_irq_state);
+	state_save_register_global(adsp_irq_state);
+	state_save_register_global(duart_irq_state);
+	state_save_register_global_array(duart_read_data);
+	state_save_register_global_array(duart_write_data);
+	state_save_register_global(duart_output_port);
+	state_save_register_global(last_gsp_shiftreg);
+	state_save_register_global(m68k_zp1);
+	state_save_register_global(m68k_zp2);
+	state_save_register_global(m68k_adsp_buffer_bank);
+	state_save_register_global(adsp_halt);
+	state_save_register_global(adsp_br);
+	state_save_register_global(adsp_xflag);
+	state_save_register_global(adsp_sim_address);
+	state_save_register_global(adsp_som_address);
+	state_save_register_global(adsp_eprom_base);
+	state_save_register_global(ds3_gcmd);
+	state_save_register_global(ds3_gflag);
+	state_save_register_global(ds3_g68irqs);
+	state_save_register_global(ds3_gfirqs);
+	state_save_register_global(ds3_g68flag);
+	state_save_register_global(ds3_send);
+	state_save_register_global(ds3_reset);
+	state_save_register_global(ds3_gdata);
+	state_save_register_global(ds3_g68data);
+	state_save_register_global(ds3_sim_address);
+	state_save_register_global(ds3_sound_cpu);
+	state_save_register_global(ds3_scmd);
+	state_save_register_global(ds3_sflag);
+	state_save_register_global(ds3_s68irqs);
+	state_save_register_global(ds3_sfirqs);
+	state_save_register_global(ds3_s68flag);
+	state_save_register_global(ds3_sreset);
+	state_save_register_global(ds3_sdata);
+	state_save_register_global(ds3_s68data);
+	state_save_register_global_array(ds3sdsp_regs);
+	state_save_register_global(ds3_sdata_address);
+	state_save_register_global(ds3_sound_timer_en);
+	state_save_register_global(ds3_sound_irq);
+	state_save_register_global(ds3_xsound_cpu);
+	state_save_register_global_array(ds3xdsp_regs);
+	state_save_register_global(ds3xdsp_serial);
+	state_save_register_global_array(ds3sdsp_fifo);
+	state_save_register_global(ds3sdsp_fifo_in);
+	state_save_register_global(ds3sdsp_fifo_out);
+	state_save_register_global(adc_control);
+	state_save_register_global(adc8_select);
+	state_save_register_global(adc8_data);
+	state_save_register_global(adc12_select);
+	state_save_register_global(adc12_byte);
+	state_save_register_global(adc12_data);
+	state_save_register_global(hdc68k_last_wheel);
+	state_save_register_global(hdc68k_last_port1);
+	state_save_register_global(hdc68k_wheel_edge);
+	state_save_register_global(hdc68k_shifter_state);
+	state_save_register_global(st68k_sloop_bank);
+	state_save_register_global(st68k_last_alt_sloop_offset);
+	state_save_register_global_array(dataval);
+	state_save_register_global(next_msp_sync);
+	state_save_register_global(st68k_sloop_tweak_last_offset);
+	state_save_register_global(st68k_protosloop_tweak_last_offset);
+	timer_register_callback(stmsp_sync_update);
+	timer_register_callback(0);
+	timer_register_callback(deferred_adsp_bank_switch);
+	timer_register_callback(rddsp32_sync_cb);
+
+	for (i = 0; i < sizeof(dataptr) / sizeof(dataptr[0]); ++i) {
+		state_save_register_item_ptr("dataptr", i, dataptr[i]);
+	}
 }
 

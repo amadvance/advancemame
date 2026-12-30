@@ -51,6 +51,9 @@ enum {
 	GFXTYPE_PURE_12BIT /* direct mode:    n/a; lookup table: 12-bit */
 };
 
+/* state of the functions */
+static int mjsikaku_flipscreen_old = 0;
+
 PALETTE_INIT(mbmj8688_8bit)
 {
 	int i;
@@ -223,7 +226,6 @@ WRITE8_HANDLER(seiha_romsel_w)
 
 void mjsikaku_vramflip(void)
 {
-	static int mjsikaku_flipscreen_old = 0;
 	int x, y;
 	unsigned short color1, color2;
 
@@ -479,36 +481,89 @@ static int common_video_start(void)
 
 	mjsikaku_scrolly = 0; /* reset because crystalg/crystal2 don't write to this register */
 
+	state_save_register_global_pointer(mjsikaku_videoram, 512 * 256);
+
+	state_save_register_global_pointer(nbmj8688_clut, 0x20);
+
+	state_save_register_global_bitmap(mjsikaku_tmpbitmap);
+
 	return 0;
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void nbmj8688_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(mjsikaku_scrolly);
+	state_save_register_global(blitter_destx);
+	state_save_register_global(blitter_desty);
+	state_save_register_global(blitter_sizex);
+	state_save_register_global(blitter_sizey);
+	state_save_register_global(blitter_direction_x);
+	state_save_register_global(blitter_direction_y);
+	state_save_register_global(blitter_src_addr);
+	state_save_register_global(mjsikaku_gfxrom);
+	state_save_register_global(mjsikaku_dispflag);
+	state_save_register_global(mjsikaku_gfxflag2);
+	state_save_register_global(mjsikaku_gfxflag3);
+	state_save_register_global(mjsikaku_flipscreen);
+	state_save_register_global(mjsikaku_screen_refresh);
+	state_save_register_global_array(HD61830B_instr);
+	state_save_register_global_array(HD61830B_addr);
+	state_save_register_global(mjsikaku_flipscreen_old);
+	timer_register_callback(blitter_timer_callback);
+
+	for (i = 0; i < sizeof(HD61830B_ram) / sizeof(HD61830B_ram[0]); ++i) {
+		if (HD61830B_ram[i])
+			state_save_register_item_pointer("HD61830B_ram", i, HD61830B_ram[i], 0x10000);
+	}
 }
 
 VIDEO_START(mbmj8688_8bit)
 {
 	mjsikaku_gfxmode = GFXTYPE_8BIT;
+
+	nbmj8688_video_state_save_register();
+
 	return common_video_start();
 }
 
 VIDEO_START(mbmj8688_hybrid_12bit)
 {
 	mjsikaku_gfxmode = GFXTYPE_HYBRID_12BIT;
+
+	nbmj8688_video_state_save_register();
+
 	return common_video_start();
 }
 
 VIDEO_START(mbmj8688_pure_12bit)
 {
 	mjsikaku_gfxmode = GFXTYPE_PURE_12BIT;
+
+	nbmj8688_video_state_save_register();
+
 	return common_video_start();
 }
 
 VIDEO_START(mbmj8688_hybrid_16bit)
 {
 	mjsikaku_gfxmode = GFXTYPE_HYBRID_16BIT;
+
+	nbmj8688_video_state_save_register();
+
 	return common_video_start();
 }
 
 VIDEO_START(mbmj8688_pure_16bit)
 {
 	mjsikaku_gfxmode = GFXTYPE_PURE_16BIT;
+
+	nbmj8688_video_state_save_register();
+
 	return common_video_start();
 }
 
@@ -518,6 +573,8 @@ VIDEO_START(mbmj8688_pure_16bit_LCD)
 
 	HD61830B_ram[0] = auto_malloc(0x10000);
 	HD61830B_ram[1] = auto_malloc(0x10000);
+
+	nbmj8688_video_state_save_register();
 
 	return common_video_start();
 }

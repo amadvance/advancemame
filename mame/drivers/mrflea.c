@@ -283,6 +283,19 @@ static ADDRESS_MAP_START(writeport_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x47, 0x47) AM_WRITE(mrflea_select3_w)
 ADDRESS_MAP_END
 
+static MACHINE_START(mrflea)
+{
+	state_save_register_global(mrflea_io);
+	state_save_register_global(mrflea_main);
+	state_save_register_global(mrflea_status);
+	state_save_register_global(mrflea_select0);
+	state_save_register_global(mrflea_select1);
+	state_save_register_global(mrflea_select2);
+	state_save_register_global(mrflea_select3);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mrflea)
 
 	/* basic machine hardware */
@@ -299,6 +312,8 @@ static MACHINE_DRIVER_START(mrflea)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(mrflea)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

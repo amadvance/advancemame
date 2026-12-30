@@ -611,8 +611,8 @@ static void* vlm5030_start(int sndindex, int clock, const void* config)
 
 	chip->channel = stream_create(0, 1, emulation_rate, chip, vlm5030_update_callback);
 
-	/* don't restore "UINT8 *chip->rom" when use VLM5030_set_rom() */
-
+	/* the ROM can be changed with VLM5030_set_rom() */
+	state_save_register_item_ptr(VLM_NAME, sndindex, chip->rom);
 	state_save_register_item(VLM_NAME, sndindex, chip->address);
 	state_save_register_item(VLM_NAME, sndindex, chip->pin_BSY);
 	state_save_register_item(VLM_NAME, sndindex, chip->pin_ST);

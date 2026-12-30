@@ -223,6 +223,18 @@ static INTERRUPT_GEN(ettrivia_interrupt)
 	}
 }
 
+static MACHINE_START(ettrivia)
+{
+	state_save_register_global(palreg);
+	state_save_register_global(gfx_bank);
+	state_save_register_global(question_bank);
+	state_save_register_global(b000_val);
+	state_save_register_global(b000_ret);
+	state_save_register_global(b800_prev);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ettrivia)
 	MDRV_CPU_ADD(Z80, 12000000 / 4 - 48000) /* should be ok, it gives the 300 interrupts expected */
 	MDRV_CPU_PROGRAM_MAP(cpu_map, 0)
@@ -232,6 +244,7 @@ static MACHINE_DRIVER_START(ettrivia)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(ettrivia)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	/* video hardware */

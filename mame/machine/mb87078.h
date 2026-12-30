@@ -78,6 +78,7 @@ struct MB87078interface {
 
 void MB87078_stop(void);
 void MB87078_start(int which, const struct MB87078interface* intf);
+void MB87078_state_save_register(int which);
 
 void MB87078_data_w(int which, int data, int dsel);
 void MB87078_reset_comp_w(int which, int level);

@@ -63,6 +63,12 @@ static UINT32 srmp2_adpcm_eptr;
 
 static int srmp2_port_select;
 
+/* state of the functions */
+static int srmp3_input_1_qqq01 = 0;
+static int srmp3_input_1_qqq02 = 0;
+static int srmp3_input_1_qqq49 = 0;
+static int srmp3_input_1_qqqzz = 0;
+
 static INTERRUPT_GEN(srmp2_interrupt)
 {
 	switch (cpu_getiloops()) {
@@ -394,15 +400,11 @@ static WRITE8_HANDLER(srmp3_input_1_w)
 	srmp2_port_select = 0;
 
 	{
-		static int qqq01 = 0;
-		static int qqq02 = 0;
-		static int qqq49 = 0;
-		static int qqqzz = 0;
 
-		if (data == 0x01) qqq01++;
-		else if (data == 0x02) qqq02++;
-		else if (data == 0x49) qqq49++;
-		else qqqzz++;
+		if (data == 0x01) srmp3_input_1_qqq01++;
+		else if (data == 0x02) srmp3_input_1_qqq02++;
+		else if (data == 0x49) srmp3_input_1_qqq49++;
+		else srmp3_input_1_qqqzz++;
 
 	}
 }
@@ -970,6 +972,24 @@ static const gfx_decode srmp3_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+void srmp2_video_state_save_register(void);
+
+static MACHINE_START(srmp2)
+{
+	state_save_register_global(srmp2_adpcm_bank);
+	state_save_register_global(srmp2_adpcm_data);
+	state_save_register_global(srmp2_adpcm_sptr);
+	state_save_register_global(srmp2_adpcm_eptr);
+	state_save_register_global(srmp2_port_select);
+	state_save_register_global(srmp3_input_1_qqq01);
+	state_save_register_global(srmp3_input_1_qqq02);
+	state_save_register_global(srmp3_input_1_qqq49);
+	state_save_register_global(srmp3_input_1_qqqzz);
+	srmp2_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(srmp2)
 
 	/* basic machine hardware */
@@ -980,6 +1000,7 @@ static MACHINE_DRIVER_START(srmp2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(srmp2)
 	MDRV_MACHINE_RESET(srmp2)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
@@ -1019,6 +1040,7 @@ static MACHINE_DRIVER_START(srmp3)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(srmp2)
 	MDRV_MACHINE_RESET(srmp3)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
@@ -1054,6 +1076,7 @@ static MACHINE_DRIVER_START(mjyuugi)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(srmp2)
 	MDRV_MACHINE_RESET(srmp2)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

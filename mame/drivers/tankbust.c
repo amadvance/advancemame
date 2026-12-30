@@ -340,6 +340,18 @@ static struct AY8910interface ay8910_interface =
 	tankbust_soundtimer_r
 };
 
+static MACHINE_START(tankbust)
+{
+	state_save_register_global(latch);
+	state_save_register_global(timer1);
+	state_save_register_global_array(e0xx_data);
+	state_save_register_global(variable_data);
+	timer_register_callback(soundlatch_callback);
+	timer_register_callback(soundirqline_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tankbust)
 
 	/* basic machine hardware */
@@ -355,6 +367,8 @@ static MACHINE_DRIVER_START(tankbust)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(tankbust)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

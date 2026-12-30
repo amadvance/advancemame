@@ -261,6 +261,9 @@ UINT32* namconb1_tilebank32;
 
 static UINT32* namconb_cpureg32;
 
+/* state of the functions */
+static UINT16 custom_key_count;
+
 static int
 GetCPURegister(int which)
 {
@@ -473,12 +476,11 @@ static DRIVER_INIT(outfxies)
 
 static READ32_HANDLER(custom_key_r)
 {
-	static UINT16 count;
-	UINT16 old_count = count;
+	UINT16 old_count = custom_key_count;
 
 	do{ /* pick a random number, but don't pick the same twice in a row */
-		count = mame_rand();
-	} while (count == old_count);
+		custom_key_count = mame_rand();
+	} while (custom_key_count == old_count);
 
 	switch (namcos2_gametype) {
 	case NAMCONB1_GUNBULET :
@@ -487,41 +489,41 @@ static READ32_HANDLER(custom_key_r)
 	case NAMCONB1_SWS95 :
 		switch (offset) {
 		case 0 : return 0x0189;
-		case 1 : return count << 16;
+		case 1 : return custom_key_count << 16;
 		}
 		break;
 
 	case NAMCONB1_SWS96 :
 		switch (offset) {
 		case 0 : return 0x01aa << 16;
-		case 4 : return count << 16;
+		case 4 : return custom_key_count << 16;
 		}
 		break;
 
 	case NAMCONB1_SWS97 :
 		switch (offset) {
 		case 2 : return 0x1b2 << 16;
-		case 5 : return count << 16;
+		case 5 : return custom_key_count << 16;
 		}
 		break;
 
 	case NAMCONB1_GSLGR94U :
 		switch (offset) {
 		case 0 : return 0x0167;
-		case 1 : return count << 16;
+		case 1 : return custom_key_count << 16;
 		}
 		break;
 
 	case NAMCONB1_NEBULRAY :
 		switch (offset) {
 		case 1 : return 0x016e;
-		case 3 : return count;
+		case 3 : return custom_key_count;
 		}
 		break;
 
 	case NAMCONB1_VSHOOT :
 		switch (offset) {
-		case 2 : return count << 16;
+		case 2 : return custom_key_count << 16;
 		case 3 : return 0x0170 << 16;
 		}
 		break;
@@ -529,7 +531,7 @@ static READ32_HANDLER(custom_key_r)
 	case NAMCONB2_OUTFOXIES :
 		switch (offset) {
 		case 0 : return 0x0186;
-		case 1 : return count << 16;
+		case 1 : return custom_key_count << 16;
 		}
 		break;
 
@@ -686,6 +688,18 @@ ADDRESS_MAP_END /* namconb2_readmem */
 
 NAMCO_C7X_HARDWARE
 
+static MACHINE_START(namconb1)
+{
+	state_save_register_global(custom_key_count);
+	timer_register_callback(namconb2_TriggerPOSIRQ);
+	timer_register_callback(namconb1_TriggerPOSIRQ);
+	namcoc7x_state_save_register();
+
+	namcos2_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(namconb1)
 	MDRV_CPU_ADD(M68EC020, MASTER_CLOCK_HZ / 2)
 	MDRV_CPU_PROGRAM_MAP(namconb1_am, 0)
@@ -695,6 +709,7 @@ static MACHINE_DRIVER_START(namconb1)
 
 	MDRV_FRAMES_PER_SECOND(59.7)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(namconb1)
 	MDRV_NVRAM_HANDLER(namconb1)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
 	MDRV_SCREEN_SIZE(NAMCONB1_COLS * 8, NAMCONB1_ROWS * 8) /* 288x224 pixels */
@@ -716,6 +731,7 @@ static MACHINE_DRIVER_START(namconb2)
 
 	MDRV_FRAMES_PER_SECOND(59.7)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(namconb1)
 	MDRV_NVRAM_HANDLER(namconb1)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
 	MDRV_SCREEN_SIZE(NAMCONB1_COLS * 8, NAMCONB1_ROWS * 8) /* 288x224 pixels */

@@ -20,6 +20,9 @@ enum { TYPE_SKYSKIPR, TYPE_POPEYE };
 
 static tilemap* fg_tilemap;
 
+/* state of the functions */
+static int popeye_draw_background_lastflip = 0;
+
 /**
  * Convert the color PROMs into a more useable format.
  *
@@ -241,6 +244,14 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void popeye_video_state_save_register(void)
+{
+	state_save_register_global(popeye_draw_background_lastflip);
+}
+
 VIDEO_START(skyskipr)
 {
 	popeye_bitmapram = auto_malloc(popeye_bitmapram_size);
@@ -257,6 +268,11 @@ VIDEO_START(skyskipr)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
+
+	state_save_register_global_pointer(popeye_bitmapram, popeye_bitmapram_size);
+
+	popeye_video_state_save_register();
+	state_save_register_global_bitmap(tmpbitmap2);
 
 	return 0;
 }
@@ -278,19 +294,23 @@ VIDEO_START(popeye)
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
+	state_save_register_global_pointer(popeye_bitmapram, popeye_bitmapram_size);
+
+	popeye_video_state_save_register();
+	state_save_register_global_bitmap(tmpbitmap2);
+
 	return 0;
 }
 
 static void popeye_draw_background(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
-	static int lastflip = 0;
 
-	if (lastflip != flip_screen) {
+	if (popeye_draw_background_lastflip != flip_screen) {
 		for (offs = 0; offs < popeye_bitmapram_size; offs++)
 			popeye_bitmap_w(offs, popeye_bitmapram[offs]);
 
-		lastflip = flip_screen;
+		popeye_draw_background_lastflip = flip_screen;
 	}
 
 	set_background_palette((*popeye_palettebank & 0x08) >> 3);

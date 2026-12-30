@@ -233,8 +233,14 @@ VIDEO_START(psikyo)
 		tilemap_set_scroll_rows(tilemap_1_size3, 0x10 * 16); /* line scrolling */
 		tilemap_set_scroll_cols(tilemap_1_size3, 1);
 
+		state_save_register_global_pointer(spritebuf1, (0x2000) / 4);
+		state_save_register_global_pointer(spritebuf2, (0x2000) / 4);
+		state_save_register_global(tilemap_0_bank);
+		state_save_register_global(tilemap_1_bank);
+
 		return 0;
 	} else return 1;
+
 }
 
 /**

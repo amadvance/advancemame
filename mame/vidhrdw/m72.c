@@ -146,6 +146,8 @@ static void register_savestate(void)
 	state_save_register_global_pointer(m72_spriteram, spriteram_size);
 }
 
+static void m72_video_state_save_register(void);
+
 VIDEO_START(m72)
 {
 	bg_tilemap = tilemap_create(m72_get_bg_tile_info, tilemap_scan_rows, TILEMAP_SPLIT, 8, 8, 64, 64);
@@ -172,6 +174,8 @@ VIDEO_START(m72)
 	bgadjust = 0;
 
 	register_savestate();
+
+	m72_video_state_save_register();
 
 	return 0;
 }
@@ -202,6 +206,8 @@ VIDEO_START(rtype2)
 	bgadjust = 0;
 
 	register_savestate();
+
+	m72_video_state_save_register();
 
 	return 0;
 }
@@ -254,6 +260,8 @@ VIDEO_START(majtitle)
 
 	register_savestate();
 
+	m72_video_state_save_register();
+
 	return 0;
 }
 
@@ -294,6 +302,8 @@ VIDEO_START(hharry)
 	bgadjust = -2;
 
 	register_savestate();
+
+	m72_video_state_save_register();
 
 	return 0;
 }
@@ -650,5 +660,15 @@ VIDEO_UPDATE(majtitle)
 	draw_sprites(bitmap, cliprect);
 	tilemap_draw(bitmap, cliprect, tm, TILEMAP_FRONT, 0);
 	tilemap_draw(bitmap, cliprect, fg_tilemap, TILEMAP_FRONT, 0);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void m72_video_state_save_register(void)
+{
+	state_save_register_global(irqbase);
+	state_save_register_global(majtitle_rowscroll);
+	state_save_register_global(majtitle_tmcontrol);
 }
 

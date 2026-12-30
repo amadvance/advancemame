@@ -42,6 +42,9 @@ static int PA7_irq = 0; /* IRQ-on-write flag (sound CPU) */
 static int sound_data; /* data for the sound cpu */
 static int main_data; /* data for the main  cpu */
 
+/* state of the functions */
+static int starwars_m6532_temp;
+
 static void snd_interrupt(int foo)
 {
 	irq_flag |= 0x80; /* set timer interrupt flag */
@@ -50,8 +53,6 @@ static void snd_interrupt(int foo)
 
 READ8_HANDLER(starwars_m6532_r)
 {
-	static int temp;
-
 	switch (offset) {
 	case 0 : /* 0x80 - Read Port A */
 
@@ -71,9 +72,9 @@ READ8_HANDLER(starwars_m6532_r)
 	case 5 : /* 0x85 - Read Interrupt Flag Register */
 		if (irq_flag)
 			cpunum_set_input_line(1, M6809_IRQ_LINE, CLEAR_LINE);
-		temp = irq_flag;
+		starwars_m6532_temp = irq_flag;
 		irq_flag = 0; /* Clear int flags */
-		return temp;
+		return starwars_m6532_temp;
 
 	default :
 		return 0;
@@ -195,5 +196,24 @@ WRITE8_HANDLER(starwars_soundrst_w)
 
 	/* reset sound CPU here */
 	cpunum_set_input_line(1, INPUT_LINE_RESET, PULSE_LINE);
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void starwars_sound_state_save_register(void)
+{
+	state_save_register_global(port_A);
+	state_save_register_global(port_B);
+	state_save_register_global(irq_flag);
+	state_save_register_global(port_A_ddr);
+	state_save_register_global(port_B_ddr);
+	state_save_register_global(PA7_irq);
+	state_save_register_global(sound_data);
+	state_save_register_global(main_data);
+	state_save_register_global(starwars_m6532_temp);
+	timer_register_callback(snd_interrupt);
+	timer_register_callback(sound_callback);
+	timer_register_callback(main_callback);
 }
 

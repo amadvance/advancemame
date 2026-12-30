@@ -252,6 +252,10 @@ static void* i5000_start(int sndindex, int clock, const void* config)
 
 	info->stream = stream_create(0, 2, clock / 0x400, info, i5000_update);
 
+	/* also creates the ADPCM tables, needed if a state is loaded before playing any sample */
+	for (i = 0; i < CHANNELS; i++)
+		reset_adpcm(&info->channels[i].adpcm);
+
 	/* stop playing and reset the channel regs */
 	i5000_write_reg16(info, 0x43, 0xffff);
 	for (i = 0; i < 0x40; i++)

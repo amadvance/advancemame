@@ -7,6 +7,10 @@ UINT16* ohmygod_videoram;
 static int spritebank;
 static tilemap* bg_tilemap;
 
+/* state of the functions */
+static UINT16 ohmygod_scrollx_scroll;
+static UINT16 ohmygod_scrolly_scroll;
+
 static void get_tile_info(int tile_index)
 {
 	UINT16 code = ohmygod_videoram[2 * tile_index + 1];
@@ -28,6 +32,10 @@ VIDEO_START(ohmygod)
 	if (!bg_tilemap)
 		return 1;
 
+	state_save_register_global(spritebank);
+	state_save_register_global(ohmygod_scrollx_scroll);
+	state_save_register_global(ohmygod_scrolly_scroll);
+
 	return 0;
 }
 
@@ -47,16 +55,14 @@ WRITE16_HANDLER(ohmygod_spritebank_w)
 
 WRITE16_HANDLER(ohmygod_scrollx_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrollx(bg_tilemap, 0, scroll - 0x81ec);
+	COMBINE_DATA(&ohmygod_scrollx_scroll);
+	tilemap_set_scrollx(bg_tilemap, 0, ohmygod_scrollx_scroll - 0x81ec);
 }
 
 WRITE16_HANDLER(ohmygod_scrolly_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrolly(bg_tilemap, 0, scroll - 0x81ef);
+	COMBINE_DATA(&ohmygod_scrolly_scroll);
+	tilemap_set_scrolly(bg_tilemap, 0, ohmygod_scrolly_scroll - 0x81ef);
 }
 
 static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)

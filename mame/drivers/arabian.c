@@ -270,6 +270,14 @@ static struct AY8910interface ay8910_interface =
 	ay8910_portb_w
 };
 
+static MACHINE_START(arabian)
+{
+	state_save_register_global(custom_cpu_reset);
+	state_save_register_global(custom_cpu_busy);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(arabian)
 
 	/* basic machine hardware */
@@ -280,6 +288,8 @@ static MACHINE_DRIVER_START(arabian)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(arabian)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

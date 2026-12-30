@@ -348,6 +348,19 @@ static int twidth_mask = 0x1f, twidth_mask_bit = 5;
 static UINT8* tile_opaque_sp;
 static UINT8* tile_opaque_pf;
 
+/* state of the functions */
+static UINT32 x_count0 = 0;
+static UINT32 x_zoom0 = 0;
+static UINT32 x_count1 = 0;
+static UINT32 x_zoom1 = 0;
+static UINT32 x_count2 = 0;
+static UINT32 x_zoom2 = 0;
+static UINT32 x_count3 = 0;
+static UINT32 x_zoom3 = 0;
+static UINT32 x_count4 = 0;
+static UINT32 x_zoom4 = 0;
+static int alpha_level_last = -1;
+
 static void print_debug_info(mame_bitmap* bitmap)
 {
 	int l[16];
@@ -524,6 +537,10 @@ static void f3_postload(void)
 	tilemap_mark_all_tiles_dirty(vram_layer);
 }
 
+static void taito_f3_video_postload(void);
+
+static void taito_f3_video_state_save_register(void);
+
 VIDEO_START(f3)
 {
 	const struct F3config* pCFG = &f3_config_table[0];
@@ -579,7 +596,8 @@ VIDEO_START(f3)
 	}
 
 	spriteram32_buffered = (UINT32*)auto_malloc(0x10000);
-	spritelist = auto_malloc(0x400 * sizeof(*spritelist));
+	spritelist = auto_malloc(0x401 * sizeof(*spritelist)); /* with space for the end pointer */
+	memset(spritelist, 0, 0x401 * sizeof(*spritelist));
 	sprite_end = spritelist;
 	vram_layer = tilemap_create(get_tile_info_vram, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 64);
 	pixel_layer = tilemap_create(get_tile_info_pixel, tilemap_scan_cols, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
@@ -667,6 +685,16 @@ VIDEO_START(f3)
 			tile_opaque_pf[c] = chk_trans_or_opa;
 		}
 	}
+
+	state_save_register_global_pointer(spriteram32_buffered, (0x10000) / 4);
+
+	taito_f3_video_state_save_register();
+
+	state_save_register_global_bitmap(pri_alp_bitmap);
+
+	/* the sprites are prepared at the end of the previous frame, all the fields are int */
+	state_save_register_memory("f3_sprite", 0, "spritelist", spritelist, sizeof(int), 0x401 * sizeof(*spritelist) / sizeof(int));
+	state_save_register_global_ptr(sprite_end);
 
 	return 0;
 }
@@ -1385,23 +1413,18 @@ INLINE void f3_drawscanlines(
 
 	static UINT16* src0 = 0, * src_s0 = 0, * src_e0 = 0, clip_al0 = 0, clip_ar0 = 0, clip_bl0 = 0, clip_br0 = 0;
 	static UINT8* tsrc0 = 0, * tsrc_s0 = 0;
-	static UINT32 x_count0 = 0, x_zoom0 = 0;
 
 	static UINT16* src1 = 0, * src_s1 = 0, * src_e1 = 0, clip_al1 = 0, clip_ar1 = 0, clip_bl1 = 0, clip_br1 = 0;
 	static UINT8* tsrc1 = 0, * tsrc_s1 = 0;
-	static UINT32 x_count1 = 0, x_zoom1 = 0;
 
 	static UINT16* src2 = 0, * src_s2 = 0, * src_e2 = 0, clip_al2 = 0, clip_ar2 = 0, clip_bl2 = 0, clip_br2 = 0;
 	static UINT8* tsrc2 = 0, * tsrc_s2 = 0;
-	static UINT32 x_count2 = 0, x_zoom2 = 0;
 
 	static UINT16* src3 = 0, * src_s3 = 0, * src_e3 = 0, clip_al3 = 0, clip_ar3 = 0, clip_bl3 = 0, clip_br3 = 0;
 	static UINT8* tsrc3 = 0, * tsrc_s3 = 0;
-	static UINT32 x_count3 = 0, x_zoom3 = 0;
 
 	static UINT16* src4 = 0, * src_s4 = 0, * src_e4 = 0, clip_al4 = 0, clip_ar4 = 0, clip_bl4 = 0, clip_br4 = 0;
 	static UINT8* tsrc4 = 0, * tsrc_s4 = 0;
-	static UINT32 x_count4 = 0, x_zoom4 = 0;
 
 	UINT16 clip_als = 0, clip_ars = 0, clip_bls = 0, clip_brs = 0;
 
@@ -2214,7 +2237,6 @@ static void f3_scanline_draw(mame_bitmap* bitmap, const rectangle* cliprect)
 	memset(draw_line, 0, 256);
 
 	while (1) {
-		static int alpha_level_last = -1;
 		int pos;
 		int pri[5], alpha_mode[5], alpha_mode_flag[5], alpha_level;
 		UINT16 sprite_alpha;
@@ -3190,5 +3212,65 @@ VIDEO_UPDATE(f3)
 	/* Draw final framebuffer */
 	f3_scanline_draw(bitmap, cliprect);
 
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void taito_f3_video_postload(void)
+{
+	int i;
+
+	/* compute again the alpha tables */
+	alpha_level_last = -1;
+
+	if (pivot_dirty)
+		memset(pivot_dirty, 1, 2048);
+	for (i = 0; i < sizeof(vram_dirty) / sizeof(vram_dirty[0]); ++i)
+		vram_dirty[i] = 1;
+	pivot_changed = 1;
+	vram_changed = 1;
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void taito_f3_video_state_save_register(void)
+{
+	state_save_register_global(pivot_changed);
+	state_save_register_global(vram_changed);
+	state_save_register_global(flipscreen);
+	state_save_register_global(f3_skip_this_frame);
+	state_save_register_global(sprite_pri_usage);
+	state_save_register_global(f3_alpha_level_2as);
+	state_save_register_global(f3_alpha_level_2ad);
+	state_save_register_global(f3_alpha_level_3as);
+	state_save_register_global(f3_alpha_level_3ad);
+	state_save_register_global(f3_alpha_level_2bs);
+	state_save_register_global(f3_alpha_level_2bd);
+	state_save_register_global(f3_alpha_level_3bs);
+	state_save_register_global(f3_alpha_level_3bd);
+	state_save_register_global(dval);
+	state_save_register_global(pval);
+	state_save_register_global(tval);
+	state_save_register_global(pdest_2a);
+	state_save_register_global(pdest_2b);
+	state_save_register_global(tr_2a);
+	state_save_register_global(tr_2b);
+	state_save_register_global(pdest_3a);
+	state_save_register_global(pdest_3b);
+	state_save_register_global(tr_3a);
+	state_save_register_global(tr_3b);
+	state_save_register_global(x_count0);
+	state_save_register_global(x_zoom0);
+	state_save_register_global(x_count1);
+	state_save_register_global(x_zoom1);
+	state_save_register_global(x_count2);
+	state_save_register_global(x_zoom2);
+	state_save_register_global(x_count3);
+	state_save_register_global(x_zoom3);
+	state_save_register_global(x_count4);
+	state_save_register_global(x_zoom4);
+	state_save_register_func_postload(taito_f3_video_postload);
 }
 

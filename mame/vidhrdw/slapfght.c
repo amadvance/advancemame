@@ -56,6 +56,14 @@ static void get_fix_tile_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void slapfght_video_state_save_register(void)
+{
+	state_save_register_global(flipscreen);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(perfrman)
@@ -66,6 +74,8 @@ VIDEO_START(perfrman)
 		return 1;
 
 	tilemap_set_transparent_pen(pf1_tilemap, 0);
+
+	slapfght_video_state_save_register();
 
 	return 0;
 }
@@ -79,6 +89,8 @@ VIDEO_START(slapfight)
 		return 1;
 
 	tilemap_set_transparent_pen(fix_tilemap, 0);
+
+	slapfght_video_state_save_register();
 
 	return 0;
 }

@@ -221,6 +221,13 @@ static const gfx_decode cbasebal_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(cbasebal)
+{
+	state_save_register_global(rambank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cbasebal)
 
 	/* basic machine hardware */
@@ -232,6 +239,7 @@ static MACHINE_DRIVER_START(cbasebal)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cbasebal)
 	MDRV_NVRAM_HANDLER(cbasebal)
 
 	/* video hardware */

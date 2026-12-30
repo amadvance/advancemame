@@ -554,6 +554,21 @@ static struct CustomSound_interface turrett_sound_interface =
 	turrett_sh_start
 };
 
+/**
+ * Register the state of the driver
+ */
+static void turrett_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item("channels", i, channels[i].address);
+		state_save_register_item("channels", i, channels[i].volume);
+		state_save_register_item("channels", i, channels[i].playing);
+	}
+	state_save_register_global_array(volume_table);
+}
+
 static MACHINE_START(turrett)
 {
 	int i;
@@ -561,6 +576,7 @@ static MACHINE_START(turrett)
 	/* two banks of 128MB of DIMM memory shared by the CPU DMA and the sound */
 	for (i = 0; i < 2; ++i) {
 		ram_bank[i] = auto_malloc(DIMM_BANK_WORDS * sizeof(UINT16));
+		state_save_register_item_pointer("ram_bank", i, ram_bank[i], DIMM_BANK_WORDS);
 		memset(ram_bank[i], 0, DIMM_BANK_WORDS * sizeof(UINT16));
 		video_ram[i] = auto_malloc(VRAM_BANK_WORDS * sizeof(UINT16));
 		memset(video_ram[i], 0, VRAM_BANK_WORDS * sizeof(UINT16));
@@ -595,6 +611,9 @@ static MACHINE_START(turrett)
 	state_save_register_global(frame);
 	state_save_register_global(adc);
 	state_save_register_global(ipt_prev);
+
+	turrett_state_save_register();
+
 	return 0;
 }
 

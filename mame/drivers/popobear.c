@@ -105,6 +105,9 @@ static VIDEO_START(popobear)
 {
 	tile_pixels = auto_malloc(0x100000);
 	memset(tile_pixels, 0, 0x100000);
+
+	state_save_register_global_pointer(tile_pixels, 0x100000);
+
 	return 0;
 }
 
@@ -350,9 +353,18 @@ INPUT_PORTS_START(popobear)
 	PORT_DIPSETTING(0x00, DEF_STR(On))
 INPUT_PORTS_END
 
+static MACHINE_START(popobear)
+{
+	state_save_register_global(irq_enable);
+	state_save_register_global(dsw_select);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(popobear)
 	MDRV_CPU_ADD(M68000, 42000000 / 4)
 	MDRV_CPU_PROGRAM_MAP(popo_map, 0)
+	MDRV_MACHINE_START(popobear)
 	MDRV_MACHINE_RESET(popobear)
 	MDRV_FRAMES_PER_SECOND(59.64)
 	MDRV_VBLANK_DURATION(2500)

@@ -230,6 +230,14 @@ static struct AY8910interface ay8910_interface =
 	exerion_portb_w
 };
 
+static MACHINE_START(exerion)
+{
+	state_save_register_global(porta);
+	state_save_register_global(portb);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(exerion)
 
 	MDRV_CPU_ADD(Z80, 10000000 / 3)
@@ -240,6 +248,8 @@ static MACHINE_DRIVER_START(exerion)
 	MDRV_CPU_PROGRAM_MAP(cpu2_readmem, cpu2_writemem)
 
 	MDRV_FRAMES_PER_SECOND(60)
+
+	MDRV_MACHINE_START(exerion)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -552,6 +552,19 @@ static MACHINE_RESET(tx1_board)
 	ppi8255_init(&tx1_ppi8255_intf);
 	machine_reset_tx1();
 }
+void tx1_sound_state_save_register(void);
+void tx1_machine_state_save_register(void);
+
+static MACHINE_START(tx1)
+{
+	state_save_register_global(tx1_ppi_latch_a);
+	state_save_register_global(tx1_ppi_latch_b);
+	tx1_sound_state_save_register();
+	tx1_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tx1)
 	MDRV_CPU_ADD(I86_16, 5000000)
 	MDRV_CPU_PROGRAM_MAP(tx1_main, 0)
@@ -561,6 +574,7 @@ static MACHINE_DRIVER_START(tx1)
 	MDRV_CPU_PROGRAM_MAP(tx1_sound_prg, 0)
 	MDRV_CPU_IO_MAP(tx1_sound_io, 0)
 	MDRV_CPU_PERIODIC_INT(z80_irq, TIME_IN_HZ(183.10546875))
+	MDRV_MACHINE_START(tx1)
 	MDRV_MACHINE_RESET(tx1_board)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 	MDRV_INTERLEAVE(200)
@@ -602,6 +616,7 @@ static MACHINE_DRIVER_START(buggyboy)
 	MDRV_CPU_PROGRAM_MAP(buggyboy_sound_prg, 0)
 	MDRV_CPU_IO_MAP(buggyboy_sound_io, 0)
 	MDRV_CPU_PERIODIC_INT(z80_irq, TIME_IN_HZ(457.763671875))
+	MDRV_MACHINE_START(tx1)
 	MDRV_MACHINE_RESET(buggyboy_board)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 	MDRV_INTERLEAVE(200)
@@ -643,6 +658,7 @@ static MACHINE_DRIVER_START(buggyb1)
 	MDRV_CPU_PROGRAM_MAP(buggyb1_sound_prg, 0)
 	MDRV_CPU_IO_MAP(buggyboy_sound_io, 0)
 	MDRV_CPU_PERIODIC_INT(z80_irq, TIME_IN_HZ(457.763671875))
+	MDRV_MACHINE_START(tx1)
 	MDRV_MACHINE_RESET(buggyb1_board)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 	MDRV_INTERLEAVE(200)

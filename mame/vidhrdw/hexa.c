@@ -66,6 +66,8 @@ VIDEO_START(hexa)
 	if (!bg_tilemap)
 		return 1;
 
+	state_save_register_global(charbank);
+
 	return 0;
 }
 

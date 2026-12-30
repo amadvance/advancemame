@@ -66,10 +66,22 @@ static void dodgeman_get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, tile, color, 0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void battlex_video_state_save_register(void)
+{
+	state_save_register_global(battlex_scroll_lsb);
+	state_save_register_global(battlex_scroll_msb);
+}
+
 VIDEO_START(dodgeman)
 {
 	bg_tilemap = tilemap_create(dodgeman_get_bg_tile_info, tilemap_scan_rows,
 			TILEMAP_OPAQUE, 8, 8, 64, 32);
+
+	battlex_video_state_save_register();
+
 	return bg_tilemap ? 0 : 1;
 }
 
@@ -80,6 +92,8 @@ VIDEO_START(battlex)
 
 	if (!bg_tilemap)
 		return 1;
+
+	battlex_video_state_save_register();
 
 	return 0;
 }

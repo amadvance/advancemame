@@ -243,6 +243,18 @@ static INTERRUPT_GEN(simpsons_irq)
 		cpunum_set_input_line(0, KONAMI_IRQ_LINE, HOLD_LINE);
 }
 
+void simpsons_machine_state_save_register(void);
+
+static MACHINE_START(simpsons)
+{
+	state_save_register_memory("banked", 0, "ram", memory_region(REGION_CPU1) + 0x88000, 1, 0x3000);
+	timer_register_callback(nmi_callback);
+	timer_register_callback(dmaend_callback);
+	simpsons_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(simpsons)
 
 	/* basic machine hardware */
@@ -257,6 +269,7 @@ static MACHINE_DRIVER_START(simpsons)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(simpsons)
 	MDRV_MACHINE_RESET(simpsons)
 	MDRV_NVRAM_HANDLER(simpsons)
 

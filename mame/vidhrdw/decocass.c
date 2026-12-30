@@ -44,7 +44,7 @@ static tilemap* fg_tilemap, * bg_tilemap_l, * bg_tilemap_r;
 static char* sprite_dirty;
 static char* char_dirty;
 static char* tile_dirty;
-static char object_dirty;
+static INT8 object_dirty;
 
 static rectangle bg_tilemap_l_clip;
 static rectangle bg_tilemap_r_clip;
@@ -665,6 +665,8 @@ static void decode_modified(UINT8* sprite_ram, int interleave)
 	}
 }
 
+static void decocass_video_postload(void);
+
 VIDEO_START(decocass)
 {
 	sprite_dirty = auto_malloc(256);
@@ -689,6 +691,9 @@ VIDEO_START(decocass)
 	/* background videroam bits D0-D3 are shared with the tileram */
 	decocass_bgvideoram = decocass_tileram;
 	decocass_bgvideoram_size = 0x0400; /* d000-d3ff */
+
+	state_save_register_global(object_dirty);
+	state_save_register_func_postload(decocass_video_postload);
 
 	return 0;
 }
@@ -772,5 +777,19 @@ VIDEO_UPDATE(decocass)
 	draw_sprites(bitmap, cliprect, (color_center_bot >> 1) & 1, 0, 0, decocass_fgvideoram, 0x20);
 	draw_missiles(bitmap, cliprect, 1, 0, decocass_colorram, 0x20);
 	draw_tunnel(bitmap, cliprect);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void decocass_video_postload(void)
+{
+	if (sprite_dirty)
+		memset(sprite_dirty, 1, 256);
+	if (char_dirty)
+		memset(char_dirty, 1, 1024);
+	if (tile_dirty)
+		memset(tile_dirty, 1, 16);
+	object_dirty = 1;
 }
 

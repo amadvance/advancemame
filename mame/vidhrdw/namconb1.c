@@ -8,6 +8,15 @@
 
 static UINT32 tilemap_tile_bank[4];
 
+/* state of the functions */
+static int handle_mcu_toggle;
+static UINT16 handle_mcu_credits;
+static int old_coin_state;
+static int old_p1;
+static int old_p2;
+static int old_p3;
+static int old_p4;
+
 /*
  * nth_word32 is a general-purpose utility function, which allows us to
  * read from 32-bit aligned memory as if it were an array of 16 bit words.
@@ -102,21 +111,14 @@ namconb1_install_palette(void)
 static void
 handle_mcu(void)
 {
-	static int toggle;
-	static UINT16 credits;
-	static int old_coin_state;
-	static int old_p1;
-	static int old_p2;
-	static int old_p3;
-	static int old_p4;
 	int new_coin_state = readinputport(0) & 0x3; /* coin1,2 */
 	unsigned dsw = readinputport(1) << 16;
 	unsigned p1 = readinputport(2);
 	unsigned p2 = readinputport(3);
 	unsigned p3;
 	unsigned p4;
-	toggle = !toggle;
-	if (toggle) dsw &= ~(0x80 << 16);
+	handle_mcu_toggle = !handle_mcu_toggle;
+	if (handle_mcu_toggle) dsw &= ~(0x80 << 16);
 	if (namcos2_gametype == NAMCONB2_MACH_BREAKERS) {
 		p3 = readinputport(4);
 		p4 = readinputport(5);
@@ -140,11 +142,11 @@ handle_mcu(void)
 	namconb1_workram32[0x6008 / 4] = p4 << 16;
 
 	if (new_coin_state && !old_coin_state) {
-		credits++;
+		handle_mcu_credits++;
 	}
 	old_coin_state = new_coin_state;
 	namconb1_workram32[0x601e / 4] &= 0xffff0000;
-	namconb1_workram32[0x601e / 4] |= credits;
+	namconb1_workram32[0x601e / 4] |= handle_mcu_credits;
 } /* handle_mcu */
 
 static void
@@ -218,12 +220,30 @@ NB1objcode2tile(int code)
 	return (code & 0x7ff) + bank * 0x800;
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void namconb1_video_state_save_register(void)
+{
+	state_save_register_global_array(tilemap_tile_bank);
+	state_save_register_global(handle_mcu_toggle);
+	state_save_register_global(handle_mcu_credits);
+	state_save_register_global(old_coin_state);
+	state_save_register_global(old_p1);
+	state_save_register_global(old_p2);
+	state_save_register_global(old_p3);
+	state_save_register_global(old_p4);
+}
+
 VIDEO_START(namconb1)
 {
 	if (namco_tilemap_init(NAMCONB1_TILEGFX, memory_region(NAMCONB1_TILEMASKREGION), NB1TilemapCB) == 0) {
 		namco_obj_init(NAMCONB1_SPRITEGFX, 0x0, NB1objcode2tile);
+		namconb1_video_state_save_register();
+
 		return 0; /* no error */
 	}
+
 	return -1;
 } /* namconb1 */
 
@@ -290,9 +310,12 @@ VIDEO_START(namconb2)
 			NAMCONB1_TILEGFX, memory_region(NAMCONB1_TILEMASKREGION), NB2TilemapCB) == 0) {
 		namco_obj_init(NAMCONB1_SPRITEGFX, 0x0, NB2objcode2tile);
 		if (namco_roz_init(NAMCONB1_ROTGFX, NAMCONB1_ROTMASKREGION) == 0) {
+			namconb1_video_state_save_register();
+
 			return 0;
 		}
 	}
+
 	return -1;
 } /* namconb2_vh_start */
 

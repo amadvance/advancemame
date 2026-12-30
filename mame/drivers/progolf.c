@@ -94,6 +94,9 @@ static VIDEO_START(progolf)
 	frame_ram = auto_malloc(0x6000);
 	memset(frame_ram, 0, 0x6000);
 	background = tilemap_create(get_tile_info, progolf_scan, TILEMAP_OPAQUE, 8, 8, 128, 32);
+
+	state_save_register_global_pointer(frame_ram, 0x6000);
+
 	return background ? 0 : 1;
 }
 
@@ -263,6 +266,17 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(progolf)
+{
+	state_save_register_global(video_control);
+	state_save_register_global(scroll_lo);
+	state_save_register_global(scroll_hi);
+	state_save_register_global(flip_latch);
+	crtc6845_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(progolf)
 	MDRV_CPU_ADD(M6502, 10595000 / 8)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -270,6 +284,7 @@ static MACHINE_DRIVER_START(progolf)
 	MDRV_CPU_ADD(M6502, 10595000 / 24)
 	MDRV_CPU_PROGRAM_MAP(audio_map, 0)
 	MDRV_INTERLEAVE(100)
+	MDRV_MACHINE_START(progolf)
 	MDRV_MACHINE_RESET(progolf)
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(3072)

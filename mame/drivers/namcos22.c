@@ -1494,6 +1494,13 @@ static void namcos22_common_init(int gametype, int ss22)
 	state_save_register_func_postload(mb87078_gain_recalc);
 }
 
+static MACHINE_START(namcos22)
+{
+	state_save_register_global_array(mb87078_gain_index);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(namcos22s)
 	MDRV_CPU_ADD_TAG("main", M68EC020, 24576000)
 	MDRV_CPU_PROGRAM_MAP(namcos22s_readmem, namcos22s_writemem)
@@ -1516,6 +1523,7 @@ static MACHINE_DRIVER_START(namcos22s)
 	MDRV_VBLANK_DURATION(S22_VBLANK_USEC)
 	MDRV_INTERLEAVE(668) /* 40 kHz, as MAME */
 
+	MDRV_MACHINE_START(namcos22)
 	MDRV_MACHINE_RESET(namcos22)
 	MDRV_NVRAM_HANDLER(namcos22)
 

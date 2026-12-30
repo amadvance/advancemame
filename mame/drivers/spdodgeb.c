@@ -35,6 +35,12 @@ WRITE8_HANDLER(spdodgeb_videoram_w);
 /* private globals */
 static int toggle = 0;
 static int adpcm_pos[2], adpcm_end[2], adpcm_idle[2];
+/* state of the functions */
+static int adpcm_data[2] = { -1, -1 };
+static UINT8 mcu63705_update_inputs_tapc[4] = { 0, 0, 0, 0 };
+static UINT8 last_port[2] = { 0, 0 };
+static UINT8 last_dash[2] = { 0, 0 };
+
 /**
  * End of private globals
  */
@@ -71,8 +77,6 @@ static WRITE8_HANDLER(spd_adpcm_w)
 
 static void spd_adpcm_int(int chip)
 {
-	static int adpcm_data[2] = { -1, -1 };
-
 	if (adpcm_pos[chip] >= adpcm_end[chip] || adpcm_pos[chip] >= 0x10000) {
 		adpcm_idle[chip] = 1;
 		MSM5205_reset_w(chip, 1);
@@ -99,9 +103,6 @@ static void mcu63705_update_inputs(void)
 #define A 0x10
 #define D 0x20
 
-	static UINT8 tapc[4] = { 0, 0, 0, 0 }; /* R1, R2, L1, L2 */
-	static UINT8 last_port[2] = { 0, 0 };
-	static UINT8 last_dash[2] = { 0, 0 };
 	UINT8 curr_port[2];
 	UINT8 curr_dash[2];
 	int p;
@@ -112,11 +113,11 @@ static void mcu63705_update_inputs(void)
 
 		if (curr_port[p] & R) {
 			if (!(last_port[p] & R)) {
-				if (tapc[p]) curr_dash[p] |= R; else tapc[p] = DBLTAP_TOLERANCE;
+				if (mcu63705_update_inputs_tapc[p]) curr_dash[p] |= R; else mcu63705_update_inputs_tapc[p] = DBLTAP_TOLERANCE;
 			} else if (last_dash[p] & R) curr_dash[p] |= R;
 		} else if (curr_port[p] & L) {
 			if (!(last_port[p] & L)) {
-				if (tapc[p + 2]) curr_dash[p] |= L; else tapc[p + 2] = DBLTAP_TOLERANCE;
+				if (mcu63705_update_inputs_tapc[p + 2]) curr_dash[p] |= L; else mcu63705_update_inputs_tapc[p + 2] = DBLTAP_TOLERANCE;
 			} else if (last_dash[p] & L) curr_dash[p] |= L;
 		}
 
@@ -126,8 +127,8 @@ static void mcu63705_update_inputs(void)
 		last_port[p] = curr_port[p];
 		last_dash[p] = curr_dash[p];
 
-		if (tapc[p  ]) tapc[p  ]--;
-		if (tapc[p + 2]) tapc[p + 2]--;
+		if (mcu63705_update_inputs_tapc[p  ]) mcu63705_update_inputs_tapc[p  ]--;
+		if (mcu63705_update_inputs_tapc[p + 2]) mcu63705_update_inputs_tapc[p + 2]--;
 	}
 
 	inputs[0] = curr_port[0] & 0xcf;
@@ -328,6 +329,22 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B /* 8kHz? */
 };
 
+static MACHINE_START(spdodgeb)
+{
+	state_save_register_global(toggle);
+	state_save_register_global_array(adpcm_pos);
+	state_save_register_global_array(adpcm_end);
+	state_save_register_global_array(adpcm_idle);
+	state_save_register_global_array(adpcm_data);
+	state_save_register_global(mcu63701_command);
+	state_save_register_global_array(inputs);
+	state_save_register_global_array(mcu63705_update_inputs_tapc);
+	state_save_register_global_array(last_port);
+	state_save_register_global_array(last_dash);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(spdodgeb)
 
 	/* basic machine hardware */
@@ -341,6 +358,8 @@ static MACHINE_DRIVER_START(spdodgeb)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(spdodgeb)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

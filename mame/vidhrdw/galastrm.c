@@ -30,6 +30,12 @@ static mame_bitmap* tmpbitmaps;
 static mame_bitmap* polybitmap;
 INT16 galastrm_tc0610_ctrl_reg[2][8];
 
+/* state of the functions */
+static int tc0610_rotate_draw_rsxb = 0;
+static int tc0610_rotate_draw_rsyb = 0;
+static int tc0610_rotate_draw_rsxoffs = 0;
+static int tc0610_rotate_draw_rsyoffs = 0;
+
 VIDEO_START(galastrm)
 {
 	spritelist = auto_malloc(0x4000 * sizeof(*spritelist));
@@ -45,6 +51,16 @@ VIDEO_START(galastrm)
 
 	if (!tmpbitmaps || !polybitmap)
 		return 1;
+
+	state_save_register_global_2d_array(galastrm_tc0610_ctrl_reg);
+	state_save_register_global(tc0610_rotate_draw_rsxb);
+	state_save_register_global(tc0610_rotate_draw_rsyb);
+	state_save_register_global(tc0610_rotate_draw_rsxoffs);
+	state_save_register_global(tc0610_rotate_draw_rsyoffs);
+
+	state_save_register_global_bitmap(tmpbitmaps);
+
+	state_save_register_global_bitmap(polybitmap);
 
 	return 0;
 }
@@ -205,7 +221,6 @@ static void tc0610_rotate_draw(mame_bitmap* bitmap, mame_bitmap* srcbitmap, cons
 	const int lx = srcbitmap->width;
 	const int ly = srcbitmap->height;
 
-	static int rsxb = 0, rsyb = 0, rsxoffs = 0, rsyoffs = 0;
 	int sx, sy, yx, yy, zx, zy, pxx, pxy, pyx, pyy;
 	float ssn, scs, ysn, ycs, zsn, zcs;
 	int i;
@@ -233,40 +248,40 @@ static void tc0610_rotate_draw(mame_bitmap* bitmap, mame_bitmap* srcbitmap, cons
 	zcs = ((float)pxx / 4096.0) / (float)(lx / 2);
 
 	if ((rsx == -240 && rsy == 1072) || !galastrm_tc0610_ctrl_reg[1][7]) {
-		rsxoffs = 0;
-		rsyoffs = 0;
+		tc0610_rotate_draw_rsxoffs = 0;
+		tc0610_rotate_draw_rsyoffs = 0;
 	} else {
-		if (rsx > rsxb && rsxb < 0 && rsx - rsxb > 0x8000) {
-			if (rsxoffs == 0)
-				rsxoffs = -0x10000;
+		if (rsx > tc0610_rotate_draw_rsxb && tc0610_rotate_draw_rsxb < 0 && rsx - tc0610_rotate_draw_rsxb > 0x8000) {
+			if (tc0610_rotate_draw_rsxoffs == 0)
+				tc0610_rotate_draw_rsxoffs = -0x10000;
 			else
-				rsxoffs = 0;
+				tc0610_rotate_draw_rsxoffs = 0;
 		}
-		if (rsx < rsxb && rsxb > 0 && rsxb - rsx > 0x8000) {
-			if (rsxoffs == 0)
-				rsxoffs = 0x10000 - 1;
+		if (rsx < tc0610_rotate_draw_rsxb && tc0610_rotate_draw_rsxb > 0 && tc0610_rotate_draw_rsxb - rsx > 0x8000) {
+			if (tc0610_rotate_draw_rsxoffs == 0)
+				tc0610_rotate_draw_rsxoffs = 0x10000 - 1;
 			else
-				rsxoffs = 0;
+				tc0610_rotate_draw_rsxoffs = 0;
 		}
-		if (rsy > rsyb && rsyb < 0 && rsy - rsyb > 0x8000) {
-			if (rsyoffs == 0)
-				rsyoffs = -0x10000;
+		if (rsy > tc0610_rotate_draw_rsyb && tc0610_rotate_draw_rsyb < 0 && rsy - tc0610_rotate_draw_rsyb > 0x8000) {
+			if (tc0610_rotate_draw_rsyoffs == 0)
+				tc0610_rotate_draw_rsyoffs = -0x10000;
 			else
-				rsyoffs = 0;
+				tc0610_rotate_draw_rsyoffs = 0;
 		}
-		if (rsy < rsyb && rsyb > 0 && rsyb - rsy > 0x8000) {
-			if (rsyoffs == 0)
-				rsyoffs = 0x10000 - 1;
+		if (rsy < tc0610_rotate_draw_rsyb && tc0610_rotate_draw_rsyb > 0 && tc0610_rotate_draw_rsyb - rsy > 0x8000) {
+			if (tc0610_rotate_draw_rsyoffs == 0)
+				tc0610_rotate_draw_rsyoffs = 0x10000 - 1;
 			else
-				rsyoffs = 0;
+				tc0610_rotate_draw_rsyoffs = 0;
 		}
 	}
-	rsxb = rsx;
-	rsyb = rsy;
-	if (rsxoffs) rsx += rsxoffs;
-	if (rsyoffs) rsy += rsyoffs;
-	if (rsx < -0x14000 || rsx >= 0x14000) rsxoffs = 0;
-	if (rsy < -0x14000 || rsy >= 0x14000) rsyoffs = 0;
+	tc0610_rotate_draw_rsxb = rsx;
+	tc0610_rotate_draw_rsyb = rsy;
+	if (tc0610_rotate_draw_rsxoffs) rsx += tc0610_rotate_draw_rsxoffs;
+	if (tc0610_rotate_draw_rsyoffs) rsy += tc0610_rotate_draw_rsyoffs;
+	if (rsx < -0x14000 || rsx >= 0x14000) tc0610_rotate_draw_rsxoffs = 0;
+	if (rsy < -0x14000 || rsy >= 0x14000) tc0610_rotate_draw_rsyoffs = 0;
 
 	pxx = 0;
 	pxy = 0;

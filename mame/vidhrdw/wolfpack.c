@@ -122,6 +122,23 @@ VIDEO_START(wolfpack)
 
 	current_index = 0x80;
 
+	state_save_register_global(wolfpack_collision);
+	state_save_register_global(current_index);
+	state_save_register_global(wolfpack_video_invert);
+	state_save_register_global(wolfpack_ship_reflect);
+	state_save_register_global(wolfpack_pt_pos_select);
+	state_save_register_global(wolfpack_pt_horz);
+	state_save_register_global(wolfpack_pt_pic);
+	state_save_register_global(wolfpack_ship_h);
+	state_save_register_global(wolfpack_torpedo_pic);
+	state_save_register_global(wolfpack_ship_size);
+	state_save_register_global(wolfpack_ship_h_precess);
+	state_save_register_global(wolfpack_ship_pic);
+	state_save_register_global(wolfpack_torpedo_h);
+	state_save_register_global(wolfpack_torpedo_v);
+
+	state_save_register_global_bitmap(helper);
+
 	return 0;
 }
 

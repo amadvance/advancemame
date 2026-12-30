@@ -870,6 +870,6 @@ void m3do_clio_machine_state_save_register(void)
 	state_save_register_item_array("3do_clio", 0, m_xbus_dev);
 	state_save_register_item("3do_clio", 0, scanline_number);
 	state_save_register_item("3do_clio", 0, frame_number);
-	state_save_register_item_pointer("3do_clio", 0, ((UINT8*)&m_timer_ctrl), sizeof(m_timer_ctrl));
+	state_save_register_memory("3do_clio", 0, "m_timer_ctrl", &m_timer_ctrl, sizeof(m_timer_ctrl), 1);
 }
 

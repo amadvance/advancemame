@@ -15,8 +15,10 @@ static INT16* samplebuf; /* buffer to decode samples at run time */
 static void cclimber_sh_start(void)
 {
 	samplebuf = 0;
-	if (memory_region(REGION_SOUND1))
+	if (memory_region(REGION_SOUND1)) {
 		samplebuf = auto_malloc(sizeof(*samplebuf) * 2 * memory_region_length(REGION_SOUND1));
+		state_save_register_global_pointer(samplebuf, 2 * memory_region_length(REGION_SOUND1));
+	}
 }
 
 static void cclimber_play_sample(int start, int freq, int volume)
@@ -83,4 +85,14 @@ struct Samplesinterface cclimber_custom_interface =
 	NULL,
 	cclimber_sh_start
 };
+
+/**
+ * Register the state of the sound hardware
+ */
+void cclimber_sound_state_save_register(void)
+{
+	state_save_register_global(sample_num);
+	state_save_register_global(sample_freq);
+	state_save_register_global(sample_volume);
+}
 

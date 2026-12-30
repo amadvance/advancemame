@@ -132,10 +132,16 @@ VIDEO_START(naughtyb)
 
 	/* Naughty Boy has a virtual screen twice as large as the visible screen */
 	dirtybuffer = auto_malloc(videoram_size);
+	state_save_register_global_pointer(dirtybuffer, videoram_size);
 	memset(dirtybuffer, 1, videoram_size);
 
 	if ((tmpbitmap = auto_bitmap_alloc(68 * 8, 28 * 8)) == 0)
 		return 1;
+
+	state_save_register_global(videoreg);
+	state_save_register_global(palreg);
+	state_save_register_global(bankreg);
+	state_save_register_global(naughtyb_cocktail);
 
 	return 0;
 }

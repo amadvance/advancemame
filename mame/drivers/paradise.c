@@ -621,6 +621,15 @@ static const gfx_decode madball_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static void paradise_driver_state_save_register(void);
+
+static MACHINE_START(paradise)
+{
+	paradise_driver_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(paradise)
 
 	/* basic machine hardware */
@@ -631,6 +640,8 @@ static MACHINE_DRIVER_START(paradise)
 
 	MDRV_FRAMES_PER_SECOND(54) /* 54 verified */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* we're using IPT_VBLANK */
+
+	MDRV_MACHINE_START(paradise)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN)
@@ -668,6 +679,14 @@ static INTERRUPT_GEN(paradise_new_irq)
 		++paradise_new_irq_count;
 	else
 		irq0_line_hold();
+}
+
+/**
+ * Register the state of the driver
+ */
+static void paradise_driver_state_save_register(void)
+{
+	state_save_register_global(paradise_new_irq_count);
 }
 
 static MACHINE_DRIVER_START(para2dx)

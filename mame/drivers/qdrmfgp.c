@@ -558,6 +558,11 @@ static MACHINE_START(qdrmfgp)
 	state_save_register_global(control);
 	state_save_register_global(qdrmfgp_pal);
 	state_save_register_global(gp2_irq_control);
+
+	state_save_register_global_ptr(sndram);
+	state_save_register_memory("sndram", 0, "data", memory_region(REGION_SOUND1) + 0x100000, 1, 0x360000);
+	K053252_state_save_register();
+
 	return 0;
 }
 

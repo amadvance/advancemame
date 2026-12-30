@@ -327,6 +327,16 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+void pitnrun_machine_state_save_register(void);
+
+static MACHINE_START(pitnrun)
+{
+	state_save_register_global(pitnrun_nmi);
+	pitnrun_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pitnrun)
 	MDRV_CPU_ADD(Z80, 8000000 / 2) /* ? MHz */
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
@@ -345,6 +355,7 @@ static MACHINE_DRIVER_START(pitnrun)
 	MDRV_CPU_ADD(M68705, 2000000)
 	MDRV_CPU_PROGRAM_MAP(mcu_readmem, mcu_writemem)
 
+	MDRV_MACHINE_START(pitnrun)
 	MDRV_MACHINE_RESET(pitnrun)
 
 	MDRV_INTERLEAVE(100)

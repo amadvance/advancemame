@@ -107,3 +107,21 @@ VIDEO_UPDATE(polyplay)
 	}
 }
 
+static void polyplay_video_postload(void);
+
+/**
+ * Register the state of the video hardware
+ */
+void polyplay_video_state_save_register(void)
+{
+	state_save_register_func_postload(polyplay_video_postload);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void polyplay_video_postload(void)
+{
+	memset(dirtycharacter, 1, sizeof(dirtycharacter));
+}
+

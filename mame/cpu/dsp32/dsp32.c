@@ -263,6 +263,9 @@ static void dsp32c_set_context(void* src)
 	check_irqs();
 }
 
+/* last pointer register, inherited by the next operand of the instruction */
+static int lastp;
+
 /**
  * Register the state
  */
@@ -304,6 +307,7 @@ static void dsp32_state_save_register(int index)
 	state_save_register_item("dsp32", index, dsp32.ppc);
 	state_save_register_item("dsp32", index, dsp32.op);
 	state_save_register_item("dsp32", index, dsp32.interrupt_cycles);
+	state_save_register_item("dsp32", index, lastp);
 }
 
 static void dsp32c_init(int index, int clock, const void* _config, int (*irqcallback)(int))

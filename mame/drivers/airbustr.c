@@ -207,6 +207,10 @@ extern WRITE8_HANDLER(airbustr_scrollregs_w);
 extern VIDEO_START(airbustr);
 extern VIDEO_UPDATE(airbustr);
 
+/* state of the functions */
+static int master_interrupt_addr = 0xff;
+static int slave_interrupt_addr = 0xfd;
+
 /**
  * Read/Write Handlers
  */
@@ -537,18 +541,14 @@ static struct YM2203interface ym2203_interface =
  */
 static INTERRUPT_GEN(master_interrupt)
 {
-	static int addr = 0xff;
-
-	addr ^= 0x02;
-	cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, addr);
+	master_interrupt_addr ^= 0x02;
+	cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, master_interrupt_addr);
 }
 
 static INTERRUPT_GEN(slave_interrupt)
 {
-	static int addr = 0xfd;
-
-	addr ^= 0x02;
-	cpunum_set_input_line_and_vector(1, 0, HOLD_LINE, addr);
+	slave_interrupt_addr ^= 0x02;
+	cpunum_set_input_line_and_vector(1, 0, HOLD_LINE, slave_interrupt_addr);
 }
 
 /**
@@ -563,6 +563,16 @@ static MACHINE_RESET(airbustr)
 }
 
 /* Machine Driver */
+
+static MACHINE_START(airbustr)
+{
+	state_save_register_global(soundlatch_status);
+	state_save_register_global(soundlatch2_status);
+	state_save_register_global(master_interrupt_addr);
+	state_save_register_global(slave_interrupt_addr);
+
+	return 0;
+}
 
 static MACHINE_DRIVER_START(airbustr)
 	/* basic machine hardware */
@@ -585,6 +595,7 @@ static MACHINE_DRIVER_START(airbustr)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* Palette RAM is filled by sub cpu with data supplied by main cpu */
 	/* Maybe a high value is safer in order to avoid glitches */
+	MDRV_MACHINE_START(airbustr)
 	MDRV_MACHINE_RESET(airbustr)
 
 	/* video hardware */

@@ -105,6 +105,20 @@ static struct serial_channel serial[2][2];
 static UINT32 pci_read(int io, UINT32 address, UINT32 mem_mask);
 static void pci_write(int io, UINT32 address, UINT32 data, UINT32 mem_mask);
 
+static void unmap_dram(void)
+{
+	int i;
+
+	for (i = 0; i < 5; i++) {
+		if (dram[i].mapped) {
+			UINT32 end = dram[i].start + dram[i].mapped - 1;
+			memory_install_read_handler(0, ADDRESS_SPACE_PROGRAM, dram[i].start, end, 0, 0, STATIC_UNMAP);
+			memory_install_write_handler(0, ADDRESS_SPACE_PROGRAM, dram[i].start, end, 0, 0, STATIC_UNMAP);
+			dram[i].mapped = 0;
+		}
+	}
+}
+
 static void map_dram(void)
 {
 	int i, j;
@@ -114,14 +128,7 @@ static void map_dram(void)
 	mips3_add_fastram(0xbfc00000, 0xbfcfffff, 1, rom);
 
 	/* Remove the old address decodes before publishing the new bank bases. */
-	for (i = 0; i < 5; i++) {
-		if (dram[i].mapped) {
-			UINT32 end = dram[i].start + dram[i].mapped - 1;
-			memory_install_read_handler(0, ADDRESS_SPACE_PROGRAM, dram[i].start, end, 0, 0, STATIC_UNMAP);
-			memory_install_write_handler(0, ADDRESS_SPACE_PROGRAM, dram[i].start, end, 0, 0, STATIC_UNMAP);
-			dram[i].mapped = 0;
-		}
-	}
+	unmap_dram();
 
 	for (i = 0; i < 5; i++) {
 		UINT32 config = nile[NILE_RAM + i];
@@ -141,18 +148,8 @@ static void map_dram(void)
 		if (end >= 0x0f000000)
 			continue;
 
-		if (size > dram[i].size) {
-			/*
-			 * The reset clears the window registers. The RAM itself must
-			 * survive so the BIOS can map the existing banks again.
-			 */
-			UINT32* data = realloc(dram[i].data, size);
-			if (!data)
-				fatalerror("Unable to allocate %u bytes for Eagle DRAM bank %d", size, i);
-			memset(data + dram[i].size / sizeof(*data), 0, size - dram[i].size);
-			dram[i].data = data;
-			dram[i].size = size;
-		}
+		if (size > dram[i].size)
+			fatalerror("Unexpected size of %u bytes for Eagle DRAM bank %d", size, i);
 		dram[i].start = start;
 		dram[i].mapped = size;
 		memory_install_read_handler(0, ADDRESS_SPACE_PROGRAM, start, end, 0, 0, STATIC_BANK1 + i);
@@ -878,18 +875,65 @@ static void cotw_calibration_filter(hard_disk_file* disk, UINT32 lba, UINT8* dat
 	memcpy(data, record + offset, COTW_SECTOR_BYTES);
 }
 
-static void free_dram(void)
+/**
+ * Allocate the RAM. All the games use two banks, always with the same size.
+ * It must survive the reset, so the BIOS can map the existing banks again.
+ */
+static void alloc_dram(void)
 {
 	int i;
 
-	for (i = 0; i < ARRAY_LENGTH(dram); i++)
-		free(dram[i].data);
+	memset(dram, 0, sizeof(dram));
+	dram[0].size = 0x800000;
+	dram[1].size = eagle1 ? 0x800000 : 0x2000000;
+	for (i = 0; i < 2; ++i) {
+		dram[i].data = auto_malloc(dram[i].size);
+		memset(dram[i].data, 0, dram[i].size);
+		state_save_register_item_pointer("dram", i, dram[i].data, dram[i].size / sizeof(UINT32));
+	}
+}
+
+void iteagle_sound_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void iteagle_state_save_register(void)
+{
+	int i, j;
+
+	/* the windows are mapped again from the registers of the controller */
+	state_save_register_func_preload(unmap_dram);
+	state_save_register_func_postload(map_dram);
+	state_save_register_global_array(nile);
+	state_save_register_global_2d_array(pci);
+	state_save_register_global_array(fpga);
+	state_save_register_global_array(rtc);
+	state_save_register_global_array(pool_nvram);
+	state_save_register_global_array(pool_ram);
+	state_save_register_global_array(periph);
+	state_save_register_global_array(cmos);
+	state_save_register_global(sequence);
+	state_save_register_global(seq_rem1);
+	state_save_register_global(seq_rem2);
+	state_save_register_global(gun_pos);
+	for (i = 0; i < 2; ++i) {
+		for (j = 0; j < 2; ++j) {
+			state_save_register_item_array("serial", i * 2 + j, serial[i][j].reg);
+			state_save_register_item("serial", i * 2 + j, serial[i][j].pointer);
+			state_save_register_item_array("serial", i * 2 + j, serial[i][j].tx);
+			state_save_register_item_array("serial", i * 2 + j, serial[i][j].rx);
+			state_save_register_item("serial", i * 2 + j, serial[i][j].tx_count);
+			state_save_register_item("serial", i * 2 + j, serial[i][j].rx_count);
+			state_save_register_item("serial", i * 2 + j, serial[i][j].rx_pos);
+		}
+	}
+	iteagle_sound_state_save_register();
 }
 
 static MACHINE_START(iteagle)
 {
-	memset(dram, 0, sizeof(dram));
-	add_exit_callback(free_dram);
+	alloc_dram();
 	dma_timer = timer_alloc(nile_dma);
 	disk_present = get_disk_handle(0) != NULL;
 	if (disk_present) {
@@ -898,6 +942,9 @@ static MACHINE_START(iteagle)
 		if (version == BBHCOTW_VERSION)
 			ide_set_sector_read_filter(0, cotw_calibration_filter);
 	}
+
+	iteagle_state_save_register();
+
 	return 0;
 }
 

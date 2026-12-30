@@ -236,6 +236,61 @@ void internal_reg_write(UINT8 reg, UINT8 data)
 	}
 }
 
+/**
+ * Register the state of the chip
+ */
+static void cv1k_ymz_state_save_register(void)
+{
+	int i;
+
+	state_save_register_item("cv1k_ymz", 0, m_cur_reg);
+	state_save_register_item("cv1k_ymz", 0, m_mute);
+	state_save_register_item("cv1k_ymz", 0, m_doen);
+	state_save_register_item("cv1k_ymz", 0, m_vlma);
+	state_save_register_item("cv1k_ymz", 0, m_bsl);
+	state_save_register_item("cv1k_ymz", 0, m_cpl);
+
+	for (i = 0; i < 8; ++i) {
+		ymz_channel* channel = &m_channels[i];
+		mpeg_audio* decoder = &channel->decoder;
+
+		state_save_register_item("cv1k_ymz_channel", i, channel->phrase);
+		state_save_register_item("cv1k_ymz_channel", i, channel->pan);
+		state_save_register_item("cv1k_ymz_channel", i, channel->volume);
+		state_save_register_item("cv1k_ymz_channel", i, channel->control);
+		state_save_register_item("cv1k_ymz_channel", i, channel->is_playing);
+		state_save_register_item("cv1k_ymz_channel", i, channel->last_block);
+		state_save_register_item_array("cv1k_ymz_channel", i, channel->output_data);
+		state_save_register_item("cv1k_ymz_channel", i, channel->output_remaining);
+		state_save_register_item("cv1k_ymz_channel", i, channel->output_ptr);
+		state_save_register_item("cv1k_ymz_channel", i, channel->atbl);
+		state_save_register_item("cv1k_ymz_channel", i, channel->pptr);
+		state_save_register_item("cv1k_ymz_channel", i, channel->sequence);
+		state_save_register_item("cv1k_ymz_channel", i, channel->seqcontrol);
+		state_save_register_item("cv1k_ymz_channel", i, channel->seqdelay);
+		state_save_register_item_ptr("cv1k_ymz_channel", i, channel->seqdata);
+		state_save_register_item("cv1k_ymz_channel", i, channel->is_seq_playing);
+		state_save_register_item("cv1k_ymz_decoder", i, decoder->accepted);
+		state_save_register_item("cv1k_ymz_decoder", i, decoder->position_align);
+		state_save_register_item("cv1k_ymz_decoder", i, decoder->sampling_rate);
+		state_save_register_item("cv1k_ymz_decoder", i, decoder->last_frame_number);
+		state_save_register_item("cv1k_ymz_decoder", i, decoder->param_index);
+		state_save_register_item("cv1k_ymz_decoder", i, decoder->channel_count);
+		state_save_register_item("cv1k_ymz_decoder", i, decoder->total_bands);
+		state_save_register_item("cv1k_ymz_decoder", i, decoder->joint_bands);
+		state_save_register_memory("cv1k_ymz_decoder", i, "band_param", decoder->band_param, sizeof(int), 2 * 32);
+		state_save_register_memory("cv1k_ymz_decoder", i, "scfsi", decoder->scfsi, sizeof(int), 2 * 32);
+		state_save_register_memory("cv1k_ymz_decoder", i, "scf", decoder->scf, sizeof(int), 2 * 3 * 32);
+		state_save_register_memory("cv1k_ymz_decoder", i, "amp_values", decoder->amp_values, sizeof(double), 2 * 3 * 32);
+		state_save_register_memory("cv1k_ymz_decoder", i, "bdata", decoder->bdata, sizeof(double), 2 * 3 * 32);
+		state_save_register_memory("cv1k_ymz_decoder", i, "subbuffer", decoder->subbuffer, sizeof(double), 2 * 32);
+		state_save_register_memory("cv1k_ymz_decoder", i, "audio_buffer", decoder->audio_buffer, sizeof(double), 2 * 32 * 32);
+		state_save_register_memory("cv1k_ymz_decoder", i, "audio_buffer_pos", decoder->audio_buffer_pos, sizeof(int), 2);
+		state_save_register_item("cv1k_ymz_decoder", i, decoder->current_pos);
+		state_save_register_item("cv1k_ymz_decoder", i, decoder->current_limit);
+	}
+}
+
 void* cv1k_ymz_start(int clock, const struct CustomSound_interface* config)
 {
 	int i;
@@ -248,6 +303,7 @@ void* cv1k_ymz_start(int clock, const struct CustomSound_interface* config)
 	}
 	m_cur_reg = m_mute = m_doen = m_vlma = m_bsl = m_cpl = 0;
 	m_stream = stream_create(0, 2, 16000, NULL, ymz_update);
+	cv1k_ymz_state_save_register();
 	return m_channels;
 }
 

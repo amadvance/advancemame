@@ -451,6 +451,9 @@ static int integer_part(int x)
 static VIDEO_START(sammymdl)
 {
 	sprite_bitmap = auto_bitmap_alloc(512, 512);
+
+	state_save_register_global_bitmap(sprite_bitmap);
+
 	return 0;
 }
 
@@ -1273,6 +1276,46 @@ static struct OKIM9810interface okim9810_intf =
 	REGION_SOUND1
 };
 
+static MACHINE_START(sammymdl)
+{
+	state_save_register_global_array(mmu_a);
+	state_save_register_global_array(mmu_b);
+	state_save_register_global_array(mmu_base);
+	state_save_register_global(vblank_reg);
+	state_save_register_global_array(porta_data);
+	state_save_register_global_array(porta_direction);
+	state_save_register_global_array(portb_data);
+	state_save_register_global(portb_direction);
+	state_save_register_item("kp69", 0, kp69.levels);
+	state_save_register_item("kp69", 0, kp69.irr);
+	state_save_register_item("kp69", 0, kp69.isr);
+	state_save_register_item("kp69", 0, kp69.imr);
+	state_save_register_item("kp69", 0, kp69.ler);
+	state_save_register_item("kp69", 0, kp69.pgr);
+	state_save_register_item("kp69", 0, kp69.ivr);
+	state_save_register_item("kp69", 0, kp69.ivr_written);
+	state_save_register_item("kp69", 0, kp69.illegal);
+	state_save_register_item("kp69", 0, kp69.active);
+	state_save_register_global_array(timera_status);
+	state_save_register_global_array(timera_tmp);
+	state_save_register_global_array(timera_count);
+	state_save_register_global_array(timera_cr);
+	state_save_register_global_array(timera_or);
+	state_save_register_global_array(timera_enabled);
+	state_save_register_global_array(timera_started);
+	state_save_register_global_array(timera_read_msb);
+	state_save_register_global_array(timera_write_msb);
+	state_save_register_global_array(timerb_status);
+	state_save_register_global_array(timerb_tmp);
+	state_save_register_global_array(timerb_cr);
+	state_save_register_global_array(timerb_last);
+	state_save_register_global(timerb_started);
+	state_save_register_global(timerb_rw);
+	timer_register_callback(vblank_end);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sammymdl)
 
 	/* basic machine hardware */
@@ -1284,6 +1327,7 @@ static MACHINE_DRIVER_START(sammymdl)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(2500)
+	MDRV_MACHINE_START(sammymdl)
 	MDRV_MACHINE_RESET(sammymdl)
 	MDRV_NVRAM_HANDLER(sammymdl)
 
@@ -1372,6 +1416,9 @@ static void init_memory(UINT32 nvram_start, UINT32 nvram_len)
 		timerb_timer[i] = timer_alloc(timerb_expired);
 
 	ticket_dispenser_init(200, TICKET_MOTOR_ACTIVE_HIGH, TICKET_STATUS_ACTIVE_HIGH);
+
+	state_save_register_global_pointer(physmem, PHYS_SIZE);
+	state_save_register_global_array(page_type);
 }
 
 static void patch_bios_loop(void)

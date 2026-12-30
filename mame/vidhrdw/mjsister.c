@@ -28,6 +28,20 @@ VIDEO_START(mjsister)
 	mjsister_videoram0 = auto_malloc(0x8000);
 	mjsister_videoram1 = auto_malloc(0x8000);
 
+	state_save_register_global_pointer(mjsister_videoram0, 0x8000);
+
+	state_save_register_global_pointer(mjsister_videoram1, 0x8000);
+
+	state_save_register_global(mjsister_screen_redraw);
+	state_save_register_global(mjsister_flip_screen);
+	state_save_register_global(mjsister_video_enable);
+	state_save_register_global(mjsister_vrambank);
+	state_save_register_global(mjsister_colorbank);
+
+	state_save_register_global_bitmap(mjsister_tmpbitmap0);
+
+	state_save_register_global_bitmap(mjsister_tmpbitmap1);
+
 	return 0;
 }
 

@@ -663,6 +663,13 @@ static struct CustomSound_interface redline_custom_interface =
 	redline_i186_sh_start
 };
 
+static MACHINE_START(leland_driver)
+{
+	leland_sound_state_save_register();
+
+	return machine_start_leland();
+}
+
 static MACHINE_DRIVER_START(leland)
 
 	/* basic machine hardware */
@@ -678,7 +685,7 @@ static MACHINE_DRIVER_START(leland)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((1000000 * 16) / (256 * 60))
 
-	MDRV_MACHINE_START(leland)
+	MDRV_MACHINE_START(leland_driver)
 	MDRV_MACHINE_RESET(leland)
 	MDRV_NVRAM_HANDLER(leland)
 

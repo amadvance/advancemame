@@ -50,14 +50,25 @@ void suna8_sh_start(void)
 	if (suna8_sample_4bit) {
 		int len = memory_region_length(REGION_SOUND1) * 2;
 		samplebuf = auto_malloc(len * sizeof(samplebuf[0]));
+		state_save_register_constant(samplebuf, len * sizeof(samplebuf[0]));
 		for (i = 0; i < len; ++i)
 			samplebuf[i] = (INT8)(((ROM[i / 2] << ((i & 1) ? 0 : 4)) & 0xf0) ^ 0x80) * 256;
 		return;
 	}
 
 	samplebuf = auto_malloc(memory_region_length(REGION_SOUND1) * sizeof(samplebuf[0]));
+	state_save_register_constant(samplebuf, memory_region_length(REGION_SOUND1) * sizeof(samplebuf[0]));
 
 	for (i = 0; i < memory_region_length(REGION_SOUND1); i++)
 		samplebuf[i] = (INT8)(ROM[i] ^ 0x80) * 256;
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void suna8_sound_state_save_register(void)
+{
+	state_save_register_global(sample);
+	state_save_register_global(sample_trigger);
 }
 

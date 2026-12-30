@@ -351,6 +351,14 @@ static struct YM2151interface ym2151_interface =
 	atarigen_ym2151_irq_gen
 };
 
+static MACHINE_START(cyberbal)
+{
+	atarigen_state_save_register();
+	cyberbal_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cyberbal)
 
 	/* basic machine hardware */
@@ -373,6 +381,7 @@ static MACHINE_DRIVER_START(cyberbal)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(cyberbal)
 	MDRV_MACHINE_RESET(cyberbal)
 	MDRV_NVRAM_HANDLER(atarigen)
 
@@ -417,6 +426,7 @@ static MACHINE_DRIVER_START(cyberb2p)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cyberbal)
 	MDRV_MACHINE_RESET(cyberb2p)
 	MDRV_NVRAM_HANDLER(atarigen)
 

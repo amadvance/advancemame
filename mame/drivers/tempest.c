@@ -350,6 +350,14 @@ static struct POKEYinterface pokey_interface_2 =
 	  input_port_2_bit_r, input_port_2_bit_r, input_port_2_bit_r, input_port_2_bit_r }
 };
 
+static MACHINE_START(tempest)
+{
+	atari_vg_state_save_register();
+	mathbox_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tempest)
 
 	/* basic machine hardware */
@@ -358,6 +366,7 @@ static MACHINE_DRIVER_START(tempest)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 4) /* 4.1ms */
 
 	MDRV_FRAMES_PER_SECOND(60)
+	MDRV_MACHINE_START(tempest)
 	MDRV_NVRAM_HANDLER(atari_vg)
 
 	/* video hardware */

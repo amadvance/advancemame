@@ -264,6 +264,16 @@ VIDEO_START(inufuku)
 	tilemap_set_transparent_pen(inufuku_bg_tilemap, 255);
 	tilemap_set_transparent_pen(inufuku_text_tilemap, 255);
 
+	state_save_register_global_pointer(dunk_sprite_buffer, (0x2000) / 2);
+
+	state_save_register_global(inufuku_bg_scrollx);
+	state_save_register_global(inufuku_bg_scrolly);
+	state_save_register_global(inufuku_text_scrollx);
+	state_save_register_global(inufuku_text_scrolly);
+	state_save_register_global(inufuku_bg_raster);
+	state_save_register_global(inufuku_bg_palettebank);
+	state_save_register_global(inufuku_text_palettebank);
+
 	return 0;
 }
 

@@ -854,9 +854,10 @@ static void debug_state_name(char* buffer, unsigned size, unsigned index)
  * Check of the save states.
  * The first run saves the state 0 at the start frame, runs some frames, saves the
  * state 1, loads the state 0, runs the same frames again and saves the state 2.
- * With debug_state_load a new process loads the state 0, runs the same frames, and
- * saves the state 3. If the states are complete, the states 1, 2 and 3 are equal,
- * and also the logged checksums of the video and audio of each frame.
+ * With debug_state_load a new process loads the state 0 in the first frame, when the
+ * game has not yet configured the hardware, runs the same frames, and saves the state 3.
+ * If the states are complete, the states 1, 2 and 3 are equal, and also the logged
+ * checksums of the video and audio of each frame.
  * The frames are identified by the emulated frame counter, restored by the load.
  */
 void osd_debug_state(mame_bitmap* bitmap)
@@ -864,7 +865,7 @@ void osd_debug_state(mame_bitmap* bitmap)
 	struct advance_record_config_context* config = &CONTEXT.record.config;
 	unsigned frame = cpu_getcurrentframe();
 	unsigned end = config->debug_state + config->debug_state_length;
-	unsigned start = config->debug_state_load ? 60 : config->debug_state;
+	unsigned start = config->debug_state_load ? 1 : config->debug_state;
 	const rectangle* area = &Machine->absolute_visible_area;
 	unsigned pixel = bitmap->depth == 32 ? 4 : 2;
 	unsigned video_crc = 0;

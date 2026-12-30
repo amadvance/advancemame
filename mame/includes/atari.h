@@ -50,6 +50,7 @@ extern ATARI_PIA atari_pia;
 MACHINE_RESET(a400);
 MACHINE_RESET(a800);
 MACHINE_RESET(a600xl);
+void a600xl_pia_state_save_register(void);
 MACHINE_RESET(a800xl);
 MACHINE_RESET(a5200);
 

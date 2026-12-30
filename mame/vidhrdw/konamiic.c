@@ -5156,6 +5156,7 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 	state_save_register_global_array(K056832_dy);
 	state_save_register_global_array(K056832_LayerTileMode);
 	state_save_register_global(K056832_rom_half);
+	state_save_register_global(K056832_uses_tile_banks);
 	state_save_register_global(K056832_cur_tile_bank);
 	state_save_register_global(K056832_ActiveLayer);
 	state_save_register_global(K056832_DefaultLayerAssociation);

@@ -29,6 +29,16 @@ WRITE8_HANDLER(sidepckt_videoram_w);
 WRITE8_HANDLER(sidepckt_colorram_w);
 static int i8751_return;
 
+/* state of the functions */
+static int sidepckt_i8751_current_ptr = 0;
+static int sidepckt_i8751_current_table = 0;
+static int sidepckt_i8751_in_math = 0;
+static int sidepckt_i8751_math_param;
+static int sidepctj_i8751_current_ptr = 0;
+static int sidepctj_i8751_current_table = 0;
+static int sidepctj_i8751_in_math;
+static int sidepctj_i8751_math_param;
+
 static WRITE8_HANDLER(sound_cpu_command_w)
 {
 	soundlatch_w(offset, data);
@@ -45,36 +55,35 @@ static WRITE8_HANDLER(sidepckt_i8751_w)
 	static const int table_1[] = { 5, 3, 2 };
 	static const int table_2[] = { 0x8e, 0x42, 0xad, 0x58, 0xec, 0x85, 0xdd, 0x4c, 0xad, 0x9f, 0x00, 0x4c, 0x7e, 0x42, 0xa2, 0xff };
 	static const int table_3[] = { 0xbd, 0x73, 0x80, 0xbd, 0x73, 0xa7, 0xbd, 0x73, 0xe0, 0x7e, 0x72, 0x56, 0xff, 0xff, 0xff, 0xff };
-	static int current_ptr = 0, current_table = 0, in_math = 0, math_param;
 
 	cpunum_set_input_line(0, M6809_FIRQ_LINE, HOLD_LINE); /* i8751 triggers FIRQ on main cpu */
 
 	/* This function takes multiple parameters */
-	if (in_math == 1) {
-		in_math = 2;
-		i8751_return = math_param = data;
-	} else if (in_math == 2) {
-		in_math = 0;
-		i8751_return = math_param / data;
+	if (sidepckt_i8751_in_math == 1) {
+		sidepckt_i8751_in_math = 2;
+		i8751_return = sidepckt_i8751_math_param = data;
+	} else if (sidepckt_i8751_in_math == 2) {
+		sidepckt_i8751_in_math = 0;
+		i8751_return = sidepckt_i8751_math_param / data;
 	} else switch (data) {
 		case 1 : /* ID Check */
-			current_table = 1; current_ptr = 0; i8751_return = table_1[current_ptr++]; break;
+			sidepckt_i8751_current_table = 1; sidepckt_i8751_current_ptr = 0; i8751_return = table_1[sidepckt_i8751_current_ptr++]; break;
 
 		case 2 : /* Protection data (executable code) */
-			current_table = 2; current_ptr = 0; i8751_return = table_2[current_ptr++]; break;
+			sidepckt_i8751_current_table = 2; sidepckt_i8751_current_ptr = 0; i8751_return = table_2[sidepckt_i8751_current_ptr++]; break;
 
 		case 3 : /* Protection data (executable code) */
-			current_table = 3; current_ptr = 0; i8751_return = table_3[current_ptr++]; break;
+			sidepckt_i8751_current_table = 3; sidepckt_i8751_current_ptr = 0; i8751_return = table_3[sidepckt_i8751_current_ptr++]; break;
 
 		case 4 : /* Divide function - multiple parameters */
-			in_math = 1;
+			sidepckt_i8751_in_math = 1;
 			i8751_return = 4;
 			break;
 
 		case 6 : /* Read table data */
-			if (current_table == 1) i8751_return = table_1[current_ptr++];
-			if (current_table == 2) i8751_return = table_2[current_ptr++];
-			if (current_table == 3) i8751_return = table_3[current_ptr++];
+			if (sidepckt_i8751_current_table == 1) i8751_return = table_1[sidepckt_i8751_current_ptr++];
+			if (sidepckt_i8751_current_table == 2) i8751_return = table_2[sidepckt_i8751_current_ptr++];
+			if (sidepckt_i8751_current_table == 3) i8751_return = table_3[sidepckt_i8751_current_ptr++];
 			break;
 		}
 }
@@ -84,36 +93,35 @@ static WRITE8_HANDLER(sidepctj_i8751_w)
 	static const int table_1[] = { 5, 3, 0 };
 	static const int table_2[] = { 0x8e, 0x42, 0xb2, 0x58, 0xec, 0x85, 0xdd, 0x4c, 0xad, 0x9f, 0x00, 0x4c, 0x7e, 0x42, 0xa7, 0xff };
 	static const int table_3[] = { 0xbd, 0x71, 0xc8, 0xbd, 0x71, 0xef, 0xbd, 0x72, 0x28, 0x7e, 0x70, 0x9e, 0xff, 0xff, 0xff, 0xff };
-	static int current_ptr = 0, current_table = 0, in_math, math_param;
 
 	cpunum_set_input_line(0, M6809_FIRQ_LINE, HOLD_LINE); /* i8751 triggers FIRQ on main cpu */
 
 	/* This function takes multiple parameters */
-	if (in_math == 1) {
-		in_math = 2;
-		i8751_return = math_param = data;
-	} else if (in_math == 2) {
-		in_math = 0;
-		i8751_return = math_param / data;
+	if (sidepctj_i8751_in_math == 1) {
+		sidepctj_i8751_in_math = 2;
+		i8751_return = sidepctj_i8751_math_param = data;
+	} else if (sidepctj_i8751_in_math == 2) {
+		sidepctj_i8751_in_math = 0;
+		i8751_return = sidepctj_i8751_math_param / data;
 	} else switch (data) {
 		case 1 : /* ID Check */
-			current_table = 1; current_ptr = 0; i8751_return = table_1[current_ptr++]; break;
+			sidepctj_i8751_current_table = 1; sidepctj_i8751_current_ptr = 0; i8751_return = table_1[sidepctj_i8751_current_ptr++]; break;
 
 		case 2 : /* Protection data */
-			current_table = 2; current_ptr = 0; i8751_return = table_2[current_ptr++]; break;
+			sidepctj_i8751_current_table = 2; sidepctj_i8751_current_ptr = 0; i8751_return = table_2[sidepctj_i8751_current_ptr++]; break;
 
 		case 3 : /* Protection data (executable code) */
-			current_table = 3; current_ptr = 0; i8751_return = table_3[current_ptr++]; break;
+			sidepctj_i8751_current_table = 3; sidepctj_i8751_current_ptr = 0; i8751_return = table_3[sidepctj_i8751_current_ptr++]; break;
 
 		case 4 : /* Divide function - multiple parameters */
-			in_math = 1;
+			sidepctj_i8751_in_math = 1;
 			i8751_return = 4;
 			break;
 
 		case 6 : /* Read table data */
-			if (current_table == 1) i8751_return = table_1[current_ptr++];
-			if (current_table == 2) i8751_return = table_2[current_ptr++];
-			if (current_table == 3) i8751_return = table_3[current_ptr++];
+			if (sidepctj_i8751_current_table == 1) i8751_return = table_1[sidepctj_i8751_current_ptr++];
+			if (sidepctj_i8751_current_table == 2) i8751_return = table_2[sidepctj_i8751_current_ptr++];
+			if (sidepctj_i8751_current_table == 3) i8751_return = table_3[sidepctj_i8751_current_ptr++];
 			break;
 		}
 }
@@ -278,6 +286,21 @@ static struct YM3526interface ym3526_interface =
 	irqhandler
 };
 
+static MACHINE_START(sidepckt)
+{
+	state_save_register_global(i8751_return);
+	state_save_register_global(sidepckt_i8751_current_ptr);
+	state_save_register_global(sidepckt_i8751_current_table);
+	state_save_register_global(sidepckt_i8751_in_math);
+	state_save_register_global(sidepckt_i8751_math_param);
+	state_save_register_global(sidepctj_i8751_current_ptr);
+	state_save_register_global(sidepctj_i8751_current_table);
+	state_save_register_global(sidepctj_i8751_in_math);
+	state_save_register_global(sidepctj_i8751_math_param);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sidepckt)
 
 	/* basic machine hardware */
@@ -291,6 +314,8 @@ static MACHINE_DRIVER_START(sidepckt)
 	/* NMIs are triggered by the main cpu */
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* VERIFY:  May be 55 or 56 */
+
+	MDRV_MACHINE_START(sidepckt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -327,6 +352,8 @@ static MACHINE_DRIVER_START(sidepctj)
 	/* NMIs are triggered by the main cpu */
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* VERIFY:  May be 55 or 56 */
+
+	MDRV_MACHINE_START(sidepckt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

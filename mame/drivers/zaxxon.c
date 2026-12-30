@@ -164,6 +164,9 @@ extern VIDEO_UPDATE(futspy);
 extern READ8_HANDLER(zaxxon_IN2_r);
 extern WRITE8_HANDLER(zaxxon_sound_w);
 
+/* state of the functions */
+static UINT8 razmataz_dial_pos[2];
+
 /**
  * Read/Write Handlers
  */
@@ -196,19 +199,18 @@ static READ8_HANDLER(razmataz_counter_r)
 
 static int razmataz_dial_r(int num)
 {
-	static UINT8 pos[2];
 	int delta, res;
 
 	delta = readinputport(num);
 
 	if (delta < 0x80) {
 		/* right */
-		pos[num] -= delta;
-		res = (pos[num] << 1) | 1;
+		razmataz_dial_pos[num] -= delta;
+		res = (razmataz_dial_pos[num] << 1) | 1;
 	} else {
 		/* left */
-		pos[num] += delta;
-		res = (pos[num] << 1);
+		razmataz_dial_pos[num] += delta;
+		res = (razmataz_dial_pos[num] << 1);
 	}
 
 	return res;
@@ -1148,6 +1150,17 @@ static MACHINE_RESET(razmataz)
 
 /* Machine Drivers */
 
+void zaxxon_sound_state_save_register(void);
+
+static MACHINE_START(zaxxon)
+{
+	state_save_register_global(razmataz_counter);
+	state_save_register_global_array(razmataz_dial_pos);
+	zaxxon_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(root)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", Z80, 48660000 / 16) /* 3.04125 MHz */
@@ -1157,6 +1170,7 @@ static MACHINE_DRIVER_START(root)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(zaxxon)
 	MDRV_MACHINE_RESET(zaxxon)
 
 	/* video hardware */

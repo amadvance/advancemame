@@ -58,6 +58,18 @@ static void get_playfield2_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, 0x80 | color, (data >> 15) & 1);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void cyberbal_video_state_save_register(void)
+{
+	state_save_register_global(current_screen);
+	state_save_register_global_array(current_slip);
+	state_save_register_global_array(playfield_palette_bank);
+	state_save_register_global_array(playfield_xscroll);
+	state_save_register_global_array(playfield_yscroll);
+}
+
 static int video_start_cyberbal_common(int screens)
 {
 	static const struct atarimo_desc mo0desc =
@@ -178,6 +190,9 @@ static int video_start_cyberbal_common(int screens)
 	current_slip[1] = 0;
 	total_screens = screens;
 	current_screen = 0;
+
+	cyberbal_video_state_save_register();
+
 	return 0;
 }
 

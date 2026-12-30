@@ -336,6 +336,20 @@ static NVRAM_HANDLER(galastrm)
 	}
 }
 
+static MACHINE_START(galastrm)
+{
+	state_save_register_global(coin_word);
+	state_save_register_global(frame_counter);
+	state_save_register_global(tc0110pcr_addr);
+	state_save_register_global(tc0610_0_addr);
+	state_save_register_global(tc0610_1_addr);
+	timer_register_callback(galastrm_interrupt6);
+
+	taito_f3_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(galastrm)
 
 	/* basic machine hardware */
@@ -350,6 +364,7 @@ static MACHINE_DRIVER_START(galastrm)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(galastrm)
 	MDRV_MACHINE_RESET(galastrm)
 	MDRV_NVRAM_HANDLER(galastrm)
 

@@ -40,9 +40,11 @@ static struct filter2_context filter_engine[3];
 static double r_filt_out[3] = { RES_K(4.7), RES_K(7.5), RES_K(10) };
 static double r_filt_total = 1.0 / (1.0 / RES_K(4.7) + 1.0 / RES_K(7.5) + 1.0 / RES_K(10));
 
+/* state of the functions */
+static UINT32 current_position;
+
 static void engine_sound_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int length)
 {
-	static UINT32 current_position;
 	UINT32 step, clock, slot;
 	UINT8* base;
 	double volume, i_total;
@@ -134,5 +136,31 @@ WRITE8_HANDLER(polepos_engine_sound_msb_w)
 {
 	stream_update(stream, 0);
 	sample_msb = data & 63;
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void polepos_sound_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(sample_msb);
+	state_save_register_global(sample_lsb);
+	state_save_register_global(sample_enable);
+	for (i = 0; i < 3; ++i) {
+		state_save_register_item("filter_engine", i, filter_engine[i].x0);
+		state_save_register_item("filter_engine", i, filter_engine[i].x1);
+		state_save_register_item("filter_engine", i, filter_engine[i].x2);
+		state_save_register_item("filter_engine", i, filter_engine[i].y0);
+		state_save_register_item("filter_engine", i, filter_engine[i].y1);
+		state_save_register_item("filter_engine", i, filter_engine[i].y2);
+		state_save_register_item("filter_engine", i, filter_engine[i].a1);
+		state_save_register_item("filter_engine", i, filter_engine[i].a2);
+		state_save_register_item("filter_engine", i, filter_engine[i].b0);
+		state_save_register_item("filter_engine", i, filter_engine[i].b1);
+		state_save_register_item("filter_engine", i, filter_engine[i].b2);
+	}
+	state_save_register_global(current_position);
 }
 

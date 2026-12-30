@@ -249,6 +249,18 @@ static UINT32 tlut[256];
 	} \
 	while (0)
 
+static void n64_update_combiner(void);
+static void n64_update_blender(void);
+
+/**
+ * Set the inputs of the combiner and of the blender after loading a state
+ */
+static void n64_video_postload(void)
+{
+	n64_update_combiner();
+	n64_update_blender();
+}
+
 /**
  * Register the state of the video hardware
  */
@@ -396,6 +408,8 @@ static void n64_video_state_save_register(void)
 	state_save_register_item("clip", 0, clip.xh);
 	state_save_register_item("clip", 0, clip.yh);
 	state_save_register_global_array(tlut);
+	state_save_register_global_pointer(texture_cache, 0x100000);
+	state_save_register_func_postload(n64_video_postload);
 }
 
 VIDEO_START(n64)
@@ -2628,6 +2642,21 @@ static void rdp_set_prim_depth(UINT32 w1, UINT32 w2)
 	primitive_delta_z = (UINT16)(w1);
 }
 
+/**
+ * Set the inputs of the blender
+ */
+static void n64_update_blender(void)
+{
+	SET_BLENDER_INPUT(0, 0, &blender1a_r[0], &blender1a_g[0], &blender1a_b[0], &blender1b_a[0],
+		other_modes.blend_m1a_0, other_modes.blend_m1b_0);
+	SET_BLENDER_INPUT(0, 1, &blender2a_r[0], &blender2a_g[0], &blender2a_b[0], &blender2b_a[0],
+		other_modes.blend_m2a_0, other_modes.blend_m2b_0);
+	SET_BLENDER_INPUT(1, 0, &blender1a_r[1], &blender1a_g[1], &blender1a_b[1], &blender1b_a[1],
+		other_modes.blend_m1a_1, other_modes.blend_m1b_1);
+	SET_BLENDER_INPUT(1, 1, &blender2a_r[1], &blender2a_g[1], &blender2a_b[1], &blender2b_a[1],
+		other_modes.blend_m2a_1, other_modes.blend_m2b_1);
+}
+
 static void rdp_set_other_modes(UINT32 w1, UINT32 w2)
 {
 	other_modes.cycle_type = (w1 >> 20) & 0x3;
@@ -2667,14 +2696,7 @@ static void rdp_set_other_modes(UINT32 w1, UINT32 w2)
 	other_modes.dither_alpha_en = (w2 & 0x02) ? 1 : 0;
 	other_modes.alpha_compare_en = (w2 & 0x01) ? 1 : 0;
 
-	SET_BLENDER_INPUT(0, 0, &blender1a_r[0], &blender1a_g[0], &blender1a_b[0], &blender1b_a[0],
-		other_modes.blend_m1a_0, other_modes.blend_m1b_0);
-	SET_BLENDER_INPUT(0, 1, &blender2a_r[0], &blender2a_g[0], &blender2a_b[0], &blender2b_a[0],
-		other_modes.blend_m2a_0, other_modes.blend_m2b_0);
-	SET_BLENDER_INPUT(1, 0, &blender1a_r[1], &blender1a_g[1], &blender1a_b[1], &blender1b_a[1],
-		other_modes.blend_m1a_1, other_modes.blend_m1b_1);
-	SET_BLENDER_INPUT(1, 1, &blender2a_r[1], &blender2a_g[1], &blender2a_b[1], &blender2b_a[1],
-		other_modes.blend_m2a_1, other_modes.blend_m2b_1);
+	n64_update_blender();
 
 	switch (other_modes.rgb_dither_sel) {
 	case 0 : break;
@@ -2908,6 +2930,30 @@ static void rdp_set_env_color(UINT32 w1, UINT32 w2)
 	env_color.a = (w2 >> 0) & 0xff;
 }
 
+/**
+ * Set the inputs of the color combiner
+ */
+static void n64_update_combiner(void)
+{
+	SET_SUBA_RGB_INPUT(&combiner_rgbsub_a_r[0], &combiner_rgbsub_a_g[0], &combiner_rgbsub_a_b[0], combine.sub_a_rgb0);
+	SET_SUBB_RGB_INPUT(&combiner_rgbsub_b_r[0], &combiner_rgbsub_b_g[0], &combiner_rgbsub_b_b[0], combine.sub_b_rgb0);
+	SET_MUL_RGB_INPUT(&combiner_rgbmul_r[0], &combiner_rgbmul_g[0], &combiner_rgbmul_b[0], combine.mul_rgb0);
+	SET_ADD_RGB_INPUT(&combiner_rgbadd_r[0], &combiner_rgbadd_g[0], &combiner_rgbadd_b[0], combine.add_rgb0);
+	SET_SUB_ALPHA_INPUT(&combiner_alphasub_a[0], combine.sub_a_a0);
+	SET_SUB_ALPHA_INPUT(&combiner_alphasub_b[0], combine.sub_b_a0);
+	SET_MUL_ALPHA_INPUT(&combiner_alphamul[0], combine.mul_a0);
+	SET_SUB_ALPHA_INPUT(&combiner_alphaadd[0], combine.add_a0);
+
+	SET_SUBA_RGB_INPUT(&combiner_rgbsub_a_r[1], &combiner_rgbsub_a_g[1], &combiner_rgbsub_a_b[1], combine.sub_a_rgb1);
+	SET_SUBB_RGB_INPUT(&combiner_rgbsub_b_r[1], &combiner_rgbsub_b_g[1], &combiner_rgbsub_b_b[1], combine.sub_b_rgb1);
+	SET_MUL_RGB_INPUT(&combiner_rgbmul_r[1], &combiner_rgbmul_g[1], &combiner_rgbmul_b[1], combine.mul_rgb1);
+	SET_ADD_RGB_INPUT(&combiner_rgbadd_r[1], &combiner_rgbadd_g[1], &combiner_rgbadd_b[1], combine.add_rgb1);
+	SET_SUB_ALPHA_INPUT(&combiner_alphasub_a[1], combine.sub_a_a1);
+	SET_SUB_ALPHA_INPUT(&combiner_alphasub_b[1], combine.sub_b_a1);
+	SET_MUL_ALPHA_INPUT(&combiner_alphamul[1], combine.mul_a1);
+	SET_SUB_ALPHA_INPUT(&combiner_alphaadd[1], combine.add_a1);
+}
+
 static void rdp_set_combine(UINT32 w1, UINT32 w2)
 {
 	combine.sub_a_rgb0 = (w1 >> 20) & 0xf;
@@ -2928,23 +2974,7 @@ static void rdp_set_combine(UINT32 w1, UINT32 w2)
 	combine.sub_b_a1 = (w2 >> 3) & 0x7;
 	combine.add_a1 = (w2 >> 0) & 0x7;
 
-	SET_SUBA_RGB_INPUT(&combiner_rgbsub_a_r[0], &combiner_rgbsub_a_g[0], &combiner_rgbsub_a_b[0], combine.sub_a_rgb0);
-	SET_SUBB_RGB_INPUT(&combiner_rgbsub_b_r[0], &combiner_rgbsub_b_g[0], &combiner_rgbsub_b_b[0], combine.sub_b_rgb0);
-	SET_MUL_RGB_INPUT(&combiner_rgbmul_r[0], &combiner_rgbmul_g[0], &combiner_rgbmul_b[0], combine.mul_rgb0);
-	SET_ADD_RGB_INPUT(&combiner_rgbadd_r[0], &combiner_rgbadd_g[0], &combiner_rgbadd_b[0], combine.add_rgb0);
-	SET_SUB_ALPHA_INPUT(&combiner_alphasub_a[0], combine.sub_a_a0);
-	SET_SUB_ALPHA_INPUT(&combiner_alphasub_b[0], combine.sub_b_a0);
-	SET_MUL_ALPHA_INPUT(&combiner_alphamul[0], combine.mul_a0);
-	SET_SUB_ALPHA_INPUT(&combiner_alphaadd[0], combine.add_a0);
-
-	SET_SUBA_RGB_INPUT(&combiner_rgbsub_a_r[1], &combiner_rgbsub_a_g[1], &combiner_rgbsub_a_b[1], combine.sub_a_rgb1);
-	SET_SUBB_RGB_INPUT(&combiner_rgbsub_b_r[1], &combiner_rgbsub_b_g[1], &combiner_rgbsub_b_b[1], combine.sub_b_rgb1);
-	SET_MUL_RGB_INPUT(&combiner_rgbmul_r[1], &combiner_rgbmul_g[1], &combiner_rgbmul_b[1], combine.mul_rgb1);
-	SET_ADD_RGB_INPUT(&combiner_rgbadd_r[1], &combiner_rgbadd_g[1], &combiner_rgbadd_b[1], combine.add_rgb1);
-	SET_SUB_ALPHA_INPUT(&combiner_alphasub_a[1], combine.sub_a_a1);
-	SET_SUB_ALPHA_INPUT(&combiner_alphasub_b[1], combine.sub_b_a1);
-	SET_MUL_ALPHA_INPUT(&combiner_alphamul[1], combine.mul_a1);
-	SET_SUB_ALPHA_INPUT(&combiner_alphaadd[1], combine.add_a1);
+	n64_update_combiner();
 }
 
 static void rdp_set_texture_image(UINT32 w1, UINT32 w2)

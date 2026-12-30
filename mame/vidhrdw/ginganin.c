@@ -140,6 +140,9 @@ VIDEO_START(ginganin)
 	tilemap_set_transparent_pen(fg_tilemap, 15);
 	tilemap_set_transparent_pen(tx_tilemap, 15);
 
+	state_save_register_global(layers_ctrl);
+	state_save_register_global(flipscreen);
+
 	return 0;
 }
 

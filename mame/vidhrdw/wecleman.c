@@ -781,6 +781,19 @@ WRITE16_HANDLER(wecleman_paletteram16_SSSSBBBBGGGGRRRR_word_w)
 	palette_set_color(offset, r, g, b);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void wecleman_video_state_save_register(void)
+{
+	state_save_register_global_array(wecleman_bgpage);
+	state_save_register_global_array(wecleman_fgpage);
+	state_save_register_global(spr_count);
+	state_save_register_global(cloud_blend);
+	state_save_register_global(cloud_ds);
+	state_save_register_global(cloud_visible);
+}
+
 VIDEO_START(wecleman)
 {
 	/*
@@ -866,6 +879,8 @@ VIDEO_START(wecleman)
 	/* patches out a mysterious pixel floating in the sky (tile decoding bug?) */
 	*(Machine->gfx[0]->gfxdata + (Machine->gfx[0]->char_modulo * 0xaca + 7)) = 0;
 
+	wecleman_video_state_save_register();
+
 	return 0;
 }
 
@@ -919,6 +934,8 @@ VIDEO_START(hotchase)
 	K051316_wraparound_enable(0, 1);
 	K051316_set_offset(0, -0xB0 / 2, -16);
 	K051316_set_offset(1, -0xB0 / 2, -16);
+
+	wecleman_video_state_save_register();
 
 	return 0;
 }

@@ -17,6 +17,8 @@ static UINT8 starfire_vidctrl;
 static UINT8 starfire_vidctrl1;
 static UINT8 starfire_color;
 
+static void starfire_video_postload(void);
+
 /**
  * Initialize the video system
  */
@@ -34,6 +36,11 @@ VIDEO_START(starfire)
 	memset(starfire_videoram, 0, 0x2000);
 	memset(starfire_colorram, 0, 0x2000);
 	memset(scanline_dirty, 1, 256);
+
+	state_save_register_global(starfire_vidctrl);
+	state_save_register_global(starfire_vidctrl1);
+	state_save_register_global(starfire_color);
+	state_save_register_func_postload(starfire_video_postload);
 
 	return 0;
 }
@@ -225,5 +232,14 @@ VIDEO_UPDATE(starfire)
 {
 	/* copy the bitmap, remapping the colors */
 	copybitmap_remap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void starfire_video_postload(void)
+{
+	if (scanline_dirty)
+		memset(scanline_dirty, 1, 256);
 }
 

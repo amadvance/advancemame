@@ -182,6 +182,18 @@ WRITE8_HANDLER(segar_bcolortable_w)
 	segar_mem_bcolortable[offset] = data;
 }
 
+static void segar_video_state_save_register(void);
+
+/**
+ * Decode again the characters in RAM after loading a state
+ */
+static void segar_video_postload(void)
+{
+	/* nor the characters nor the background bitmap are saved */
+	memset(sv.dirtychar, 1, sizeof(sv.dirtychar));
+	sv.brefresh = 1;
+}
+
 /**
  * Draw the game screen in the given mame_bitmap.
  * Do NOT call osd_update_display() from this function, it will be called by
@@ -194,6 +206,10 @@ VIDEO_START(segar)
 
 	/* Init our vid struct, everything defaults to 0 */
 	memset(&sv, 0, sizeof(SEGAR_VID_STRUCT));
+
+	state_save_register_func_postload(segar_video_postload);
+
+	segar_video_state_save_register();
 
 	return 0;
 }
@@ -742,5 +758,29 @@ VIDEO_UPDATE(sindbadm)
 	/* Refresh the "standard" graphics */
 	segar_common_screenrefresh(bitmap, sprite_transparency, TRANSPARENCY_NONE);
 
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void segar_video_state_save_register(void)
+{
+	state_save_register_item_array("sv", 0, sv.colorRAM);
+	state_save_register_item_array("sv", 0, sv.bcolorRAM);
+	state_save_register_item("sv", 0, sv.color_write_enable);
+	state_save_register_item("sv", 0, sv.flip);
+	state_save_register_item("sv", 0, sv.bflip);
+	state_save_register_item("sv", 0, sv.refresh);
+	state_save_register_item("sv", 0, sv.char_refresh);
+	state_save_register_item("sv", 0, sv.has_bcolorRAM);
+	state_save_register_item("sv", 0, sv.background_enable);
+	state_save_register_item("sv", 0, sv.back_scene);
+	state_save_register_item("sv", 0, sv.back_charset);
+	state_save_register_item("sv", 0, sv.bcolor_offset);
+	state_save_register_item("sv", 0, sv.backfill);
+	state_save_register_item("sv", 0, sv.fill_background);
+	state_save_register_item("sv", 0, sv.backshift);
+	state_save_register_global(monster2_bbdata);
+	state_save_register_global(monster2_b9data);
 }
 

@@ -292,3 +292,25 @@ READ8_HANDLER(boblbobl_ic43_b_r)
  * The following is ENTIRELY GUESSWORK!!!
  */
 
+/**
+ * Register the state of the machine
+ */
+void bublbobl_machine_state_save_register(void)
+{
+	state_save_register_global(sound_nmi_enable);
+	state_save_register_global(pending_nmi);
+	state_save_register_global(ddr1);
+	state_save_register_global(ddr2);
+	state_save_register_global(ddr3);
+	state_save_register_global(ddr4);
+	state_save_register_global(port1_in);
+	state_save_register_global(port3_in);
+	state_save_register_global(port1_out);
+	state_save_register_global(port2_out);
+	state_save_register_global(port3_out);
+	state_save_register_global(port4_out);
+	state_save_register_global(ic43_a);
+	state_save_register_global(ic43_b);
+	timer_register_callback(nmi_callback);
+}
+

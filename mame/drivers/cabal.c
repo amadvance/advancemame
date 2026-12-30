@@ -559,6 +559,28 @@ static struct CustomSound_interface cabalbl_adpcm_interface =
 	cabalbl_adpcm_stop
 };
 
+static MACHINE_START(cabal)
+{
+	int i;
+
+	state_save_register_global(cabal_sound_command1);
+	state_save_register_global(cabal_sound_command2);
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("cabalbl_adpcm", i, cabalbl_adpcm[i].adpcm.signal);
+		state_save_register_item("cabalbl_adpcm", i, cabalbl_adpcm[i].adpcm.step);
+		state_save_register_item("cabalbl_adpcm", i, cabalbl_adpcm[i].current);
+		state_save_register_item("cabalbl_adpcm", i, cabalbl_adpcm[i].end);
+		state_save_register_item("cabalbl_adpcm", i, cabalbl_adpcm[i].nibble);
+		state_save_register_item("cabalbl_adpcm", i, cabalbl_adpcm[i].playing);
+		state_save_register_item("cabalbl_adpcm", i, cabalbl_adpcm[i].allocated);
+		state_save_register_item_ptr("cabalbl_adpcm", i, cabalbl_adpcm[i].base);
+	}
+	state_save_register_global_array(last);
+	seibu_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cabal)
 
 	/* basic machine hardware */
@@ -573,6 +595,7 @@ static MACHINE_DRIVER_START(cabal)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cabal)
 	MDRV_MACHINE_RESET(seibu_sound_1)
 
 	/* video hardware */
@@ -619,6 +642,7 @@ static MACHINE_DRIVER_START(cabalbl)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(cabal)
 	MDRV_MACHINE_RESET(cabalbl)
 
 	/* video hardware */

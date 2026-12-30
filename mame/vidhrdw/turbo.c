@@ -261,6 +261,27 @@ static int init_fore(void)
 	return 0;
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void turbo_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(turbo_collision);
+	for (i = 0; i < 16; ++i) {
+		state_save_register_item("sprite_params", i, sprite_params[i].offset);
+		state_save_register_item("sprite_params", i, sprite_params[i].rowbytes);
+		state_save_register_item("sprite_params", i, sprite_params[i].yscale);
+		state_save_register_item("sprite_params", i, sprite_params[i].miny);
+		state_save_register_item("sprite_params", i, sprite_params[i].maxy);
+		state_save_register_item("sprite_params", i, sprite_params[i].xscale);
+		state_save_register_item("sprite_params", i, sprite_params[i].xoffs);
+		state_save_register_item("sprite_params", i, sprite_params[i].flip);
+	}
+	state_save_register_global(drew_frame);
+}
+
 VIDEO_START(turbo)
 {
 	UINT32 sprite_expand[16];
@@ -317,6 +338,11 @@ VIDEO_START(turbo)
 	sprite_mask = 0x7fff;
 
 	/* return success */
+
+	state_save_register_global_pointer(road_expanded_palette, 0x40);
+
+	turbo_video_state_save_register();
+
 	return 0;
 }
 
@@ -360,6 +386,11 @@ VIDEO_START(subroc3d)
 	sprite_mask = 0xffff;
 
 	/* return success */
+
+	state_save_register_global_pointer(sprite_expanded_priority, 1 << 12);
+
+	turbo_video_state_save_register();
+
 	return 0;
 }
 
@@ -411,6 +442,13 @@ VIDEO_START(buckrog)
 	sprite_mask = 0xffff;
 
 	/* return success */
+
+	state_save_register_global_pointer(sprite_expanded_priority, 1 << 8);
+
+	state_save_register_global_pointer(buckrog_bitmap_ram, 0xe000);
+
+	turbo_video_state_save_register();
+
 	return 0;
 }
 

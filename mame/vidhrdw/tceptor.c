@@ -471,6 +471,7 @@ VIDEO_START(tceptor)
 	state_save_register_global(bg2_scroll_y);
 
 	state_save_register_func_postload(mark_all_tiles_dirty);
+	state_save_register_global_bitmap(temp_bitmap);
 
 	return 0;
 }

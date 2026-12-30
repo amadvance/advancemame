@@ -105,6 +105,8 @@ VIDEO_START(vulgus)
 
 	tilemap_set_transparent_pen(fg_tilemap, 47);
 
+	state_save_register_global(vulgus_palette_bank);
+
 	return 0;
 }
 

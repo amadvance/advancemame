@@ -688,6 +688,8 @@ static MACHINE_START(itech32)
 	}
 	state_save_register_func_postload(update_sound_bank);
 
+	timer_register_callback(delayed_sound_data_w);
+
 	return 0;
 }
 

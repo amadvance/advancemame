@@ -55,6 +55,10 @@ static int command5(void);
 static int command6(void);
 static int command7(void);
 
+static void victory_video_postload(void);
+
+static void victory_video_state_save_register(void);
+
 /**
  * Initialize the video system
  */
@@ -88,6 +92,18 @@ VIDEO_START(victory)
 	video_control = 0;
 	memset(&micro, 0, sizeof(micro));
 	micro.timer = timer_alloc(NULL);
+
+	state_save_register_global_pointer(bgbitmap, 256 * 256);
+
+	state_save_register_global_pointer(fgbitmap, 256 * 256);
+
+	state_save_register_global_pointer(rram, 0x4000);
+
+	state_save_register_global_pointer(gram, 0x4000);
+
+	state_save_register_global_pointer(bram, 0x4000);
+
+	victory_video_state_save_register();
 
 	return 0;
 }
@@ -1063,5 +1079,51 @@ VIDEO_UPDATE(victory)
 
 	/* indicate that we already did collision detection */
 	update_complete = 1;
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void victory_video_postload(void)
+{
+	if (bgdirty)
+		memset(bgdirty, 1, 32 * 32);
+	if (chardirty)
+		memset(chardirty, 1, 256);
+	if (scandirty)
+		memset(scandirty, 1, 512);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void victory_video_state_save_register(void)
+{
+	state_save_register_global(vblank_irq);
+	state_save_register_global(fgcoll);
+	state_save_register_global(fgcollx);
+	state_save_register_global(fgcolly);
+	state_save_register_global(bgcoll);
+	state_save_register_global(bgcollx);
+	state_save_register_global(bgcolly);
+	state_save_register_global(scrollx);
+	state_save_register_global(scrolly);
+	state_save_register_global(update_complete);
+	state_save_register_global(video_control);
+	state_save_register_item("micro", 0, micro.i);
+	state_save_register_item("micro", 0, micro.pc);
+	state_save_register_item("micro", 0, micro.r);
+	state_save_register_item("micro", 0, micro.g);
+	state_save_register_item("micro", 0, micro.b);
+	state_save_register_item("micro", 0, micro.x);
+	state_save_register_item("micro", 0, micro.xp);
+	state_save_register_item("micro", 0, micro.y);
+	state_save_register_item("micro", 0, micro.yp);
+	state_save_register_item("micro", 0, micro.cmd);
+	state_save_register_item("micro", 0, micro.cmdlo);
+	state_save_register_item("micro", 0, micro.timer_active);
+	state_save_register_item("micro", 0, micro.endtime);
+	timer_register_callback(bgcoll_irq_callback);
+	state_save_register_func_postload(victory_video_postload);
 }
 

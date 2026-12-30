@@ -61,6 +61,8 @@ VIDEO_START(jackal)
 	if (!bg_tilemap)
 		return 1;
 
+	state_save_register_global_ptr(jackal_scrollram);
+
 	return 0;
 }
 

@@ -385,6 +385,17 @@ static MACHINE_RESET(divebomb)
 	comm_irq_update();
 }
 
+static MACHINE_START(divebomb)
+{
+	state_save_register_global(roz_pal);
+	state_save_register_global_array(roz_enable);
+	state_save_register_global_array(comm_data);
+	state_save_register_global_array(comm_pending);
+	timer_register_callback(comm_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(divebomb)
 	MDRV_CPU_ADD(Z80, 24000000 / 4)
 	MDRV_CPU_PROGRAM_MAP(fg_map, 0)
@@ -400,6 +411,7 @@ static MACHINE_DRIVER_START(divebomb)
 	MDRV_CPU_VBLANK_INT(nmi_line_pulse, 1)
 	/* Short slices are needed even outside a pending latch transfer to avoid lost commands. */
 	MDRV_INTERLEAVE(25000)
+	MDRV_MACHINE_START(divebomb)
 	MDRV_MACHINE_RESET(divebomb)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)

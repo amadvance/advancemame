@@ -59,6 +59,8 @@ static void get_bg_tile_info(int tile_index)
 		0);
 }
 
+static void spdodgeb_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -70,6 +72,8 @@ VIDEO_START(spdodgeb)
 		return 1;
 
 	tilemap_set_scroll_rows(bg_tilemap, 32);
+
+	spdodgeb_video_state_save_register();
 
 	return 0;
 }
@@ -198,5 +202,16 @@ VIDEO_UPDATE(spdodgeb)
 
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	draw_sprites(bitmap, cliprect);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void spdodgeb_video_state_save_register(void)
+{
+	state_save_register_global(tile_palbank);
+	state_save_register_global(sprite_palbank);
+	state_save_register_global_array(scrollx);
+	state_save_register_global(lastscroll);
 }
 

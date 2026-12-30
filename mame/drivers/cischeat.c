@@ -187,6 +187,9 @@ VIDEO_UPDATE(cischeat);
 VIDEO_UPDATE(f1gpstar);
 VIDEO_UPDATE(scudhamm);
 
+/* state of the functions */
+static int armchmp2_analog_armold = 0;
+
 static READ16_HANDLER(sharedram1_r)
 {
 	return sharedram1[offset];
@@ -632,10 +635,9 @@ static WRITE16_HANDLER(armchmp2_motor_command_w)
 static READ16_HANDLER(armchmp2_analog_r)
 {
 	int armdelta;
-	static int armold = 0;
 
-	armdelta = readinputport(1) - armold;
-	armold = readinputport(1);
+	armdelta = readinputport(1) - armchmp2_analog_armold;
+	armchmp2_analog_armold = readinputport(1);
 
 	return ~(scudhamm_motor_command + armdelta); /* + x : x<=0 and player loses, x>0 and player wins */
 }
@@ -1551,6 +1553,14 @@ INTERRUPT_GEN(cischeat_interrupt)
 #define STD_FM_CLOCK 3000000
 #define STD_OKI_CLOCK 12000
 
+static MACHINE_START(cischeat)
+{
+	state_save_register_global(scudhamm_motor_command);
+	state_save_register_global(armchmp2_analog_armold);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bigrun)
 
 	/* basic machine hardware */
@@ -1574,6 +1584,8 @@ static MACHINE_DRIVER_START(bigrun)
 	MDRV_FRAMES_PER_SECOND(30)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_30HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(20)
+
+	MDRV_MACHINE_START(cischeat)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK | VIDEO_HAS_SHADOWS)
@@ -1690,6 +1702,8 @@ static MACHINE_DRIVER_START(scudhamm)
 
 	MDRV_FRAMES_PER_SECOND(30)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_30HZ_VBLANK_DURATION * 3)
+
+	MDRV_MACHINE_START(cischeat)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AFTER_VBLANK | VIDEO_HAS_SHADOWS)

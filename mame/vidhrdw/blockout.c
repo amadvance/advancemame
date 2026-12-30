@@ -5,6 +5,9 @@
 UINT16* blockout_videoram;
 UINT16* blockout_frontvideoram;
 
+/* state of the functions */
+static UINT16 blockout_frontcolor_color;
+
 static void setcolor(int color, int rgb)
 {
 	int bit0, bit1, bit2, bit3;
@@ -42,10 +45,8 @@ WRITE16_HANDLER(blockout_paletteram_w)
 
 WRITE16_HANDLER(blockout_frontcolor_w)
 {
-	static UINT16 color;
-
-	COMBINE_DATA(&color);
-	setcolor(512, color);
+	COMBINE_DATA(&blockout_frontcolor_color);
+	setcolor(512, blockout_frontcolor_color);
 }
 
 /**
@@ -56,6 +57,8 @@ VIDEO_START(blockout)
 	/* Allocate temporary bitmaps */
 	if ((tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 		return 1;
+
+	state_save_register_global(blockout_frontcolor_color);
 
 	return 0;
 }

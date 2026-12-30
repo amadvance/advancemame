@@ -51,6 +51,9 @@ typedef struct {
 UINT8* namco_soundregs;
 UINT8* namco_wavedata;
 
+/* first of the two values written by the SNK games to set the frequency */
+static int snkwave_freq0 = 0xff;
+
 struct namco_sound {
 	/* data about the sound system */
 	sound_channel channel_list[MAX_VOICES];
@@ -362,6 +365,7 @@ static void* namco_start(int sndindex, int clock, const void* config)
 	/* register with the save state system */
 	state_save_register_item("namco", sndindex, chip->num_voices);
 	state_save_register_item("namco", sndindex, chip->sound_enable);
+	state_save_register_item("namco", sndindex, snkwave_freq0);
 	if (intf->region == -1) {
 		/* the waveforms are in RAM, and they are kept decoded for each volume */
 		state_save_register_item_pointer("namco", sndindex, chip->waveform[0], (chip->wave_size ? 32 * 16 : 32 * 8) * MAX_VOLUME);
@@ -730,16 +734,15 @@ READ8_HANDLER(namcos1_cus30_r)
 WRITE8_HANDLER(snkwave_w)
 {
 	struct namco_sound* chip = sndti_token(SOUND_NAMCO, 0);
-	static int freq0 = 0xff;
 	sound_channel* voice = chip->channel_list;
-	if (offset == 0) freq0 = data;
+	if (offset == 0) snkwave_freq0 = data;
 	if (offset == 1) {
 		stream_update(chip->stream, 0);
-		if (data == 0xff || freq0 == 0) {
+		if (data == 0xff || snkwave_freq0 == 0) {
 			voice->volume[0] = 0x0;
 		} else {
 			voice->volume[0] = 0x8;
-			voice->frequency = (data << 16) / freq0;
+			voice->frequency = (data << 16) / snkwave_freq0;
 		}
 	}
 }

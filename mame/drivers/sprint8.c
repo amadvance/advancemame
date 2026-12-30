@@ -24,6 +24,9 @@ static int steer_flag[8];
 static int collision_reset;
 static int collision_index;
 
+/* state of the functions */
+static UINT8 input_dial[8];
+
 void sprint8_collision_callback(int n)
 {
 	if (collision_reset == 0) {
@@ -35,14 +38,12 @@ void sprint8_collision_callback(int n)
 
 static void input_callback(int dummy)
 {
-	static UINT8 dial[8];
-
 	int i;
 
 	for (i = 0; i < 8; i++) {
 		UINT8 val = readinputport(8 + i) >> 4;
 
-		signed char delta = (val - dial[i]) & 15;
+		signed char delta = (val - input_dial[i]) & 15;
 
 		if (delta & 8) {
 			delta |= 0xf0; /* extend sign to 8 bits */
@@ -57,7 +58,7 @@ static void input_callback(int dummy)
 			steer_dir[i] = 1;
 		}
 
-		dial[i] = val;
+		input_dial[i] = val;
 	}
 }
 
@@ -522,6 +523,17 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(sprint8)
+{
+	state_save_register_global_array(steer_dir);
+	state_save_register_global_array(steer_flag);
+	state_save_register_global(collision_reset);
+	state_save_register_global(collision_index);
+	state_save_register_global_array(input_dial);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sprint8)
 
 	/* basic machine hardware */
@@ -530,6 +542,7 @@ static MACHINE_DRIVER_START(sprint8)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(29 * 1000000 / 15750)
+	MDRV_MACHINE_START(sprint8)
 	MDRV_MACHINE_RESET(sprint8)
 
 	/* video hardware */

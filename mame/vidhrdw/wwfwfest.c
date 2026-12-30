@@ -225,6 +225,18 @@ static void wwfwfest_drawsprites(mame_bitmap* bitmap, const rectangle* cliprect)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void wwfwfest_video_state_save_register(void)
+{
+	state_save_register_global(wwfwfest_pri);
+	state_save_register_global(wwfwfest_bg0_scrollx);
+	state_save_register_global(wwfwfest_bg0_scrolly);
+	state_save_register_global(wwfwfest_bg1_scrollx);
+	state_save_register_global(wwfwfest_bg1_scrolly);
+}
+
+/**
  * Video Start and Refresh Functions
  * Draw Order / Priority seems to affect where the scroll values are used also.
  */
@@ -242,6 +254,8 @@ VIDEO_START(wwfwfest)
 	tilemap_set_transparent_pen(bg0_tilemap, 0);
 
 	sprite_xoff = bg0_dx = bg1_dx[0] = bg1_dx[1] = 0;
+
+	wwfwfest_video_state_save_register();
 
 	return 0;
 }

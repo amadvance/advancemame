@@ -38,6 +38,14 @@ VIDEO_START(fgoal)
 	fgbitmap = auto_bitmap_alloc(256, 256);
 	bgbitmap = auto_bitmap_alloc(256, 256);
 
+	state_save_register_global(xpos);
+	state_save_register_global(ypos);
+	state_save_register_global(current_color);
+
+	state_save_register_global_bitmap(fgbitmap);
+
+	state_save_register_global_bitmap(bgbitmap);
+
 	return fgbitmap == 0 || bgbitmap == 0;
 }
 

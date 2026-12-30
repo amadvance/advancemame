@@ -41,6 +41,9 @@ static UINT8* nbmj9195_clut[VRAM_MAX];
 static void nbmj9195_vramflip(int vram);
 static void nbmj9195_gfxdraw(int vram);
 
+/* state of the functions */
+static int nbmj9195_flipscreen_old[VRAM_MAX] = { 0, 0 };
+
 READ8_HANDLER(nbmj9195_palette_r)
 {
 	return nbmj9195_palette[offset];
@@ -162,7 +165,6 @@ void nbmj9195_gfxflag2_w(int data)
 
 static void nbmj9195_vramflip(int vram)
 {
-	static int nbmj9195_flipscreen_old[VRAM_MAX] = { 0, 0 };
 	int x, y;
 	unsigned short color1, color2;
 
@@ -362,16 +364,60 @@ WRITE8_HANDLER(nbmj9195_clut_1_w)
 	nbmj9195_clut_w(1, offset, data);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void nbmj9195_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global_array(nbmj9195_scrollx);
+	state_save_register_global_array(nbmj9195_scrolly);
+	state_save_register_global_2d_array(nbmj9195_scrollx_raster);
+	state_save_register_global_array(nbmj9195_scanline);
+	state_save_register_global_array(blitter_destx);
+	state_save_register_global_array(blitter_desty);
+	state_save_register_global_array(blitter_sizex);
+	state_save_register_global_array(blitter_sizey);
+	state_save_register_global_array(blitter_src_addr);
+	state_save_register_global_array(blitter_direction_x);
+	state_save_register_global_array(blitter_direction_y);
+	state_save_register_global_array(nbmj9195_dispflag);
+	state_save_register_global_array(nbmj9195_flipscreen);
+	state_save_register_global_array(nbmj9195_clutmode);
+	state_save_register_global_array(nbmj9195_transparency);
+	state_save_register_global(nbmj9195_clutsel);
+	state_save_register_global(nbmj9195_screen_refresh);
+	state_save_register_global(nbmj9195_gfxflag2);
+	state_save_register_global(nb19010_busyctr);
+	state_save_register_global(nb19010_busyflag);
+	state_save_register_global_array(nbmj9195_flipscreen_old);
+	timer_register_callback(blitter_timer_callback);
+
+	for (i = 0; i < sizeof(nbmj9195_clut) / sizeof(nbmj9195_clut[0]); ++i) {
+		if (nbmj9195_clut[i])
+			state_save_register_item_pointer("nbmj9195_clut", i, nbmj9195_clut[i], 0x1000);
+	}
+}
+
 VIDEO_START(nbmj9195_1layer)
 {
 	if ((nbmj9195_tmpbitmap[0] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0) return 1;
 	nbmj9195_videoram[0] = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT16));
+	state_save_register_item_pointer("nbmj9195_videoram", 0, nbmj9195_videoram[0], Machine->drv->screen_width * Machine->drv->screen_height);
 	nbmj9195_palette = auto_malloc(0x200 * sizeof(UINT8));
 	nbmj9195_clut[0] = auto_malloc(0x1000 * sizeof(UINT8));
 	memset(nbmj9195_videoram[0], 0x0000, (Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT16)));
 	nbmj9195_scanline[0] = nbmj9195_scanline[1] = SCANLINE_MIN;
 	nb19010_busyflag = 1;
 	gfxdraw_mode = 0;
+
+	state_save_register_global_pointer(nbmj9195_palette, 0x200);
+
+	nbmj9195_video_state_save_register();
+
+	state_save_register_bitmap("nbmj9195_tmpbitmap", 0, "bitmap", nbmj9195_tmpbitmap[0]);
+
 	return 0;
 }
 
@@ -380,7 +426,9 @@ VIDEO_START(nbmj9195_2layer)
 	if ((nbmj9195_tmpbitmap[0] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0) return 1;
 	if ((nbmj9195_tmpbitmap[1] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0) return 1;
 	nbmj9195_videoram[0] = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT16));
+	state_save_register_item_pointer("nbmj9195_videoram", 0, nbmj9195_videoram[0], Machine->drv->screen_width * Machine->drv->screen_height);
 	nbmj9195_videoram[1] = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT16));
+	state_save_register_item_pointer("nbmj9195_videoram", 1, nbmj9195_videoram[1], Machine->drv->screen_width * Machine->drv->screen_height);
 	nbmj9195_palette = auto_malloc(0x200 * sizeof(UINT8));
 	nbmj9195_clut[0] = auto_malloc(0x1000 * sizeof(UINT8));
 	nbmj9195_clut[1] = auto_malloc(0x1000 * sizeof(UINT8));
@@ -389,6 +437,14 @@ VIDEO_START(nbmj9195_2layer)
 	nbmj9195_scanline[0] = nbmj9195_scanline[1] = SCANLINE_MIN;
 	nb19010_busyflag = 1;
 	gfxdraw_mode = 1;
+
+	state_save_register_global_pointer(nbmj9195_palette, 0x200);
+
+	nbmj9195_video_state_save_register();
+
+	state_save_register_bitmap("nbmj9195_tmpbitmap", 0, "bitmap", nbmj9195_tmpbitmap[0]);
+	state_save_register_bitmap("nbmj9195_tmpbitmap", 1, "bitmap", nbmj9195_tmpbitmap[1]);
+
 	return 0;
 }
 
@@ -397,9 +453,13 @@ VIDEO_START(nbmj9195_nb22090)
 	if ((nbmj9195_tmpbitmap[0] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0) return 1;
 	if ((nbmj9195_tmpbitmap[1] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0) return 1;
 	nbmj9195_videoram[0] = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT16));
+	state_save_register_item_pointer("nbmj9195_videoram", 0, nbmj9195_videoram[0], Machine->drv->screen_width * Machine->drv->screen_height);
 	nbmj9195_videoram[1] = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT16));
+	state_save_register_item_pointer("nbmj9195_videoram", 1, nbmj9195_videoram[1], Machine->drv->screen_width * Machine->drv->screen_height);
 	nbmj9195_videoworkram[0] = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT16));
+	state_save_register_item_pointer("nbmj9195_videoworkram", 0, nbmj9195_videoworkram[0], Machine->drv->screen_width * Machine->drv->screen_height);
 	nbmj9195_videoworkram[1] = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT16));
+	state_save_register_item_pointer("nbmj9195_videoworkram", 1, nbmj9195_videoworkram[1], Machine->drv->screen_width * Machine->drv->screen_height);
 	nbmj9195_nb22090_palette = auto_malloc(0xc00 * sizeof(UINT8));
 	nbmj9195_clut[0] = auto_malloc(0x1000 * sizeof(UINT8));
 	nbmj9195_clut[1] = auto_malloc(0x1000 * sizeof(UINT8));
@@ -410,6 +470,14 @@ VIDEO_START(nbmj9195_nb22090)
 	nbmj9195_scanline[0] = nbmj9195_scanline[1] = SCANLINE_MIN;
 	nb19010_busyflag = 1;
 	gfxdraw_mode = 2;
+
+	state_save_register_global_pointer(nbmj9195_nb22090_palette, 0xc00);
+
+	nbmj9195_video_state_save_register();
+
+	state_save_register_bitmap("nbmj9195_tmpbitmap", 0, "bitmap", nbmj9195_tmpbitmap[0]);
+	state_save_register_bitmap("nbmj9195_tmpbitmap", 1, "bitmap", nbmj9195_tmpbitmap[1]);
+
 	return 0;
 }
 

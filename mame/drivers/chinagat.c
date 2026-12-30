@@ -466,6 +466,21 @@ static struct YM2203interface ym2203_interface =
 	chinagat_irq_handler
 };
 
+static MACHINE_START(chinagat)
+{
+	state_save_register_global(sprite_irq);
+	state_save_register_global(sound_irq);
+	state_save_register_global(adpcm_sound_irq);
+	state_save_register_global(saiyugb1_adpcm_addr);
+	state_save_register_global(saiyugb1_i8748_P1);
+	state_save_register_global(saiyugb1_i8748_P2);
+	state_save_register_global(saiyugb1_pcm_shift);
+	state_save_register_global(saiyugb1_pcm_nibble);
+	state_save_register_global(saiyugb1_mcu_command);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(chinagat)
 
 	/* basic machine hardware */
@@ -483,6 +498,7 @@ static MACHINE_DRIVER_START(chinagat)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* heavy interleaving to sync up sprite<->main cpu's */
 
+	MDRV_MACHINE_START(chinagat)
 	MDRV_MACHINE_RESET(chinagat)
 
 	/* video hardware */
@@ -529,6 +545,7 @@ static MACHINE_DRIVER_START(saiyugb1)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* heavy interleaving to sync up sprite<->main cpu's */
 
+	MDRV_MACHINE_START(chinagat)
 	MDRV_MACHINE_RESET(chinagat)
 
 	/* video hardware */
@@ -571,6 +588,7 @@ static MACHINE_DRIVER_START(saiyugb2)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* heavy interleaving to sync up sprite<->main cpu's */
 
+	MDRV_MACHINE_START(chinagat)
 	MDRV_MACHINE_RESET(chinagat)
 
 	/* video hardware */

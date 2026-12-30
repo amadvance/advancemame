@@ -351,6 +351,15 @@ static DRIVER_INIT(ashnojoe)
 	memory_set_bankptr(4, memory_region(REGION_SOUND1));
 }
 
+static MACHINE_START(ashnojoe)
+{
+	state_save_register_global(adpcm_byte);
+	state_save_register_global(soundlatch_status);
+	state_save_register_global(msm5205_vclk_toggle);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ashnojoe)
 
 	/* basic machine hardware */
@@ -365,6 +374,8 @@ static MACHINE_DRIVER_START(ashnojoe)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(ashnojoe)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

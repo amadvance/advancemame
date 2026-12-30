@@ -280,6 +280,17 @@ static VIDEO_START(littlerb)
 	sprite_list = auto_malloc(0x20000);
 	foreground = auto_bitmap_alloc(512, 512);
 	background = auto_bitmap_alloc(512, 512);
+
+	state_save_register_global_pointer(video_ram, (0x400000) / 2);
+
+	state_save_register_global_pointer(work_ram, (0x80000) / 2);
+
+	state_save_register_global_pointer(sprite_list, (0x20000) / 2);
+
+	state_save_register_global_bitmap(foreground);
+
+	state_save_register_global_bitmap(background);
+
 	return 0;
 }
 
@@ -308,10 +319,26 @@ static MACHINE_RESET(littlerb)
 	timer_pulse(TIME_IN_HZ(50), 0, sound_step);
 }
 
+static MACHINE_START(littlerb)
+{
+	state_save_register_global(host_address_low);
+	state_save_register_global(host_address_high);
+	state_save_register_global(host_control);
+	state_save_register_global(host_address);
+	state_save_register_global(list_count);
+	state_save_register_global_array(sound_index);
+	state_save_register_global_array(sound_pointer);
+	state_save_register_global(sound_frame);
+	tlc34076_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(littlerb)
 	MDRV_CPU_ADD(M68000, 12000000)
 	MDRV_CPU_PROGRAM_MAP(littlerb_main, 0)
 	MDRV_CPU_VBLANK_INT(irq4_line_hold, 1)
+	MDRV_MACHINE_START(littlerb)
 	MDRV_MACHINE_RESET(littlerb)
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(0)

@@ -70,6 +70,9 @@ static UINT8 dac_value[2];
 
 static void master_sound_nmi_callback(int param);
 
+/* state of the functions */
+static UINT16 exterm_output_port_0_last = 0;
+
 static MACHINE_RESET(exterm)
 {
 	sound_nmi_timer = timer_alloc(master_sound_nmi_callback);
@@ -125,19 +128,18 @@ READ16_HANDLER(exterm_input_port_1_r)
 WRITE16_HANDLER(exterm_output_port_0_w)
 {
 	/* All the outputs are activated on the rising edge */
-	static UINT16 last = 0;
 
 	if (ACCESSING_LSB) {
 		/* Bit 0-1= Resets analog controls */
-		if ((data & 0x0001) && !(last & 0x0001))
+		if ((data & 0x0001) && !(exterm_output_port_0_last & 0x0001))
 			aimpos[0] = 0;
-		if ((data & 0x0002) && !(last & 0x0002))
+		if ((data & 0x0002) && !(exterm_output_port_0_last & 0x0002))
 			aimpos[1] = 0;
 	}
 
 	if (ACCESSING_MSB) {
 		/* Bit 13 = Resets the slave CPU */
-		if ((data & 0x2000) && !(last & 0x2000))
+		if ((data & 0x2000) && !(exterm_output_port_0_last & 0x2000))
 			cpunum_set_input_line(1, INPUT_LINE_RESET, PULSE_LINE);
 
 		/* Bits 14-15 = Coin counters */
@@ -145,7 +147,7 @@ WRITE16_HANDLER(exterm_output_port_0_w)
 		coin_counter_w(1, data & 0x4000);
 	}
 
-	COMBINE_DATA(&last);
+	COMBINE_DATA(&exterm_output_port_0_last);
 }
 
 static void sound_delayed_w(int data)
@@ -348,6 +350,20 @@ static struct tms34010_config slave_config =
 	exterm_from_shiftreg_slave /* read from shiftreg function */
 };
 
+static MACHINE_START(exterm)
+{
+	state_save_register_global_array(aimpos);
+	state_save_register_global_array(trackball_old);
+	state_save_register_global(master_sound_latch);
+	state_save_register_global(slave_sound_latch);
+	state_save_register_global(sound_control);
+	state_save_register_global_array(dac_value);
+	state_save_register_global(exterm_output_port_0_last);
+	timer_register_callback(sound_delayed_w);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(exterm)
 
 	/* basic machine hardware */
@@ -369,6 +385,7 @@ static MACHINE_DRIVER_START(exterm)
 	MDRV_VBLANK_DURATION((1000000 * (263 - 240)) / (60 * 263))
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(exterm)
 	MDRV_MACHINE_RESET(exterm)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

@@ -147,6 +147,9 @@ VIDEO_START(battlane)
 	if (!screen_bitmap)
 		return 1;
 
+	state_save_register_global(battlane_video_ctrl);
+	state_save_register_global_bitmap(screen_bitmap);
+
 	return 0;
 }
 

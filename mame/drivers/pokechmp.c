@@ -82,7 +82,7 @@ static WRITE8_HANDLER(sample_bank_w)
 	if (bank != sample_bank) {
 		/* Flush queued audio while it still sees the old 32 KB sample window. */
 		OKIM6295_set_bank_base(0, 0);
-		memcpy(memory_region(REGION_SOUND1) + 0x38000,
+		memory_region_copy(memory_region(REGION_SOUND1) + 0x38000,
 			memory_region(REGION_USER1) + bank * 0x8000, 0x8000);
 		sample_bank = bank;
 	}
@@ -222,6 +222,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(pokechmp)
+{
+	state_save_register_global(sample_bank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pokechmp)
 	MDRV_CPU_ADD(M6502, 4000000 / 4)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -229,6 +236,7 @@ static MACHINE_DRIVER_START(pokechmp)
 	MDRV_CPU_ADD(M6502, 4000000 / 4)
 	MDRV_CPU_PROGRAM_MAP(audio_map, 0)
 	MDRV_INTERLEAVE(100)
+	MDRV_MACHINE_START(pokechmp)
 	MDRV_MACHINE_RESET(pokechmp)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)

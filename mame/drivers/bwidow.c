@@ -203,6 +203,9 @@
 #define IN_P1 (1 << 5)
 #define IN_P2 (1 << 6)
 
+/* state of the functions */
+static int bwidow_misc_lastdata;
+
 /**
  * These 7 memory locations are used to read the 2 players' controls as well
  * as sharing some dipswitch info in the lower 4 bits pertaining to coins/credits
@@ -261,14 +264,13 @@ WRITE8_HANDLER(bwidow_misc_w)
 	 * 0x01 = coin counter 1
 	 * 0x02 = coin counter 2
 	 */
-	static int lastdata;
 
-	if (data == lastdata) return;
+	if (data == bwidow_misc_lastdata) return;
 	set_led_status(0, ~data & 0x10);
 	set_led_status(1, ~data & 0x20);
 	coin_counter_w(0, data & 0x01);
 	coin_counter_w(1, data & 0x02);
-	lastdata = data;
+	bwidow_misc_lastdata = data;
 }
 
 static ADDRESS_MAP_START(bwidow_map, ADDRESS_SPACE_PROGRAM, 8)
@@ -586,6 +588,14 @@ static struct POKEYinterface pokey_interface_2 =
 	input_port_2_r
 };
 
+static MACHINE_START(bwidow)
+{
+	state_save_register_global(bwidow_misc_lastdata);
+	atari_vg_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bwidow)
 
 	/* basic machine hardware */
@@ -594,6 +604,7 @@ static MACHINE_DRIVER_START(bwidow)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 4) /* 4.1ms */
 
 	MDRV_FRAMES_PER_SECOND(60)
+	MDRV_MACHINE_START(bwidow)
 	MDRV_NVRAM_HANDLER(atari_vg)
 
 	/* video hardware */

@@ -23,6 +23,9 @@ static int polepos_chacl;
 
 int polepos_gear_bit;
 
+/* state of the functions */
+static UINT16 polepos_view16_hscroll_scroll;
+
 /**
  * Convert the color PROMs.
  *
@@ -187,6 +190,10 @@ VIDEO_START(polepos)
 
 	tilemap_set_transparent_pen(tx_tilemap, 0x2f);
 
+	state_save_register_global(road16_vscroll);
+	state_save_register_global(polepos_chacl);
+	state_save_register_global(polepos_view16_hscroll_scroll);
+
 	return 0;
 }
 
@@ -267,10 +274,8 @@ WRITE8_HANDLER(polepos_view_w)
 
 WRITE16_HANDLER(polepos_view16_hscroll_w)
 {
-	static UINT16 scroll;
-
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrollx(bg_tilemap, 0, scroll);
+	COMBINE_DATA(&polepos_view16_hscroll_scroll);
+	tilemap_set_scrollx(bg_tilemap, 0, polepos_view16_hscroll_scroll);
 }
 
 WRITE8_HANDLER(polepos_chacl_w)

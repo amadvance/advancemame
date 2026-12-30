@@ -58,6 +58,13 @@ VIDEO_START(asterix)
 
 	K053245_set_SpriteOffset(0, -3, -1);
 
+	state_save_register_global(sprite_colorbase);
+	state_save_register_global_array(layer_colorbase);
+	state_save_register_global_array(layerpri);
+	state_save_register_global(spritebank);
+	state_save_register_global_array(tilebanks);
+	state_save_register_global_array(spritebanks);
+
 	return 0;
 }
 

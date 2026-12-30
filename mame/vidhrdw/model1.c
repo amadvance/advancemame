@@ -1772,6 +1772,17 @@ VIDEO_START(model1)
 	state_save_register_func_presave(view_presave);
 	state_save_register_func_postload(view_postload);
 
+	state_save_register_global_pointer(m_overlay_block, overlay_pixels);
+
+	state_save_register_global_pointer(m_overlay_hud_snapshot, overlay_pixels);
+
+	state_save_register_global_ptr(m_display_list_current);
+	state_save_register_global(m_render_done);
+	state_save_register_global(m_above_hud);
+	state_save_register_global(m_vblank_frame);
+	state_save_register_global_array(m_pen_shift);
+	state_save_register_global(m_pen_max);
+
 	return 0;
 }
 

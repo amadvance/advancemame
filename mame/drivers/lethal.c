@@ -556,6 +556,9 @@ static struct K054539interface k054539_interface =
 static MACHINE_START(lethalen)
 {
 	state_save_register_global(cur_control2);
+
+	K054000_state_save_register();
+
 	return 0;
 }
 

@@ -215,6 +215,13 @@ static const gfx_decode gfxdecodeinfo[] =
 
 /* Machine Driver */
 
+static MACHINE_START(yard)
+{
+	irem_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(yard)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 4000000) /* ??? */
@@ -228,6 +235,8 @@ static MACHINE_DRIVER_START(yard)
 	 * the Lode Runner manual (similar but different hardware)
 	 * talks about 55Hz and 1790ms vblank duration.
 	 */
+
+	MDRV_MACHINE_START(yard)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

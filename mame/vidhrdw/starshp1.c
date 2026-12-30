@@ -82,6 +82,22 @@ VIDEO_START(starshp1)
 		return 1;
 	}
 
+	state_save_register_global(starshp1_ship_explode);
+	state_save_register_global(starshp1_ship_picture);
+	state_save_register_global(starshp1_ship_hoffset);
+	state_save_register_global(starshp1_ship_voffset);
+	state_save_register_global(starshp1_ship_size);
+	state_save_register_global(starshp1_circle_kill);
+	state_save_register_global(starshp1_circle_mod);
+	state_save_register_global(starshp1_circle_hpos);
+	state_save_register_global(starshp1_circle_vpos);
+	state_save_register_global(starshp1_circle_size);
+	state_save_register_global(starshp1_starfield_kill);
+	state_save_register_global(starshp1_phasor);
+	state_save_register_global(starshp1_collision_latch);
+	state_save_register_global(starshp1_mux);
+	state_save_register_global_bitmap(helper);
+
 	return 0;
 }
 

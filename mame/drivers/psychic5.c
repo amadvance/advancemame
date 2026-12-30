@@ -681,6 +681,13 @@ static struct YM2203interface ym2203_interface =
 	0, 0, 0, 0, irqhandler
 };
 
+static MACHINE_START(psychic5)
+{
+	state_save_register_global(psychic5_bank_latch);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(psychic5)
 
 	/* basic machine hardware */
@@ -697,6 +704,7 @@ static MACHINE_DRIVER_START(psychic5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	/* frames per second hand tuned to match game and music speed */
 	MDRV_INTERLEAVE(10) /* Allow time for 2nd cpu to interleave*/
+	MDRV_MACHINE_START(psychic5)
 	MDRV_MACHINE_RESET(psychic5)
 
 	/* video hardware */

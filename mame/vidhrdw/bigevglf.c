@@ -62,6 +62,18 @@ VIDEO_START(bigevglf)
 	tmp_bitmap[2] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 	tmp_bitmap[3] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 	vidram = auto_malloc(0x100 * 0x100 * 4);
+
+	state_save_register_global_pointer(vidram, 0x100 * 0x100 * 4);
+
+	state_save_register_global(vidram_bank);
+	state_save_register_global(plane_selected);
+	state_save_register_global(plane_visible);
+
+	state_save_register_bitmap("tmp_bitmap", 0, "bitmap", tmp_bitmap[0]);
+	state_save_register_bitmap("tmp_bitmap", 1, "bitmap", tmp_bitmap[1]);
+	state_save_register_bitmap("tmp_bitmap", 2, "bitmap", tmp_bitmap[2]);
+	state_save_register_bitmap("tmp_bitmap", 3, "bitmap", tmp_bitmap[3]);
+
 	return 0;
 }
 

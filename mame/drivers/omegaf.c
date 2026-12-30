@@ -579,6 +579,13 @@ static const gfx_decode robokid_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(omegaf)
+{
+	state_save_register_global(omegaf_bank_latch);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(omegaf)
 
 	/* basic machine hardware */
@@ -595,6 +602,8 @@ static MACHINE_DRIVER_START(omegaf)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10) /* number of slices per frame */
+
+	MDRV_MACHINE_START(omegaf)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

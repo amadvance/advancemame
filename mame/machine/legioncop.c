@@ -1408,3 +1408,72 @@ void legioncop_reset(void)
 	cop.cop_itoa_mode = 3;
 }
 
+/**
+ * Register the state
+ */
+void legioncop_state_save_register(void)
+{
+	int i;
+
+	state_save_register_item_array("legioncop", 0, cop.cop_func_trigger);
+	state_save_register_item_array("legioncop", 0, cop.cop_func_value);
+	state_save_register_item_array("legioncop", 0, cop.cop_func_mask);
+	state_save_register_item_array("legioncop", 0, cop.cop_program);
+	state_save_register_item("legioncop", 0, cop.cop_latch_addr);
+	state_save_register_item("legioncop", 0, cop.cop_latch_trigger);
+	state_save_register_item("legioncop", 0, cop.cop_latch_value);
+	state_save_register_item("legioncop", 0, cop.cop_latch_mask);
+	state_save_register_item("legioncop", 0, cop.cop_dma_v1);
+	state_save_register_item("legioncop", 0, cop.cop_dma_v2);
+	state_save_register_item("legioncop", 0, cop.cop_dma_mode);
+	state_save_register_item_array("legioncop", 0, cop.cop_dma_src);
+	state_save_register_item_array("legioncop", 0, cop.cop_dma_dst);
+	state_save_register_item_array("legioncop", 0, cop.cop_dma_size);
+	state_save_register_item("legioncop", 0, cop.cop_dma_adr_rel);
+	state_save_register_item("legioncop", 0, cop.pal_brightness_val);
+	state_save_register_item("legioncop", 0, cop.pal_brightness_mode);
+	state_save_register_item("legioncop", 0, cop.cop_itoa);
+	state_save_register_item("legioncop", 0, cop.cop_itoa_mode);
+	state_save_register_item_array("legioncop", 0, cop.cop_itoa_digits);
+	state_save_register_item_array("legioncop", 0, cop.cop_regs);
+	state_save_register_item("legioncop", 0, cop.cop_status);
+	state_save_register_item("legioncop", 0, cop.cop_scale);
+	state_save_register_item("legioncop", 0, cop.cop_angle);
+	state_save_register_item("legioncop", 0, cop.cop_dist);
+	state_save_register_item("legioncop", 0, cop.cop_angle_target);
+	state_save_register_item("legioncop", 0, cop.cop_angle_step);
+	state_save_register_item("legioncop", 0, cop.cop_hit_status);
+	state_save_register_item("legioncop", 0, cop.cop_hit_baseadr);
+	state_save_register_item_array("legioncop", 0, cop.cop_hit_val);
+	state_save_register_item("legioncop", 0, cop.cop_hit_val_stat);
+	state_save_register_item("legioncop", 0, cop.cop_sort_ram_addr);
+	state_save_register_item("legioncop", 0, cop.cop_sort_lookup);
+	state_save_register_item("legioncop", 0, cop.cop_sort_param);
+	state_save_register_item("legioncop", 0, cop.m_cop_rng_max_value);
+	state_save_register_item("legioncop", 0, cop.m_cop_sprite_dma_param);
+	state_save_register_item("legioncop", 0, cop.m_cop_sprite_dma_src);
+	state_save_register_item("legioncop", 0, cop.m_cop_sprite_dma_size);
+	state_save_register_item("legioncop", 0, cop.m_cop_unk_param_a);
+	state_save_register_item("legioncop", 0, cop.m_cop_unk_param_b);
+	state_save_register_item("legioncop", 0, cop.m_cop_rom_addr_lo);
+	state_save_register_item("legioncop", 0, cop.m_cop_rom_addr_hi);
+	state_save_register_item("legioncop", 0, cop.m_cop_precmd);
+	state_save_register_item("legioncop", 0, cop.m_cop_sprite_dma_abs_x);
+	state_save_register_item("legioncop", 0, cop.m_cop_sprite_dma_abs_y);
+	state_save_register_item("legioncop", 0, cop.m_sprite_dma_rel_x);
+	state_save_register_item("legioncop", 0, cop.m_sprite_dma_rel_y);
+	state_save_register_item("legioncop", 0, cop.m_sprite_dma_x_clip);
+	state_save_register_item("legioncop", 0, cop.m_LEGACY_r0);
+	state_save_register_item("legioncop", 0, cop.m_LEGACY_r1);
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item_array("legioncop", i, cop.cop_collision_info[i].pos);
+		state_save_register_item_array("legioncop", i, cop.cop_collision_info[i].min);
+		state_save_register_item_array("legioncop", i, cop.cop_collision_info[i].max);
+		state_save_register_item_array("legioncop", i, cop.cop_collision_info[i].dx);
+		state_save_register_item_array("legioncop", i, cop.cop_collision_info[i].size);
+		state_save_register_item("legioncop", i, cop.cop_collision_info[i].allow_swap);
+		state_save_register_item("legioncop", i, cop.cop_collision_info[i].flags_swap);
+		state_save_register_item("legioncop", i, cop.cop_collision_info[i].spradr);
+	}
+}
+

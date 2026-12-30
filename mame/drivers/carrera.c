@@ -281,12 +281,20 @@ static const gfx_decode carrera_gfxdecode[] =
 	{ -1 }
 };
 
+static MACHINE_START(carrera)
+{
+	crtc6845_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(carrera)
 	MDRV_CPU_ADD(Z80, MASTER_CLOCK / 6)
 	MDRV_CPU_PROGRAM_MAP(carrera_map, 0)
 	MDRV_CPU_IO_MAP(carrera_io, 0)
 	/* The CRTC supplies one NMI per frame; its registers only store display setup. */
 	MDRV_CPU_VBLANK_INT(nmi_line_pulse, 1)
+	MDRV_MACHINE_START(carrera)
 	MDRV_NVRAM_HANDLER(carrera)
 
 	MDRV_FRAMES_PER_SECOND(60)

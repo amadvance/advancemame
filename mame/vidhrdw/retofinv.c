@@ -112,6 +112,9 @@ VIDEO_START(retofinv)
 	spriteram_2 = retofinv_sharedram + 0x0f80;
 	spriteram_3 = retofinv_sharedram + 0x1780;
 
+	state_save_register_global(fg_bank);
+	state_save_register_global(bg_bank);
+
 	return 0;
 }
 

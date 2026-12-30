@@ -361,6 +361,34 @@ PALETTE_INIT(flyball)
 	palette_set_color(3, 0x00, 0x00, 0x00);
 }
 
+static MACHINE_START(flyball)
+{
+	state_save_register_global(flyball_potmask);
+	state_save_register_global(flyball_potsense);
+	state_save_register_global(flyball_snd_bat);
+	state_save_register_global(flyball_snd_footstep);
+	state_save_register_global(flyball_snd_crowd_on);
+	state_save_register_global(flyball_snd_crowd_soft);
+	state_save_register_global(flyball_snd_crowd_very);
+	state_save_register_global(flyball_snd_rng);
+	state_save_register_global(flyball_snd_bat_phase1);
+	state_save_register_global(flyball_snd_bat_phase2);
+	state_save_register_global(flyball_snd_foot_env);
+	state_save_register_global(flyball_snd_crowd_env);
+	state_save_register_global(flyball_snd_crowd_x1);
+	state_save_register_global(flyball_snd_crowd_x2);
+	state_save_register_global(flyball_snd_crowd_y1);
+	state_save_register_global(flyball_snd_crowd_y2);
+	state_save_register_global(flyball_snd_crowd_x3);
+	state_save_register_global(flyball_snd_crowd_x4);
+	state_save_register_global(flyball_snd_crowd_y3);
+	state_save_register_global(flyball_snd_crowd_y4);
+	timer_register_callback(flyball_joystick_callback);
+	timer_register_callback(flyball_quarter_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(flyball)
 
 	/* basic machine hardware */
@@ -371,6 +399,7 @@ static MACHINE_DRIVER_START(flyball)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((int)((22. * 1000000) / (262. * 60) + 0.5))
 
+	MDRV_MACHINE_START(flyball)
 	MDRV_MACHINE_RESET(flyball)
 
 	/* video hardware */

@@ -85,6 +85,17 @@ static ADDRESS_MAP_START(main_io_map, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x06, 0x06) AM_WRITE(n8080_video_control_w)
 ADDRESS_MAP_END
 
+void n8080_sound_state_save_register(void);
+
+static MACHINE_START(n8080)
+{
+	state_save_register_global(shift_data);
+	state_save_register_global(shift_bits);
+	n8080_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(spacefev)
 
 	/* basic machine hardware */
@@ -95,6 +106,8 @@ static MACHINE_DRIVER_START(spacefev)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(n8080)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -120,6 +133,8 @@ static MACHINE_DRIVER_START(sheriff)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(n8080)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)
@@ -143,6 +158,8 @@ static MACHINE_DRIVER_START(helifire)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(n8080)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

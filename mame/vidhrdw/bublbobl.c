@@ -90,3 +90,11 @@ VIDEO_UPDATE(bublbobl)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void bublbobl_video_state_save_register(void)
+{
+	state_save_register_global(bublbobl_video_enable);
+}
+

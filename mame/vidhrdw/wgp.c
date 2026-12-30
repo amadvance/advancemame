@@ -95,13 +95,31 @@ int wgp_core_vh_start(int x_offs, int y_offs, int piv_xoffs, int piv_yoffs)
 	return 0;
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void wgp_video_state_save_register(void)
+{
+	state_save_register_global(wgp_piv_ctrl_reg);
+	state_save_register_global_array(wgp_piv_zoom);
+	state_save_register_global_array(wgp_piv_scrollx);
+	state_save_register_global_array(wgp_piv_scrolly);
+	state_save_register_global_array(wgp_rotate_ctrl);
+	state_save_register_global(wgp_piv_xoffs);
+	state_save_register_global(wgp_piv_yoffs);
+}
+
 VIDEO_START(wgp)
 {
+	wgp_video_state_save_register();
+
 	return wgp_core_vh_start(0, 0, 32, 16);
 }
 
 VIDEO_START(wgp2)
 {
+	wgp_video_state_save_register();
+
 	return wgp_core_vh_start(4, 2, 32, 16);
 }
 

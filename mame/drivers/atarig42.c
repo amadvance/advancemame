@@ -39,6 +39,9 @@ static int sloop_offset;
 static int sloop_state;
 static UINT16* sloop_base;
 
+/* state of the functions */
+static UINT32 last_accesses[8];
+
 static void update_interrupts(void)
 {
 	int newstate = 0;
@@ -232,8 +235,6 @@ static WRITE16_HANDLER(roadriot_sloop_data_w)
 
 static void guardians_sloop_tweak(int offset)
 {
-	static UINT32 last_accesses[8];
-
 	if (offset >= 0x7f7c0 / 2) {
 		last_accesses[0] = last_accesses[1];
 		last_accesses[1] = last_accesses[2];
@@ -465,6 +466,23 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void asic65_machine_state_save_register(void);
+
+static MACHINE_START(atarig42)
+{
+	state_save_register_global(analog_data);
+	state_save_register_global(sloop_bank);
+	state_save_register_global(sloop_next_bank);
+	state_save_register_global(sloop_offset);
+	state_save_register_global(sloop_state);
+	state_save_register_global_array(last_accesses);
+	atarigen_state_save_register();
+
+	asic65_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(atarig42)
 
 	/* basic machine hardware */
@@ -475,6 +493,7 @@ static MACHINE_DRIVER_START(atarig42)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(atarig42)
 	MDRV_MACHINE_RESET(atarig42)
 	MDRV_NVRAM_HANDLER(atarigen)
 

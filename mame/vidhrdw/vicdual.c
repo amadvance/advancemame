@@ -205,3 +205,23 @@ VIDEO_UPDATE(nsub)
 	}
 }
 
+static void vicdual_video_postload(void);
+
+/**
+ * Register the state of the video hardware
+ */
+void vicdual_video_state_save_register(void)
+{
+	state_save_register_global(palette_bank);
+	state_save_register_global(nsub_background_bank);
+	state_save_register_func_postload(vicdual_video_postload);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void vicdual_video_postload(void)
+{
+	memset(dirtycharacter, 1, sizeof(dirtycharacter));
+}
+

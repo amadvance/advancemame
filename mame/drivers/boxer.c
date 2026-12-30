@@ -267,6 +267,16 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(boxer)
+{
+	state_save_register_global(pot_state);
+	state_save_register_global(pot_latch);
+	timer_register_callback(pot_interrupt);
+	timer_register_callback(periodic_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(boxer)
 
 	/* basic machine hardware */
@@ -274,6 +284,8 @@ static MACHINE_DRIVER_START(boxer)
 	MDRV_CPU_PROGRAM_MAP(boxer_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(60)
+
+	MDRV_MACHINE_START(boxer)
 
 	/* video hardware */
 	MDRV_MACHINE_RESET(boxer)

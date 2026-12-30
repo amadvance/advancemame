@@ -72,6 +72,17 @@ VIDEO_START(eolith)
 
 	fillbitmap(bitmaps[0], 0, NULL);
 	fillbitmap(bitmaps[1], 0, NULL);
+
+	state_save_register_global_pointer(eo_vram, (0x40000 * 2) / 4);
+
+	state_save_register_global(eolith_buffer);
+	state_save_register_global(pen2_visible);
+	state_save_register_global(last_pen2_x);
+	state_save_register_global(last_pen2_y);
+
+	state_save_register_bitmap("bitmaps", 0, "bitmap", bitmaps[0]);
+	state_save_register_bitmap("bitmaps", 1, "bitmap", bitmaps[1]);
+
 	return 0;
 }
 

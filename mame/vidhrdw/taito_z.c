@@ -32,13 +32,26 @@ static int taitoz_core_vh_start(int x_offs)
 	return 0;
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void taito_z_video_state_save_register(void)
+{
+	state_save_register_global(sci_spriteframe);
+	state_save_register_global(road_palbank);
+}
+
 VIDEO_START(taitoz)
 {
+	taito_z_video_state_save_register();
+
 	return taitoz_core_vh_start(0);
 }
 
 VIDEO_START(spacegun)
 {
+	taito_z_video_state_save_register();
+
 	return taitoz_core_vh_start(4);
 }
 

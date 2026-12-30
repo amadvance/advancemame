@@ -344,6 +344,19 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B /* 16 kHz at 768 kHz */
 };
 
+static MACHINE_START(gcpinbal)
+{
+	state_save_register_global(start);
+	state_save_register_global(end);
+	state_save_register_global(bank);
+	state_save_register_global(adpcm_playing);
+	state_save_register_global(adpcm_base);
+	state_save_register_global(adpcm_trigger);
+	timer_register_callback(gcpinbal_interrupt1);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(gcpinbal)
 
 	/* basic machine hardware */
@@ -353,6 +366,8 @@ static MACHINE_DRIVER_START(gcpinbal)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION) /* frames per second, vblank duration */
+
+	MDRV_MACHINE_START(gcpinbal)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

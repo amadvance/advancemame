@@ -54,9 +54,34 @@ static void scanline_timer_cb(int scanline)
 	timer_adjust(scanline_timer, cpu_getscanlinetime(scanline + 1), scanline, 0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void midvunit_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global_array(dma_data);
+	state_save_register_global(dma_data_index);
+	state_save_register_global(page_control);
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("vert", i, vert[i].x);
+		state_save_register_item("vert", i, vert[i].y);
+		state_save_register_item_array("vert", i, vert[i].p);
+	}
+	state_save_register_global(topleft);
+	state_save_register_global(topright);
+	state_save_register_global(botleft);
+	state_save_register_global(botright);
+	timer_register_callback(scanline_irq_clear);
+}
+
 VIDEO_START(midvunit)
 {
 	scanline_timer = timer_alloc(scanline_timer_cb);
+
+	midvunit_video_state_save_register();
+
 	return 0;
 }
 

@@ -57,3 +57,5 @@ READ32_HANDLER(cojag_gun_input_r);
 VIDEO_START(cojag);
 VIDEO_UPDATE(cojag);
 
+void jaguar_sound_state_save_register(void);
+

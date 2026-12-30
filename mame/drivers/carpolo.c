@@ -18,6 +18,8 @@
 
 #include "driver.h"
 #include "machine/6821pia.h"
+#include "machine/74148.h"
+#include "machine/74153.h"
 #include "carpolo.h"
 
 static ADDRESS_MAP_START(readmem, ADDRESS_SPACE_PROGRAM, 8)
@@ -206,6 +208,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(carpolo_driver)
+{
+	TTL74148_state_save_register();
+	TTL74153_state_save_register();
+
+	return machine_start_carpolo();
+}
+
 static MACHINE_DRIVER_START(carpolo)
 
 	/* basic machine hardware */
@@ -220,7 +230,7 @@ static MACHINE_DRIVER_START(carpolo)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_START(carpolo)
+	MDRV_MACHINE_START(carpolo_driver)
 	MDRV_MACHINE_RESET(carpolo)
 
 	/* video hardware */

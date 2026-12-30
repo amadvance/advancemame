@@ -1332,6 +1332,58 @@ static struct VR0Interface vr0_interface =
 	0x04800000
 };
 
+void vrender0_video_state_save_register(void);
+
+static MACHINE_START(crystal)
+{
+	state_save_register_global(FlipCntRead);
+	state_save_register_global(Bank);
+	state_save_register_global(FlipCount);
+	state_save_register_global(IntHigh);
+	state_save_register_global(Timer0ctrl);
+	state_save_register_global(Timer1ctrl);
+	state_save_register_global(Timer2ctrl);
+	state_save_register_global(Timer3ctrl);
+	state_save_register_global(FlashCmd);
+	state_save_register_global(PIO);
+	state_save_register_global(DMA0ctrl);
+	state_save_register_global(DMA1ctrl);
+	state_save_register_global(OldPort4);
+	state_save_register_global(cpu_clock);
+	state_save_register_global_array(prot_auth);
+	state_save_register_global_array(prot_session);
+	state_save_register_global_array(prot_eeprom);
+	state_save_register_global_array(prot_input);
+	state_save_register_global_array(prot_output);
+	state_save_register_global(prot_in_count);
+	state_save_register_global(prot_expected);
+	state_save_register_global(prot_out_head);
+	state_save_register_global(prot_out_count);
+	state_save_register_global(prot_state);
+	state_save_register_global(prot_mask);
+	state_save_register_global(prot_status);
+	state_save_register_global(prot_rx_key);
+	state_save_register_global(prot_tx_key);
+	state_save_register_global(prot_address);
+	state_save_register_global(prot_command);
+	state_save_register_global(prot_reset);
+	state_save_register_global(prot_receiving);
+	state_save_register_global(prot_host_data);
+	state_save_register_global(prot_line);
+	state_save_register_global(prot_rx_bit);
+	state_save_register_global(prot_tx_bit);
+	state_save_register_global(prot_rx_byte);
+	state_save_register_global(prot_rx_parity);
+	state_save_register_global(prot_tx_byte);
+	state_save_register_global(prot_tx_parity);
+	state_save_register_global(pic_data);
+	ds1302_state_save_register();
+
+	vrender0_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(crystal)
 	MDRV_CPU_ADD_TAG("main", SE3208, 43000000)
 	MDRV_CPU_PROGRAM_MAP(crystal_mem, 0)
@@ -1340,6 +1392,7 @@ static MACHINE_DRIVER_START(crystal)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(crystal)
 	MDRV_MACHINE_RESET(crystal)
 
 	MDRV_NVRAM_HANDLER(crystal)

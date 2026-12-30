@@ -265,6 +265,16 @@ static const gfx_decode gfxdecodeinfo[] =
 
 static const struct AY8910interface ay_interface = { soundlatch_r, 0, 0, 0 };
 
+static MACHINE_START(stuntair)
+{
+	state_save_register_global(bg_xscroll);
+	state_save_register_global(nmi_enable);
+	state_save_register_global(spritebank0);
+	state_save_register_global(spritebank1);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(stuntair)
 	MDRV_CPU_ADD(Z80, 18432000 / 6)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -273,6 +283,7 @@ static MACHINE_DRIVER_START(stuntair)
 	MDRV_CPU_PROGRAM_MAP(sound_map, 0)
 	MDRV_CPU_IO_MAP(sound_ports, 0)
 	MDRV_CPU_PERIODIC_INT(irq0_line_hold, TIME_IN_HZ(420))
+	MDRV_MACHINE_START(stuntair)
 	MDRV_MACHINE_RESET(stuntair)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 	MDRV_FRAMES_PER_SECOND(60)

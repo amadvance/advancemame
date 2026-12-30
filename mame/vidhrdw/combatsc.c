@@ -197,6 +197,34 @@ static void get_text_info_bootleg(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void combatsc_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(priority);
+	state_save_register_global_ptr(combasc_io_ram);
+	state_save_register_global(combasc_vreg);
+	state_save_register_global(combasc_bank_select);
+	state_save_register_global(combasc_video_circuit);
+	state_save_register_global_ptr(videoram);
+	state_save_register_global_ptr(combasc_scrollram);
+
+	for (i = 0; i < sizeof(private_spriteram) / sizeof(private_spriteram[0]); ++i) {
+		if (private_spriteram[i])
+			state_save_register_item_pointer("private_spriteram", i, private_spriteram[i], 0x800);
+	}
+
+	for (i = 0; i < sizeof(combasc_page) / sizeof(combasc_page[0]); ++i) {
+		state_save_register_item_ptr("combasc_page", i, combasc_page[i]);
+	}
+	state_save_register_item_pointer("region_ram", 0, (memory_region(REGION_CPU1) + 0x3c000), 0x4000);
+	state_save_register_global_array(combasc_scrollram0);
+	state_save_register_global_array(combasc_scrollram1);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(combasc)
@@ -219,11 +247,15 @@ VIDEO_START(combasc)
 
 		tilemap_set_scroll_rows(textlayer, 32);
 
+		combatsc_video_state_save_register();
+
 		return 0;
 	}
 
 	return 1;
 }
+
+static void combascb_install_bank(void);
 
 VIDEO_START(combascb)
 {
@@ -245,6 +277,9 @@ VIDEO_START(combascb)
 
 		tilemap_set_scroll_rows(bg_tilemap[0], 32);
 		tilemap_set_scroll_rows(bg_tilemap[1], 32);
+
+		combatsc_video_state_save_register();
+		state_save_register_func_postload(combascb_install_bank);
 
 		return 0;
 	}
@@ -323,6 +358,22 @@ WRITE8_HANDLER(combasc_bankselect_w)
 	}
 }
 
+/**
+ * Install the handlers of the bank selected, also after loading a state
+ */
+static void combascb_install_bank(void)
+{
+	if (combasc_bank_select == 0x1f) {
+		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4400, 0x4403, 0, 0, combascb_io_r); /* IO RAM & Video Registers */
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4400, 0x4400, 0, 0, combascb_priority_w);
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x4800, 0, 0, combascb_sh_irqtrigger_w);
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4c00, 0x4c00, 0, 0, combasc_vreg_w);
+	} else {
+		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4000, 0x7fff, 0, 0, MRA8_BANK1); /* banked ROM */
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4000, 0x7fff, 0, 0, MWA8_ROM);
+	}
+}
+
 WRITE8_HANDLER(combascb_bankselect_w)
 {
 	if (data & 0x40) {
@@ -338,22 +389,13 @@ WRITE8_HANDLER(combascb_bankselect_w)
 		UINT8* page = memory_region(REGION_CPU1) + 0x10000;
 		combasc_bank_select = data;
 
-		if (data & 0x10) {
+		if ((data & 0x10) && data != 0x1f) {
 			memory_set_bankptr(1, page + 0x4000 * ((data & 0x0e) >> 1));
 		} else {
 			memory_set_bankptr(1, page + 0x20000 + 0x4000 * (data & 1));
 		}
 
-		if (data == 0x1f) {
-			memory_set_bankptr(1, page + 0x20000 + 0x4000 * (data & 1));
-			memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4400, 0x4403, 0, 0, combascb_io_r); /* IO RAM & Video Registers */
-			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4400, 0x4400, 0, 0, combascb_priority_w);
-			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4800, 0x4800, 0, 0, combascb_sh_irqtrigger_w);
-			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4c00, 0x4c00, 0, 0, combasc_vreg_w);
-		} else {
-			memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4000, 0x7fff, 0, 0, MRA8_BANK1); /* banked ROM */
-			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4000, 0x7fff, 0, 0, MWA8_ROM);
-		}
+		combascb_install_bank();
 	}
 }
 

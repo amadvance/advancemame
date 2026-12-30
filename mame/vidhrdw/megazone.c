@@ -91,10 +91,13 @@ VIDEO_START(megazone)
 	tmpbitmap = 0;
 
 	dirtybuffer = auto_malloc(videoram_size);
+	state_save_register_global_pointer(dirtybuffer, videoram_size);
 	memset(dirtybuffer, 1, videoram_size);
 
 	if ((tmpbitmap = auto_bitmap_alloc(256, 256)) == 0)
 		return 1;
+
+	state_save_register_global(flipscreen);
 
 	return 0;
 }

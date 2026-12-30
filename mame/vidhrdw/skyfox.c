@@ -248,3 +248,13 @@ VIDEO_UPDATE(skyfox)
 	skyfox_draw_sprites(bitmap);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void skyfox_video_state_save_register(void)
+{
+	state_save_register_global_array(vreg);
+	state_save_register_global(skyfox_bg_pos);
+	state_save_register_global(skyfox_bg_ctrl);
+}
+

@@ -171,3 +171,11 @@ WRITE8_HANDLER(zaxxon_sound_w)
 	}
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void zaxxon_sound_state_save_register(void)
+{
+	state_save_register_global_array(soundplaying);
+}
+

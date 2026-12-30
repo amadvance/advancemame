@@ -300,6 +300,15 @@ static struct CustomSound_interface custom_interface =
 	wiping_sh_start
 };
 
+void wiping_sound_state_save_register(void);
+
+static MACHINE_START(clshroad)
+{
+	wiping_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(firebatl)
 
 	/* basic machine hardware */
@@ -315,6 +324,7 @@ static MACHINE_DRIVER_START(firebatl)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(clshroad)
 	MDRV_MACHINE_RESET(clshroad)
 
 	/* video hardware */
@@ -352,6 +362,7 @@ static MACHINE_DRIVER_START(clshroad)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(clshroad)
 	MDRV_MACHINE_RESET(clshroad)
 
 	/* video hardware */

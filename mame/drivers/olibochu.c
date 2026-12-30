@@ -409,6 +409,15 @@ static INTERRUPT_GEN(olibochu_interrupt)
 		cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xd7); /* RST 10h */
 }
 
+static MACHINE_START(olibochu)
+{
+	state_save_register_global(sound_command);
+	state_save_register_global(sample_latch);
+	state_save_register_global(sample_address);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(olibochu)
 
 	/* basic machine hardware */
@@ -423,6 +432,7 @@ static MACHINE_DRIVER_START(olibochu)
 
 	MDRV_FRAMES_PER_SECOND(62.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(olibochu)
 	MDRV_MACHINE_RESET(olibochu)
 
 	/* video hardware */

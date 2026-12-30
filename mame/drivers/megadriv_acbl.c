@@ -55,6 +55,9 @@ static int acbl_iack; /* interrupts acknowledged by the 68000, gated by the VDP 
 static int conny_multigame;
 static UINT8 conny_gamebank;
 
+/* state of the functions */
+static UINT16 mcu_port;
+
 /**
  * Keep the 68000, VDP DMA and Z80's direct ROM reads on the same game.
  */
@@ -63,7 +66,7 @@ static void conny_set_gamebank(void)
 	UINT8* rom = memory_region(REGION_CPU1);
 
 	if (conny_gamebank)
-		memcpy(rom, rom + conny_gamebank * 0x100000, 0x100000);
+		memory_region_copy(rom, rom + conny_gamebank * 0x100000, 0x100000);
 	else
 		memset(rom, 0xff, 0x100000);
 }
@@ -316,6 +319,9 @@ static MACHINE_START(acbl)
 {
 	machine_start_genesis();
 	acbl_state_register();
+
+	state_save_register_global(mcu_port);
+
 	return 0;
 }
 
@@ -1472,7 +1478,6 @@ static WRITE16_HANDLER(aladbl_w)
 static READ16_HANDLER(aladbl_r)
 {
 	if (activecpu_get_pc() == 0x1b2a56) {
-		static UINT16 mcu_port;
 
 		mcu_port = readinputport(3);
 

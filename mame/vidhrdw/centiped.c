@@ -40,6 +40,15 @@ static void bullsdrt_get_tile_info(int tile_index)
 	SET_TILE_INFO(0, (data & 0x3f) + 0x40 * bank, 0, TILE_FLIPYX(data >> 6));
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void centiped_video_state_save_register(void)
+{
+	state_save_register_global(centiped_flipscreen);
+	state_save_register_global(bullsdrt_sprites_bank);
+}
+
 VIDEO_START(centiped)
 {
 	bg_tilemap = tilemap_create(centiped_get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
@@ -47,6 +56,9 @@ VIDEO_START(centiped)
 		return 1;
 
 	centiped_flipscreen = 0;
+
+	centiped_video_state_save_register();
+
 	return 0;
 }
 
@@ -59,6 +71,9 @@ VIDEO_START(warlords)
 	/* we overload centiped_flipscreen here to track the cocktail/upright state */
 	centiped_flipscreen = readinputport(0) & 0x80;
 	tilemap_set_flip(bg_tilemap, centiped_flipscreen ? TILEMAP_FLIPX : 0);
+
+	centiped_video_state_save_register();
+
 	return 0;
 }
 
@@ -69,6 +84,9 @@ VIDEO_START(milliped)
 		return 1;
 
 	centiped_flipscreen = 0;
+
+	centiped_video_state_save_register();
+
 	return 0;
 }
 
@@ -79,6 +97,9 @@ VIDEO_START(bullsdrt)
 		return 1;
 
 	centiped_flipscreen = 0;
+
+	centiped_video_state_save_register();
+
 	return 0;
 }
 

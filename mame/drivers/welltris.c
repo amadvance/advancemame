@@ -720,6 +720,13 @@ static void init_quiz18k(void)
 	;
 }
 
+static MACHINE_START(welltris)
+{
+	state_save_register_global(pending_command);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(welltris)
 
 	/* basic machine hardware */
@@ -734,6 +741,8 @@ static MACHINE_DRIVER_START(welltris)
 	/* IRQs are triggered by the YM2610 */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(welltris)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

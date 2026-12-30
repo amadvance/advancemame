@@ -1013,6 +1013,7 @@ static void deco16ic_state_save_register(void)
 	state_save_register_item_ptr("deco16ic", 0, pf3_rowscroll_ptr);
 	state_save_register_item_ptr("deco16ic", 0, pf4_rowscroll_ptr);
 	state_save_register_item("deco16ic", 0, deco16_priority);
+	state_save_register_item_pointer("deco16ic", 0, dirty_palette, 4096);
 	state_save_register_item("deco16ic", 0, use_custom_pf1);
 	state_save_register_item("deco16ic", 0, use_custom_pf2);
 	state_save_register_item("deco16ic", 0, use_custom_pf3);

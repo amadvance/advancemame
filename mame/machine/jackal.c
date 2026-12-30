@@ -66,3 +66,14 @@ WRITE8_HANDLER(jackal_spriteram_w)
 	jackal_spritebank[0x3000 + offset] = data;
 }
 
+/**
+ * Register the state of the machine
+ */
+void jackal_machine_state_save_register(void)
+{
+	state_save_register_global_ptr(jackal_rambank);
+	state_save_register_global_ptr(jackal_spritebank);
+	state_save_register_item_pointer("region_ram", 0, (memory_region(REGION_CPU1) + 0), 0x4000);
+	state_save_register_item_pointer("region_ram", 1, (memory_region(REGION_CPU1) + 0x10000), 0x4000);
+}
+

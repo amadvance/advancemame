@@ -15,6 +15,9 @@ static mame_bitmap* fg_bitmap[2];
 static int show_bitmap;
 static tilemap* bg_tilemap;
 
+/* state of the functions */
+static int last_power[2];
+
 static void pb_get_bg_tile_info(int tile_index)
 {
 	int attr = superqix_videoram[tile_index + 0x400];
@@ -36,6 +39,16 @@ static void sqix_get_bg_tile_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void superqix_video_state_save_register(void)
+{
+	state_save_register_global(gfxbank);
+	state_save_register_global(show_bitmap);
+	state_save_register_global_array(last_power);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(pbillian)
@@ -44,6 +57,8 @@ VIDEO_START(pbillian)
 
 	if (!bg_tilemap)
 		return 1;
+
+	superqix_video_state_save_register();
 
 	return 0;
 }
@@ -59,6 +74,11 @@ VIDEO_START(superqix)
 
 	tilemap_set_transmask(bg_tilemap, 0, 0xffff, 0x0000); /* split type 0 is totally transparent in front half */
 	tilemap_set_transmask(bg_tilemap, 1, 0x0001, 0xfffe); /* split type 1 has pen 0 transparent in front half */
+
+	superqix_video_state_save_register();
+
+	state_save_register_bitmap("fg_bitmap", 0, "bitmap", fg_bitmap[0]);
+	state_save_register_bitmap("fg_bitmap", 1, "bitmap", fg_bitmap[1]);
 
 	return 0;
 }
@@ -203,7 +223,6 @@ VIDEO_UPDATE(pbillian)
 	pb_draw_sprites(bitmap, cliprect);
 
 	if (pbillian_show_power) {
-		static int last_power[2];
 		int curr_power;
 
 		curr_power = ((readinputport(4) & 0x3f) * 100) / 0x3f;

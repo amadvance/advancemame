@@ -370,6 +370,16 @@ static INTERRUPT_GEN(missb2_interrupt)
 
 /* Machine Driver */
 
+void bublbobl_machine_state_save_register(void);
+
+static MACHINE_START(missb2)
+{
+	bublbobl_machine_state_save_register();
+	state_save_register_global(bublbobl_video_enable);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(missb2)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, MAIN_XTAL / 4) /* 6 MHz */
@@ -388,6 +398,8 @@ static MACHINE_DRIVER_START(missb2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - a high value to ensure proper synchronization of the CPUs */
+
+	MDRV_MACHINE_START(missb2)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

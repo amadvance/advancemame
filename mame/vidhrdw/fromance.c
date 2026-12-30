@@ -28,6 +28,9 @@ static tilemap* bg_tilemap, * fg_tilemap;
 
 static void crtc_interrupt_gen(int param);
 
+/* state of the functions */
+static int flipscreen_old = -1;
+
 INLINE void get_fromance_tile_info(int tile_index, int layer)
 {
 	int tile = ((local_videoram[layer][0x0000 + tile_index] & 0x80) << 9) |
@@ -53,6 +56,29 @@ INLINE void get_nekkyoku_tile_info(int tile_index, int layer)
 static void get_nekkyoku_bg_tile_info(int tile_index) { get_nekkyoku_tile_info(tile_index, 0); }
 static void get_nekkyoku_fg_tile_info(int tile_index) { get_nekkyoku_tile_info(tile_index, 1); }
 
+/**
+ * Register the state of the video hardware
+ */
+static void fromance_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(selected_videoram);
+	state_save_register_global(selected_paletteram);
+	state_save_register_global_array(scrollx);
+	state_save_register_global_array(scrolly);
+	state_save_register_global(gfxreg);
+	state_save_register_global(flipscreen);
+	state_save_register_global(crtc_register);
+	state_save_register_global_array(crtc_data);
+	state_save_register_global(flipscreen_old);
+
+	for (i = 0; i < sizeof(local_videoram) / sizeof(local_videoram[0]); ++i) {
+		if (local_videoram[i])
+			state_save_register_item_pointer("local_videoram", i, local_videoram[i], 0x1000 * 3);
+	}
+}
+
 VIDEO_START(fromance)
 {
 	/* allocate tilemaps */
@@ -75,6 +101,11 @@ VIDEO_START(fromance)
 
 	/* reset the timer */
 	crtc_timer = timer_alloc(crtc_interrupt_gen);
+
+	state_save_register_global_pointer(local_paletteram, 0x800 * 2);
+
+	fromance_video_state_save_register();
+
 	return 0;
 }
 
@@ -100,13 +131,16 @@ VIDEO_START(nekkyoku)
 
 	/* reset the timer */
 	crtc_timer = timer_alloc(crtc_interrupt_gen);
+
+	state_save_register_global_pointer(local_paletteram, 0x800 * 2);
+
+	fromance_video_state_save_register();
+
 	return 0;
 }
 
 WRITE8_HANDLER(fromance_gfxreg_w)
 {
-	static int flipscreen_old = -1;
-
 	gfxreg = data;
 	flipscreen = (data & 0x01);
 	selected_videoram = (~data >> 1) & 1;

@@ -30,6 +30,9 @@ int zaxxon_vid_type; /* set by init_machine; 0 = zaxxon; 1 = congobongo */
 
 static tilemap* fg_tilemap;
 
+/* state of the functions */
+static unsigned int congo_draw_sprites_sprpri[0x100];
+
 /**
  * Convert the color PROMs into a more useable format.
  *
@@ -153,6 +156,10 @@ static int zaxxon_create_background(void)
 		create_background(backgroundbitmap2, prebitmap, 16);
 	}
 
+	state_save_register_global_bitmap(backgroundbitmap1);
+
+	state_save_register_global_bitmap(backgroundbitmap2);
+
 	return 0;
 }
 
@@ -167,6 +174,15 @@ static void zaxxon_get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void zaxxon_video_state_save_register(void)
+{
+	state_save_register_global(zaxxon_vid_type);
+	state_save_register_global_array(congo_draw_sprites_sprpri);
+}
+
 VIDEO_START(zaxxon)
 {
 	if (zaxxon_create_background())
@@ -179,6 +195,8 @@ VIDEO_START(zaxxon)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
+
+	zaxxon_video_state_save_register();
 
 	return 0;
 }
@@ -316,6 +334,12 @@ VIDEO_START(razmataz)
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
+	zaxxon_video_state_save_register();
+
+	state_save_register_global_bitmap(backgroundbitmap1);
+
+	state_save_register_global_bitmap(backgroundbitmap2);
+
 	return 0;
 }
 
@@ -371,6 +395,8 @@ VIDEO_START(congo)
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
+	zaxxon_video_state_save_register();
+
 	return 0;
 }
 
@@ -378,7 +404,6 @@ static void congo_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 	int i;
-	static unsigned int sprpri[0x100];
 	/*
 	 * this really should not be more
 	 * than 0x1e, but I did not want to check
@@ -390,10 +415,10 @@ static void congo_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 	/* The number of active sprites is stored at 0xc032 */
 
 	for (offs = 0x1e * 0x20; offs >= 0x00; offs -= 0x20)
-		sprpri[spriteram[offs + 1]] = offs;
+		congo_draw_sprites_sprpri[spriteram[offs + 1]] = offs;
 
 	for (i = 0x1e; i >= 0; i--) {
-		offs = sprpri[i];
+		offs = congo_draw_sprites_sprpri[i];
 
 		if (spriteram[offs + 2] != 0xff) {
 			int code = spriteram[offs + 2 + 1] & 0x7f;

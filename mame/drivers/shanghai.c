@@ -76,12 +76,19 @@ static const char* instruction_name[64] =
 	"RGCPY", "RGCPY", "RGCPY", "RGCPY" /* Fx */
 };
 
+/* state of the functions */
+static unsigned char HD63484_address_reg[2];
+static unsigned char HD63484_data_dat[2];
+
 static int HD63484_start(void)
 {
 	fifo_counter = 0;
 	HD63484_ram = auto_malloc(HD63484_RAM_SIZE);
 	if (!HD63484_ram) return 1;
 	memset(HD63484_ram, 0, HD63484_RAM_SIZE);
+
+	state_save_register_global_pointer(HD63484_ram, HD63484_RAM_SIZE);
+
 	return 0;
 }
 
@@ -514,19 +521,15 @@ static READ8_HANDLER(HD63484_status_r)
 
 static WRITE8_HANDLER(HD63484_address_w)
 {
-	static unsigned char reg[2];
-
-	reg[offset] = data;
-	regno = reg[0]; /* only low 8 bits are used */
+	HD63484_address_reg[offset] = data;
+	regno = HD63484_address_reg[0]; /* only low 8 bits are used */
 }
 
 static WRITE8_HANDLER(HD63484_data_w)
 {
-	static unsigned char dat[2];
-
-	dat[offset] = data;
+	HD63484_data_dat[offset] = data;
 	if (offset == 1) {
-		int val = dat[0] + 256 * dat[1];
+		int val = HD63484_data_dat[0] + 256 * HD63484_data_dat[1];
 
 		if (regno == 0) /* FIFO */
 			HD63484_command_w(val);
@@ -878,6 +881,27 @@ static struct YM2203interface sh_ym2203_interface =
 	input_port_4_r
 };
 
+static MACHINE_START(shanghai)
+{
+	state_save_register_global(fifo_counter);
+	state_save_register_global_array(fifo);
+	state_save_register_global(readfifo);
+	state_save_register_global_array(HD63484_reg);
+	state_save_register_global(org);
+	state_save_register_global(rwp);
+	state_save_register_global(cl0);
+	state_save_register_global(cl1);
+	state_save_register_global(ccmp);
+	state_save_register_global(cpx);
+	state_save_register_global(cpy);
+	state_save_register_global(regno);
+	state_save_register_global_array(HD63484_address_reg);
+	state_save_register_global_array(HD63484_data_dat);
+	seibu_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(shanghai)
 
 	/* basic machine hardware */
@@ -888,6 +912,8 @@ static MACHINE_DRIVER_START(shanghai)
 
 	MDRV_FRAMES_PER_SECOND(30)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(shanghai)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -920,6 +946,8 @@ static MACHINE_DRIVER_START(shangha2)
 
 	MDRV_FRAMES_PER_SECOND(30)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(shanghai)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -958,6 +986,7 @@ static MACHINE_DRIVER_START(kothello)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(200)
 
+	MDRV_MACHINE_START(shanghai)
 	MDRV_MACHINE_RESET(seibu_sound_1)
 
 	/* video hardware */

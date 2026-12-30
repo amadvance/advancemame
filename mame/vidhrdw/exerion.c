@@ -94,6 +94,26 @@ PALETTE_INIT(exerion)
 		colortable[i + 0x200] = *color_prom++ & 15;
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void exerion_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(exerion_cocktail_flip);
+	state_save_register_global(char_palette);
+	state_save_register_global(sprite_palette);
+	state_save_register_global(char_bank);
+	state_save_register_global_array(current_latches);
+	state_save_register_global(last_scanline_update);
+
+	for (i = 0; i < sizeof(background_gfx) / sizeof(background_gfx[0]); ++i) {
+		if (background_gfx[i])
+			state_save_register_item_pointer("background_gfx", i, background_gfx[i], (2 * 256 * 256 * 4) / 2);
+	}
+}
+
 VIDEO_START(exerion)
 {
 	UINT16* dst;
@@ -160,6 +180,10 @@ VIDEO_START(exerion)
 				*dst++ = 0;
 		}
 	}
+
+	state_save_register_global_pointer(background_latches, Machine->drv->screen_height * 16);
+
+	exerion_video_state_save_register();
 
 	return video_start_generic();
 }

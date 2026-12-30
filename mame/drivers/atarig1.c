@@ -324,6 +324,16 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(atarig1)
+{
+	state_save_register_global(which_input);
+	state_save_register_global(bslapstic_bank);
+	state_save_register_global(bslapstic_primed);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(atarig1)
 
 	/* basic machine hardware */
@@ -334,6 +344,7 @@ static MACHINE_DRIVER_START(atarig1)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(atarig1)
 	MDRV_MACHINE_RESET(atarig1)
 	MDRV_NVRAM_HANDLER(atarigen)
 

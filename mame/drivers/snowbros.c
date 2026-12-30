@@ -294,22 +294,22 @@ void sb3_play_music(int data)
 
 	switch (data) {
 	case 0x23 :
-		memcpy(memory_region(REGION_SOUND1) + 0x20000, memory_region(REGION_SOUND1) + 0x80000, 0x20000);
+		memory_region_copy(memory_region(REGION_SOUND1) + 0x20000, memory_region(REGION_SOUND1) + 0x80000, 0x20000);
 		sb3_music_is_playing = 1;
 		break;
 
 	case 0x24 :
-		memcpy(memory_region(REGION_SOUND1) + 0x20000, memory_region(REGION_SOUND1) + 0x80000 + 0x20000, 0x20000);
+		memory_region_copy(memory_region(REGION_SOUND1) + 0x20000, memory_region(REGION_SOUND1) + 0x80000 + 0x20000, 0x20000);
 		sb3_music_is_playing = 1;
 		break;
 
 	case 0x25 :
-		memcpy(memory_region(REGION_SOUND1) + 0x20000, memory_region(REGION_SOUND1) + 0x80000 + 0x40000, 0x20000);
+		memory_region_copy(memory_region(REGION_SOUND1) + 0x20000, memory_region(REGION_SOUND1) + 0x80000 + 0x40000, 0x20000);
 		sb3_music_is_playing = 1;
 		break;
 
 	case 0x26 :
-		memcpy(memory_region(REGION_SOUND1) + 0x20000, memory_region(REGION_SOUND1) + 0x80000, 0x20000);
+		memory_region_copy(memory_region(REGION_SOUND1) + 0x20000, memory_region(REGION_SOUND1) + 0x80000, 0x20000);
 		sb3_music_is_playing = 1;
 		break;
 
@@ -320,7 +320,7 @@ void sb3_play_music(int data)
 	case 0x2b :
 	case 0x2c :
 	case 0x2d :
-		memcpy(memory_region(REGION_SOUND1) + 0x20000, memory_region(REGION_SOUND1) + 0x80000 + 0x40000, 0x20000);
+		memory_region_copy(memory_region(REGION_SOUND1) + 0x20000, memory_region(REGION_SOUND1) + 0x80000 + 0x40000, 0x20000);
 		sb3_music_is_playing = 1;
 		break;
 
@@ -1392,6 +1392,14 @@ MACHINE_RESET(finalttr)
 		hyperpac_ram[0x2000 / 2 + i] = PROTDATA[i];
 }
 
+static MACHINE_START(snowbros)
+{
+	state_save_register_global(sb3_music_is_playing);
+	state_save_register_global(sb3_music);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(snowbros)
 
 	/* basic machine hardware */
@@ -1406,6 +1414,8 @@ static MACHINE_DRIVER_START(snowbros)
 
 	MDRV_FRAMES_PER_SECOND(57.5) /* ~57.5 - confirmed */
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(snowbros)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1501,6 +1511,8 @@ static MACHINE_DRIVER_START(honeydol)
 	MDRV_FRAMES_PER_SECOND(57.5)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(snowbros)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -1575,6 +1587,8 @@ static MACHINE_DRIVER_START(snowbro3)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(snowbros)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -60,6 +60,9 @@ WRITE8_HANDLER(tecmo_flipscreen_w);
 VIDEO_START(tecmo);
 VIDEO_UPDATE(tecmo);
 
+/* state of the functions */
+static int adpcm_data = -1;
+
 WRITE8_HANDLER(tecmo_bankswitch_w)
 {
 	int bankaddress;
@@ -92,8 +95,6 @@ static WRITE8_HANDLER(tecmo_adpcm_vol_w)
 }
 static void tecmo_adpcm_int(int num)
 {
-	static int adpcm_data = -1;
-
 	if (adpcm_pos >= adpcm_end ||
 		adpcm_pos >= memory_region_length(REGION_SOUND1))
 		MSM5205_reset_w(0, 1);
@@ -636,6 +637,15 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B /* 8KHz               */
 };
 
+static MACHINE_START(tecmo)
+{
+	state_save_register_global(adpcm_pos);
+	state_save_register_global(adpcm_end);
+	state_save_register_global(adpcm_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(rygar)
 
 	/* basic machine hardware */
@@ -649,6 +659,8 @@ static MACHINE_DRIVER_START(rygar)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION) /* frames per second, vblank duration */
+
+	MDRV_MACHINE_START(tecmo)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

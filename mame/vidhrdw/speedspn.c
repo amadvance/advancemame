@@ -25,6 +25,12 @@ VIDEO_START(speedspn)
 {
 	speedspn_vidram = auto_malloc(0x1000 * 2);
 	speedspn_tilemap = tilemap_create(get_speedspn_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 8, 8, 64, 32);
+
+	state_save_register_global_pointer(speedspn_vidram, 0x1000 * 2);
+
+	state_save_register_global(speedspn_display_disable);
+	state_save_register_global(speedspn_bank_vidram);
+
 	return 0;
 }
 

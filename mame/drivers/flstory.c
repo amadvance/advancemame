@@ -915,6 +915,25 @@ static struct MSM5232interface msm5232_interface =
 	{ 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6 } /* 1.0 uF capacitors (verified on real PCB) */
 };
 
+void flstory_machine_state_save_register(void);
+
+static MACHINE_START(flstory)
+{
+	state_save_register_global(snd_data);
+	state_save_register_global(snd_flag);
+	state_save_register_global(sound_nmi_enable);
+	state_save_register_global(pending_nmi);
+	state_save_register_global_array(vol_ctrl);
+	state_save_register_global(snd_ctrl0);
+	state_save_register_global(snd_ctrl1);
+	state_save_register_global(snd_ctrl2);
+	state_save_register_global(snd_ctrl3);
+	timer_register_callback(nmi_callback);
+	flstory_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(flstory)
 
 	/* basic machine hardware */
@@ -935,6 +954,7 @@ static MACHINE_DRIVER_START(flstory)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(flstory)
 	MDRV_MACHINE_RESET(ta7630)
 
 	/* video hardware */
@@ -982,6 +1002,7 @@ static MACHINE_DRIVER_START(onna34ro)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(flstory)
 	MDRV_MACHINE_RESET(ta7630)
 
 	/* video hardware */
@@ -1026,6 +1047,7 @@ static MACHINE_DRIVER_START(onna34ra)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(flstory)
 	MDRV_MACHINE_RESET(ta7630)
 
 	/* video hardware */
@@ -1070,6 +1092,7 @@ static MACHINE_DRIVER_START(victnine)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(flstory)
 	MDRV_MACHINE_RESET(ta7630)
 
 	/* video hardware */
@@ -1114,6 +1137,7 @@ static MACHINE_DRIVER_START(rumba)
 
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(flstory)
 	MDRV_MACHINE_RESET(ta7630)
 
 	/* video hardware */

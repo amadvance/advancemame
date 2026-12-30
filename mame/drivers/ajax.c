@@ -257,6 +257,15 @@ static struct K007232_interface k007232_interface_2 =
 	volume_callback1
 };
 
+void ajax_machine_state_save_register(void);
+
+static MACHINE_START(ajax)
+{
+	ajax_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ajax)
 
 	/* basic machine hardware */
@@ -274,6 +283,7 @@ static MACHINE_DRIVER_START(ajax)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(ajax)
 	MDRV_MACHINE_RESET(ajax)
 
 	/* video hardware */

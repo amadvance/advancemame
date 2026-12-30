@@ -537,6 +537,14 @@ static struct POKEYinterface pokey_interface =
 	input_port_3_r
 };
 
+static MACHINE_START(asteroid)
+{
+	atari_vg_state_save_register();
+	asteroid_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(asteroid)
 
 	/* basic machine hardware */
@@ -545,6 +553,7 @@ static MACHINE_DRIVER_START(asteroid)
 	MDRV_CPU_VBLANK_INT(asteroid_interrupt, 4) /* 250 Hz */
 
 	MDRV_FRAMES_PER_SECOND(60)
+	MDRV_MACHINE_START(asteroid)
 	MDRV_MACHINE_RESET(asteroid)
 
 	/* video hardware */

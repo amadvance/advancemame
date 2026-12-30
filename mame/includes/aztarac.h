@@ -19,3 +19,5 @@ WRITE16_HANDLER(aztarac_ubr_w);
 
 VIDEO_START(aztarac);
 
+void aztarac_sound_state_save_register(void);
+

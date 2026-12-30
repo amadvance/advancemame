@@ -215,6 +215,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(sspeedr)
+{
+	state_save_register_global_array(led_TIME);
+	state_save_register_global_array(led_SCORE);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sspeedr)
 
 	/* basic machine hardware */
@@ -225,6 +233,8 @@ static MACHINE_DRIVER_START(sspeedr)
 
 	MDRV_FRAMES_PER_SECOND(14318181.0 / (2 * 456 * 264))
 	MDRV_VBLANK_DURATION(16 * 1000000.0 * 2 * 456 / 14318181)
+
+	MDRV_MACHINE_START(sspeedr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

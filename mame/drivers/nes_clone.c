@@ -58,7 +58,7 @@ static void prg_bank(int slot, int pages, int bank)
 
 		if (prg_page[slot + i] != offset) {
 			prg_page[slot + i] = offset;
-			memcpy(cpu + (slot + i) * 0x2000, prg_rom + offset, 0x2000);
+			memory_region_copy(cpu + (slot + i) * 0x2000, prg_rom + offset, 0x2000);
 		}
 	}
 }
@@ -502,6 +502,18 @@ static struct NESinterface nes_interface =
 	REGION_CPU1
 };
 
+static MACHINE_START(nes_clone)
+{
+	state_save_register_global_ptr(prg_rom);
+	state_save_register_global(prg_size);
+	state_save_register_global_array(prg_page);
+	state_save_register_global_array(latch);
+	state_save_register_global(previous_strobe);
+	state_save_register_global_array(regs);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(nes_clone)
 
 	/* basic machine hardware */
@@ -511,6 +523,7 @@ static MACHINE_DRIVER_START(nes_clone)
 	MDRV_FRAMES_PER_SECOND(NTSC_FPS)
 	MDRV_VBLANK_DURATION((int)(1000000.0 / NTSC_FPS * 22 / 262))
 
+	MDRV_MACHINE_START(nes_clone)
 	MDRV_MACHINE_RESET(nes_clone)
 
 	/* video hardware */

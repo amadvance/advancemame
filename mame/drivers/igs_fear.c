@@ -415,6 +415,30 @@ static DRIVER_INIT(fearless)
 	irq_timer[1] = timer_alloc(peripheral_irq);
 }
 
+static MACHINE_START(igs_fear)
+{
+	state_save_register_global_array(xor_table);
+	state_save_register_global(gpio_o);
+	state_save_register_global(irq_enable);
+	state_save_register_global(irq_pending);
+	state_save_register_global_array(xa_ports);
+	state_save_register_global(xa_latch0);
+	state_save_register_global(xa_latch2);
+	state_save_register_global(xa_irq_state);
+	state_save_register_global(xa_command);
+	state_save_register_global_array(xa_response);
+	state_save_register_global_array(rtc_ram);
+	state_save_register_global(rtc_addr);
+	state_save_register_global(rtc_data);
+	state_save_register_global(rtc_count);
+	state_save_register_global(rtc_mode);
+	state_save_register_global(rtc_io);
+	state_save_register_global(rtc_epoch);
+	timer_register_callback(sound_command_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(igs_fear)
 	MDRV_CPU_ADD(ARM7, 25000000)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -423,6 +447,7 @@ static MACHINE_DRIVER_START(igs_fear)
 	MDRV_CPU_CONFIG(xa_interface)
 	MDRV_CPU_PROGRAM_MAP(xa_map, 0)
 	MDRV_INTERLEAVE(10)
+	MDRV_MACHINE_START(igs_fear)
 	MDRV_MACHINE_RESET(igs_fear)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 	MDRV_NVRAM_TAG("sram")

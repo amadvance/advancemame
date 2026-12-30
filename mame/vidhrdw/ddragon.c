@@ -85,6 +85,16 @@ static void get_fg_16color_tile_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void ddragon_video_state_save_register(void)
+{
+	state_save_register_global(ddragon_scrollx_hi);
+	state_save_register_global(ddragon_scrolly_hi);
+	state_save_register_global(technos_video_hw);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(ddragon)
@@ -96,6 +106,8 @@ VIDEO_START(ddragon)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
+
+	ddragon_video_state_save_register();
 
 	return 0;
 }
@@ -109,6 +121,8 @@ VIDEO_START(chinagat)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
+
+	ddragon_video_state_save_register();
 
 	return 0;
 }

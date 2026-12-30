@@ -21,3 +21,5 @@ VIDEO_UPDATE(m79amb);
 
 #endif
 
+void m79amb_video_state_save_register(void);
+

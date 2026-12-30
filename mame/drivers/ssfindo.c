@@ -318,6 +318,9 @@ static void qs_update(void* param, stream_sample_t** inputs, stream_sample_t** o
 static void* qs_sound_start(int clock, const struct CustomSound_interface* config)
 {
 	qs_stream = stream_create(0, 2, clock / 32, NULL, qs_update);
+
+	/* also creates the ADPCM tables, needed if a state is loaded before playing any sample */
+	reset_adpcm(&qs_voices[0].adpcm);
 	return qs_stream;
 }
 
@@ -811,6 +814,42 @@ INPUT_PORTS_START(ppcar)
 	PORT_DIPSETTING(0x80, DEF_STR(On))
 INPUT_PORTS_END
 
+static MACHINE_START(ssfindo)
+{
+	int i;
+
+	state_save_register_global_array(PS7500_IO);
+	state_save_register_global_array(PS7500_FIFO);
+	state_save_register_global(flashAdr);
+	state_save_register_global(flashOffset);
+	state_save_register_global(adrLatch);
+	state_save_register_global(flashN);
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item("qs_voices", i, qs_voices[i].acc);
+		state_save_register_item("qs_voices", i, qs_voices[i].start);
+		state_save_register_item("qs_voices", i, qs_voices[i].addr);
+		state_save_register_item("qs_voices", i, qs_voices[i].end);
+		state_save_register_item("qs_voices", i, qs_voices[i].freq);
+		state_save_register_item("qs_voices", i, qs_voices[i].adpcm_addr);
+		state_save_register_item("qs_voices", i, qs_voices[i].playing);
+		state_save_register_item("qs_voices", i, qs_voices[i].compressed);
+		state_save_register_item_array("qs_voices", i, qs_voices[i].regs);
+		state_save_register_item("qs_voices", i, qs_voices[i].adpcm.signal);
+		state_save_register_item("qs_voices", i, qs_voices[i].adpcm.step);
+		state_save_register_item("qs_voices", i, qs_voices[i].signal);
+	}
+	state_save_register_global_array(qs_regs);
+	state_save_register_global(qs_serial);
+	state_save_register_global(sound_cur);
+	state_save_register_global(sound_end);
+	state_save_register_global(sound_bank);
+	state_save_register_global_array(sound_ready);
+	state_save_register_global(sound_frequency);
+	state_save_register_global(sound_control);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ssfindo)
 
 	/* basic machine hardware */
@@ -826,6 +865,7 @@ static MACHINE_DRIVER_START(ssfindo)
 	MDRV_CPU_IO_MAP(qs_port_map, 0)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(ssfindo)
 	MDRV_MACHINE_RESET(ssfindo)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -857,6 +897,7 @@ static MACHINE_DRIVER_START(ppcar)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
 	MDRV_CPU_VBLANK_INT(ssfindo_interrupt, 1)
+	MDRV_MACHINE_START(ssfindo)
 	MDRV_MACHINE_RESET(ssfindo)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

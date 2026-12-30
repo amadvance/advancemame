@@ -105,6 +105,8 @@ static void get_tile_info1(int tile_index) { get_tile_info(tile_index, 1, &rthun
 static void get_tile_info2(int tile_index) { get_tile_info(tile_index, 2, &rthunder_videoram2[0x0000]); }
 static void get_tile_info3(int tile_index) { get_tile_info(tile_index, 3, &rthunder_videoram2[0x1000]); }
 
+static void namcos86_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -124,6 +126,8 @@ VIDEO_START(namcos86)
 	tilemap_set_transparent_pen(bg_tilemap[3], 7);
 
 	spriteram = rthunder_spriteram + 0x1800;
+
+	namcos86_video_state_save_register();
 
 	return 0;
 }
@@ -355,5 +359,17 @@ VIDEO_EOF(namcos86)
 
 		copy_sprites = 0;
 	}
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void namcos86_video_state_save_register(void)
+{
+	state_save_register_global(tilebank);
+	state_save_register_global_array(xscroll);
+	state_save_register_global_array(yscroll);
+	state_save_register_global(backcolor);
+	state_save_register_global(copy_sprites);
 }
 

@@ -250,3 +250,5 @@ extern int sys16_gr_palette_default;
 extern unsigned char sys16_gr_colorflip[2][4];
 extern UINT16* sys16_gr_second_road;
 
+void system16_sound_state_save_register(void);
+

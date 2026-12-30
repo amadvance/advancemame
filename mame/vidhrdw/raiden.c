@@ -82,6 +82,14 @@ static void get_text_tile_info(int tile_index)
 		0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void raiden_video_state_save_register(void)
+{
+	state_save_register_global(flipscreen);
+}
+
 VIDEO_START(raiden)
 {
 	bg_layer = tilemap_create(get_back_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 16, 16, 32, 32);
@@ -94,6 +102,8 @@ VIDEO_START(raiden)
 
 	tilemap_set_transparent_pen(fg_layer, 15);
 	tilemap_set_transparent_pen(tx_layer, 15);
+
+	raiden_video_state_save_register();
 
 	return 0;
 }
@@ -110,6 +120,8 @@ VIDEO_START(raidena)
 
 	tilemap_set_transparent_pen(fg_layer, 15);
 	tilemap_set_transparent_pen(tx_layer, 15);
+
+	raiden_video_state_save_register();
 
 	return 0;
 }

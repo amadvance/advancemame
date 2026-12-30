@@ -323,6 +323,17 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(ladyfrog)
+{
+	state_save_register_global(sound_nmi_enable);
+	state_save_register_global(pending_nmi);
+	state_save_register_global(snd_flag);
+	state_save_register_global(snd_data);
+	timer_register_callback(nmi_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ladyfrog)
 	MDRV_CPU_ADD(Z80, 8000000 / 2)
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
@@ -332,6 +343,8 @@ static MACHINE_DRIVER_START(ladyfrog)
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem, sound_writemem)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 2)
+
+	MDRV_MACHINE_START(ladyfrog)
 
 	/* video hardware */
 	MDRV_FRAMES_PER_SECOND(60)

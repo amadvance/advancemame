@@ -49,6 +49,15 @@ static void get_playfield2_tile_info(int tile_index)
 	tile_info.priority = (data2 >> 4) & 3;
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void batman_video_state_save_register(void)
+{
+	state_save_register_global(batman_alpha_tile_bank);
+	state_save_register_global(mm2_startup);
+}
+
 VIDEO_START(batman)
 {
 	static const struct atarimo_desc modesc =
@@ -109,6 +118,8 @@ VIDEO_START(batman)
 		return 1;
 	tilemap_set_transparent_pen(atarigen_alpha_tilemap, 0);
 
+	batman_video_state_save_register();
+
 	return 0;
 }
 
@@ -168,6 +179,8 @@ VIDEO_START(mm2)
 	/* initialize the motion objects */
 	if (!atarimo_init(0, &modesc))
 		return 1;
+
+	batman_video_state_save_register();
 
 	return 0;
 }

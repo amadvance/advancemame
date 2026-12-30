@@ -340,6 +340,15 @@ DrawCrossshair(mame_bitmap* bitmap, const rectangle* cliprect)
 	draw_crosshair(bitmap, beamx, beamy, cliprect, 1);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void namcos2_video_state_save_register(void)
+{
+	state_save_register_global_array(namcos2_68k_roz_ctrl);
+	state_save_register_global(namcos2_gfx_ctrl);
+}
+
 VIDEO_START(namcos2)
 {
 	if (namco_tilemap_init(2, memory_region(REGION_GFX4), TilemapCB) == 0) {
@@ -347,9 +356,12 @@ VIDEO_START(namcos2)
 		if (tilemap_roz) {
 			tilemap_set_transparent_pen(tilemap_roz, 0xff);
 			DrawSpriteInit();
+			namcos2_video_state_save_register();
+
 			return 0;
 		}
 	}
+
 	return -1;
 }
 
@@ -411,8 +423,11 @@ VIDEO_START(finallap)
 		namco_road_init(3);
 		palette_set_color(FINAL_LAP_GEAR_RED, 255, 0, 0);
 		palette_set_color(FINAL_LAP_GEAR_GREEN, 0, 255, 0);
+		namcos2_video_state_save_register();
+
 		return 0;
 	}
+
 	return -1;
 }
 
@@ -446,8 +461,11 @@ VIDEO_START(luckywld)
 		if (namcos2_gametype != NAMCOS2_STEEL_GUNNER_2) {
 			namco_road_init(3);
 		}
+		namcos2_video_state_save_register();
+
 		return 0;
 	}
+
 	return -1;
 } /* luckywld */
 
@@ -477,8 +495,11 @@ VIDEO_START(sgunner)
 {
 	if (namco_tilemap_init(2, memory_region(REGION_GFX4), TilemapCB) == 0) {
 		namco_obj_init(0, 0x0, NULL);
+		namcos2_video_state_save_register();
+
 		return 0;
 	}
+
 	return -1;
 }
 
@@ -502,8 +523,11 @@ VIDEO_START(metlhawk)
 {
 	if (namco_tilemap_init(2, memory_region(REGION_GFX4), TilemapCB) == 0) {
 		namco_roz_init(1, REGION_GFX5);
+		namcos2_video_state_save_register();
+
 		return 0;
 	}
+
 	return -1;
 }
 

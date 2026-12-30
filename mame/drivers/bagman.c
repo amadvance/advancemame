@@ -599,6 +599,20 @@ static struct TMS5110interface tms5110_interface =
 	bagman_speech_rom_read_bit /*M0 callback function. Called whenever chip requests a single bit of data*/
 };
 
+void bagman_machine_state_save_register(void);
+
+static MACHINE_START(bagman)
+{
+	state_save_register_global(speech_rom_address);
+	state_save_register_global_array(ls259_buf);
+	state_save_register_global_array(squaitsa_dial_old);
+	state_save_register_global_array(squaitsa_dial_result);
+	state_save_register_global_array(squaitsa_psg_select);
+	bagman_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bagman)
 
 	/* basic machine hardware */
@@ -610,6 +624,7 @@ static MACHINE_DRIVER_START(bagman)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(bagman)
 	MDRV_MACHINE_RESET(bagman)
 
 	/* video hardware */
@@ -646,6 +661,7 @@ static MACHINE_DRIVER_START(pickin)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(bagman)
 	MDRV_MACHINE_RESET(bagman)
 
 	/* video hardware */
@@ -693,6 +709,7 @@ static MACHINE_DRIVER_START(botanic)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(bagman)
 	MDRV_MACHINE_RESET(bagman)
 
 	/* video hardware */
@@ -731,6 +748,7 @@ static MACHINE_DRIVER_START(squaitsa)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(bagman)
 	MDRV_MACHINE_RESET(squaitsa)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)

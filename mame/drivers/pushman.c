@@ -420,6 +420,15 @@ static struct YM2203interface ym2203_interface =
 	0, 0, 0, 0, irqhandler
 };
 
+static MACHINE_START(pushman)
+{
+	state_save_register_global_array(shared_ram);
+	state_save_register_global(latch);
+	state_save_register_global(new_latch);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pushman)
 
 	/* basic machine hardware */
@@ -439,6 +448,8 @@ static MACHINE_DRIVER_START(pushman)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(60)
+
+	MDRV_MACHINE_START(pushman)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -477,6 +488,7 @@ static MACHINE_DRIVER_START(bballs)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(60)
 
+	MDRV_MACHINE_START(pushman)
 	MDRV_MACHINE_RESET(bballs)
 
 	/* video hardware */

@@ -32,6 +32,9 @@ VIDEO_START(undrfire)
 
 	for (i = 0; i < 16384; i++) /* Fix later - some weird colours in places */
 		palette_set_color(i, 0, 0, 0);
+
+	state_save_register_global_array(undrfire_rotate_ctrl);
+
 	return 0;
 }
 

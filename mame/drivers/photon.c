@@ -338,6 +338,21 @@ static VIDEO_UPDATE(photon)
 	pk8000_video_update(bitmap, cliprect, memory_region(REGION_CPU1));
 }
 
+static MACHINE_START(photon)
+{
+	state_save_register_global(pk8000_text_start);
+	state_save_register_global(pk8000_chargen_start);
+	state_save_register_global(pk8000_video_start);
+	state_save_register_global(pk8000_color_start);
+	state_save_register_global(pk8000_video_mode);
+	state_save_register_global(pk8000_video_color);
+	state_save_register_global_array(pk8000_color);
+	state_save_register_global(pk8000_video_enable);
+	state_save_register_item_pointer("region_ram", 0, (memory_region(REGION_CPU1) + 0), 0x10000);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(photon)
 
 	MDRV_CPU_ADD(8080, 1780000)
@@ -345,6 +360,7 @@ static MACHINE_DRIVER_START(photon)
 	MDRV_CPU_IO_MAP(pk8000_io, 0)
 	MDRV_CPU_VBLANK_INT(pk8000_interrupt, 1)
 
+	MDRV_MACHINE_START(photon)
 	MDRV_MACHINE_RESET(pk8000)
 
 	MDRV_FRAMES_PER_SECOND(50)

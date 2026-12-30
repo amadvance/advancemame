@@ -1104,6 +1104,32 @@ static struct AY8910interface ay8912_interface_2 =
 	gg_led_ctrl_w
 };
 
+static MACHINE_START(mazerbla)
+{
+	state_save_register_global_pointer(vcu_vram[0][0], sizeof(vcu_vram) / sizeof(vcu_vram[0][0][0]));
+	state_save_register_global(xpos);
+	state_save_register_global(ypos);
+	state_save_register_global(color);
+	state_save_register_global(pix_xsize);
+	state_save_register_global(pix_ysize);
+	state_save_register_global(mode);
+	state_save_register_global(param_latch);
+	state_save_register_global(vbank);
+	state_save_register_global_array(vcu_vregs);
+	state_save_register_global(gfx_rom_bank);
+	state_save_register_global(zpu_int_vector);
+	state_save_register_global_array(ls670_0);
+	state_save_register_global_array(ls670_1);
+	state_save_register_global(bcd_7445);
+	state_save_register_global(vsb_ls273);
+	state_save_register_global(soundlatch);
+	timer_register_callback(deferred_ls670_0_w);
+	timer_register_callback(deferred_ls670_1_w);
+	timer_register_callback(delayed_sound_w);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mazerbla)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 4000000) /* 4 MHz, no NMI, IM2 - vectors at 0xf8, 0xfa, 0xfc */
@@ -1129,6 +1155,7 @@ static MACHINE_DRIVER_START(mazerbla)
 
 	/* synchronization forced on the fly */
 
+	MDRV_MACHINE_START(mazerbla)
 	MDRV_MACHINE_RESET(mazerbla)
 
 	/* video hardware */
@@ -1170,6 +1197,7 @@ static MACHINE_DRIVER_START(greatgun)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(mazerbla)
 	MDRV_MACHINE_RESET(greatgun)
 
 	/* video hardware */

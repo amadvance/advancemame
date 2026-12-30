@@ -23,6 +23,9 @@
 
 static UINT16* sync_data;
 
+/* state of the functions */
+static int last_offset;
+
 static void update_interrupts(void)
 {
 	int newstate = 0;
@@ -65,7 +68,6 @@ static READ16_HANDLER(special_port1_r)
 
 static READ16_HANDLER(adc_r)
 {
-	static int last_offset;
 	int result = readinputport(2 + (last_offset & 3));
 	last_offset = offset;
 	return result;
@@ -316,6 +318,14 @@ static const gfx_decode guts_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(eprom)
+{
+	state_save_register_global(last_offset);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(eprom)
 
 	/* basic machine hardware */
@@ -330,6 +340,7 @@ static MACHINE_DRIVER_START(eprom)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(eprom)
 	MDRV_MACHINE_RESET(eprom)
 	MDRV_NVRAM_HANDLER(atarigen)
 
@@ -358,6 +369,7 @@ static MACHINE_DRIVER_START(klaxp)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(eprom)
 	MDRV_MACHINE_RESET(eprom)
 	MDRV_NVRAM_HANDLER(atarigen)
 
@@ -386,6 +398,7 @@ static MACHINE_DRIVER_START(guts)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(eprom)
 	MDRV_MACHINE_RESET(eprom)
 	MDRV_NVRAM_HANDLER(atarigen)
 

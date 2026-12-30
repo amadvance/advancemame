@@ -36,6 +36,8 @@ VIDEO_START(rohga)
 	deco16_set_tilemap_bank_callback(2, wizdfire_bank_callback);
 	deco16_set_tilemap_bank_callback(3, wizdfire_bank_callback);
 
+	state_save_register_global_pointer(rohga_spriteram, (0x800) / 2);
+
 	return 0;
 }
 

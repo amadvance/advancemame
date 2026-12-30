@@ -68,3 +68,12 @@ WRITE8_HANDLER(docastle_nmitrigger_w)
 	cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
 
+/**
+ * Register the state of the machine
+ */
+void docastle_machine_state_save_register(void)
+{
+	state_save_register_global_array(buffer0);
+	state_save_register_global_array(buffer1);
+}
+

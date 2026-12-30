@@ -239,6 +239,14 @@ static PALETTE_INIT(spcforce)
 	memcpy(colortable, colortable_source, sizeof(colortable_source));
 }
 
+static MACHINE_START(spcforce)
+{
+	state_save_register_global(spcforce_SN76496_latch);
+	state_save_register_global(spcforce_SN76496_select);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(spcforce)
 
 	/* basic machine hardware */
@@ -253,6 +261,8 @@ static MACHINE_DRIVER_START(spcforce)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(spcforce)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

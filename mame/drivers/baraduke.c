@@ -116,6 +116,9 @@ PALETTE_INIT(baraduke);
 
 static int inputport_selected;
 
+/* state of the functions */
+static int soundkludge_counter;
+
 static WRITE8_HANDLER(inputport_select_w)
 {
 	if ((data & 0xe0) == 0x60)
@@ -174,9 +177,7 @@ ADDRESS_MAP_END
 
 static READ8_HANDLER(soundkludge_r)
 {
-	static int counter;
-
-	return ((counter++) >> 4) & 0xff;
+	return ((soundkludge_counter++) >> 4) & 0xff;
 }
 
 static ADDRESS_MAP_START(mcu_map, ADDRESS_SPACE_PROGRAM, 8)
@@ -416,6 +417,14 @@ static struct namco_interface namco_interface =
 	0 /* stereo */
 };
 
+static MACHINE_START(baraduke)
+{
+	state_save_register_global(inputport_selected);
+	state_save_register_global(soundkludge_counter);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(baraduke)
 
 	/* basic machine hardware */
@@ -431,6 +440,8 @@ static MACHINE_DRIVER_START(baraduke)
 	MDRV_FRAMES_PER_SECOND(60.606060)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* we need heavy synch */
+
+	MDRV_MACHINE_START(baraduke)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

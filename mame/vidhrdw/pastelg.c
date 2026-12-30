@@ -26,6 +26,9 @@ static UINT8* pastelg_clut;
 void pastelg_vramflip(void);
 void pastelg_gfxdraw(void);
 
+/* state of the functions */
+static int pastelg_flipscreen_old = 0;
+
 PALETTE_INIT(pastelg)
 {
 	int i;
@@ -100,7 +103,6 @@ WRITE8_HANDLER(pastelg_romsel_w)
 
 void pastelg_vramflip(void)
 {
-	static int pastelg_flipscreen_old = 0;
 	int x, y;
 	unsigned char color1, color2;
 
@@ -225,6 +227,28 @@ VIDEO_START(pastelg)
 	pastelg_videoram = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT8));
 	pastelg_clut = auto_malloc(0x10 * sizeof(UINT8));
 	memset(pastelg_videoram, 0x00, (Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT8)));
+
+	state_save_register_global_pointer(pastelg_videoram, Machine->drv->screen_width * Machine->drv->screen_height);
+
+	state_save_register_global_pointer(pastelg_clut, 0x10);
+
+	state_save_register_global(blitter_destx);
+	state_save_register_global(blitter_desty);
+	state_save_register_global(blitter_sizex);
+	state_save_register_global(blitter_sizey);
+	state_save_register_global(blitter_src_addr);
+	state_save_register_global(pastelg_gfxrom);
+	state_save_register_global(pastelg_dispflag);
+	state_save_register_global(pastelg_flipscreen);
+	state_save_register_global(blitter_direction_x);
+	state_save_register_global(blitter_direction_y);
+	state_save_register_global(pastelg_screen_refresh);
+	state_save_register_global(pastelg_palbank);
+	state_save_register_global(pastelg_flipscreen_old);
+	timer_register_callback(blitter_timer_callback);
+
+	state_save_register_global_bitmap(pastelg_tmpbitmap);
+
 	return 0;
 }
 

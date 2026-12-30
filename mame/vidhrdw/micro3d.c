@@ -83,6 +83,41 @@ WRITE16_HANDLER(paletteram16_BBBBBRRRRRGGGGGG_word_w)
 	changecolor_BBBBBRRRRRGGGGGG(offset, paletteram16[offset]);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void micro3d_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(dudate);
+	state_save_register_global(creg);
+	state_save_register_global(xfer3dk);
+	state_save_register_global(pipe_data);
+	state_save_register_global(pipeline_state);
+	state_save_register_global_array(vtx_fifo);
+	state_save_register_global(fifo_idx);
+	state_save_register_global(draw_cmd);
+	state_save_register_global(draw_state);
+	state_save_register_global(x_min);
+	state_save_register_global(x_max);
+	state_save_register_global(y_min);
+	state_save_register_global(y_max);
+	state_save_register_global(z_min);
+	state_save_register_global(z_max);
+	state_save_register_global(x_mid);
+	state_save_register_global(y_mid);
+	state_save_register_global(dpram_bank);
+	state_save_register_global_array(draw_dpram);
+	state_save_register_global(drawing_buffer);
+	state_save_register_global(display_buffer);
+
+	for (i = 0; i < sizeof(frame_buffers) / sizeof(frame_buffers[0]); ++i) {
+		if (frame_buffers[i])
+			state_save_register_item_pointer("frame_buffers", i, frame_buffers[i], 1024 * 512);
+	}
+}
+
 VIDEO_START(micro3d)
 {
 	int i;
@@ -95,6 +130,10 @@ VIDEO_START(micro3d)
 
 	tmp_buffer = auto_malloc(1024 * 512 * sizeof(UINT16));
 	memset(tmp_buffer, 0, 1024 * 512 * sizeof(UINT16));
+
+	state_save_register_global_pointer(tmp_buffer, 1024 * 512);
+
+	micro3d_video_state_save_register();
 
 	return 0;
 }

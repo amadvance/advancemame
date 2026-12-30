@@ -52,6 +52,17 @@ static void rumba_get_tile_info(int tile_index)
 		0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void flstory_video_state_save_register(void)
+{
+	state_save_register_global(char_bank);
+	state_save_register_global(palette_bank);
+	state_save_register_global(flipscreen);
+	state_save_register_global(gfxctrl);
+}
+
 VIDEO_START(flstory)
 {
 	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_SPLIT, 8, 8, 32, 32);
@@ -60,7 +71,12 @@ VIDEO_START(flstory)
 	tilemap_set_scroll_cols(bg_tilemap, 32);
 
 	paletteram = auto_malloc(0x200);
+	state_save_register_global_pointer(paletteram, 0x200);
 	paletteram_2 = auto_malloc(0x200);
+	state_save_register_global_pointer(paletteram_2, 0x200);
+
+	flstory_video_state_save_register();
+
 	return video_start_generic();
 }
 
@@ -70,7 +86,12 @@ VIDEO_START(victnine)
 	tilemap_set_scroll_cols(bg_tilemap, 32);
 
 	paletteram = auto_malloc(0x200);
+	state_save_register_global_pointer(paletteram, 0x200);
 	paletteram_2 = auto_malloc(0x200);
+	state_save_register_global_pointer(paletteram_2, 0x200);
+
+	flstory_video_state_save_register();
+
 	return video_start_generic();
 }
 
@@ -81,7 +102,12 @@ VIDEO_START(rumba)
 	tilemap_set_scroll_cols(bg_tilemap, 32);
 
 	paletteram = auto_malloc(0x200);
+	state_save_register_global_pointer(paletteram, 0x200);
 	paletteram_2 = auto_malloc(0x200);
+	state_save_register_global_pointer(paletteram_2, 0x200);
+
+	flstory_video_state_save_register();
+
 	return video_start_generic();
 }
 

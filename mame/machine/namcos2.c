@@ -677,3 +677,21 @@ INTERRUPT_GEN(namcos2_68k_gpu_vblank)
 	cpunum_set_input_line(CPU_GPU, namcos2_68k_gpu_C148[NAMCOS2_C148_VBLANKIRQ], HOLD_LINE);
 }
 
+/**
+ * Register the state of the machine
+ */
+void namcos2_machine_state_save_register(void)
+{
+	state_save_register_global(mFinalLapProtCount);
+	state_save_register_global_array(namcos2_68k_gpu_C148);
+	state_save_register_global_array(namcos2_68k_serial_comms_ctrl);
+	state_save_register_global(sendval);
+	state_save_register_global(namcos2_mcu_analog_ctrl);
+	state_save_register_global(namcos2_mcu_analog_data);
+	state_save_register_global(namcos2_mcu_analog_complete);
+	timer_register_callback(namcos2_68k_master_posirq);
+	timer_register_callback(namcos2_68k_slave_posirq);
+	state_save_register_global_array(namcos2_68k_master_C148);
+	state_save_register_global_array(namcos2_68k_slave_C148);
+}
+

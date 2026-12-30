@@ -482,6 +482,15 @@ static struct YM2203interface ym2203_interface =
 	irqhandler
 };
 
+void lsasquad_machine_state_save_register(void);
+
+static MACHINE_START(lsasquad)
+{
+	lsasquad_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(lsasquad)
 
 	/* basic machine hardware */
@@ -501,6 +510,8 @@ static MACHINE_DRIVER_START(lsasquad)
 	MDRV_INTERLEAVE(500) /* 500 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
 	/* main<->sound synchronization depends on this */
+
+	MDRV_MACHINE_START(lsasquad)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -555,6 +566,8 @@ static MACHINE_DRIVER_START(daikaiju)
 	MDRV_INTERLEAVE(500) /* 500 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
 	/* main<->sound synchronization depends on this */
+
+	MDRV_MACHINE_START(lsasquad)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -221,11 +221,6 @@ static void twincobr_dsp(int enable)
 	}
 }
 
-static void twincobr_restore_dsp(void)
-{
-	twincobr_dsp(twincobr_dsp_on);
-}
-
 static void toaplan0_control_w(int offset, int data)
 {
 #if LOG_DSP_CALLS
@@ -353,7 +348,6 @@ void twincobr_driver_savestate(void)
 	state_save_register_global(twincobr_dsp_BIO);
 	state_save_register_global(dsp_execute);
 	state_save_register_global(fsharkbt_8741);
-	state_save_register_func_postload(twincobr_restore_dsp);
 }
 
 MACHINE_RESET(wardner)
@@ -378,6 +372,5 @@ void wardner_driver_savestate(void)
 	state_save_register_global(dsp_execute);
 	state_save_register_global(wardner_membank);
 	state_save_register_func_postload(wardner_restore_bank); /* Restore the Main CPU bank */
-	state_save_register_func_postload(twincobr_restore_dsp);
 }
 

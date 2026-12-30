@@ -113,10 +113,16 @@ static const pia6821_interface pia1_intf =
 	/*irqs   : A/B             */ 0, 0
 };
 
+static void nyny_driver_state_save_register(void);
+
 MACHINE_START(nyny)
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &pia0_intf);
 	pia_config(1, PIA_ALTERNATE_ORDERING, &pia1_intf);
+
+	nyny_driver_state_save_register();
+	crtc6845_state_save_register();
+
 	return 0;
 }
 
@@ -157,6 +163,17 @@ static READ8_HANDLER(snd_answer_r)
 static WRITE8_HANDLER(snd_answer_w)
 {
 	snd_w = data;
+}
+
+/**
+ * Register the state of the driver
+ */
+static void nyny_driver_state_save_register(void)
+{
+	state_save_register_global(pia1_ca1);
+	state_save_register_global(dac_volume);
+	state_save_register_global(dac_enable);
+	state_save_register_global(snd_w);
 }
 
 static ADDRESS_MAP_START(readmem, ADDRESS_SPACE_PROGRAM, 8)

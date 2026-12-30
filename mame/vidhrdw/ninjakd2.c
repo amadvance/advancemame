@@ -33,6 +33,12 @@ VIDEO_START(ninjakd2)
 	if ((bitmap_sp = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 		return 1;
 
+	state_save_register_global(ninjakd2_bg_enable);
+	state_save_register_global(sprite_overdraw_enabled);
+	state_save_register_global(ninjakd2_scrollx);
+	state_save_register_global(ninjakd2_scrolly);
+	state_save_register_global_bitmap(bitmap_sp);
+
 	return 0;
 }
 

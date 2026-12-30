@@ -99,6 +99,21 @@ static void equites_charinfo(int offset)
 	SET_TILE_INFO(0, tile, color, 0);
 }
 
+static void equites_video_postload(void);
+
+/**
+ * Register the state of the video hardware
+ */
+static void equites_video_state_save_register(void)
+{
+	state_save_register_global_ptr(activecharram);
+	state_save_register_global_ptr(inactivecharram);
+	state_save_register_global(scrollx);
+	state_save_register_global(scrolly);
+	state_save_register_global_array(bgcolor);
+	state_save_register_func_postload(equites_video_postload);
+}
+
 VIDEO_START(equites)
 {
 	charmap0 = tilemap_create(equites_charinfo, tilemap_scan_cols, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
@@ -107,6 +122,8 @@ VIDEO_START(equites)
 	tilemap_set_scrolldy(charmap0, BMPAD, BMPAD);
 
 	video_init_common();
+
+	equites_video_state_save_register();
 
 	return 0;
 }
@@ -241,6 +258,7 @@ VIDEO_START(splndrbt)
 	buf8ptr = auto_malloc(videoram_size * 2);
 	charram0 = (UINT16*)buf8ptr;
 	charram1 = (UINT16*)(buf8ptr + videoram_size);
+	state_save_register_global_pointer(charram0, videoram_size);
 
 	dirtybuf = auto_malloc(0x800);
 	memset(dirtybuf, 1, 0x800);
@@ -252,6 +270,8 @@ VIDEO_START(splndrbt)
 
 	video_init_common();
 	splndrbt_video_reset();
+
+	equites_video_state_save_register();
 
 	return 0;
 }
@@ -687,5 +707,14 @@ WRITE16_HANDLER(splndrbt_bgcolor_w)
 		*bgcolor = data;
 		memset(dirtybuf, 1, 0x400);
 	}
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void equites_video_postload(void)
+{
+	if (dirtybuf)
+		memset(dirtybuf, 1, 0x800);
 }
 

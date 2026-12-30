@@ -1990,3 +1990,80 @@ void m2_dspp_write(offs_t offset, UINT32 data)
 	dspp_host_write(offset, data);
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void konamim2_sound_state_save_register(void)
+{
+	int i;
+
+	state_save_register_item("m_core", 0, m_core.m_pc);
+	state_save_register_item_array("m_core", 0, m_core.m_stack);
+	state_save_register_item("m_core", 0, m_core.m_stack_ptr);
+	state_save_register_item_array("m_core", 0, m_core.m_rbase);
+	state_save_register_item("m_core", 0, m_core.m_acc);
+	state_save_register_item("m_core", 0, m_core.m_tclock);
+	state_save_register_item("m_core", 0, m_core.m_flag_carry);
+	state_save_register_item("m_core", 0, m_core.m_flag_zero);
+	state_save_register_item("m_core", 0, m_core.m_flag_neg);
+	state_save_register_item("m_core", 0, m_core.m_flag_over);
+	state_save_register_item("m_core", 0, m_core.m_flag_exact);
+	state_save_register_item("m_core", 0, m_core.m_flag_audlock);
+	state_save_register_item("m_core", 0, m_core.m_flag_sleep);
+	state_save_register_item("m_core", 0, m_core.m_partial_int);
+	state_save_register_item("m_core", 0, m_core.m_op);
+	state_save_register_item("m_core", 0, m_core.m_opidx);
+	state_save_register_item("m_core", 0, m_core.m_writeback);
+	state_save_register_item("m_core", 0, m_core.m_jmpdest);
+	for (i = 0; i < 8; ++i) {
+		state_save_register_item("m_core", i, m_core.m_operands[i].value);
+		state_save_register_item("m_core", i, m_core.m_operands[i].addr);
+	}
+	state_save_register_item("m_core", 0, m_core.m_dspx_control);
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item("m_dsp", i, m_dsp.m_fifo_dma[i].m_current_addr);
+		state_save_register_item("m_dsp", i, m_dsp.m_fifo_dma[i].m_current_count);
+		state_save_register_item("m_dsp", i, m_dsp.m_fifo_dma[i].m_next_addr);
+		state_save_register_item("m_dsp", i, m_dsp.m_fifo_dma[i].m_next_count);
+		state_save_register_item("m_dsp", i, m_dsp.m_fifo_dma[i].m_prev_value);
+		state_save_register_item("m_dsp", i, m_dsp.m_fifo_dma[i].m_prev_current);
+		state_save_register_item("m_dsp", i, m_dsp.m_fifo_dma[i].m_go_forever);
+		state_save_register_item("m_dsp", i, m_dsp.m_fifo_dma[i].m_next_valid);
+		state_save_register_item("m_dsp", i, m_dsp.m_fifo_dma[i].m_reserved);
+		state_save_register_item_array("m_dsp", i, m_dsp.m_fifo_dma[i].m_fifo);
+		state_save_register_item("m_dsp", i, m_dsp.m_fifo_dma[i].m_dma_ptr);
+		state_save_register_item("m_dsp", i, m_dsp.m_fifo_dma[i].m_dspi_ptr);
+		state_save_register_item("m_dsp", i, m_dsp.m_fifo_dma[i].m_depth);
+	}
+	state_save_register_item("m_dsp", 0, m_dsp.m_fifo_input_ready);
+	state_save_register_item("m_dsp", 0, m_dsp.m_fifo_output_ready);
+	state_save_register_item("m_dsp", 0, m_dsp.m_last_osc_count);
+	state_save_register_item("m_dsp", 0, m_dsp.m_osc_phase);
+	state_save_register_item("m_dsp", 0, m_dsp.m_osc_freq);
+	state_save_register_item_array("m_dsp", 0, m_dsp.m_outputs);
+	state_save_register_item_array("m_dsp", 0, m_dsp.m_output_fifo);
+	state_save_register_item("m_dsp", 0, m_dsp.m_output_fifo_start);
+	state_save_register_item("m_dsp", 0, m_dsp.m_output_fifo_count);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_int_enable);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_channel_enable);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_channel_complete);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_channel_direction);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_channel_8bit);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_channel_sqxd);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_shadow_current_addr);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_shadow_current_count);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_shadow_next_addr);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_shadow_next_count);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_dmanext_int);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_dmanext_enable);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_consumed_int);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_consumed_enable);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_underover_int);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_underover_enable);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_audio_time);
+	state_save_register_item("m_dsp", 0, m_dsp.m_dspx_audio_duration);
+	state_save_register_global_array(m_program);
+	state_save_register_global_array(m_data_ram);
+	state_save_register_global(m_elapsed_ticks);
+}
+

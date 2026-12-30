@@ -457,3 +457,16 @@ WRITE16_HANDLER(midyunit_sound_w)
 		}
 }
 
+/**
+ * Register the state of the machine
+ */
+void midyunit_machine_state_save_register(void)
+{
+	state_save_register_global(prot_result);
+	state_save_register_global_array(prot_sequence);
+	state_save_register_global(prot_index);
+	state_save_register_global(term2_analog_select);
+	state_save_register_global(midyunit_cmos_page);
+	state_save_register_global(cmos_w_enable);
+}
+

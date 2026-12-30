@@ -87,6 +87,9 @@ static void get_bg_tile_info(int tile_index)
 		0);
 }
 
+static void fortyl_video_state_save_register(void);
+static void fortyl_video_postload(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -105,6 +108,12 @@ VIDEO_START(fortyl)
 
 	tilemap_set_scroll_rows(background, 32);
 	tilemap_set_transparent_pen(background, 0);
+
+	state_save_register_global_pointer(fortyl_pixram1, 0x4000);
+
+	state_save_register_global_pointer(fortyl_pixram2, 0x4000);
+
+	fortyl_video_state_save_register();
 
 	return 0;
 }
@@ -317,5 +326,31 @@ VIDEO_UPDATE(fortyl)
 	tilemap_draw(bitmap, cliprect, background, 0, 0);
 
 	draw_sprites(bitmap, cliprect);
+}
+
+/**
+ * Draw again the two pixel layers after loading a state
+ */
+static void fortyl_video_postload(void)
+{
+	int saved_sel = pixram_sel;
+	int offs;
+
+	for (pixram_sel = 0; pixram_sel < 2; ++pixram_sel)
+		for (offs = 0; offs < 0x2000; ++offs)
+			fortyl_plot_pix(offs);
+
+	pixram_sel = saved_sel;
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void fortyl_video_state_save_register(void)
+{
+	state_save_register_func_postload(fortyl_video_postload);
+	state_save_register_global(fortyl_flipscreen);
+	state_save_register_global(fortyl_pix_redraw);
+	state_save_register_global(pixram_sel);
 }
 

@@ -705,6 +705,19 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(freekick)
+{
+	state_save_register_global(oigas_inval);
+	state_save_register_global(oigas_outval);
+	state_save_register_global(oigas_cnt);
+	state_save_register_global(romaddr);
+	state_save_register_global(spinner);
+	state_save_register_global(nmi_en);
+	state_save_register_global(ff_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pbillrd)
 	MDRV_CPU_ADD_TAG("main", Z80, 18432000 / 6) /* confirmed */
 	MDRV_CPU_PROGRAM_MAP(pbillrd_readmem, pbillrd_writemem)
@@ -715,6 +728,8 @@ static MACHINE_DRIVER_START(pbillrd)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
+
+	MDRV_MACHINE_START(freekick)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)

@@ -60,6 +60,10 @@ WRITE8_HANDLER(sengokmj_txvram_w);
 VIDEO_START(sengokmj);
 VIDEO_UPDATE(sengokmj);
 
+/* state of the functions */
+static UINT8 sengokmj_out_old = 0;
+static int coins_used = 0;
+
 /**
  * Multiplexer device for the mahjong panel
  */
@@ -88,15 +92,12 @@ static WRITE8_HANDLER(mahjong_panel_w)
 
 static WRITE8_HANDLER(sengokmj_out_w)
 {
-	static UINT8 old = 0;
-	static int coins_used = 0;
-
 	if (!offset) {
-		if ((old & 4) == 0 && (data & 4) == 4) {
+		if ((sengokmj_out_old & 4) == 0 && (data & 4) == 4) {
 			coins_used++;
 		}
 
-		old = data;
+		sengokmj_out_old = data;
 
 		/* data & 2 -> hopper related ? */
 	}
@@ -288,6 +289,16 @@ static INTERRUPT_GEN(sengokmj_interrupt)
 	cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xcb / 4);
 }
 
+static MACHINE_START(sengokmj)
+{
+	state_save_register_global(sengokumj_mux_data);
+	state_save_register_global(sengokmj_out_old);
+	state_save_register_global(coins_used);
+	seibu_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sengokmj)
 
 	/* basic machine hardware */
@@ -301,6 +312,7 @@ static MACHINE_DRIVER_START(sengokmj)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(sengokmj)
 	MDRV_MACHINE_RESET(seibu_sound_1)
 
 	/* video hardware */

@@ -341,6 +341,19 @@ static struct Samplesinterface samples_interface =
 	sample_names
 };
 
+static MACHINE_START(gridlee)
+{
+	state_save_register_global_array(last_analog_input);
+	state_save_register_global_array(last_analog_output);
+	timer_register_callback(irq_timer);
+	timer_register_callback(irq_off);
+	timer_register_callback(firq_timer);
+	timer_register_callback(firq_off);
+	gridlee_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(gridlee)
 
 	/* basic machine hardware */
@@ -350,6 +363,7 @@ static MACHINE_DRIVER_START(gridlee)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(gridlee)
 	MDRV_MACHINE_RESET(gridlee)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

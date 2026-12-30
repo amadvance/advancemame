@@ -79,6 +79,12 @@ VIDEO_UPDATE(firetrap);
 static int firetrap_irq_enable = 0;
 static int firetrap_nmi_enable;
 
+/* state of the functions */
+static int i8751_init_ptr = 0;
+static int firetrap_adpcm_int_toggle = 0;
+static int firetrap_latch = 0;
+static int coin_command_pending = 0;
+
 static WRITE8_HANDLER(firetrap_nmi_disable_w)
 {
 	firetrap_nmi_enable = ~data & 1;
@@ -116,7 +122,6 @@ static READ8_HANDLER(firetrap_8751_r)
 
 static WRITE8_HANDLER(firetrap_8751_w)
 {
-	static int i8751_init_ptr = 0;
 	static const UINT8 i8751_init_data[] = {
 		0xf5, 0xd5, 0xdd, 0x21, 0x05, 0xc1, 0x87, 0x5f, 0x87, 0x83, 0x5f, 0x16, 0x00, 0xdd, 0x19, 0xd1,
 		0xf1, 0xc9, 0xf5, 0xd5, 0xfd, 0x21, 0x2f, 0xc1, 0x87, 0x5f, 0x16, 0x00, 0xfd, 0x19, 0xd1, 0xf1,
@@ -213,13 +218,11 @@ static int msm5205next;
 
 static void firetrap_adpcm_int(int data)
 {
-	static int toggle = 0;
-
 	MSM5205_data_w(0, msm5205next >> 4);
 	msm5205next <<= 4;
 
-	toggle ^= 1;
-	if (firetrap_irq_enable && toggle)
+	firetrap_adpcm_int_toggle ^= 1;
+	if (firetrap_irq_enable && firetrap_adpcm_int_toggle)
 		cpunum_set_input_line(1, M6502_IRQ_LINE, HOLD_LINE);
 }
 
@@ -521,17 +524,14 @@ static struct MSM5205interface msm5205_interface =
 
 static INTERRUPT_GEN(firetrap)
 {
-	static int latch = 0;
-	static int coin_command_pending = 0;
-
 	/* Check for coin IRQ */
 	if (cpu_getiloops()) {
-		if ((readinputport(5) & 0x7) != 0x7 && !latch) {
+		if ((readinputport(5) & 0x7) != 0x7 && !firetrap_latch) {
 			coin_command_pending = ~readinputport(5);
-			latch = 1;
+			firetrap_latch = 1;
 		}
 		if ((readinputport(5) & 0x7) == 0x7)
-			latch = 0;
+			firetrap_latch = 0;
 
 		/*
 		 * Make sure coin IRQ's aren't generated when another command is pending, the main cpu
@@ -554,6 +554,21 @@ static INTERRUPT_GEN(bootleg)
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
+static MACHINE_START(firetrap)
+{
+	state_save_register_global(firetrap_irq_enable);
+	state_save_register_global(firetrap_nmi_enable);
+	state_save_register_global(i8751_return);
+	state_save_register_global(i8751_current_command);
+	state_save_register_global(i8751_init_ptr);
+	state_save_register_global(msm5205next);
+	state_save_register_global(firetrap_adpcm_int_toggle);
+	state_save_register_global(firetrap_latch);
+	state_save_register_global(coin_command_pending);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(firetrap)
 
 	/* basic machine hardware */
@@ -568,6 +583,7 @@ static MACHINE_DRIVER_START(firetrap)
 	/* NMIs are caused by the main CPU */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(firetrap)
 	MDRV_MACHINE_RESET(firetrap)
 
 	/* video hardware */
@@ -606,6 +622,8 @@ static MACHINE_DRIVER_START(firetpbl)
 	/* NMIs are caused by the main CPU */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(firetrap)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

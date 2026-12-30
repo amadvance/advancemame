@@ -234,6 +234,7 @@ void ninjakd2_init_samples(void)
 	for (i = 0; i < 8; i++) {
 		sampledata[i] = auto_malloc(sample_info[i][1] * sizeof(sampledata[0]));
 		samplelen[i] = sample_info[i][1];
+		state_save_register_constant(sampledata[i], sample_info[i][1] * sizeof(sampledata[0][0]));
 		for (n = 0; n < sample_info[i][1]; n++)
 			sampledata[i][n] = (INT8)(source[sample_info[i][0] + n] ^ 0x80) * 256;
 	}
@@ -448,6 +449,14 @@ static struct YM2203interface ym2203_interface =
 	0, 0, 0, 0, irqhandler
 };
 
+static MACHINE_START(ninjakd2)
+{
+	state_save_register_global(ninjakd2_bank_latch);
+	state_save_register_global_array(samplelen);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ninjakd2)
 
 	/* basic machine hardware */
@@ -462,6 +471,8 @@ static MACHINE_DRIVER_START(ninjakd2)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(10000)
+
+	MDRV_MACHINE_START(ninjakd2)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

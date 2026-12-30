@@ -310,6 +310,13 @@ static struct AY8910interface ay8910_interface =
 	megazone_portB_w
 };
 
+static MACHINE_START(megazone)
+{
+	state_save_register_global(i8039_status);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(megazone)
 
 	/* basic machine hardware */
@@ -330,6 +337,8 @@ static MACHINE_DRIVER_START(megazone)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(15)
+
+	MDRV_MACHINE_START(megazone)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -14,3 +14,5 @@ WRITE8_HANDLER(leprechn_graphics_command_w);
 READ8_HANDLER(leprechn_videoram_r);
 WRITE8_HANDLER(leprechn_videoram_w);
 
+void leprechn_machine_state_save_register(void);
+

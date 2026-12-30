@@ -112,6 +112,7 @@ static int decoded_hunk;
 static int width, height, sample_rate, field, track;
 static double slider_speed, slider_fraction;
 static mame_bitmap* video;
+static int video_hunk[2]; /* hunks of the two fields in the frame, or -1 */
 static sound_stream* audio_stream;
 #define AUDIO_BUFFER_SIZE 16384
 static INT16 audio_buffer[2][AUDIO_BUFFER_SIZE];
@@ -726,6 +727,7 @@ void ldv1000_reset(void)
 	slider_speed = slider_fraction = 0;
 	audio_in = audio_out = 0;
 	fillbitmap(video, 0, 0);
+	video_hunk[0] = video_hunk[1] = -1;
 	timer_adjust(stop_timer, TIME_NEVER, 0, 0);
 	timer_adjust(status_off_timer, TIME_NEVER, 0, 0);
 	timer_adjust(command_on_timer, TIME_NEVER, 0, 0);
@@ -778,9 +780,29 @@ static int clamp_color(int value) { return value < 0 ? 0 : value > 255 ? 255 : v
 static void (*audio_hook)(int sample_rate, int samples, const INT16* ch1);
 static INT16 hook_samples[AUDIO_BUFFER_SIZE];
 
+/**
+ * Draw the pixels of a field in the frame
+ */
+static void draw_field(int num, const UINT8* pixels)
+{
+	int x, y;
+
+	for (y = 0; y < height; ++y) {
+		UINT32* dest = (UINT32*)video->line[y * 2 + num];
+		for (x = 0; x < width; x += 2) {
+			int y0 = pixels[0] - 16, cb = pixels[1] - 128;
+			int y1 = pixels[2] - 16, cr = pixels[3] - 128;
+			int r = 409 * cr + 128, g = -100 * cb - 208 * cr + 128, b = 516 * cb + 128;
+			dest[x] = MAKE_RGB(clamp_color((298 * y0 + r) >> 8), clamp_color((298 * y0 + g) >> 8), clamp_color((298 * y0 + b) >> 8));
+			dest[x + 1] = MAKE_RGB(clamp_color((298 * y1 + r) >> 8), clamp_color((298 * y1 + g) >> 8), clamp_color((298 * y1 + b) >> 8));
+			pixels += 4;
+		}
+	}
+}
+
 static void read_field(void)
 {
-	int samples, x, y, channel, i;
+	int samples, channel, i;
 	const UINT8* sound, * pixels;
 	int hunk_index = track * 2 + field;
 	/* Searches need only VBI metadata; avoid decoding invisible, muted fields. */
@@ -815,17 +837,8 @@ static void read_field(void)
 		for (i = 0; i < count; ++i, p += 2) hook_samples[i] = (INT16)((p[0] << 8) | p[1]);
 		audio_hook(sample_rate, count, hook_samples);
 	}
-	for (y = 0; y < height; ++y) {
-		UINT32* dest = (UINT32*)video->line[y * 2 + field];
-		for (x = 0; x < width; x += 2) {
-			int y0 = pixels[0] - 16, cb = pixels[1] - 128;
-			int y1 = pixels[2] - 16, cr = pixels[3] - 128;
-			int r = 409 * cr + 128, g = -100 * cb - 208 * cr + 128, b = 516 * cb + 128;
-			dest[x] = MAKE_RGB(clamp_color((298 * y0 + r) >> 8), clamp_color((298 * y0 + g) >> 8), clamp_color((298 * y0 + b) >> 8));
-			dest[x + 1] = MAKE_RGB(clamp_color((298 * y1 + r) >> 8), clamp_color((298 * y1 + g) >> 8), clamp_color((298 * y1 + b) >> 8));
-			pixels += 4;
-		}
-	}
+	draw_field(field, pixels);
+	video_hunk[field] = hunk_index;
 }
 
 void ldv1000_field(void)
@@ -910,5 +923,61 @@ int laserdisc_raw_at_limit(void)
 {
 	int max_track = total_hunks / 2 - 1;
 	return track <= -1000 || track >= max_track;
+}
+
+/**
+ * Draw again the frame after loading a state
+ */
+static void ldv1000_postload(void)
+{
+	int i;
+
+	decoded_hunk = -1;
+	fillbitmap(video, 0, 0);
+	for (i = 0; i < 2; ++i) {
+		if (video_hunk[i] >= 0 && chd_read(disc, video_hunk[i], hunk) == CHDERR_NONE)
+			draw_field(i, hunk + 12 + hunk[4] + ((hunk[6] << 8) | hunk[7]) * 4);
+	}
+}
+
+/**
+ * Register the state of the machine
+ */
+void ldv1000_machine_state_save_register(void)
+{
+	state_save_register_item_array("player", 0, player.cmd_buffer);
+	state_save_register_item_array("player", 0, player.cmd_number);
+	state_save_register_item("player", 0, player.cmd_length);
+	state_save_register_item("player", 0, player.cmd_number_length);
+	state_save_register_item("player", 0, player.curr_frame);
+	state_save_register_item("player", 0, player.search_frame);
+	state_save_register_item("player", 0, player.stop_frame);
+	state_save_register_item("player", 0, player.curr_register);
+	state_save_register_item("player", 0, player.scan_speed);
+	state_save_register_item("player", 0, player.scan_speed_accum);
+	state_save_register_item_array("player", 0, player.user_ram);
+	state_save_register_item("player", 0, player.status);
+	state_save_register_item("player", 0, player.pre_stop_status);
+	state_save_register_item("player", 0, player.mode);
+	state_save_register_item("player", 0, player.play_speed);
+	state_save_register_item_array("player", 0, player.audio_enable);
+	state_save_register_item_array("player", 0, player.audio_active);
+	state_save_register_item("player", 0, player.video_enabled);
+	state_save_register_item("player", 0, player.status_strobe);
+	state_save_register_item("player", 0, player.command_strobe);
+	state_save_register_item("ldv1000", 0, width);
+	state_save_register_item("ldv1000", 0, height);
+	state_save_register_item("ldv1000", 0, sample_rate);
+	state_save_register_item("ldv1000", 0, field);
+	state_save_register_item_array("ldv1000", 0, video_hunk);
+	state_save_register_item("ldv1000", 0, track);
+	state_save_register_item("ldv1000", 0, slider_speed);
+	state_save_register_item("ldv1000", 0, slider_fraction);
+	state_save_register_item_2d_array("ldv1000", 0, audio_buffer);
+	state_save_register_item("ldv1000", 0, audio_in);
+	state_save_register_item("ldv1000", 0, audio_out);
+	state_save_register_item_array("ldv1000", 0, hook_samples);
+	timer_register_callback(status_on);
+	state_save_register_func_postload(ldv1000_postload);
 }
 

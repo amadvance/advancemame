@@ -276,6 +276,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(usgames)
+{
+	crtc6845_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(usg)
 
 	/* basic machine hardware */
@@ -286,6 +293,7 @@ static MACHINE_DRIVER_START(usg)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(usgames)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	/* video hardware */

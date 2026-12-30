@@ -27,6 +27,9 @@ static unsigned char* hyhoo_clut;
 static void hyhoo_vramflip(void);
 static void hyhoo_gfxdraw(void);
 
+/* state of the functions */
+static int hyhoo_flipscreen_old = 0;
+
 PALETTE_INIT(hyhoo)
 {
 	int i;
@@ -92,7 +95,6 @@ WRITE8_HANDLER(hyhoo_romsel_w)
 
 void hyhoo_vramflip(void)
 {
-	static int hyhoo_flipscreen_old = 0;
 	int x, y;
 	unsigned short color1, color2;
 
@@ -289,6 +291,30 @@ VIDEO_START(hyhoo)
 	hyhoo_videoworkram = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT16));
 	hyhoo_clut = auto_malloc(0x10 * sizeof(UINT8));
 	memset(hyhoo_videoram, 0x0000, (Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT16)));
+
+	state_save_register_global_pointer(hyhoo_videoram, Machine->drv->screen_width * Machine->drv->screen_height);
+
+	state_save_register_global_pointer(hyhoo_videoworkram, Machine->drv->screen_width * Machine->drv->screen_height);
+
+	state_save_register_global_pointer(hyhoo_clut, 0x10);
+
+	state_save_register_global(blitter_destx);
+	state_save_register_global(blitter_desty);
+	state_save_register_global(blitter_sizex);
+	state_save_register_global(blitter_sizey);
+	state_save_register_global(blitter_src_addr);
+	state_save_register_global(blitter_direction_x);
+	state_save_register_global(blitter_direction_y);
+	state_save_register_global(hyhoo_gfxrom);
+	state_save_register_global(hyhoo_dispflag);
+	state_save_register_global(hyhoo_highcolorflag);
+	state_save_register_global(hyhoo_flipscreen);
+	state_save_register_global(hyhoo_screen_refresh);
+	state_save_register_global(hyhoo_flipscreen_old);
+	timer_register_callback(blitter_timer_callback);
+
+	state_save_register_global_bitmap(hyhoo_tmpbitmap);
+
 	return 0;
 }
 

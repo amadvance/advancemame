@@ -12,6 +12,9 @@ UINT8* c1942_bgvideoram;
 static int c1942_palette_bank;
 static tilemap* fg_tilemap, * bg_tilemap;
 
+/* state of the functions */
+static UINT8 c1942_scroll[2];
+
 /**
  * Convert the color PROMs into a more useable format.
  *
@@ -117,6 +120,9 @@ VIDEO_START(1942)
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
+	state_save_register_global(c1942_palette_bank);
+	state_save_register_global_array(c1942_scroll);
+
 	return 0;
 }
 
@@ -142,10 +148,8 @@ WRITE8_HANDLER(c1942_palette_bank_w)
 
 WRITE8_HANDLER(c1942_scroll_w)
 {
-	static UINT8 scroll[2];
-
-	scroll[offset] = data;
-	tilemap_set_scrollx(bg_tilemap, 0, scroll[0] | (scroll[1] << 8));
+	c1942_scroll[offset] = data;
+	tilemap_set_scrollx(bg_tilemap, 0, c1942_scroll[0] | (c1942_scroll[1] << 8));
 }
 
 WRITE8_HANDLER(c1942_c804_w)

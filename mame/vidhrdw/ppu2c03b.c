@@ -192,6 +192,13 @@ static void ppu2c03b_postload(int num)
 {
 	memset(chips[num].dirtychar, 1, CHARGEN_NUM_CHARS);
 	chips[num].chars_are_dirty = 1;
+
+	/* a part of the region can be RAM, see ppu2c03b_videorom_w() */
+	if (chips[num].has_videorom) {
+		gfx_element* gfx = Machine->gfx[intf->gfx_layout_number[num]];
+
+		decodegfx(gfx, memory_region(intf->vrom_region[num]), 0, gfx->total_elements);
+	}
 }
 
 /**

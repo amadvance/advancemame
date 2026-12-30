@@ -442,6 +442,14 @@ static PALETTE_INIT(bw)
 	palette_set_color(1, 0xff, 0xff, 0xff); /* WHITE */     /* Comotion/Blasto */
 }
 
+static MACHINE_START(blockade)
+{
+	state_save_register_global(coin_latch);
+	state_save_register_global(just_been_reset);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(blockade)
 
 	/* basic machine hardware */
@@ -452,6 +460,8 @@ static MACHINE_DRIVER_START(blockade)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(blockade)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

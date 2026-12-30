@@ -640,9 +640,14 @@ static INTERRUPT_GEN(n64_vblank)
 	signal_rcp_interrupt(VI_INTERRUPT);
 }
 
+void n64_machine_state_save_register(void);
+
 static MACHINE_START(aleck64)
 {
 	n64_machine_start();
+
+	n64_machine_state_save_register();
+
 	return 0;
 }
 

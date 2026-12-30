@@ -197,7 +197,7 @@ void gorf_sound_state_save_register(void)
 {
 	state_save_register_item_ptr("gorf", 0, totalword_ptr);
 	state_save_register_item("gorf", 0, plural);
-	state_save_register_item_pointer("gorf", 0, ((UINT8*)&totalword), sizeof(totalword));
-	state_save_register_item_pointer("gorf", 0, ((UINT8*)&oldword), sizeof(oldword));
+	state_save_register_memory("gorf", 0, "totalword", totalword, 1, sizeof(totalword));
+	state_save_register_memory("gorf", 0, "oldword", oldword, 1, sizeof(oldword));
 }
 

@@ -295,6 +295,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(espial)
+{
+	state_save_register_global(sound_nmi_enabled);
+	timer_register_callback(interrupt_disable);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(espial)
 
 	/* basic machine hardware */
@@ -310,6 +318,7 @@ static MACHINE_DRIVER_START(espial)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(espial)
 	MDRV_MACHINE_RESET(espial)
 
 	/* video hardware */

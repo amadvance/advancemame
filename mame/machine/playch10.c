@@ -34,6 +34,13 @@ static int gboard_scanline_latch;
 
 static int MMC2_bank[4], MMC2_bank_latch[2];
 
+/* state of the functions */
+static int mmc1_rom_switch_size16k;
+static int mmc1_rom_switch_switchlow;
+static int mmc1_rom_switch_vrom4k;
+static int last_bank = 0xff;
+static int gboard_command;
+
 static int hboard_vidaccess(int num, int address, int data)
 {
 	if (address < 0x2000 && (hboard_ram_pages & (1 << (address >> 10))))
@@ -343,7 +350,6 @@ static int mmc1_rom_mask;
 static WRITE8_HANDLER(mmc1_rom_switch_w)
 {
 	/* basically, a MMC1 mapper from the nes */
-	static int size16k, switchlow, vrom4k;
 
 	int reg = (offset >> 13);
 
@@ -351,9 +357,9 @@ static WRITE8_HANDLER(mmc1_rom_switch_w)
 	if (data & 0x80) {
 		mmc1_shiftreg = mmc1_shiftcount = 0;
 
-		size16k = 1;
-		switchlow = 1;
-		vrom4k = 0;
+		mmc1_rom_switch_size16k = 1;
+		mmc1_rom_switch_switchlow = 1;
+		mmc1_rom_switch_vrom4k = 0;
 
 		return;
 	}
@@ -376,9 +382,9 @@ static WRITE8_HANDLER(mmc1_rom_switch_w)
 		{
 			int _mirroring;
 
-			vrom4k = mmc1_shiftreg & 0x10;
-			size16k = mmc1_shiftreg & 0x08;
-			switchlow = mmc1_shiftreg & 0x04;
+			mmc1_rom_switch_vrom4k = mmc1_shiftreg & 0x10;
+			mmc1_rom_switch_size16k = mmc1_shiftreg & 0x08;
+			mmc1_rom_switch_switchlow = mmc1_shiftreg & 0x04;
 
 			switch (mmc1_shiftreg & 3) {
 			case 0 :
@@ -405,11 +411,11 @@ static WRITE8_HANDLER(mmc1_rom_switch_w)
 		break;
 
 		case 1 : /* video rom banking - bank 0 - 4k or 8k */
-			ppu2c03b_set_videorom_bank(0, 0, (vrom4k) ? 4 : 8, (mmc1_shiftreg & 0x1f), 256);
+			ppu2c03b_set_videorom_bank(0, 0, (mmc1_rom_switch_vrom4k) ? 4 : 8, (mmc1_shiftreg & 0x1f), 256);
 			break;
 
 		case 2 : /* video rom banking - bank 1 - 4k only */
-			if (vrom4k)
+			if (mmc1_rom_switch_vrom4k)
 				ppu2c03b_set_videorom_bank(0, 4, 4, (mmc1_shiftreg & 0x1f), 256);
 			break;
 
@@ -417,17 +423,17 @@ static WRITE8_HANDLER(mmc1_rom_switch_w)
 		{
 			int bank = (mmc1_shiftreg & mmc1_rom_mask) * 0x4000;
 
-			if (!size16k) {
+			if (!mmc1_rom_switch_size16k) {
 				/* switch 32k */
-				memcpy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[0x010000 + bank], 0x8000);
+				memory_region_copy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[0x010000 + bank], 0x8000);
 			} else {
 				/* switch 16k */
-				if (switchlow) {
+				if (mmc1_rom_switch_switchlow) {
 					/* low */
-					memcpy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[0x010000 + bank], 0x4000);
+					memory_region_copy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[0x010000 + bank], 0x4000);
 				} else {
 					/* high */
-					memcpy(&memory_region(REGION_CPU2)[0x0c000], &memory_region(REGION_CPU2)[0x010000 + bank], 0x4000);
+					memory_region_copy(&memory_region(REGION_CPU2)[0x0c000], &memory_region(REGION_CPU2)[0x010000 + bank], 0x4000);
 				}
 			}
 		}
@@ -463,7 +469,7 @@ static WRITE8_HANDLER(bboard_rom_switch_w)
 {
 	int bankoffset = 0x10000 + ((data & 7) * 0x4000);
 
-	memcpy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[bankoffset], 0x4000);
+	memory_region_copy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[bankoffset], 0x4000);
 }
 
 DRIVER_INIT(pcbboard)
@@ -559,7 +565,7 @@ static WRITE8_HANDLER(eboard_rom_switch_w)
 	case 0x2000 : /* code bank switching */
 	{
 		int bankoffset = 0x10000 + (data & 0x0f) * 0x2000;
-		memcpy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[bankoffset], 0x2000);
+		memory_region_copy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[bankoffset], 0x2000);
 	}
 	break;
 
@@ -684,8 +690,6 @@ static void gboard_scanline_cb(int num, int scanline, int vblank, int blanked)
 static WRITE8_HANDLER(gboard_rom_switch_w)
 {
 	/* basically, a MMC3 mapper from the nes */
-	static int last_bank = 0xff;
-	static int gboard_command;
 
 	switch (offset & 0x7001) {
 	case 0x0000 :
@@ -699,19 +703,19 @@ static WRITE8_HANDLER(gboard_rom_switch_w)
 				/* high bank */
 				bank = gboard_banks[0] * 0x2000 + 0x10000;
 
-				memcpy(&memory_region(REGION_CPU2)[0x0c000], &memory_region(REGION_CPU2)[bank], 0x2000);
-				memcpy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[0x4c000], 0x2000);
+				memory_region_copy(&memory_region(REGION_CPU2)[0x0c000], &memory_region(REGION_CPU2)[bank], 0x2000);
+				memory_region_copy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[0x4c000], 0x2000);
 			} else {
 				/* low bank */
 				bank = gboard_banks[0] * 0x2000 + 0x10000;
 
-				memcpy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[bank], 0x2000);
-				memcpy(&memory_region(REGION_CPU2)[0x0c000], &memory_region(REGION_CPU2)[0x4c000], 0x2000);
+				memory_region_copy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[bank], 0x2000);
+				memory_region_copy(&memory_region(REGION_CPU2)[0x0c000], &memory_region(REGION_CPU2)[0x4c000], 0x2000);
 			}
 
 			/* mid bank */
 			bank = gboard_banks[1] * 0x2000 + 0x10000;
-			memcpy(&memory_region(REGION_CPU2)[0x0a000], &memory_region(REGION_CPU2)[bank], 0x2000);
+			memory_region_copy(&memory_region(REGION_CPU2)[0x0a000], &memory_region(REGION_CPU2)[bank], 0x2000);
 
 			last_bank = data & 0xc0;
 		}
@@ -745,15 +749,15 @@ static WRITE8_HANDLER(gboard_rom_switch_w)
 				gboard_banks[0] = data & 0x1f;
 				bank = (gboard_banks[0]) * 0x2000 + 0x10000;
 
-				memcpy(&memory_region(REGION_CPU2)[0x0c000], &memory_region(REGION_CPU2)[bank], 0x2000);
-				memcpy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[0x4c000], 0x2000);
+				memory_region_copy(&memory_region(REGION_CPU2)[0x0c000], &memory_region(REGION_CPU2)[bank], 0x2000);
+				memory_region_copy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[0x4c000], 0x2000);
 			} else {
 				/* low bank */
 				gboard_banks[0] = data & 0x1f;
 				bank = (gboard_banks[0]) * 0x2000 + 0x10000;
 
-				memcpy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[bank], 0x2000);
-				memcpy(&memory_region(REGION_CPU2)[0x0c000], &memory_region(REGION_CPU2)[0x4c000], 0x2000);
+				memory_region_copy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[bank], 0x2000);
+				memory_region_copy(&memory_region(REGION_CPU2)[0x0c000], &memory_region(REGION_CPU2)[0x4c000], 0x2000);
 			}
 			break;
 
@@ -763,7 +767,7 @@ static WRITE8_HANDLER(gboard_rom_switch_w)
 			gboard_banks[1] = data & 0x1f;
 			bank = gboard_banks[1] * 0x2000 + 0x10000;
 
-			memcpy(&memory_region(REGION_CPU2)[0x0a000], &memory_region(REGION_CPU2)[bank], 0x2000);
+			memory_region_copy(&memory_region(REGION_CPU2)[0x0a000], &memory_region(REGION_CPU2)[bank], 0x2000);
 		}
 		break;
 		}
@@ -860,7 +864,7 @@ static WRITE8_HANDLER(iboard_rom_switch_w)
 	else
 		ppu2c03b_set_mirroring(0, PPU_MIRROR_LOW);
 
-	memcpy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[bank * 0x8000 + 0x10000], 0x8000);
+	memory_region_copy(&memory_region(REGION_CPU2)[0x08000], &memory_region(REGION_CPU2)[bank * 0x8000 + 0x10000], 0x8000);
 }
 
 DRIVER_INIT(pciboard)
@@ -906,5 +910,40 @@ DRIVER_INIT(pckboard)
 
 	/* common init */
 	init_playch10();
+}
+
+/**
+ * Register the state of the machine
+ */
+void playch10_machine_state_save_register(void)
+{
+	/* the last location of the code is replaced by the protection */
+	state_save_register_memory("playch10", 0, "protection", memory_region(REGION_CPU1) + 0xffff, 1, 1);
+	if (hboard)
+		state_save_register_memory("playch10", 0, "chr_ram", memory_region(REGION_GFX2) + 0x10000, 1, 0x2000);
+	state_save_register_global(pc10_sdcs);
+	state_save_register_global(pc10_dispmask);
+	state_save_register_global(pc10_nmi_enable);
+	state_save_register_global(pc10_dog_di);
+	state_save_register_global(pc10_int_detect);
+	state_save_register_global(pc10_game_mode);
+	state_save_register_global(pc10_dispmask_old);
+	state_save_register_global(cart_sel);
+	state_save_register_global(cntrl_mask);
+	state_save_register_global_array(input_latch);
+	state_save_register_global(hboard_ram_pages);
+	state_save_register_global(hboard_irq_enable);
+	state_save_register_global(gboard_scanline_counter);
+	state_save_register_global(gboard_scanline_latch);
+	state_save_register_global_array(MMC2_bank);
+	state_save_register_global_array(MMC2_bank_latch);
+	state_save_register_global(mmc1_shiftreg);
+	state_save_register_global(mmc1_shiftcount);
+	state_save_register_global(mmc1_rom_switch_size16k);
+	state_save_register_global(mmc1_rom_switch_switchlow);
+	state_save_register_global(mmc1_rom_switch_vrom4k);
+	state_save_register_global_array(gboard_banks);
+	state_save_register_global(last_bank);
+	state_save_register_global(gboard_command);
 }
 

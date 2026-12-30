@@ -147,6 +147,8 @@ VIDEO_START(darkmist)
 	tilemap_set_transparent_pen(fgtilemap, 0);
 	tilemap_set_transparent_pen(txtilemap, 0);
 
+	state_save_register_global(spritebank);
+
 	return 0;
 }
 

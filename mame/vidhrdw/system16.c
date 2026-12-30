@@ -722,6 +722,41 @@ WRITE16_HANDLER(sys16_textram_w)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void system16_video_state_save_register(void)
+{
+	state_save_register_global(sys16_sprxoffset);
+	state_save_register_global(sys16_bgxoffset);
+	state_save_register_global(sys16_fgxoffset);
+	state_save_register_global(sys16_bg1_trans);
+	state_save_register_global(sys16_tilebank_switch);
+	state_save_register_global(sys16_tile_color_shift);
+	state_save_register_global(sys16_rowscroll_scroll);
+	state_save_register_global(sys16_tile_bank1);
+	state_save_register_global(sys16_tile_bank0);
+	state_save_register_global(sys16_refreshenable);
+	state_save_register_global(sys16_bg_scrollx);
+	state_save_register_global(sys16_bg_scrolly);
+	state_save_register_global(sys16_fg_scrollx);
+	state_save_register_global(sys16_fg_scrolly);
+	state_save_register_global_array(sys16_bg_page);
+	state_save_register_global_array(sys16_fg_page);
+	state_save_register_global_ptr(sys18_splittab_bg_x);
+	state_save_register_global_ptr(sys18_splittab_bg_y);
+	state_save_register_global_ptr(sys18_splittab_fg_x);
+	state_save_register_global_ptr(sys18_splittab_fg_y);
+	state_save_register_global_array(old_bg_page);
+	state_save_register_global_array(old_fg_page);
+	state_save_register_global(old_tile_bank1);
+	state_save_register_global(old_tile_bank0);
+	state_save_register_global_array(old_bg2_page);
+	state_save_register_global_array(old_fg2_page);
+	state_save_register_global_array(sys16_bg2_page);
+	state_save_register_global_array(sys16_fg2_page);
+}
+
 VIDEO_START(system16)
 {
 	static int bank_default[16] = {
@@ -823,8 +858,11 @@ VIDEO_START(system16)
 
 		sys16_18_mode = 0;
 
+		system16_video_state_save_register();
+
 		return 0;
 	}
+
 	return 1;
 }
 

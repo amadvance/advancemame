@@ -3530,3 +3530,55 @@ WRITE64_HANDLER(m2_te_tram_w)
 	memcpy(&m_tram[offset * 2], &word, sizeof(word));
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void konamim2_video_state_save_register(void)
+{
+	state_save_register_item_array("m_gc", 0, m_gc.m_regs);
+	state_save_register_item_array("m_se", 0, m_se.m_regs);
+	state_save_register_item_array("m_es", 0, m_es.m_regs);
+	state_save_register_item_array("m_es", 0, m_es.m_buffer_regs);
+	state_save_register_item_array("m_tm", 0, m_tm.m_regs);
+	state_save_register_item_array("m_db", 0, m_db.m_regs);
+	state_save_register_memory("konamim2", 0, "m_state", &m_state, sizeof(m_state), 1);
+	state_save_register_item("m_dbstate", 0, m_dbstate.x);
+	state_save_register_item("m_dbstate", 0, m_dbstate.y);
+	state_save_register_item("m_dbstate", 0, m_dbstate.w);
+	state_save_register_item("m_dbstate", 0, m_dbstate.ti.r);
+	state_save_register_item("m_dbstate", 0, m_dbstate.ti.g);
+	state_save_register_item("m_dbstate", 0, m_dbstate.ti.b);
+	state_save_register_item("m_dbstate", 0, m_dbstate.ti.a);
+	state_save_register_item("m_dbstate", 0, m_dbstate.ssb);
+	state_save_register_item("m_dbstate", 0, m_dbstate.src.r);
+	state_save_register_item("m_dbstate", 0, m_dbstate.src.g);
+	state_save_register_item("m_dbstate", 0, m_dbstate.src.b);
+	state_save_register_item("m_dbstate", 0, m_dbstate.src.a);
+	state_save_register_item("m_dbstate", 0, m_dbstate.dsb);
+	state_save_register_item("m_dbstate", 0, m_dbstate.srcpath.r);
+	state_save_register_item("m_dbstate", 0, m_dbstate.srcpath.g);
+	state_save_register_item("m_dbstate", 0, m_dbstate.srcpath.b);
+	state_save_register_item("m_dbstate", 0, m_dbstate.srcpath.a);
+	state_save_register_item("m_dbstate", 0, m_dbstate.texpath.r);
+	state_save_register_item("m_dbstate", 0, m_dbstate.texpath.g);
+	state_save_register_item("m_dbstate", 0, m_dbstate.texpath.b);
+	state_save_register_item("m_dbstate", 0, m_dbstate.texpath.a);
+	state_save_register_item("m_dbstate", 0, m_dbstate.blend.r);
+	state_save_register_item("m_dbstate", 0, m_dbstate.blend.g);
+	state_save_register_item("m_dbstate", 0, m_dbstate.blend.b);
+	state_save_register_item("m_dbstate", 0, m_dbstate.blend.a);
+	state_save_register_item("m_dbstate", 0, m_dbstate.dst.r);
+	state_save_register_item("m_dbstate", 0, m_dbstate.dst.g);
+	state_save_register_item("m_dbstate", 0, m_dbstate.dst.b);
+	state_save_register_item("m_dbstate", 0, m_dbstate.dst.a);
+	state_save_register_global_array(m_pipram);
+	state_save_register_global_array(m_tram);
+
+	/*
+	 * The state of the textures and of the blender is recomputed at each
+	 * display list, and the queue of the triangles is not saved, so render
+	 * them before saving.
+	 */
+	state_save_register_func_presave(m2_te_end_frame);
+}
+

@@ -953,6 +953,9 @@ static const struct segaic16_memory_map_entry* region_info_list[] =
 	&rom_171_5358_info_small[0]
 };
 
+/* state of the functions */
+static UINT8 last_val;
+
 static void sound_w(UINT8 data)
 {
 	if (has_sound_cpu) {
@@ -974,10 +977,15 @@ static void system16b_generic_init(int _rom_board)
 
 	/* allocate memory for regions not autmatically assigned */
 	segaic16_spriteram_0 = auto_malloc(0x00800);
+	state_save_register_global_pointer(segaic16_spriteram_0, 0x00800 / 2);
 	paletteram16 = auto_malloc(0x01000);
+	state_save_register_global_pointer(paletteram16, 0x01000 / 2);
 	segaic16_tileram_0 = auto_malloc(0x10000);
+	state_save_register_global_pointer(segaic16_tileram_0, 0x10000 / 2);
 	segaic16_textram_0 = auto_malloc(0x01000);
+	state_save_register_global_pointer(segaic16_textram_0, 0x01000 / 2);
 	workram = auto_malloc(segas16b_workram_size);
+	state_save_register_global_pointer(workram, segas16b_workram_size / 2);
 
 	/* init the memory mapper */
 	segaic16_memory_mapper_init(0, region_info_list[rom_board], sound_w, NULL);
@@ -1919,8 +1927,6 @@ static READ16_HANDLER(sjryuko_custom_io_r)
 
 static WRITE16_HANDLER(sjryuko_custom_io_w)
 {
-	static UINT8 last_val;
-
 	switch (offset & (0x3000 / 2)) {
 	case 0x0000 / 2 :
 		if (((last_val ^ data) & 4) && (data & 4))
@@ -3690,6 +3696,20 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+void fd1094_state_save_register(void);
+
+static MACHINE_START(segas16b)
+{
+	state_save_register_global(mj_input_num);
+	state_save_register_global(hwc_input_value);
+	state_save_register_global(isgsm_tiles_dirty);
+	state_save_register_global(last_val);
+	segaic16_machine_state_save_register();
+	fd1094_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(system16b)
 
 	/* basic machine hardware */
@@ -3705,6 +3725,7 @@ static MACHINE_DRIVER_START(system16b)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000000 * (262 - 224) / (262 * 60))
 
+	MDRV_MACHINE_START(segas16b)
 	MDRV_MACHINE_RESET(system16b)
 	MDRV_NVRAM_HANDLER(system16b)
 
@@ -6731,10 +6752,25 @@ static void isgsm_decrypt_bios(void)
 	free(temp);
 }
 
+/**
+ * Decode again the tiles after loading a state
+ */
+static void isgsm_postload(void)
+{
+	decodegfx(Machine->gfx[0], memory_region(REGION_GFX1), 0, Machine->gfx[0]->total_elements);
+}
+
 static DRIVER_INIT(isgsm)
 {
 	segas16b_workram_size = 0x4000;
 	isgsm_decrypt_bios();
+
+	/* the cart loads the program, the sound and the graphics in these memories */
+	state_save_register_memory("isgsm", 0, "cpu1", memory_region(REGION_CPU1), 1, memory_region_length(REGION_CPU1));
+	state_save_register_memory("isgsm", 0, "cpu2", memory_region(REGION_CPU2), 1, memory_region_length(REGION_CPU2));
+	state_save_register_memory("isgsm", 0, "gfx1", memory_region(REGION_GFX1), 1, memory_region_length(REGION_GFX1));
+	state_save_register_memory("isgsm", 0, "gfx2", memory_region(REGION_GFX2), 1, memory_region_length(REGION_GFX2));
+	state_save_register_func_postload(isgsm_postload);
 	state_save_register_global(isgsm_cart_addrlatch);
 	state_save_register_global(isgsm_cart_addr);
 	state_save_register_global(isgsm_data_type);

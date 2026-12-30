@@ -65,6 +65,15 @@ WRITE16_HANDLER(bbuster_pf2_w)
 	tilemap_mark_tile_dirty(pf2_tilemap, offset);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void bbusters_video_state_save_register(void)
+{
+	state_save_register_global_ptr(scale_table_ptr);
+	state_save_register_global(scale_line_count);
+}
+
 VIDEO_START(bbuster)
 {
 	fix_tilemap = tilemap_create(get_bbuster_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
@@ -76,6 +85,8 @@ VIDEO_START(bbuster)
 
 	tilemap_set_transparent_pen(pf1_tilemap, 15);
 	tilemap_set_transparent_pen(fix_tilemap, 15);
+
+	bbusters_video_state_save_register();
 
 	return 0;
 }
@@ -91,6 +102,8 @@ VIDEO_START(mechatt)
 
 	tilemap_set_transparent_pen(pf1_tilemap, 15);
 	tilemap_set_transparent_pen(fix_tilemap, 15);
+
+	bbusters_video_state_save_register();
 
 	return 0;
 }

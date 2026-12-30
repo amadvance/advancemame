@@ -45,6 +45,13 @@ VIDEO_START(hexion)
 	vram[1] = vram[0] + 0x2000;
 	unkram = vram[1] + 0x2000;
 
+	state_save_register_global(bankctrl);
+	state_save_register_global(rambank);
+	state_save_register_global(pmcbank);
+	state_save_register_global(gfxrom_select);
+
+	state_save_register_item_pointer("region_ram", 0, (memory_region(REGION_CPU1) + 0x30000), 0x4800);
+
 	return 0;
 }
 

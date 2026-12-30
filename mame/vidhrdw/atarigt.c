@@ -134,6 +134,22 @@ VIDEO_START(atarigt)
 	playfield_yscroll = 0;
 	tram_checksum = 0;
 	memset(atarigt_colorram, 0, 0x80000);
+
+	state_save_register_global_pointer(expanded_mram, MRAM_ENTRIES * 3);
+
+	state_save_register_global(playfield_tile_bank);
+	state_save_register_global(playfield_color_bank);
+	state_save_register_global(playfield_xscroll);
+	state_save_register_global(playfield_yscroll);
+	state_save_register_global(tram_checksum);
+	state_save_register_global_ptr(cram);
+	state_save_register_global_ptr(tram);
+	state_save_register_global_ptr(mram);
+
+	state_save_register_global_bitmap(pf_bitmap);
+
+	state_save_register_global_bitmap(an_bitmap);
+
 	return 0;
 }
 

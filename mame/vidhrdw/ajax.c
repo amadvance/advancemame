@@ -55,6 +55,8 @@ VIDEO_START(ajax)
 	if (K051316_vh_start_0(REGION_GFX3, 7, TILEMAP_TRANSPARENT, 0, zoom_callback))
 		return 1;
 
+	state_save_register_global(ajax_priority);
+
 	return 0;
 }
 

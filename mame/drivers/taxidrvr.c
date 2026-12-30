@@ -369,6 +369,19 @@ static struct AY8910interface ay8910_interface_2 =
 	p8910_1a_r
 };
 
+static MACHINE_START(taxidrvr)
+{
+	state_save_register_global(s1);
+	state_save_register_global(s2);
+	state_save_register_global(s3);
+	state_save_register_global(s4);
+	state_save_register_global(latchA);
+	state_save_register_global(latchB);
+	taxidrvr_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(taxidrvr)
 
 	/* basic machine hardware */
@@ -389,6 +402,7 @@ static MACHINE_DRIVER_START(taxidrvr)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(taxidrvr)
 	MDRV_MACHINE_RESET(taxidrvr)
 
 	/* video hardware */

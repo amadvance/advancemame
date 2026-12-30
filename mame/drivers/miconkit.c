@@ -188,6 +188,15 @@ INPUT_PORTS_START(micon2)
 	PORT_DIPSETTING(0x80, "5")
 INPUT_PORTS_END
 
+static MACHINE_START(miconkit)
+{
+	state_save_register_global(input_select);
+	state_save_register_global(beeper_freq);
+	state_save_register_global(beeper_pos);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(micon2)
 
 	/* basic machine hardware */
@@ -198,6 +207,7 @@ static MACHINE_DRIVER_START(micon2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(2500)
 
+	MDRV_MACHINE_START(miconkit)
 	MDRV_MACHINE_RESET(miconkit)
 
 	/* video hardware */

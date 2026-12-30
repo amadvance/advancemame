@@ -21,6 +21,15 @@ PALETTE_INIT(buggychl)
 		palette_set_color(i + 128, 0, 240 - i, 255);
 }
 
+/**
+ * Decode again the characters in RAM after loading a state
+ */
+static void buggychl_video_postload(void)
+{
+	memset(dirtybuffer, 1, videoram_size);
+	memset(dirtychar, 0xff, 256 * sizeof(*dirtychar));
+}
+
 VIDEO_START(buggychl)
 {
 	dirtybuffer = auto_malloc(videoram_size);
@@ -33,6 +42,18 @@ VIDEO_START(buggychl)
 
 	memset(dirtybuffer, 1, videoram_size);
 	memset(dirtychar, 0xff, 256 * sizeof(*dirtychar));
+
+	state_save_register_func_postload(buggychl_video_postload);
+	state_save_register_global_array(buggychl_sprite_lookup);
+	state_save_register_global(sl_bank);
+	state_save_register_global(bg_on);
+	state_save_register_global(sky_on);
+	state_save_register_global(sprite_color_base);
+	state_save_register_global(bg_scrollx);
+
+	state_save_register_global_bitmap(tmpbitmap1);
+
+	state_save_register_global_bitmap(tmpbitmap2);
 
 	return 0;
 }

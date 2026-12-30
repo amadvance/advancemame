@@ -143,6 +143,8 @@ VIDEO_START(shaolins)
 
 	tilemap_set_scroll_cols(bg_tilemap, 32);
 
+	state_save_register_global(palettebank);
+
 	return 0;
 }
 

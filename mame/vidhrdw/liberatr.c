@@ -293,6 +293,8 @@ VIDEO_START(liberatr)
 	if (liberatr_init_planet(0) || liberatr_init_planet(1))
 		return 1;
 
+	state_save_register_global_pointer(liberatr_videoram, Machine->drv->screen_width * Machine->drv->screen_height);
+
 	return 0;
 }
 

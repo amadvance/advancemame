@@ -157,6 +157,8 @@ VIDEO_START(esd16)
 	tilemap_set_transparent_pen(esdtilemap_1, 0x00);
 	tilemap_set_transparent_pen(esdtilemap_1_16x16, 0x00);
 
+	state_save_register_global(esd16_tilemap0_color);
+
 	return 0;
 }
 

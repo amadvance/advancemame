@@ -16,6 +16,9 @@
 
 static tilemap* bg_tilemap;
 
+/* state of the functions */
+static int amspdwy_flipscreen_flip = 0;
+
 WRITE8_HANDLER(amspdwy_paletteram_w)
 {
 	data ^= 0xff;
@@ -24,9 +27,8 @@ WRITE8_HANDLER(amspdwy_paletteram_w)
 
 WRITE8_HANDLER(amspdwy_flipscreen_w)
 {
-	static int flip = 0;
-	flip ^= 1;
-	flip_screen_set(flip);
+	amspdwy_flipscreen_flip ^= 1;
+	flip_screen_set(amspdwy_flipscreen_flip);
 }
 
 /**
@@ -79,8 +81,12 @@ VIDEO_START(amspdwy)
 	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_cols_back,
 			TILEMAP_OPAQUE, 8, 8, 0x20, 0x20);
 
-	if (bg_tilemap) return 0;
-	else return 1;
+	if (bg_tilemap) {
+		state_save_register_global(amspdwy_flipscreen_flip);
+
+		return 0;
+	} else return 1;
+
 }
 
 /**

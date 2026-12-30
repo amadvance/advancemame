@@ -17,3 +17,5 @@ WRITE8_HANDLER(redbaron_pokey_w);
 
 void* redbaron_sh_start(int clock, const struct CustomSound_interface* config);
 
+void bzone_sound_state_save_register(void);
+

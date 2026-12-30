@@ -21,6 +21,9 @@ static UINT8* srbase[4], * fgdata, * bgdata;
 static int* srxlat;
 static unsigned sreg[8], palatch = 0, srbank = 0, mapmask = 0, mapflip = 0;
 
+/* state of the functions */
+static unsigned bp_ready = 0;
+
 static void fill_srxlat(int* xlat)
 {
 	unsigned base, offset, i;
@@ -76,12 +79,19 @@ WRITE8_HANDLER(bwing_scrollram_w)
 	(srbase[srbank])[offset] = data;
 }
 
+static void decode_tiles(void)
+{
+	UINT8* src = srbase[1];
+	int i;
+
+	for (i = 0; i < BW_NTILES; i++) decodechar(fgfx, i, src, &bwing_tilelayout);
+
+	src += 0x1000;
+	for (i = 0; i < BW_NTILES; i++) decodechar(bgfx, i, src, &bwing_tilelayout);
+}
+
 WRITE8_HANDLER(bwing_scrollreg_w)
 {
-	static unsigned bp_ready = 0;
-	unsigned i;
-	UINT8* src;
-
 	sreg[offset] = data;
 
 	switch (offset) {
@@ -95,11 +105,7 @@ WRITE8_HANDLER(bwing_scrollreg_w)
 		if (srbank) bp_ready |= 1 << (srbank - 1) & 7;
 
 		if (bp_ready == 7 && !srbank) {
-			src = srbase[1];
-			for (i = 0; i < BW_NTILES; i++) decodechar(fgfx, i, src, &bwing_tilelayout);
-
-			src += 0x1000;
-			for (i = 0; i < BW_NTILES; i++) decodechar(bgfx, i, src, &bwing_tilelayout);
+			decode_tiles();
 
 			bp_ready = 0;
 		}
@@ -204,6 +210,15 @@ VIDEO_START(bwing)
 		dwptr[0] = 0;
 		for (i = 1; i < BW_NTILES; i++) dwptr[i] = -1;
 	}
+
+	state_save_register_global_array(sreg);
+	state_save_register_global(palatch);
+	state_save_register_global(srbank);
+	state_save_register_global(mapmask);
+	state_save_register_global(mapflip);
+	state_save_register_global(bp_ready);
+	state_save_register_global_pointer(fgdata, 0x8000);
+	state_save_register_func_postload(decode_tiles);
 
 	return 0;
 }

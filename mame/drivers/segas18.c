@@ -157,10 +157,15 @@ static void system18_generic_init(int _rom_board)
 
 	/* allocate memory for regions not autmatically assigned */
 	segaic16_spriteram_0 = auto_malloc(0x00800);
+	state_save_register_global_pointer(segaic16_spriteram_0, 0x00800 / 2);
 	paletteram16 = auto_malloc(0x04000);
+	state_save_register_global_pointer(paletteram16, 0x04000 / 2);
 	segaic16_tileram_0 = auto_malloc(0x10000);
+	state_save_register_global_pointer(segaic16_tileram_0, 0x10000 / 2);
 	segaic16_textram_0 = auto_malloc(0x01000);
+	state_save_register_global_pointer(segaic16_textram_0, 0x01000 / 2);
 	workram = auto_malloc(0x04000);
+	state_save_register_global_pointer(workram, 0x04000 / 2);
 
 	/* init the memory mapper */
 	segaic16_memory_mapper_init(0, region_info_list[rom_board], sound_w, sound_r);
@@ -1203,6 +1208,23 @@ struct YM3438interface hamaway_ym3438_interface =
 	irq_handler
 };
 
+void fd1094_state_save_register(void);
+
+static MACHINE_START(segas18)
+{
+	state_save_register_global_array(misc_io_data);
+	state_save_register_global(mcu_data);
+	state_save_register_global_array(wwally_last_x);
+	state_save_register_global_array(wwally_last_y);
+	state_save_register_global(lghost_value);
+	state_save_register_global(lghost_select);
+	timer_register_callback(boost_interleave);
+	segaic16_machine_state_save_register();
+	fd1094_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(system18)
 
 	/* basic machine hardware */
@@ -1218,6 +1240,7 @@ static MACHINE_DRIVER_START(system18)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000000 * (262 - 224) / (262 * 60))
 
+	MDRV_MACHINE_START(segas18)
 	MDRV_MACHINE_RESET(system18)
 	MDRV_NVRAM_HANDLER(system18)
 
@@ -1278,6 +1301,7 @@ static MACHINE_DRIVER_START(hamaway)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000000 * (262 - 224) / (262 * 60))
 
+	MDRV_MACHINE_START(segas18)
 	MDRV_MACHINE_RESET(system18)
 	MDRV_NVRAM_HANDLER(system18)
 

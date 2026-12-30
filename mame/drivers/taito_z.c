@@ -1219,8 +1219,9 @@ static READ16_HANDLER(taitoz_sound_r)
  */
 static MACHINE_START(taitoz)
 {
+	taitosound_state_register();
 	state_save_register_global(cpua_ctrl);
-	state_save_register_func_postload(parse_control);
+	/* the second 68000 is the last CPU, after the Z80 if there is one */
 
 	/* these are specific to various games: we ought to split the inits */
 	state_save_register_global(sci_int6);
@@ -1228,7 +1229,12 @@ static MACHINE_START(taitoz)
 	state_save_register_global(ioc220_port);
 
 	state_save_register_global(banknum);
-	state_save_register_func_postload(reset_sound_region);
+
+	timer_register_callback(taitoz_interrupt6);
+	timer_register_callback(taitoz_sg_cpub_interrupt5);
+
+	taitoic_io_state_save_register();
+
 	return 0;
 }
 
@@ -5970,8 +5976,6 @@ static DRIVER_INIT(taitoz)
 static DRIVER_INIT(bshark)
 {
 	cpua_ctrl = 0xff;
-	state_save_register_func_postload(parse_control_noz80);
-
 	state_save_register_global(eep_latch);
 }
 

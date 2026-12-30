@@ -35,6 +35,9 @@ WRITE8_HANDLER(tbowl_bgyscroll_lo); WRITE8_HANDLER(tbowl_bgyscroll_hi);
 VIDEO_START(tbowl);
 VIDEO_UPDATE(tbowl);
 
+/* state of the functions */
+static int adpcm_data[2] = { -1, -1 };
+
 static WRITE8_HANDLER(tbowl_coin_counter_w)
 {
 	coin_counter_w(0, data & 1);
@@ -185,8 +188,6 @@ static WRITE8_HANDLER(tbowl_adpcm_vol_w)
 
 static void tbowl_adpcm_int(int num)
 {
-	static int adpcm_data[2] = { -1, -1 };
-
 	if (adpcm_pos[num] >= adpcm_end[num] ||
 		adpcm_pos[num] >= memory_region_length(REGION_SOUND1) / 2)
 		MSM5205_reset_w(num, 1);
@@ -557,6 +558,15 @@ static struct MSM5205interface msm5205_interface =
  * The game is displayed on 2 monitors
  */
 
+static MACHINE_START(tbowl)
+{
+	state_save_register_global_array(adpcm_pos);
+	state_save_register_global_array(adpcm_end);
+	state_save_register_global_array(adpcm_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tbowl)
 
 	/* CPU on Board '6206B' */
@@ -577,6 +587,8 @@ static MACHINE_DRIVER_START(tbowl)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(tbowl)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

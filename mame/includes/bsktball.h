@@ -32,3 +32,5 @@ VIDEO_START(bsktball);
 VIDEO_UPDATE(bsktball);
 WRITE8_HANDLER(bsktball_videoram_w);
 
+void bsktball_machine_state_save_register(void);
+

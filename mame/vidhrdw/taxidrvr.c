@@ -133,3 +133,12 @@ VIDEO_UPDATE(taxidrvr)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void taxidrvr_video_state_save_register(void)
+{
+	state_save_register_global(taxidrvr_bghide);
+	state_save_register_global_array(spritectrl);
+}
+

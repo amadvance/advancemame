@@ -1109,6 +1109,15 @@ INTERRUPT_GEN(interrupt_afega)
 	}
 }
 
+static void afega_driver_state_save_register(void);
+
+static MACHINE_START(afega)
+{
+	afega_driver_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(stagger1)
 
 	/* basic machine hardware */
@@ -1122,6 +1131,8 @@ static MACHINE_DRIVER_START(stagger1)
 
 	MDRV_FRAMES_PER_SECOND(56)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(afega)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1222,6 +1233,8 @@ static MACHINE_DRIVER_START(firehawk)
 	MDRV_FRAMES_PER_SECOND(56)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(afega)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)
@@ -1259,6 +1272,8 @@ static MACHINE_DRIVER_START(spec2k)
 
 	MDRV_FRAMES_PER_SECOND(56)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(afega)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1306,6 +1321,8 @@ static MACHINE_DRIVER_START(twinactn)
 
 	MDRV_FRAMES_PER_SECOND(56)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(afega)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1408,6 +1425,15 @@ static MACHINE_RESET(stagger1_working)
 	stagger1_update_irq();
 }
 
+/**
+ * Register the state of the driver
+ */
+static void afega_driver_state_save_register(void)
+{
+	state_save_register_global(stagger1_sound_pending);
+	state_save_register_global(stagger1_ym_irq_state);
+}
+
 static ADDRESS_MAP_START(stagger1_working, ADDRESS_SPACE_PROGRAM, 16)
 	ADDRESS_MAP_FLAGS(AMEF_ABITS(20))
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
@@ -1451,6 +1477,7 @@ static MACHINE_DRIVER_START(stagger1_working)
 
 	MDRV_CPU_PROGRAM_MAP(stagger1_working_sound, 0)
 
+	MDRV_MACHINE_START(afega)
 	MDRV_MACHINE_RESET(stagger1_working)
 	MDRV_FRAMES_PER_SECOND(6000000.0 / (384 * 278))
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)

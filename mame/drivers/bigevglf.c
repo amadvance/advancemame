@@ -89,6 +89,9 @@ static UINT8 for_sound = 0;
 static UINT8 from_sound = 0;
 static UINT8 sound_state = 0;
 
+/* state of the functions */
+static int sub_cpu_mcu_coin_port_bit5 = 0;
+
 static WRITE8_HANDLER(beg_banking_w)
 {
 	beg_bank = data;
@@ -342,14 +345,13 @@ ADDRESS_MAP_END
 
 static READ8_HANDLER(sub_cpu_mcu_coin_port_r)
 {
-	static int bit5 = 0;
 	/*
 	 * bit 0 and bit 1 = coin inputs
 	 * bit 3 and bit 4 = MCU status
 	 * bit 5           = must toggle, vblank ?
 	 */
-	bit5 ^= 0x20;
-	return bigevglf_mcu_status_r(0) | (readinputport(1) & 3) | bit5; /* bit 0 and bit 1 - coin inputs */
+	sub_cpu_mcu_coin_port_bit5 ^= 0x20;
+	return bigevglf_mcu_status_r(0) | (readinputport(1) & 3) | sub_cpu_mcu_coin_port_bit5; /* bit 0 and bit 1 - coin inputs */
 }
 
 static ADDRESS_MAP_START(bigevglf_sub_readport, ADDRESS_SPACE_IO, 8)
@@ -438,6 +440,26 @@ static struct MSM5232interface msm5232_interface =
 	{ 0.65e-6, 0.65e-6, 0.65e-6, 0.65e-6, 0.65e-6, 0.65e-6, 0.65e-6, 0.65e-6 } /* 0.65 (???) uF capacitors */
 };
 
+void bigevglf_machine_state_save_register(void);
+
+static MACHINE_START(bigevglf)
+{
+	state_save_register_global(beg_bank);
+	state_save_register_global(sound_nmi_enable);
+	state_save_register_global(pending_nmi);
+	state_save_register_global(for_sound);
+	state_save_register_global(from_sound);
+	state_save_register_global(sound_state);
+	state_save_register_global_array(beg13_ls74);
+	state_save_register_global(sub_cpu_mcu_coin_port_bit5);
+	timer_register_callback(from_sound_latch_callback);
+	timer_register_callback(nmi_callback);
+	timer_register_callback(deferred_ls74_w);
+	bigevglf_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bigevglf)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 10000000 / 2) /* 5 MHz ? */
@@ -467,6 +489,7 @@ static MACHINE_DRIVER_START(bigevglf)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10) /* 10 CPU slices per frame - interleaving is forced on the fly */
 
+	MDRV_MACHINE_START(bigevglf)
 	MDRV_MACHINE_RESET(bigevglf)
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

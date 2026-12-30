@@ -891,6 +891,60 @@ static DRIVER_INIT(bfcobra)
 static struct upd7759_interface upd_int = { 0, upd7759_dreq };
 static struct upd7759_interface upd_aux = { REGION_SOUND1, 0 };
 
+static MACHINE_START(bfcobra)
+{
+	state_save_register_item("blitter", 0, blitter.program.addr);
+	state_save_register_item("blitter", 0, blitter.source.addr);
+	state_save_register_item("blitter", 0, blitter.dest.addr);
+	state_save_register_item("blitter", 0, blitter.control);
+	state_save_register_item("blitter", 0, blitter.status);
+	state_save_register_item("blitter", 0, blitter.command);
+	state_save_register_item("blitter", 0, blitter.modectl);
+	state_save_register_item("blitter", 0, blitter.compfunc);
+	state_save_register_item("blitter", 0, blitter.outercnt);
+	state_save_register_item("blitter", 0, blitter.innercnt);
+	state_save_register_item("blitter", 0, blitter.step);
+	state_save_register_item("blitter", 0, blitter.pattern);
+	state_save_register_global_array(m_bank_data);
+	state_save_register_global(m_rompage);
+	state_save_register_global(m_h_scroll);
+	state_save_register_global(m_v_scroll);
+	state_save_register_global(m_flip_8);
+	state_save_register_global(m_flip_22);
+	state_save_register_global(m_videomode);
+	state_save_register_global(m_port_0);
+	state_save_register_global(m_genio);
+	state_save_register_global_array(m_col4bit);
+	state_save_register_global_array(m_col3bit);
+	state_save_register_global(m_scanline_irq);
+	state_save_register_global(m_global_volume);
+	state_save_register_global_array(palram);
+	state_save_register_global_array(pal_index);
+	state_save_register_global_array(pal_component);
+	state_save_register_global(pal_mask);
+	state_save_register_global_array(eeprom);
+	state_save_register_global(ee_scl);
+	state_save_register_global(ee_sda);
+	state_save_register_global(ee_out);
+	state_save_register_global(ee_state);
+	state_save_register_global(ee_bits);
+	state_save_register_global(ee_shift);
+	state_save_register_global(ee_select);
+	state_save_register_global(ee_addr);
+	state_save_register_global(dm_control);
+	state_save_register_global_array(dm_scanline);
+	state_save_register_global_array(dm_pixels);
+	state_save_register_global(dm_data);
+	state_save_register_global(dm_shift_data);
+	state_save_register_global(dm_last_data);
+	state_save_register_global(dm_x);
+	state_save_register_global(dm_shift);
+	state_save_register_global(dm_data_avail);
+	state_save_register_item_pointer("region_ram", 0, (memory_region(REGION_USER1) + 0), 0x4000);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bfcobra)
 	MDRV_CPU_ADD(Z180, 24000000 / 2)
 	MDRV_CPU_PROGRAM_MAP(cobra_mem, 0)
@@ -899,6 +953,7 @@ static MACHINE_DRIVER_START(bfcobra)
 	MDRV_CPU_PROGRAM_MAP(dm_mem, 0)
 	MDRV_CPU_PERIODIC_INT(dm_nmi, TIME_IN_HZ(1500))
 	MDRV_INTERLEAVE(16)
+	MDRV_MACHINE_START(bfcobra)
 	MDRV_MACHINE_RESET(bfcobra)
 	MDRV_NVRAM_HANDLER(bfcobra)
 	MDRV_FRAMES_PER_SECOND(50)

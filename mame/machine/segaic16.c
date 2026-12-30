@@ -602,12 +602,22 @@ WRITE16_HANDLER(segaic16_compare_timer_1_w)
 }
 
 /**
+ * Map again the regions after loading a state
+ */
+static void memory_mapper_postload(void)
+{
+	update_memory_mapping(&memory_mapper);
+}
+
+/**
  * Register the state
  */
 void segaic16_machine_state_save_register(void)
 {
 	int i;
 
+	if (memory_mapper.map)
+		state_save_register_func_postload(memory_mapper_postload);
 	state_save_register_item_array("segaic16", 0, memory_mapper.regs);
 	state_save_register_item("segaic16", 0, memory_mapper.cpunum);
 	state_save_register_item("segaic16", 0, segaic16_open_bus_recurse);

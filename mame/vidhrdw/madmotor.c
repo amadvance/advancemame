@@ -128,6 +128,11 @@ VIDEO_START(madmotor)
 	tilemap_set_transparent_pen(madmotor_pf2_tilemap, 0);
 	tilemap_set_scroll_rows(madmotor_pf1_tilemap, 512);
 
+	state_save_register_global_array(madmotor_pf1_control);
+	state_save_register_global_array(madmotor_pf2_control);
+	state_save_register_global_array(madmotor_pf3_control);
+	state_save_register_global(flipscreen);
+
 	return 0;
 }
 

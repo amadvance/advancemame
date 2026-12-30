@@ -30,6 +30,10 @@ extern VIDEO_UPDATE(mystston);
 static int VBLK = 0x80;
 static int soundlatch;
 
+/* state of the functions */
+static int mystston_soundcontrol_last;
+static int mystston_interrupt_coin;
+
 static WRITE8_HANDLER(mystston_soundlatch_w)
 {
 	soundlatch = data;
@@ -37,26 +41,24 @@ static WRITE8_HANDLER(mystston_soundlatch_w)
 
 static WRITE8_HANDLER(mystston_soundcontrol_w)
 {
-	static int last;
-
 	/* bit 5 goes to 8910 #0 BDIR pin */
-	if ((last & 0x20) == 0x20 && (data & 0x20) == 0x00) {
+	if ((mystston_soundcontrol_last & 0x20) == 0x20 && (data & 0x20) == 0x00) {
 		/* bit 4 goes to the 8910 #0 BC1 pin */
-		if (last & 0x10)
+		if (mystston_soundcontrol_last & 0x10)
 			AY8910_control_port_0_w(0, soundlatch);
 		else
 			AY8910_write_port_0_w(0, soundlatch);
 	}
 	/* bit 7 goes to 8910 #1 BDIR pin */
-	if ((last & 0x80) == 0x80 && (data & 0x80) == 0x00) {
+	if ((mystston_soundcontrol_last & 0x80) == 0x80 && (data & 0x80) == 0x00) {
 		/* bit 6 goes to the 8910 #1 BC1 pin */
-		if (last & 0x40)
+		if (mystston_soundcontrol_last & 0x40)
 			AY8910_control_port_1_w(0, soundlatch);
 		else
 			AY8910_write_port_1_w(0, soundlatch);
 	}
 
-	last = data;
+	mystston_soundcontrol_last = data;
 }
 
 static READ8_HANDLER(port3_r)
@@ -204,16 +206,15 @@ static const gfx_decode gfxdecodeinfo[] =
 static INTERRUPT_GEN(mystston_interrupt)
 {
 	int scanline = 271 - cpu_getiloops();
-	static int coin;
 
-	/* Inserting a coin triggers an NMI */
+	/* Inserting a mystston_interrupt_coin triggers an NMI */
 	if ((readinputport(0) & 0xc0) != 0xc0) {
-		if (coin == 0) {
-			coin = 1;
+		if (mystston_interrupt_coin == 0) {
+			mystston_interrupt_coin = 1;
 			nmi_line_pulse();
 			return;
 		}
-	} else coin = 0;
+	} else mystston_interrupt_coin = 0;
 
 	/* VBLK is lowered on scanline 8 */
 	if (scanline == 8)
@@ -231,6 +232,16 @@ static INTERRUPT_GEN(mystston_interrupt)
 		cpunum_set_input_line(0, 0, ASSERT_LINE);
 }
 
+static MACHINE_START(mystston)
+{
+	state_save_register_global(VBLK);
+	state_save_register_global(soundlatch);
+	state_save_register_global(mystston_soundcontrol_last);
+	state_save_register_global(mystston_interrupt_coin);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mystston)
 
 	/* basic machine hardware */
@@ -240,6 +251,8 @@ static MACHINE_DRIVER_START(mystston)
 
 	MDRV_FRAMES_PER_SECOND(((12000000.0 / 256.0) / 3.0) / 272.0)
 	MDRV_VBLANK_DURATION(0)
+
+	MDRV_MACHINE_START(mystston)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

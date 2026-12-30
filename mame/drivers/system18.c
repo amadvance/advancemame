@@ -1085,6 +1085,29 @@ static DRIVER_INIT(astormbl)
 	memcpy(RAM, &RAM[0x10000], 0xa000);
 }
 
+void fd1094_state_save_register(void);
+
+static MACHINE_START(system18)
+{
+	state_save_register_global(sample_buffer);
+	state_save_register_global(sample_select);
+	state_save_register_global_ptr(shdancbl_soundbank_ptr);
+	state_save_register_global_ptr(sys18_SoundMemBank);
+	state_save_register_item_array("vdp", 0, vdp.vram);
+	state_save_register_item("vdp", 0, vdp.read_buffer);
+	state_save_register_item_array("vdp", 0, vdp.cram);
+	state_save_register_item_array("vdp", 0, vdp.vsram);
+	state_save_register_item_array("vdp", 0, vdp.reg);
+	state_save_register_item("vdp", 0, vdp.pending);
+	state_save_register_item("vdp", 0, vdp.code);
+	state_save_register_item("vdp", 0, vdp.addr);
+	state_save_register_item("vdp", 0, vdp.addr_latch);
+	state_save_register_global_array(io_reg);
+	fd1094_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(system18)
 
 	/* basic machine hardware */
@@ -1098,6 +1121,8 @@ static MACHINE_DRIVER_START(system18)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(system18)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

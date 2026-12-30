@@ -964,6 +964,47 @@ static UINT8 dsp1_read(UINT16 address)
 	return 0x80;
 }
 
+/**
+ * Register the state of the DSP-1
+ */
+static void dsp1_state_save_register(void)
+{
+	state_save_register_global(dsp1_waitcmd);
+	state_save_register_global(dsp1_in_cnt);
+	state_save_register_global(dsp1_out_cnt);
+	state_save_register_global(dsp1_in_idx);
+	state_save_register_global(dsp1_out_idx);
+	state_save_register_global(dsp1_first_parm);
+	state_save_register_global(dsp1_cur_cmd);
+	state_save_register_global_array(dsp1_in);
+	state_save_register_global_array(dsp1_out);
+	state_save_register_global(CentreX);
+	state_save_register_global(CentreY);
+	state_save_register_global(VOffset);
+	state_save_register_global(VPlane_C);
+	state_save_register_global(VPlane_E);
+	state_save_register_global(SinAas);
+	state_save_register_global(CosAas);
+	state_save_register_global(SinAzs);
+	state_save_register_global(CosAzs);
+	state_save_register_global(SinAZS);
+	state_save_register_global(CosAZS);
+	state_save_register_global(SecAZS_C1);
+	state_save_register_global(SecAZS_E1);
+	state_save_register_global(SecAZS_C2);
+	state_save_register_global(SecAZS_E2);
+	state_save_register_global(FxParm);
+	state_save_register_global(FyParm);
+	state_save_register_global(FzParm);
+	state_save_register_global(AasParm);
+	state_save_register_global(AzsParm);
+	state_save_register_global(LfeParm);
+	state_save_register_global(LesParm);
+	state_save_register_memory("snesdsp1", 0, "MatrixA", MatrixA, sizeof(INT16), 3 * 3);
+	state_save_register_memory("snesdsp1", 0, "MatrixB", MatrixB, sizeof(INT16), 3 * 3);
+	state_save_register_memory("snesdsp1", 0, "MatrixC", MatrixC, sizeof(INT16), 3 * 3);
+}
+
 static void dsp1_write(UINT16 address, UINT8 data)
 {
 	/* check data vs. status */

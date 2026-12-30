@@ -29,6 +29,8 @@ static UINT16 spritebank[8];
 
 static INT32 taito_hide_pixels;
 
+static void slapshot_video_state_save_register(void);
+
 VIDEO_START(slapshot_core)
 {
 	int i;
@@ -60,6 +62,8 @@ VIDEO_START(slapshot_core)
 	state_save_register_global(sprites_active_area);
 	state_save_register_global_pointer(spriteram_delayed, spriteram_size / 2);
 	state_save_register_global_pointer(spriteram_buffered, spriteram_size / 2);
+
+	slapshot_video_state_save_register();
 
 	return 0;
 }
@@ -588,5 +592,16 @@ VIDEO_UPDATE(slapshot)
 	if (dislayer[layer[4]] == 0)
 #endif
 	TC0480SCP_tilemap_draw(bitmap, cliprect, layer[4], 0, 0);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void slapshot_video_state_save_register(void)
+{
+	state_save_register_global(sprites_master_scrollx);
+	state_save_register_global(sprites_master_scrolly);
+	state_save_register_global(sprites_flipscreen);
+	state_save_register_global(prepare_sprites);
 }
 

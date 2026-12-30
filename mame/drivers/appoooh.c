@@ -214,6 +214,14 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S64_4B /* 6KHz               */
 };
 
+static MACHINE_START(appoooh)
+{
+	state_save_register_global_ptr(adpcmptr);
+	state_save_register_global(appoooh_adpcm_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(appoooh)
 
 	/* basic machine hardware */
@@ -224,6 +232,8 @@ static MACHINE_DRIVER_START(appoooh)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(appoooh)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -445,6 +455,8 @@ static MACHINE_DRIVER_START(robowres)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(appoooh)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

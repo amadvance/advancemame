@@ -118,6 +118,9 @@ extern UINT8* horizon_scrollram;
 /* service mode to test the ROMs. */
 static int ldrun2_bankswap;
 
+/* state of the functions */
+static int ldrun2_bankswitch_bankcontrol[2];
+
 READ8_HANDLER(ldrun2_bankswitch_r)
 {
 	if (ldrun2_bankswap) {
@@ -132,7 +135,6 @@ READ8_HANDLER(ldrun2_bankswitch_r)
 
 WRITE8_HANDLER(ldrun2_bankswitch_w)
 {
-	static int bankcontrol[2];
 	static const int banks[30] =
 	{
 		0, 0, 0, 0, 0, 1, 0, 1, 0, 0,
@@ -140,7 +142,7 @@ WRITE8_HANDLER(ldrun2_bankswitch_w)
 		1, 0, 1, 1, 1, 1, 1, 1, 1, 1
 	};
 
-	bankcontrol[offset] = data;
+	ldrun2_bankswitch_bankcontrol[offset] = data;
 	if (offset == 0) {
 		if (data < 1 || data > 30) {
 			logerror("unknown bank select %02x\n", data);
@@ -148,7 +150,7 @@ WRITE8_HANDLER(ldrun2_bankswitch_w)
 		}
 		memory_set_bank(1, banks[data - 1]);
 	} else {
-		if (bankcontrol[0] == 0x01 && data == 0x0d)
+		if (ldrun2_bankswitch_bankcontrol[0] == 0x01 && data == 0x0d)
 			/* special case for service mode */
 			ldrun2_bankswap = 2;
 		else ldrun2_bankswap = 0;
@@ -1337,6 +1339,19 @@ static const gfx_decode youjyudn_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void m62_bkungfu_mcu_machine_state_save_register(void);
+
+static MACHINE_START(m62)
+{
+	state_save_register_global(ldrun2_bankswap);
+	state_save_register_global_array(ldrun2_bankswitch_bankcontrol);
+	irem_sound_state_save_register();
+
+	m62_bkungfu_mcu_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ldrun)
 
 	/* basic machine hardware */
@@ -1347,6 +1362,8 @@ static MACHINE_DRIVER_START(ldrun)
 
 	MDRV_FRAMES_PER_SECOND(55)
 	MDRV_VBLANK_DURATION(1790) /* frames per second and vblank duration from the Lode Runner manual */
+
+	MDRV_MACHINE_START(m62)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

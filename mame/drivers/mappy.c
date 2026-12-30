@@ -1516,6 +1516,13 @@ static struct namco_interface namco_interface =
 	REGION_SOUND1 /* memory region */
 };
 
+static MACHINE_START(mappy)
+{
+	state_save_register_global(mux);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(superpac)
 
 	/* basic machine hardware */
@@ -1531,6 +1538,7 @@ static MACHINE_DRIVER_START(superpac)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(mappy)
 	MDRV_MACHINE_RESET(superpac)
 
 	/* video hardware */
@@ -1582,6 +1590,7 @@ static MACHINE_DRIVER_START(phozon)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(mappy)
 	MDRV_MACHINE_RESET(phozon)
 
 	/* video hardware */
@@ -1619,6 +1628,7 @@ static MACHINE_DRIVER_START(mappy)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - an high value to ensure proper */
 	/* synchronization of the CPUs */
+	MDRV_MACHINE_START(mappy)
 	MDRV_MACHINE_RESET(mappy)
 
 	/* video hardware */

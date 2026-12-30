@@ -253,6 +253,20 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(thunderj)
+{
+	int i;
+
+	timer_register_callback(shared_sync_callback);
+
+	for (i = 0; i < sizeof(rom_base) / sizeof(rom_base[0]); ++i) {
+		state_save_register_item_ptr("rom_base", i, rom_base[i]);
+	}
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(thunderj)
 
 	/* basic machine hardware */
@@ -265,6 +279,7 @@ static MACHINE_DRIVER_START(thunderj)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(thunderj)
 	MDRV_MACHINE_RESET(thunderj)
 	MDRV_NVRAM_HANDLER(atarigen)
 	MDRV_INTERLEAVE(100)

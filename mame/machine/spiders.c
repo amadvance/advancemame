@@ -93,12 +93,17 @@ static const pia6821_interface pia_3_intf =
 	/*irqs   : A/B             */ spiders_irq3a, 0
 };
 
+static void spiders_machine_state_save_register(void);
+
 MACHINE_START(spiders)
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &pia_0_intf);
 	pia_config(1, PIA_ALTERNATE_ORDERING, &pia_1_intf);
 	pia_config(2, PIA_STANDARD_ORDERING, &pia_2_intf);
 	pia_config(3, PIA_STANDARD_ORDERING, &pia_3_intf);
+
+	spiders_machine_state_save_register();
+
 	return 0;
 }
 
@@ -189,5 +194,17 @@ READ8_HANDLER(spiders_vrom_r)
 		retval = 0;
 	}
 	return retval;
+}
+
+/**
+ * Register the state of the machine
+ */
+static void spiders_machine_state_save_register(void)
+{
+	state_save_register_global(vrom_address);
+	state_save_register_global(vrom_ctrl_mode);
+	state_save_register_global(vrom_ctrl_latch);
+	state_save_register_global(vrom_ctrl_data);
+	state_save_register_global(spiders_video_flip);
 }
 

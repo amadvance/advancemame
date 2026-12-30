@@ -163,6 +163,10 @@ static ppi8255_interface single_ppi_intf =
 	{ sound_control_w }
 };
 
+/* state of the functions */
+static UINT8 last_buttons1 = 0;
+static UINT8 last_buttons2 = 0;
+
 static void system16a_generic_init(void)
 {
 	/* call the generic init */
@@ -452,8 +456,6 @@ static READ16_HANDLER(mjleague_custom_io_r)
 			if (video_control & 4)
 				return (readinputportbytag("ANALOGZ1") >> 4) | (readinputportbytag("ANALOGZ2") & 0xf0);
 			else {
-				static UINT8 last_buttons1 = 0;
-				static UINT8 last_buttons2 = 0;
 				UINT8 buttons1 = readinputportbytag("BUTTONS1");
 				UINT8 buttons2 = readinputportbytag("BUTTONS2");
 
@@ -1284,6 +1286,21 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+void fd1094_state_save_register(void);
+
+static MACHINE_START(segas16a)
+{
+	state_save_register_global(video_control);
+	state_save_register_global(mj_input_num);
+	state_save_register_global(n7751_command);
+	state_save_register_global(n7751_rom_address);
+	state_save_register_global(last_buttons1);
+	state_save_register_global(last_buttons2);
+	fd1094_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(system16a)
 
 	/* basic machine hardware */
@@ -1304,6 +1321,7 @@ static MACHINE_DRIVER_START(system16a)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000000 * (262 - 224) / (262 * 60))
 
+	MDRV_MACHINE_START(segas16a)
 	MDRV_MACHINE_RESET(system16a)
 	MDRV_NVRAM_HANDLER(system16a)
 

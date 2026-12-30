@@ -343,6 +343,19 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(rungun)
+{
+	state_save_register_global(init_eeprom_count);
+	state_save_register_global(rng_ram_bank);
+	state_save_register_global(rng_irq5_enable);
+	state_save_register_global(rng_single_screen_mode);
+	state_save_register_global(rng_z80_control);
+	state_save_register_global(rng_sound_status);
+	K053252_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(rng)
 
 	/* basic machine hardware */
@@ -361,6 +374,7 @@ static MACHINE_DRIVER_START(rng)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
 
+	MDRV_MACHINE_START(rungun)
 	MDRV_MACHINE_RESET(rng)
 	MDRV_NVRAM_HANDLER(rungun)
 
@@ -713,6 +727,8 @@ static DRIVER_INIT(rng)
 {
 	rng_banked_ram = auto_malloc(0x4000);
 	memset(rng_banked_ram, 0, 0x4000);
+
+	state_save_register_global_pointer(rng_banked_ram, (0x4000) / 2);
 }
 
 MACHINE_RESET(rng)

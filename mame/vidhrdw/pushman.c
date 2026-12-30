@@ -47,6 +47,8 @@ VIDEO_START(pushman)
 
 	tilemap_set_transparent_pen(tx_tilemap, 3);
 
+	state_save_register_global_array(control);
+
 	return 0;
 }
 

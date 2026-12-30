@@ -2401,6 +2401,18 @@ static void namcos22_mix_text_layer(int band, int nbands, mame_bitmap* bitmap, c
 	}
 }
 
+/**
+ * Forget the polygons of the frame in construction after loading a state
+ *
+ * They have pointers to the memory of the process, so they are not saved.
+ */
+static void scene_postload(void)
+{
+	frame_wait();
+	scene->used = 0;
+	memset(&scene->root, 0, sizeof(scene->root));
+}
+
 void namcos22_video_reset(void)
 {
 	frame_wait();
@@ -2522,7 +2534,60 @@ static int namcos22_common_video_start(void)
 	state_save_register_memory("namcos22v", 0, "camera_lz", &camera_lz, sizeof(float), 1);
 	state_save_register_memory("namcos22v", 0, "camera_ambient", &camera_ambient, sizeof(int), 1);
 	state_save_register_memory("namcos22v", 0, "camera_power", &camera_power, sizeof(int), 1);
+
+	state_save_register_global_pointer(pens, 0x8000);
+
+	state_save_register_global_pointer(primap, SCREEN_W * SCREEN_H);
+
 	return 0;
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void namcos22_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(mixer_flags);
+	state_save_register_global(screen_fade_factor);
+	state_save_register_global(screen_fade_r);
+	state_save_register_global(screen_fade_g);
+	state_save_register_global(screen_fade_b);
+	state_save_register_global(poly_fade_enabled);
+	state_save_register_global(poly_fade_r);
+	state_save_register_global(poly_fade_g);
+	state_save_register_global(poly_fade_b);
+	state_save_register_global(poly_alpha_color);
+	state_save_register_global(poly_alpha_pen);
+	state_save_register_global(poly_alpha_factor);
+	state_save_register_global(fog_colormask);
+	state_save_register_global(fog_r);
+	state_save_register_global(fog_g);
+	state_save_register_global(fog_b);
+	state_save_register_global_array(fog_r_per_cztype);
+	state_save_register_global_array(fog_g_per_cztype);
+	state_save_register_global_array(fog_b_per_cztype);
+	state_save_register_global(spot_factor);
+	state_save_register_global(text_palbase);
+	state_save_register_global(bg_palbase);
+	state_save_register_global_array(text_row_used);
+	state_save_register_global_2d_array(gamma_lut);
+	state_save_register_global_array(lit_surface_info);
+	state_save_register_global(lit_surface_count);
+	state_save_register_global(lit_surface_index);
+	state_save_register_global(lit_surface_width);
+	state_save_register_global(lit_surface_intensity);
+	state_save_register_global(lit_surface_gouraud);
+	state_save_register_global(lit_surface_triangles);
+	state_save_register_func_postload(scene_postload);
+	state_save_register_global(text_scroll_y);
+	state_save_register_global_array(text_rowx);
+
+	for (i = 0; i < sizeof(recalc_czram) / sizeof(recalc_czram[0]); ++i) {
+		if (recalc_czram[i])
+			state_save_register_item_pointer("recalc_czram", i, recalc_czram[i], 0x2000);
+	}
 }
 
 VIDEO_START(namcos22s)
@@ -2557,6 +2622,9 @@ VIDEO_START(namcos22s)
 	state_save_register_memory("namcos22v", 0, "chipselect", &chipselect, sizeof(int), 1);
 	state_save_register_memory("namcos22v", 0, "czattr", czattr, sizeof(UINT16), 8);
 	state_save_register_memory("namcos22v", 0, "cz_was_written", cz_was_written, sizeof(UINT32), 4);
+
+	namcos22_video_state_save_register();
+
 	return gl_start();
 }
 
@@ -2842,6 +2910,9 @@ VIDEO_START(namcos22)
 	namcos22_gamma_proms = memory_region(REGION_PROMS);
 	sprite_data = NULL;
 	sprite_count = 1;
+
+	namcos22_video_state_save_register();
+
 	return gl_start();
 }
 

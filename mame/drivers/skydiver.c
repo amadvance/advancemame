@@ -294,6 +294,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(skydiver)
+{
+	state_save_register_global(skydiver_nmion);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(skydiver)
 
 	/* basic machine hardware */
@@ -304,6 +311,7 @@ static MACHINE_DRIVER_START(skydiver)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(skydiver)
 	MDRV_MACHINE_RESET(skydiver)
 
 	/* video hardware */

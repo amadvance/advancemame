@@ -239,6 +239,13 @@ static struct YM3526interface ym3526_interface =
 	irqhandler
 };
 
+static MACHINE_START(battlane)
+{
+	state_save_register_global(battlane_cpu_control);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(battlane)
 
 	/* basic machine hardware */
@@ -252,6 +259,8 @@ static MACHINE_DRIVER_START(battlane)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(battlane)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

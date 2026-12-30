@@ -32,6 +32,18 @@ typedef struct {
 static bankhandler namcos1_bank_element[NAMCOS1_MAX_BANK];
 static bankhandler namcos1_active_bank[16];
 
+/* state of the functions */
+static int namcos1_watchdog_wdog;
+static int namcos1_bankswitch_chip[16];
+static int quester_paddle_qnum = 0;
+static int quester_paddle_qstrobe = 0;
+static int berabohm_buttons_input_count;
+static int berabohm_buttons_strobe;
+static int berabohm_buttons_strobe_count;
+static int faceoff_inputs_input_count;
+static int faceoff_inputs_strobe_count;
+static int stored_input[2];
+
 static READ8_HANDLER(bank1_r)
 {
 	return (*namcos1_active_bank[0].bank_handler_r)(offset + namcos1_active_bank[0].bank_offset);
@@ -626,11 +638,9 @@ WRITE8_HANDLER(namcos1_cpu_control_w)
 
 WRITE8_HANDLER(namcos1_watchdog_w)
 {
-	static int wdog;
-
-	wdog |= 1 << (cpu_getactivecpu());
-	if (wdog == 7 || !namcos1_reset) {
-		wdog = 0;
+	namcos1_watchdog_wdog |= 1 << (cpu_getactivecpu());
+	if (namcos1_watchdog_wdog == 7 || !namcos1_reset) {
+		namcos1_watchdog_wdog = 0;
 		watchdog_reset_w(0, 0);
 	}
 }
@@ -726,22 +736,21 @@ static void set_bank(int banknum, bankhandler* handler)
 
 void namcos1_bankswitch(int cpu, offs_t offset, UINT8 data)
 {
-	static int chip[16];
 	int bank = (cpu * 8) + ((offset >> 9) & 0x07);
 
 	if (offset & 1) {
-		chip[bank] &= 0x0300;
-		chip[bank] |= (data & 0xff);
+		namcos1_bankswitch_chip[bank] &= 0x0300;
+		namcos1_bankswitch_chip[bank] |= (data & 0xff);
 	} else {
-		chip[bank] &= 0x00ff;
-		chip[bank] |= (data & 0x03) << 8;
+		namcos1_bankswitch_chip[bank] &= 0x00ff;
+		namcos1_bankswitch_chip[bank] |= (data & 0x03) << 8;
 	}
 
-	set_bank(bank, &namcos1_bank_element[chip[bank]]);
+	set_bank(bank, &namcos1_bank_element[namcos1_bankswitch_chip[bank]]);
 
 	/* unmapped bank warning */
 	if (namcos1_active_bank[bank].bank_handler_r == unknown_r) {
-		logerror("CPU #%d PC %04x:warning unknown chip selected bank %x=$%04x\n", cpu, activecpu_get_pc(), bank, chip[bank]);
+		logerror("CPU #%d PC %04x:warning unknown namcos1_bankswitch_chip selected bank %x=$%04x\n", cpu, activecpu_get_pc(), bank, namcos1_bankswitch_chip[bank]);
 	}
 
 	/* renew pc base */
@@ -778,12 +787,14 @@ static void namcos1_install_bank(int start, int end, read8_handler hr, write8_ha
 	}
 }
 
+static UINT8* dummyrom;
+
 static void namcos1_build_banks(read8_handler key_r, write8_handler key_w)
 {
 	int i;
 
 	/* kludge alert */
-	UINT8* dummyrom = auto_malloc(0x2000);
+	dummyrom = auto_malloc(0x2000);
 
 	/*
 	 * when the games want to reset because the test switch has been flipped (or
@@ -839,9 +850,10 @@ static void namcos1_build_banks(read8_handler key_r, write8_handler key_w)
 	}
 }
 
+static bankhandler unknown_handler = { unknown_r, unknown_w, 0, NULL };
+
 MACHINE_RESET(namcos1)
 {
-	static bankhandler unknown_handler = { unknown_r, unknown_w, 0, NULL };
 	int bank;
 
 	/* Point all of our bankhandlers to the error handlers */
@@ -1139,28 +1151,26 @@ DRIVER_INIT(soukobdx)
 
 static READ8_HANDLER(quester_paddle_r)
 {
-	static int qnum = 0, qstrobe = 0;
-
 	if (offset == 0) {
 		int ret;
 
-		if (!qnum)
-			ret = (readinputportbytag("CONTROL0") & 0x90) | qstrobe | (readinputportbytag("PADDLE0") & 0x0f);
+		if (!quester_paddle_qnum)
+			ret = (readinputportbytag("CONTROL0") & 0x90) | quester_paddle_qstrobe | (readinputportbytag("PADDLE0") & 0x0f);
 		else
-			ret = (readinputportbytag("CONTROL0") & 0x90) | qstrobe | (readinputportbytag("PADDLE1") & 0x0f);
+			ret = (readinputportbytag("CONTROL0") & 0x90) | quester_paddle_qstrobe | (readinputportbytag("PADDLE1") & 0x0f);
 
-		qstrobe ^= 0x40;
+		quester_paddle_qstrobe ^= 0x40;
 
 		return ret;
 	} else {
 		int ret;
 
-		if (!qnum)
-			ret = (readinputportbytag("CONTROL1") & 0x90) | qnum | (readinputportbytag("PADDLE0") >> 4);
+		if (!quester_paddle_qnum)
+			ret = (readinputportbytag("CONTROL1") & 0x90) | quester_paddle_qnum | (readinputportbytag("PADDLE0") >> 4);
 		else
-			ret = (readinputportbytag("CONTROL1") & 0x90) | qnum | (readinputportbytag("PADDLE1") >> 4);
+			ret = (readinputportbytag("CONTROL1") & 0x90) | quester_paddle_qnum | (readinputportbytag("PADDLE1") >> 4);
 
-		if (!qstrobe) qnum ^= 0x20;
+		if (!quester_paddle_qstrobe) quester_paddle_qnum ^= 0x20;
 
 		return ret;
 	}
@@ -1175,10 +1185,9 @@ DRIVER_INIT(quester)
 static READ8_HANDLER(berabohm_buttons_r)
 {
 	int res;
-	static int input_count, strobe, strobe_count;
 
 	if (offset == 0) {
-		int inp = input_count;
+		int inp = berabohm_buttons_input_count;
 
 		if (inp == 4) res = readinputportbytag("CONTROL0");
 		else {
@@ -1217,21 +1226,21 @@ static READ8_HANDLER(berabohm_buttons_r)
 		res = readinputportbytag("CONTROL1") & 0x8f;
 
 		/*
-		 * the strobe cannot happen too often, otherwise the MCU will waste too
+		 * the berabohm_buttons_strobe cannot happen too often, otherwise the MCU will waste too
 		 * much time reading the inputs and won't have enough cycles to play two
 		 * digital sounds at once. This value is enough to read all inputs at least
 		 * once per frame
 		 */
-		if (++strobe_count > 4) {
-			strobe_count = 0;
-			strobe ^= 0x40;
-			if (strobe == 0) {
-				input_count = (input_count + 1) % 5;
-				if (input_count == 3) res |= 0x10;
+		if (++berabohm_buttons_strobe_count > 4) {
+			berabohm_buttons_strobe_count = 0;
+			berabohm_buttons_strobe ^= 0x40;
+			if (berabohm_buttons_strobe == 0) {
+				berabohm_buttons_input_count = (berabohm_buttons_input_count + 1) % 5;
+				if (berabohm_buttons_input_count == 3) res |= 0x10;
 			}
 		}
 
-		res |= strobe;
+		res |= berabohm_buttons_strobe;
 
 		return res;
 	}
@@ -1246,7 +1255,6 @@ DRIVER_INIT(berabohm)
 static READ8_HANDLER(faceoff_inputs_r)
 {
 	int res;
-	static int input_count, strobe_count, stored_input[2];
 
 	if (offset == 0) {
 		res = (readinputportbytag("CONTROL0") & 0x80) | stored_input[0];
@@ -1261,12 +1269,12 @@ static READ8_HANDLER(faceoff_inputs_r)
 		 * digital sounds at once. This value is enough to read all inputs at least
 		 * once per frame
 		 */
-		if (++strobe_count > 8) {
-			strobe_count = 0;
+		if (++faceoff_inputs_strobe_count > 8) {
+			faceoff_inputs_strobe_count = 0;
 
-			res |= input_count;
+			res |= faceoff_inputs_input_count;
 
-			switch (input_count) {
+			switch (faceoff_inputs_input_count) {
 			case 0 :
 				stored_input[0] = readinputportbytag("IN0") & 0x1f;
 				stored_input[1] = (readinputportbytag("IN3") & 0x07) << 3;
@@ -1279,7 +1287,7 @@ static READ8_HANDLER(faceoff_inputs_r)
 				stored_input[1] = readinputportbytag("IN3") & 0x18;
 			}
 
-			input_count = (input_count + 1) & 7;
+			faceoff_inputs_input_count = (faceoff_inputs_input_count + 1) & 7;
 		} else {
 			res |= 0x40 | stored_input[1];
 		}
@@ -1292,5 +1300,52 @@ DRIVER_INIT(faceoff)
 {
 	namcos1_driver_init(NULL);
 	memory_install_read8_handler(3, ADDRESS_SPACE_PROGRAM, 0x1400, 0x1401, 0, 0, faceoff_inputs_r);
+}
+
+/**
+ * Install again the handlers of the selected banks after loading a state
+ */
+static void namcos1_bank_postload(void)
+{
+	int i;
+
+	for (i = 0; i < 16; ++i) {
+		/* the banks never selected keep the handler of the reset */
+		bankhandler* handler = namcos1_bankswitch_chip[i] ? &namcos1_bank_element[namcos1_bankswitch_chip[i]] : &unknown_handler;
+		int cpunum = i >> 3;
+		int start = (i & 7) * 0x2000;
+
+		namcos1_active_bank[i] = *handler;
+		if (handler->bank_pointer)
+			memory_set_bankptr(i + 1, handler->bank_pointer);
+		memory_install_read8_handler(cpunum, ADDRESS_SPACE_PROGRAM, start, start + 0x1fff, 0, 0,
+			handler->bank_handler_r ? io_bank_handler_r[i] : ram_bank_handler_r[i]);
+		if (start != 0xe000)
+			memory_install_write8_handler(cpunum, ADDRESS_SPACE_PROGRAM, start, start + 0x1fff, 0, 0,
+				handler->bank_handler_w ? io_bank_handler_w[i] : ram_bank_handler_w[i]);
+	}
+}
+
+/**
+ * Register the state of the machine
+ */
+void namcos1_machine_state_save_register(void)
+{
+	state_save_register_func_postload(namcos1_bank_postload);
+	state_save_register_global_array(key);
+	state_save_register_global(mcu_patch_data);
+	state_save_register_global(namcos1_reset);
+	state_save_register_global(namcos1_watchdog_wdog);
+	state_save_register_global_array(namcos1_bankswitch_chip);
+	/* never changed, but the banks can point to it */
+	state_save_register_global_pointer(dummyrom, 0x2000);
+	state_save_register_global(quester_paddle_qnum);
+	state_save_register_global(quester_paddle_qstrobe);
+	state_save_register_global(berabohm_buttons_input_count);
+	state_save_register_global(berabohm_buttons_strobe);
+	state_save_register_global(berabohm_buttons_strobe_count);
+	state_save_register_global(faceoff_inputs_input_count);
+	state_save_register_global(faceoff_inputs_strobe_count);
+	state_save_register_global_array(stored_input);
 }
 

@@ -37,6 +37,9 @@ VIDEO_UPDATE(bladestl);
 PALETTE_INIT(bladestl);
 WRITE8_HANDLER(bladestl_vreg_w);
 
+/* state of the functions */
+static int trackball_last[4];
+
 static INTERRUPT_GEN(bladestl_interrupt)
 {
 	if (cpu_getiloops() == 0) {
@@ -49,12 +52,11 @@ static INTERRUPT_GEN(bladestl_interrupt)
 
 static READ8_HANDLER(trackball_r)
 {
-	static int last[4];
 	int curr, delta;
 
 	curr = readinputport(5 + offset);
-	delta = (curr - last[offset]) & 0xff;
-	last[offset] = curr;
+	delta = (curr - trackball_last[offset]) & 0xff;
+	trackball_last[offset] = curr;
 	return (delta & 0x80) | (curr >> 1);
 }
 
@@ -412,6 +414,15 @@ static struct upd7759_interface upd7759_interface =
 	REGION_SOUND1 /* memory regions */
 };
 
+static MACHINE_START(bladestl)
+{
+	state_save_register_global(bladestl_spritebank);
+	state_save_register_global_array(trackball_last);
+	K051733_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bladestl)
 
 	/* basic machine hardware */
@@ -426,6 +437,8 @@ static MACHINE_DRIVER_START(bladestl)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(bladestl)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

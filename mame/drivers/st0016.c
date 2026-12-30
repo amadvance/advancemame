@@ -564,6 +564,16 @@ static struct ST0016interface st0016_interface =
 	&st0016_charram
 };
 
+static MACHINE_START(st0016)
+{
+	state_save_register_global(mux_port);
+	state_save_register_global(speglsht_videoreg);
+	state_save_register_global_array(speglsht_cop_ram);
+	state_save_register_global_array(latches);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(st0016)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", Z80, 8000000) /* 8 MHz ? */
@@ -574,6 +584,8 @@ static MACHINE_DRIVER_START(st0016)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(st0016)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -643,6 +655,8 @@ static VIDEO_START(speglsht)
 		return 1;
 	for (i = 0; i <= UNUSED_PEN; ++i)
 		speglsht_pens[i] = i;
+
+	state_save_register_global_bitmap(speglsht_bitmap);
 
 	return 0;
 }

@@ -139,3 +139,11 @@ VIDEO_UPDATE(galspnbl)
 	draw_sprites(bitmap, 1);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void galspnbl_video_state_save_register(void)
+{
+	state_save_register_global(screenscroll);
+}
+

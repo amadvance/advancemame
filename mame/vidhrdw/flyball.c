@@ -47,6 +47,12 @@ VIDEO_START(flyball)
 	flyball_tilemap = tilemap_create(flyball_get_tile_info,
 			flyball_get_memory_offset, TILEMAP_OPAQUE, 8, 16, 32, 16);
 
+	state_save_register_global(flyball_pitcher_vert);
+	state_save_register_global(flyball_pitcher_horz);
+	state_save_register_global(flyball_pitcher_pic);
+	state_save_register_global(flyball_ball_vert);
+	state_save_register_global(flyball_ball_horz);
+
 	return 0;
 }
 

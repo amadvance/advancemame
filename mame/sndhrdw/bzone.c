@@ -53,6 +53,11 @@ static int motor_amp_new;
 static int motor_amp_step;
 static int motor_amp_counter;
 
+/* state of the functions */
+static int last_val = 0;
+static double bzone_sound_update_r0 = 1.0 / 1e12;
+static double bzone_sound_update_r1 = 1.0 / 1e12;
+
 WRITE8_HANDLER(bzone_sounds_w)
 {
 	if (data == latch)
@@ -68,7 +73,6 @@ static void bzone_sound_update(void* param, stream_sample_t** inputs, stream_sam
 {
 	stream_sample_t* buffer = outputs[0];
 	while (length--) {
-		static int last_val = 0;
 		int sum = 0;
 
 		/* polynome shifter H5 and H4 (LS164) clocked with 6kHz */
@@ -164,7 +168,6 @@ static void bzone_sound_update(void* param, stream_sample_t** inputs, stream_sam
 		}
 
 		if (latch & 0x80) {
-			static double r0 = 1.0 / 1e12, r1 = 1.0 / 1e12;
 
 			/*
 			 * NE5555 timer
@@ -189,8 +192,8 @@ static void bzone_sound_update(void* param, stream_sample_t** inputs, stream_sam
 			while (motor_counter <= 0) {
 				motor_counter += Machine->sample_rate;
 
-				r0 = 1.0 / 1e12;
-				r1 = 1.0 / 1e12;
+				bzone_sound_update_r0 = 1.0 / 1e12;
+				bzone_sound_update_r1 = 1.0 / 1e12;
 
 				if (++motor_counter_a == 16)
 					motor_counter_a = 6;
@@ -198,33 +201,33 @@ static void bzone_sound_update(void* param, stream_sample_t** inputs, stream_sam
 					motor_counter_b = 4;
 
 				if (motor_counter_a & 8) /* bit 3 */
-					r1 += 1.0 / 33000;
+					bzone_sound_update_r1 += 1.0 / 33000;
 				else
-					r0 += 1.0 / 33000;
+					bzone_sound_update_r0 += 1.0 / 33000;
 				if (motor_counter_a == 15) /* ripple carry */
-					r1 += 1.0 / 33000;
+					bzone_sound_update_r1 += 1.0 / 33000;
 				else
-					r0 += 1.0 / 33000;
+					bzone_sound_update_r0 += 1.0 / 33000;
 
 				if (motor_counter_b & 8) /* bit 3 */
-					r1 += 1.0 / 33000;
+					bzone_sound_update_r1 += 1.0 / 33000;
 				else
-					r0 += 1.0 / 33000;
+					bzone_sound_update_r0 += 1.0 / 33000;
 				if (motor_counter_b == 15) /* ripple carry */
-					r1 += 1.0 / 33000;
+					bzone_sound_update_r1 += 1.0 / 33000;
 				else
-					r0 += 1.0 / 33000;
+					bzone_sound_update_r0 += 1.0 / 33000;
 
 				/* new voltage at C29 */
-				r0 = 1.0 / r0;
-				r1 = 1.0 / r1;
-				motor_amp_new = (int)(32767 * r0 / (r0 + r1));
+				bzone_sound_update_r0 = 1.0 / bzone_sound_update_r0;
+				bzone_sound_update_r1 = 1.0 / bzone_sound_update_r1;
+				motor_amp_new = (int)(32767 * bzone_sound_update_r0 / (bzone_sound_update_r0 + bzone_sound_update_r1));
 
 				/* charge/discharge C29 (0.47uF) */
 				if (motor_amp_new > motor_amp)
-					motor_amp_step = (int)((motor_amp_new - motor_amp) / (r1 * 0.47e-6));
+					motor_amp_step = (int)((motor_amp_new - motor_amp) / (bzone_sound_update_r1 * 0.47e-6));
 				else
-					motor_amp_step = (int)((motor_amp - motor_amp_new) / (r0 * 0.47e-6));
+					motor_amp_step = (int)((motor_amp - motor_amp_new) / (bzone_sound_update_r0 * 0.47e-6));
 			}
 			if (motor_amp != motor_amp_new) {
 				motor_amp_counter -= motor_amp_step;
@@ -263,5 +266,36 @@ void* bzone_sh_start(int clock, const struct CustomSound_interface* config)
 	channel = stream_create(0, 1, Machine->sample_rate, 0, bzone_sound_update);
 
 	return auto_malloc(1);
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void bzone_sound_state_save_register(void)
+{
+	state_save_register_item("bzone", 0, latch);
+	state_save_register_global(poly_counter);
+	state_save_register_global(poly_shift);
+	state_save_register_global(explosion_clock);
+	state_save_register_global(explosion_out);
+	state_save_register_global(explosion_amp);
+	state_save_register_global(explosion_amp_counter);
+	state_save_register_global(shell_clock);
+	state_save_register_global(shell_out);
+	state_save_register_global(shell_amp);
+	state_save_register_global(shell_amp_counter);
+	state_save_register_global(motor_counter);
+	state_save_register_global(motor_counter_a);
+	state_save_register_global(motor_counter_b);
+	state_save_register_global(motor_rate);
+	state_save_register_global(motor_rate_new);
+	state_save_register_global(motor_rate_counter);
+	state_save_register_global(motor_amp);
+	state_save_register_global(motor_amp_new);
+	state_save_register_global(motor_amp_step);
+	state_save_register_global(motor_amp_counter);
+	state_save_register_global(last_val);
+	state_save_register_global(bzone_sound_update_r0);
+	state_save_register_global(bzone_sound_update_r1);
 }
 

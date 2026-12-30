@@ -270,6 +270,9 @@ VIDEO_START(wecleman);
 VIDEO_UPDATE(hotchase);
 VIDEO_START(hotchase);
 
+/* state of the functions */
+static int wecleman_protection_state = 0;
+
 static READ16_HANDLER(wecleman_protection_r)
 {
 	int blend, data0, data1, r0, g0, b0, r1, g1, b1;
@@ -298,10 +301,8 @@ static READ16_HANDLER(wecleman_protection_r)
 
 static WRITE16_HANDLER(wecleman_protection_w)
 {
-	static int state = 0;
-
-	if (offset == 2) state = data & 0x2000;
-	if (!state) COMBINE_DATA(wecleman_protection_ram + offset);
+	if (offset == 2) wecleman_protection_state = data & 0x2000;
+	if (!wecleman_protection_state) COMBINE_DATA(wecleman_protection_ram + offset);
 }
 
 /**
@@ -1022,6 +1023,16 @@ MACHINE_RESET(wecleman)
 	K007232_set_bank(0, 0, 1);
 }
 
+static MACHINE_START(wecleman)
+{
+	state_save_register_global_array(multiply_reg);
+	state_save_register_global(wecleman_selected_ip);
+	state_save_register_global(wecleman_irqctrl);
+	state_save_register_global(wecleman_protection_state);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(wecleman)
 
 	/* basic machine hardware */
@@ -1041,6 +1052,7 @@ static MACHINE_DRIVER_START(wecleman)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(wecleman)
 	MDRV_MACHINE_RESET(wecleman)
 
 	/* video hardware */
@@ -1091,6 +1103,8 @@ static MACHINE_DRIVER_START(hotchase)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(wecleman)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -1104,6 +1104,7 @@ static DRIVER_INIT(darius)
 
 MACHINE_START(darius)
 {
+	taitosound_state_register();
 	state_save_register_global(cpua_ctrl);
 	state_save_register_func_postload(parse_control);
 
@@ -1112,6 +1113,12 @@ MACHINE_START(darius)
 	state_save_register_global(adpcm_command);
 	state_save_register_global(nmi_enable);
 	state_save_register_func_postload(reset_sound_region);
+
+	state_save_register_global(coin_word);
+	state_save_register_global_array(darius_def_vol);
+	state_save_register_global_array(darius_vol);
+	state_save_register_global_array(darius_pan);
+
 	return 0;
 }
 
@@ -1123,8 +1130,8 @@ MACHINE_RESET(darius)
 	unsigned char* RAM = memory_region(REGION_CPU2);
 
 	for ( i = 3; i >= 0; i-- ) {
-		memcpy(RAM + 0x8000 * i + 0x10000, RAM, 0x4000);
-		memcpy(RAM + 0x8000 * i + 0x14000, RAM + 0x4000 * i, 0x4000);
+		memory_region_copy(RAM + 0x8000 * i + 0x10000, RAM, 0x4000);
+		memory_region_copy(RAM + 0x8000 * i + 0x14000, RAM + 0x4000 * i, 0x4000);
 	}
 	memory_set_bankptr(1, RAM);
 

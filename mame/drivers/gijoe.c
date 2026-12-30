@@ -185,6 +185,9 @@ static MACHINE_START(gijoe)
 	state_save_register_global(cur_control2);
 
 	dmadelay_timer = timer_alloc(dmaend_callback);
+
+	state_save_register_global(init_eeprom_count);
+
 	return 0;
 }
 

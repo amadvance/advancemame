@@ -249,6 +249,18 @@ static struct gaelcosnd_interface maniacsq_snd_interface =
 	{ 0 * 0x0080000, 1 * 0x0080000, 0, 0 }, /* start of each ROM bank */
 };
 
+void gaelco2_machine_state_save_register(void);
+
+static void gaelco2_driver_state_save_register(void);
+
+static MACHINE_START(gaelco2)
+{
+	gaelco2_driver_state_save_register();
+	gaelco2_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(maniacsq)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", M68000, 24000000 / 2)
@@ -257,6 +269,8 @@ static MACHINE_DRIVER_START(maniacsq)
 
 	MDRV_FRAMES_PER_SECOND(59.1)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(gaelco2)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -354,6 +368,17 @@ static READ16_HANDLER(p2_gun_y)
 	return (readinputport(6) * 240 / 0x100) - 4;
 }
 
+/**
+ * Register the state of the driver
+ */
+static void gaelco2_driver_state_save_register(void)
+{
+	state_save_register_global_array(wrally2_analog);
+	state_save_register_global(wrally2_adc_clock);
+	state_save_register_global(wrally2_adc_select);
+	state_save_register_global(clr_gun_int);
+}
+
 static ADDRESS_MAP_START(bang_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA16_ROM) /* ROM */
 	AM_RANGE(0x202890, 0x2028ff) AM_READ(gaelcosnd_r) /* Sound Registers */
@@ -430,6 +455,7 @@ static MACHINE_DRIVER_START(bang)
 	MDRV_FRAMES_PER_SECOND(59.1)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(gaelco2)
 	MDRV_NVRAM_HANDLER(gaelco2)
 
 	/* video hardware */
@@ -648,6 +674,8 @@ static MACHINE_DRIVER_START(alighunt)
 
 	MDRV_FRAMES_PER_SECOND(59.1)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(gaelco2)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -933,6 +961,8 @@ static MACHINE_DRIVER_START(touchgo)
 	MDRV_FRAMES_PER_SECOND(59.1)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(gaelco2)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
 	MDRV_SCREEN_SIZE(64 * 16, 32 * 16)
@@ -969,6 +999,8 @@ static MACHINE_DRIVER_START(touchgok)
 
 	MDRV_FRAMES_PER_SECOND(59.1)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(gaelco2)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_BUFFERS_SPRITERAM)
@@ -1190,6 +1222,7 @@ static MACHINE_DRIVER_START(snowboar)
 	MDRV_FRAMES_PER_SECOND(59.1)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(gaelco2)
 	MDRV_NVRAM_HANDLER(gaelco2)
 
 	/* video hardware */
@@ -1463,6 +1496,7 @@ static MACHINE_DRIVER_START(wrally2)
 	MDRV_FRAMES_PER_SECOND(59.1)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(gaelco2)
 	MDRV_NVRAM_HANDLER(gaelco2)
 
 	/* video hardware */

@@ -36,6 +36,9 @@ static int mcu_reportcoin;
 static unsigned char mcu_coinage[4];
 static unsigned char mcu_coinsA, mcu_coinsB, mcu_credits;
 
+/* state of the functions */
+static int mcu_handle_coins_insertcoin;
+
 static READ8_HANDLER(mcu_tnzs_r)
 {
 	unsigned char data;
@@ -121,8 +124,6 @@ static void mcu_reset(void)
 
 static void mcu_handle_coins(int coin)
 {
-	static int insertcoin;
-
 	/* The coin inputs and coin counters are managed by the i8742 mcu. */
 	/* Here we simulate it. */
 	/* Credits are limited to 9, so more coins should be rejected */
@@ -130,7 +131,7 @@ static void mcu_handle_coins(int coin)
 
 	if (coin & 0x08) /* tilt */
 		mcu_reportcoin = coin;
-	else if (coin && coin != insertcoin) {
+	else if (coin && coin != mcu_handle_coins_insertcoin) {
 		if (coin & 0x01) { /* coin A */
 			coin_counter_w(0, 1); coin_counter_w(0, 0); /* Count slot A */
 			mcu_coinsA++;
@@ -168,7 +169,7 @@ static void mcu_handle_coins(int coin)
 			coin_lockout_global_w(0); /* Unlock all coin slots */
 		mcu_reportcoin = 0;
 	}
-	insertcoin = coin;
+	mcu_handle_coins_insertcoin = coin;
 }
 
 static READ8_HANDLER(mcu_arknoid2_r)
@@ -672,5 +673,24 @@ WRITE8_HANDLER(tnzs_bankswitch1_w)
 
 	/* bits 0-1 select ROM bank */
 	memory_set_bankptr(2, &RAM[0x10000 + 0x2000 * (data & 3)]);
+}
+
+/**
+ * Register the state of the machine
+ */
+void tnzs_machine_state_save_register(void)
+{
+	state_save_register_global(tnzs_input_select);
+	state_save_register_global(mcu_initializing);
+	state_save_register_global(mcu_coinage_init);
+	state_save_register_global(mcu_command);
+	state_save_register_global(mcu_readcredits);
+	state_save_register_global(mcu_reportcoin);
+	state_save_register_global_array(mcu_coinage);
+	state_save_register_global(mcu_coinsA);
+	state_save_register_global(mcu_coinsB);
+	state_save_register_global(mcu_credits);
+	state_save_register_global(mcu_handle_coins_insertcoin);
+	timer_register_callback(kludge_callback);
 }
 

@@ -37,6 +37,8 @@ VIDEO_START(mlc)
 
 	mlc_buffered_spriteram = auto_malloc(0x3000);
 
+	state_save_register_global_pointer(mlc_buffered_spriteram, (0x3000) / 4);
+
 	return 0;
 }
 

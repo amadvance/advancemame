@@ -76,6 +76,16 @@ static UINT8 rp2c05004_colortable[] =
 	0x0f, 0x27, 0xff, 0x60, 0x29, 0xff, 0x30, 0x09 /* 0x38 - 0x3f */
 };
 
+/* state of the functions */
+static int gun_in0_zapstore;
+static int old_bank = 0;
+static int drmario_rom_banking_size16k;
+static int drmario_rom_banking_switchlow;
+static int drmario_rom_banking_vrom4k;
+static UINT8 last_bank = 0xff;
+static int rbi_hack_VSindex;
+static int security_counter;
+
 /**
  * Remap callback
  */
@@ -298,8 +308,6 @@ DRIVER_INIT(suprmrio)
  */
 static WRITE8_HANDLER(gun_in0_w)
 {
-	static int zapstore;
-
 	if (vsnes_do_vrom_bank) {
 		/* switch vrom */
 		ppu2c03b_set_videorom_bank(0, 0, 8, (data & 4) ? 1 : 0, 512);
@@ -334,12 +342,12 @@ static WRITE8_HANDLER(gun_in0_w)
 		input_latch[1] = readinputport(1);
 	}
 
-	if ((zapstore & 1) && (!(data & 1))) {
+	if ((gun_in0_zapstore & 1) && (!(data & 1))) {
 		/* reset sound_fix to keep sound from hanging */
 		sound_fix = 0;
 	}
 
-	zapstore = data;
+	gun_in0_zapstore = data;
 }
 
 DRIVER_INIT(duckhunt)
@@ -366,15 +374,15 @@ static WRITE8_HANDLER(goonies_rom_banking)
 
 	switch (reg) {
 	case 0 : /* code bank 0 */
-		memcpy(&memory_region(REGION_CPU1)[0x08000], &memory_region(REGION_CPU1)[bankoffset], 0x2000);
+		memory_region_copy(&memory_region(REGION_CPU1)[0x08000], &memory_region(REGION_CPU1)[bankoffset], 0x2000);
 		break;
 
 	case 2 : /* code bank 1 */
-		memcpy(&memory_region(REGION_CPU1)[0x0a000], &memory_region(REGION_CPU1)[bankoffset], 0x2000);
+		memory_region_copy(&memory_region(REGION_CPU1)[0x0a000], &memory_region(REGION_CPU1)[bankoffset], 0x2000);
 		break;
 
 	case 4 : /* code bank 2 */
-		memcpy(&memory_region(REGION_CPU1)[0x0c000], &memory_region(REGION_CPU1)[bankoffset], 0x2000);
+		memory_region_copy(&memory_region(REGION_CPU1)[0x0c000], &memory_region(REGION_CPU1)[bankoffset], 0x2000);
 		break;
 
 	case 6 : /* vrom bank 0 */
@@ -461,12 +469,11 @@ static READ8_HANDLER(vsgshoe_security_r)
 
 static WRITE8_HANDLER(vsgshoe_gun_in0_w)
 {
-	static int old_bank = 0;
 	int addr;
 	if ((data & 0x04) != old_bank) {
 		old_bank = data & 0x04;
 		addr = old_bank ? 0x12000 : 0x10000;
-		memcpy(&memory_region(REGION_CPU1)[0x08000], &memory_region(REGION_CPU1)[addr], 0x2000);
+		memory_region_copy(&memory_region(REGION_CPU1)[0x08000], &memory_region(REGION_CPU1)[addr], 0x2000);
 	}
 
 	gun_in0_w(offset, data);
@@ -500,7 +507,6 @@ static int drmario_shiftcount;
 static WRITE8_HANDLER(drmario_rom_banking)
 {
 	/* basically, a MMC1 mapper from the nes */
-	static int size16k, switchlow, vrom4k;
 
 	int reg = (offset >> 13);
 
@@ -508,10 +514,10 @@ static WRITE8_HANDLER(drmario_rom_banking)
 	if (data & 0x80) {
 		drmario_shiftreg = drmario_shiftcount = 0;
 
-		size16k = 1;
+		drmario_rom_banking_size16k = 1;
 
-		switchlow = 1;
-		vrom4k = 0;
+		drmario_rom_banking_switchlow = 1;
+		drmario_rom_banking_vrom4k = 0;
 
 		return;
 	}
@@ -534,9 +540,9 @@ static WRITE8_HANDLER(drmario_rom_banking)
 		{
 			int mirroring;
 
-			vrom4k = drmario_shiftreg & 0x10;
-			size16k = drmario_shiftreg & 0x08;
-			switchlow = drmario_shiftreg & 0x04;
+			drmario_rom_banking_vrom4k = drmario_shiftreg & 0x10;
+			drmario_rom_banking_size16k = drmario_shiftreg & 0x08;
+			drmario_rom_banking_switchlow = drmario_shiftreg & 0x04;
 
 			switch (drmario_shiftreg & 3) {
 			case 0 :
@@ -563,11 +569,11 @@ static WRITE8_HANDLER(drmario_rom_banking)
 		break;
 
 		case 1 : /* video rom banking - bank 0 - 4k or 8k */
-			ppu2c03b_set_videorom_bank(0, 0, (vrom4k) ? 4 : 8, drmario_shiftreg, (vrom4k) ? 256 : 512);
+			ppu2c03b_set_videorom_bank(0, 0, (drmario_rom_banking_vrom4k) ? 4 : 8, drmario_shiftreg, (drmario_rom_banking_vrom4k) ? 256 : 512);
 			break;
 
 		case 2 : /* video rom banking - bank 1 - 4k only */
-			if (vrom4k)
+			if (drmario_rom_banking_vrom4k)
 				ppu2c03b_set_videorom_bank(0, 4, 4, drmario_shiftreg, 256);
 			break;
 
@@ -575,17 +581,17 @@ static WRITE8_HANDLER(drmario_rom_banking)
 		{
 			int bank = (drmario_shiftreg & 0x03) * 0x4000;
 
-			if (!size16k) {
+			if (!drmario_rom_banking_size16k) {
 				/* switch 32k */
-				memcpy(&memory_region(REGION_CPU1)[0x08000], &memory_region(REGION_CPU1)[0x010000 + bank], 0x8000);
+				memory_region_copy(&memory_region(REGION_CPU1)[0x08000], &memory_region(REGION_CPU1)[0x010000 + bank], 0x8000);
 			} else {
 				/* switch 16k */
-				if (switchlow) {
+				if (drmario_rom_banking_switchlow) {
 					/* low */
-					memcpy(&memory_region(REGION_CPU1)[0x08000], &memory_region(REGION_CPU1)[0x010000 + bank], 0x4000);
+					memory_region_copy(&memory_region(REGION_CPU1)[0x08000], &memory_region(REGION_CPU1)[0x010000 + bank], 0x4000);
 				} else {
 					/* high */
-					memcpy(&memory_region(REGION_CPU1)[0x0c000], &memory_region(REGION_CPU1)[0x010000 + bank], 0x4000);
+					memory_region_copy(&memory_region(REGION_CPU1)[0x0c000], &memory_region(REGION_CPU1)[0x010000 + bank], 0x4000);
 				}
 			}
 		}
@@ -686,7 +692,7 @@ static WRITE8_HANDLER(castlevania_rom_banking)
 {
 	int rombank = 0x10000 + (data & 7) * 0x4000;
 
-	memcpy(&memory_region(REGION_CPU1)[0x08000], &memory_region(REGION_CPU1)[rombank], 0x4000);
+	memory_region_copy(&memory_region(REGION_CPU1)[0x08000], &memory_region(REGION_CPU1)[rombank], 0x4000);
 }
 
 DRIVER_INIT(cstlevna)
@@ -742,13 +748,13 @@ static void mapper4_set_prg(void)
 	MMC3_prg1 &= MMC3_prg_mask;
 
 	if (MMC3_cmd & 0x40) {
-		memcpy(&memory_region(REGION_CPU1)[0x8000], &memory_region(REGION_CPU1)[(MMC3_prg_chunks - 1) * 0x4000 + 0x10000], 0x2000);
-		memcpy(&memory_region(REGION_CPU1)[0xc000], &memory_region(REGION_CPU1)[0x2000 * (MMC3_prg0) + 0x10000], 0x2000);
+		memory_region_copy(&memory_region(REGION_CPU1)[0x8000], &memory_region(REGION_CPU1)[(MMC3_prg_chunks - 1) * 0x4000 + 0x10000], 0x2000);
+		memory_region_copy(&memory_region(REGION_CPU1)[0xc000], &memory_region(REGION_CPU1)[0x2000 * (MMC3_prg0) + 0x10000], 0x2000);
 	} else {
-		memcpy(&memory_region(REGION_CPU1)[0x8000], &memory_region(REGION_CPU1)[0x2000 * (MMC3_prg0) + 0x10000], 0x2000);
-		memcpy(&memory_region(REGION_CPU1)[0xc000], &memory_region(REGION_CPU1)[(MMC3_prg_chunks - 1) * 0x4000 + 0x10000], 0x2000);
+		memory_region_copy(&memory_region(REGION_CPU1)[0x8000], &memory_region(REGION_CPU1)[0x2000 * (MMC3_prg0) + 0x10000], 0x2000);
+		memory_region_copy(&memory_region(REGION_CPU1)[0xc000], &memory_region(REGION_CPU1)[(MMC3_prg_chunks - 1) * 0x4000 + 0x10000], 0x2000);
 	}
-	memcpy(&memory_region(REGION_CPU1)[0xa000], &memory_region(REGION_CPU1)[0x2000 * (MMC3_prg1) + 0x10000], 0x2000);
+	memory_region_copy(&memory_region(REGION_CPU1)[0xa000], &memory_region(REGION_CPU1)[0x2000 * (MMC3_prg1) + 0x10000], 0x2000);
 }
 
 static void mapper4_set_chr(void)
@@ -781,8 +787,6 @@ static void mapper4_irq(int num, int scanline, int vblank, int blanked)
 
 static WRITE8_HANDLER(mapper4_w)
 {
-	static UINT8 last_bank = 0xff;
-
 	switch (offset & 0x7001) {
 	case 0x0000 : /* $8000 */
 		MMC3_cmd = data;
@@ -909,14 +913,12 @@ static READ8_HANDLER(rbi_hack_r)
 {
 	/* Supplied by Ben Parnell <xodnizel@home.com> of FCE Ultra fame */
 
-	static int VSindex;
-
 	if (offset == 0) {
-		VSindex = 0;
+		rbi_hack_VSindex = 0;
 		return 0xFF;
 
 	} else {
-		switch (VSindex++) {
+		switch (rbi_hack_VSindex++) {
 		case 9 :
 			return 0x6F;
 			break;
@@ -1007,7 +1009,7 @@ static WRITE8_HANDLER(vs108_rom_banking_w)
 		else {
 			UINT8* rom = memory_region(REGION_CPU1);
 			int mask = (memory_region_length(REGION_CPU1) - 0x10000) / 0x2000 - 1;
-			memcpy(rom + 0x8000 + (vs108_reg - 6) * 0x2000,
+			memory_region_copy(rom + 0x8000 + (vs108_reg - 6) * 0x2000,
 				rom + 0x10000 + (data & mask) * 0x2000, 0x2000);
 		}
 		break;
@@ -1019,7 +1021,6 @@ static WRITE8_HANDLER(vs108_rom_banking_w)
  */
 static READ8_HANDLER(tko_security_r)
 {
-	static int security_counter;
 	static UINT8 security_data[] = {
 		0xff, 0xbf, 0xb7, 0x97, 0x97, 0x17, 0x57, 0x4f,
 		0x6f, 0x6b, 0xeb, 0xa9, 0xb1, 0x90, 0x94, 0x14,
@@ -1072,7 +1073,7 @@ static WRITE8_HANDLER(sunsoft3_rom_banking_w)
 		ppu2c03b_set_videorom_bank(0, (offset >> 11) & 6, 2, data, 128);
 		break;
 	case 0x7800 :
-		memcpy(memory_region(REGION_CPU1) + 0x8000,
+		memory_region_copy(memory_region(REGION_CPU1) + 0x8000,
 			memory_region(REGION_CPU1) + 0x10000 + (data & 7) * 0x4000, 0x4000);
 		break;
 	}
@@ -1194,6 +1195,7 @@ DRIVER_INIT(vstennis)
 	memory_install_write8_handler(1, ADDRESS_SPACE_PROGRAM, 0x6000, 0x7fff, 0, 0, MWA8_BANK1);
 
 	memory_set_bankptr(1, &memory_region(REGION_CPU1)[0x6000]);
+	state_save_register_memory("vsnes", 0, "shared_ram", &memory_region(REGION_CPU1)[0x6000], 1, 0x2000);
 }
 
 DRIVER_INIT(wrecking)
@@ -1249,5 +1251,34 @@ DRIVER_INIT(vstetris)
 	init_vsnes();
 	init_vsnormal();
 	remapped_colortable = rp2c04003_colortable;
+}
+
+/**
+ * Register the state of the machine
+ */
+void vsnes_machine_state_save_register(void)
+{
+	state_save_register_global_array(input_latch);
+	state_save_register_global(sound_fix);
+	state_save_register_global(gun_in0_zapstore);
+	state_save_register_global(old_bank);
+	state_save_register_global(drmario_shiftreg);
+	state_save_register_global(drmario_shiftcount);
+	state_save_register_global(drmario_rom_banking_size16k);
+	state_save_register_global(drmario_rom_banking_switchlow);
+	state_save_register_global(drmario_rom_banking_vrom4k);
+	state_save_register_global(MMC3_cmd);
+	state_save_register_global(MMC3_prg0);
+	state_save_register_global(MMC3_prg1);
+	state_save_register_global_array(MMC3_chr);
+	state_save_register_global(IRQ_enable);
+	state_save_register_global(IRQ_count);
+	state_save_register_global(IRQ_count_latch);
+	state_save_register_global(last_bank);
+	state_save_register_global(rbi_hack_VSindex);
+	state_save_register_global(supxevs_prot_index);
+	state_save_register_global(vs108_reg);
+	state_save_register_global(security_counter);
+	state_save_register_global(ret);
 }
 

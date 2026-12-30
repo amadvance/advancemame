@@ -131,6 +131,10 @@ static UINT8 mcu_prg;
 
 static int respcount;
 
+/* state of the functions */
+static UINT16 daireika_mcu_run_prg_prot;
+static UINT16 urashima_mcu_run_prg_prot;
+
 static UINT32 bg_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
@@ -198,6 +202,10 @@ VIDEO_START(jalmah)
 	tilemap_set_transparent_pen(sc2_tilemap, 15);
 	tilemap_set_transparent_pen(sc3_tilemap, 15);
 
+	state_save_register_global_pointer(jm_scrollram, (0x80) / 2);
+
+	state_save_register_global_pointer(jm_vregs, (0x40) / 2);
+
 	return 0;
 }
 
@@ -209,8 +217,6 @@ VIDEO_START(jalmah)
  */
 static void daireika_mcu_run(void)
 {
-	static UINT16 prg_prot;
-
 	if ((0xffff - input_port_0_word_r(0, 0)) & 0x0008) { /* service_mode */
 		jm_regs[0x000 / 2] = input_port_2_word_r(0, 0);
 		jm_regs[0x002 / 2] = input_port_3_word_r(0, 0);
@@ -243,18 +249,16 @@ static void daireika_mcu_run(void)
 		MCU_READ(2, 0x0004, 0x000 / 2, 0x14); /*START1*/
 	}
 	jm_regs[0x00c / 2] = mame_rand() & 0xffff;
-	prg_prot++;
-	if (prg_prot > 0x10) {
-		prg_prot = 0;
+	daireika_mcu_run_prg_prot++;
+	if (daireika_mcu_run_prg_prot > 0x10) {
+		daireika_mcu_run_prg_prot = 0;
 	}
-	jm_regs[0x00e / 2] = prg_prot;
+	jm_regs[0x00e / 2] = daireika_mcu_run_prg_prot;
 
 }
 
 static void urashima_mcu_run(void)
 {
-	static UINT16 prg_prot;
-
 	if ((0xffff - input_port_0_word_r(0, 0)) & 0x0008) { /* service_mode */
 		jm_regs[0x300 / 2] = input_port_2_word_r(0, 0);
 		jm_regs[0x302 / 2] = input_port_3_word_r(0, 0);
@@ -287,11 +291,11 @@ static void urashima_mcu_run(void)
 		MCU_READ(2, 0x0004, 0x300 / 2, 0x14); /*START1*/
 	}
 	jm_regs[0x30c / 2] = mame_rand() & 0xffff;
-	prg_prot++;
-	if (prg_prot > 0x10) {
-		prg_prot = 0;
+	urashima_mcu_run_prg_prot++;
+	if (urashima_mcu_run_prg_prot > 0x10) {
+		urashima_mcu_run_prg_prot = 0;
 	}
-	jm_regs[0x30e / 2] = prg_prot;
+	jm_regs[0x30e / 2] = urashima_mcu_run_prg_prot;
 }
 
 static void second_mcu_run(void)
@@ -523,7 +527,7 @@ WRITE16_HANDLER(jalmah_okirom_w)
 	if (ACCESSING_LSB) {
 		UINT8* oki = memory_region(REGION_SOUND1);
 		oki_rom = data & 1;
-		memcpy(&oki[0x20000], &oki[(oki_rom * 0x80000) + (oki_bank * 0x20000) + 0x40000], 0x20000);
+		memory_region_copy(&oki[0x20000], &oki[(oki_rom * 0x80000) + (oki_bank * 0x20000) + 0x40000], 0x20000);
 	}
 
 	/* No game can use this,and btw what "ZA" stands for? */
@@ -536,7 +540,7 @@ static WRITE16_HANDLER(jalmah_okibank_w)
 	if (ACCESSING_LSB) {
 		UINT8* oki = memory_region(REGION_SOUND1);
 		oki_bank = data & 3;
-		memcpy(&oki[0x20000], &oki[(oki_rom * 0x80000) + (oki_bank * 0x20000) + 0x40000], 0x20000);
+		memory_region_copy(&oki[0x20000], &oki[(oki_rom * 0x80000) + (oki_bank * 0x20000) + 0x40000], 0x20000);
 	}
 }
 
@@ -897,6 +901,19 @@ static MACHINE_RESET(daireika)
 	respcount = 0;
 }
 
+static MACHINE_START(jalmah)
+{
+	state_save_register_global(sc0bank);
+	state_save_register_global(pri);
+	state_save_register_global(respcount);
+	state_save_register_global(daireika_mcu_run_prg_prot);
+	state_save_register_global(urashima_mcu_run_prg_prot);
+	state_save_register_global(oki_rom);
+	state_save_register_global(oki_bank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(jalmah)
 	MDRV_CPU_ADD_TAG("main", M68000, 8000000) /* 68000-8 */
 	MDRV_CPU_PROGRAM_MAP(jalmah, 0)
@@ -906,6 +923,8 @@ static MACHINE_DRIVER_START(jalmah)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_GFXDECODE(jalmah_gfxdecodeinfo)
+
+	MDRV_MACHINE_START(jalmah)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)

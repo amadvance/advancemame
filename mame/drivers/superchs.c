@@ -407,6 +407,16 @@ static NVRAM_HANDLER(superchs)
 	}
 }
 
+static MACHINE_START(superchs)
+{
+	state_save_register_global(coin_word);
+	state_save_register_global(steer);
+
+	taito_f3_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(superchs)
 
 	/* basic machine hardware */
@@ -426,6 +436,7 @@ static MACHINE_DRIVER_START(superchs)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(8) /* CPU slices - Need to interleave Cpu's 1 & 3 */
 
+	MDRV_MACHINE_START(superchs)
 	MDRV_MACHINE_RESET(superchs)
 	MDRV_NVRAM_HANDLER(superchs)
 

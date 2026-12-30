@@ -495,6 +495,32 @@ VIDEO_UPDATE(gstriker)
 
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void gstriker_video_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item_ptr("VS920A", i, VS920A[i].vram);
+		state_save_register_item("VS920A", i, VS920A[i].pal_base);
+		state_save_register_item("VS920A", i, VS920A[i].gfx_region);
+	}
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item_ptr("MB60553", i, MB60553[i].vram);
+		state_save_register_item_array("MB60553", i, MB60553[i].regs);
+		state_save_register_item_array("MB60553", i, MB60553[i].bank);
+		state_save_register_item("MB60553", i, MB60553[i].pal_base);
+		state_save_register_item("MB60553", i, MB60553[i].gfx_region);
+	}
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item_ptr("CG10103", i, CG10103[i].vram);
+		state_save_register_item("CG10103", i, CG10103[i].pal_base);
+		state_save_register_item("CG10103", i, CG10103[i].gfx_region);
+	}
+}
+
 VIDEO_START(gstriker)
 {
 	/* Palette bases are hardcoded, but should be probably extracted from the mixer registers */
@@ -515,6 +541,8 @@ VIDEO_START(gstriker)
 	CG10103_init(1);
 	CG10103_set_gfx_region(0, 2);
 	CG10103_set_pal_base(0, 0x10);
+
+	gstriker_video_state_save_register();
 
 	return 0;
 }
@@ -539,6 +567,8 @@ VIDEO_START(twrldc94)
 	CG10103_init(1);
 	CG10103_set_gfx_region(0, 2);
 	CG10103_set_pal_base(0, 0x60);
+
+	gstriker_video_state_save_register();
 
 	return 0;
 }

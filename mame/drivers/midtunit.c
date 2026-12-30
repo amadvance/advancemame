@@ -558,6 +558,13 @@ static struct tms34010_config tms_config =
  * nbajam:   0014-0112 / 0120 (254)     0032-00FA / 00FC (400)
  */
 
+static MACHINE_START(midtunit)
+{
+	midtunit_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tunit_core)
 
 	/* basic machine hardware */
@@ -567,6 +574,7 @@ static MACHINE_DRIVER_START(tunit_core)
 
 	MDRV_FRAMES_PER_SECOND(MKLA5_FPS)
 	MDRV_VBLANK_DURATION((1000000 * (288 - 254)) / (MKLA5_FPS * 288))
+	MDRV_MACHINE_START(midtunit)
 	MDRV_MACHINE_RESET(midtunit)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

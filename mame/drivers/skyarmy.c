@@ -293,10 +293,19 @@ static ADDRESS_MAP_START(writeport, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x05, 0x05) AM_WRITE(AY8910_write_port_1_w)
 ADDRESS_MAP_END
 
+static MACHINE_START(skyarmy)
+{
+	state_save_register_global(skyarmy_nmi);
+	timer_register_callback(skyarmy_scanline);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(skyarmy)
 	MDRV_CPU_ADD(Z80, 18432000 / 6)
 	MDRV_CPU_PROGRAM_MAP(skyarmy_readmem, skyarmy_writemem)
 	MDRV_CPU_IO_MAP(readport, writeport)
+	MDRV_MACHINE_START(skyarmy)
 	MDRV_MACHINE_RESET(skyarmy)
 
 	/* video hardware */

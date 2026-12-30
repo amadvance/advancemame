@@ -51,6 +51,10 @@ VIDEO_START(oneshot);
 VIDEO_UPDATE(oneshot);
 VIDEO_UPDATE(maddonna);
 
+/* state of the functions */
+static int oneshot_gun_x_p1_wobble = 0;
+static int oneshot_gun_x_p2_wobble = 0;
+
 static READ16_HANDLER(oneshot_in0_word_r)
 {
 	int data = readinputport(0);
@@ -76,10 +80,9 @@ static READ16_HANDLER(oneshot_in0_word_r)
 static READ16_HANDLER(oneshot_gun_x_p1_r)
 {
 	/* shots must be in a different location to register */
-	static int wobble = 0;
-	wobble ^= 1;
+	oneshot_gun_x_p1_wobble ^= 1;
 
-	return gun_x_p1 ^ wobble;
+	return gun_x_p1 ^ oneshot_gun_x_p1_wobble;
 }
 
 static READ16_HANDLER(oneshot_gun_y_p1_r)
@@ -90,10 +93,9 @@ static READ16_HANDLER(oneshot_gun_y_p1_r)
 static READ16_HANDLER(oneshot_gun_x_p2_r)
 {
 	/* shots must be in a different location to register */
-	static int wobble = 0;
-	wobble ^= 1;
+	oneshot_gun_x_p2_wobble ^= 1;
 
-	return gun_x_p2 ^ wobble;
+	return gun_x_p2 ^ oneshot_gun_x_p2_wobble;
 }
 
 static READ16_HANDLER(oneshot_gun_y_p2_r)
@@ -366,6 +368,19 @@ static struct YM3812interface ym3812_interface =
 	irq_handler
 };
 
+static MACHINE_START(oneshot)
+{
+	state_save_register_global(gun_x_p1);
+	state_save_register_global(gun_y_p1);
+	state_save_register_global(gun_x_p2);
+	state_save_register_global(gun_y_p2);
+	state_save_register_global(gun_x_shift);
+	state_save_register_global(oneshot_gun_x_p1_wobble);
+	state_save_register_global(oneshot_gun_x_p2_wobble);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(oneshot)
 
 	/* basic machine hardware */
@@ -380,6 +395,8 @@ static MACHINE_DRIVER_START(oneshot)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
+
+	MDRV_MACHINE_START(oneshot)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

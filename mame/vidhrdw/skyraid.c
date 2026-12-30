@@ -19,6 +19,9 @@ VIDEO_START(skyraid)
 	if ((helper = auto_bitmap_alloc(128, 240)) == NULL)
 		return 1;
 
+	state_save_register_global(skyraid_scroll);
+	state_save_register_global_bitmap(helper);
+
 	return 0;
 }
 

@@ -44,6 +44,10 @@ UINT8 changela_boat_shore_col;
 UINT8 changela_collision_reset;
 UINT8 changela_tree_collision_reset;
 
+/* state of the functions */
+static UINT8 prev_value = 0;
+static int changela_31_dir = 0;
+
 static MACHINE_RESET(changela)
 {
 	mcu_PC1 = 0;
@@ -163,21 +167,18 @@ static READ8_HANDLER(changela_30_r)
 
 static READ8_HANDLER(changela_31_r)
 {
-
-	static UINT8 prev_value = 0;
 	UINT8 curr_value = readinputport(7);
-	static int dir = 0;
 
 	if ((curr_value < prev_value && (prev_value - curr_value) < 0x80)
 		|| (curr_value > prev_value && (curr_value - prev_value) > 0x80))
-		dir = 1;
+		changela_31_dir = 1;
 	if ((prev_value < curr_value && (curr_value - prev_value) < 0x80)
 		|| (prev_value > curr_value && (prev_value - curr_value) > 0x80))
-		dir = 0;
+		changela_31_dir = 0;
 
 	prev_value = curr_value;
 
-	return (dir << 3) | (changela_left_bank_col << 2) | (changela_right_bank_col << 1) | changela_boat_shore_col;
+	return (changela_31_dir << 3) | (changela_left_bank_col << 2) | (changela_right_bank_col << 1) | changela_boat_shore_col;
 }
 
 static READ8_HANDLER(changela_2c_r)
@@ -421,6 +422,14 @@ static INTERRUPT_GEN(chl_interrupt)
 	cpunum_set_input_line(1, 0, PULSE_LINE);
 }
 
+static MACHINE_START(changela)
+{
+	state_save_register_global(prev_value);
+	state_save_register_global(changela_31_dir);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(changela)
 
 	MDRV_CPU_ADD(Z80, 5000000)
@@ -433,6 +442,7 @@ static MACHINE_DRIVER_START(changela)
 	MDRV_FRAMES_PER_SECOND(5000000.0 / (318 * 262))
 	MDRV_VBLANK_DURATION((int)(1000000.0 * 318 * (262 - 224) / 5000000))
 
+	MDRV_MACHINE_START(changela)
 	MDRV_MACHINE_RESET(changela)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1064,6 +1074,11 @@ VIDEO_START(changela)
 	state_save_register_global(chl_v_count_river);
 	state_save_register_global(chl_v_count_tree);
 	state_save_register_global(chl_tree_prio);
+	state_save_register_global_bitmap(chl_obj0_bitmap);
+	state_save_register_global_bitmap(chl_river_bitmap);
+	state_save_register_bitmap("chl_tree_bitmap", 0, "bitmap", chl_tree_bitmap[0]);
+	state_save_register_bitmap("chl_tree_bitmap", 1, "bitmap", chl_tree_bitmap[1]);
+
 	return 0;
 }
 

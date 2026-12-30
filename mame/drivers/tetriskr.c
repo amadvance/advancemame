@@ -330,6 +330,19 @@ static DRIVER_INIT(tetriskr)
 	init_pc_common(PCCOMMON_KEYBOARD_PC | PCCOMMON_DMA8237_PC | PCCOMMON_TIMER_8253);
 }
 
+static MACHINE_START(tetriskr)
+{
+	state_save_register_global(cga_mode);
+	state_save_register_global(cga_color);
+	state_save_register_global(cga_index);
+	state_save_register_global(cga_frame);
+	state_save_register_global_array(cga_regs);
+	state_save_register_global(bg_bank);
+	state_save_register_global(port_b_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tetriskr)
 	MDRV_CPU_ADD(I88, 14318181 / 3)
 	MDRV_CPU_PROGRAM_MAP(tetriskr_map, 0)
@@ -338,6 +351,7 @@ static MACHINE_DRIVER_START(tetriskr)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(tetriskr)
 	MDRV_MACHINE_RESET(tetriskr)
 
 	/* video hardware */

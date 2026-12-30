@@ -62,6 +62,13 @@ static void service_switch(void* param, UINT32 oldval, UINT32 newval)
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
+static MACHINE_START(astrob)
+{
+	sega_speech_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_RESET(pignewt)
 {
 	sega_usb_reset(0x10);
@@ -1002,6 +1009,8 @@ static MACHINE_DRIVER_START(astrob)
 	MDRV_SOUND_CONFIG(astrob_samples_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 
+	MDRV_MACHINE_START(astrob)
+
 	/* speech board */
 	MDRV_IMPORT_FROM(sega_speech_board)
 MACHINE_DRIVER_END
@@ -1059,6 +1068,7 @@ static MACHINE_DRIVER_START(monsterb)
 	MDRV_VIDEO_UPDATE(monsterb)
 
 	/* sound hardware */
+	MDRV_SOUND_START(monsterb)
 	MDRV_SOUND_ADD(SAMPLES, 0)
 	MDRV_SOUND_CONFIG(monsterb_samples_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)

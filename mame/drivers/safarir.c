@@ -301,6 +301,15 @@ struct SN76477interface sn76477_interface =
 	0 /* N/C */		/* 24  oneshot_res       */
 };
 
+static MACHINE_START(safarir)
+{
+	state_save_register_global(safarir_ram_bank);
+	state_save_register_global(port_last);
+	state_save_register_global(port_last2);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(safarir)
 
 	/* basic machine hardware */
@@ -309,6 +318,8 @@ static MACHINE_DRIVER_START(safarir)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(safarir)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -364,7 +375,9 @@ ROM_END
 DRIVER_INIT(safarir)
 {
 	safarir_ram1 = auto_malloc(safarir_ram_size);
+	state_save_register_global_pointer(safarir_ram1, safarir_ram_size);
 	safarir_ram2 = auto_malloc(safarir_ram_size);
+	state_save_register_global_pointer(safarir_ram2, safarir_ram_size);
 
 	port_last = 0;
 	port_last2 = 0;

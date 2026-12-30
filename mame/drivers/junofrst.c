@@ -93,6 +93,9 @@ VIDEO_UPDATE(tutankhm);
 
 WRITE8_HANDLER(tutankhm_sh_irqtrigger_w);
 
+/* state of the functions */
+static int junofrst_sh_irqtrigger_last;
+
 WRITE8_HANDLER(junofrst_bankselect_w)
 {
 	memory_set_bank(1, data & 0x0f);
@@ -130,14 +133,12 @@ static WRITE8_HANDLER(junofrst_portB_w)
 
 WRITE8_HANDLER(junofrst_sh_irqtrigger_w)
 {
-	static int last;
-
-	if (last == 0 && data == 1) {
+	if (junofrst_sh_irqtrigger_last == 0 && data == 1) {
 		/* setting bit 0 low then high triggers IRQ on the sound CPU */
 		cpunum_set_input_line_and_vector(1, 0, HOLD_LINE, 0xff);
 	}
 
-	last = data;
+	junofrst_sh_irqtrigger_last = data;
 }
 
 WRITE8_HANDLER(junofrst_i8039_irq_w)
@@ -325,6 +326,18 @@ static struct AY8910interface ay8910_interface =
 	junofrst_portB_w
 };
 
+void tutankhm_video_state_save_register(void);
+
+static MACHINE_START(junofrst)
+{
+	state_save_register_global(i8039_status);
+	state_save_register_global(junofrst_sh_irqtrigger_last);
+
+	tutankhm_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(junofrst)
 
 	/* basic machine hardware */
@@ -343,6 +356,8 @@ static MACHINE_DRIVER_START(junofrst)
 
 	MDRV_FRAMES_PER_SECOND(30)
 	MDRV_VBLANK_DURATION(DEFAULT_30HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(junofrst)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

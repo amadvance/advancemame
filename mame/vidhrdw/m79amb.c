@@ -26,3 +26,11 @@ VIDEO_UPDATE(m79amb)
 		}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void m79amb_video_state_save_register(void)
+{
+	state_save_register_global(mask);
+}
+

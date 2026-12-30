@@ -71,6 +71,8 @@ static void get_tile_info(int tile_index)
 	tile_info.priority = (attr & 0x20) >> 5;
 }
 
+static void suprloco_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -82,6 +84,8 @@ VIDEO_START(suprloco)
 		return 1;
 
 	tilemap_set_scroll_rows(bg_tilemap, 32);
+
+	suprloco_video_state_save_register();
 
 	return 0;
 }
@@ -238,5 +242,14 @@ VIDEO_UPDATE(suprloco)
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	draw_sprites(bitmap, cliprect);
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 1, 0);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void suprloco_video_state_save_register(void)
+{
+	state_save_register_global(control);
+	state_save_register_global_array(suprloco_scrollram);
 }
 

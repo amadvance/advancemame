@@ -10,6 +10,10 @@
 #include "vidhrdw/avgdvg.h"
 #include "asteroid.h"
 
+/* state of the functions */
+static int asteroid_bank = 0;
+static int astdelux_bank = 0;
+
 INTERRUPT_GEN(asteroid_interrupt)
 {
 	/* Turn off interrupts if self-test is enabled */
@@ -120,7 +124,6 @@ READ8_HANDLER(asteroid_DSW1_r)
 
 WRITE8_HANDLER(asteroid_bank_switch_w)
 {
-	static int asteroid_bank = 0;
 	int asteroid_newbank, cocktail;
 	unsigned char* RAM = memory_region(REGION_CPU1);
 
@@ -157,7 +160,6 @@ WRITE8_HANDLER(asteroid_bank_switch_w)
 
 WRITE8_HANDLER(astdelux_bank_switch_w)
 {
-	static int astdelux_bank = 0;
 	int astdelux_newbank, cocktail;
 	unsigned char* RAM = memory_region(REGION_CPU1);
 
@@ -215,5 +217,14 @@ READ8_HANDLER(llander_IN0_r)
 		res |= 0x40;
 
 	return res;
+}
+
+/**
+ * Register the state of the machine
+ */
+void asteroid_machine_state_save_register(void)
+{
+	state_save_register_global(asteroid_bank);
+	state_save_register_global(astdelux_bank);
 }
 

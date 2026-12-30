@@ -416,6 +416,8 @@ static NVRAM_HANDLER(timetrv)
 	}
 }
 
+void ldv1000_machine_state_save_register(void);
+
 static MACHINE_START(timetrv)
 {
 	board_timer[0] = timer_alloc(timer_elapsed);
@@ -423,6 +425,36 @@ static MACHINE_START(timetrv)
 	cpunum_set_irq_callback(0, timer_ack);
 	tx_timer = timer_alloc(transmit_byte);
 	rx_timer = timer_alloc(receive_byte);
+
+	state_save_register_global_array(uart);
+	state_save_register_global_array(divisor);
+	state_save_register_global(rx_data);
+	state_save_register_global(rx_ready);
+	state_save_register_global(tx_busy);
+	state_save_register_memory("timetrv", 0, "command", command, 1, sizeof(command));
+	state_save_register_memory("timetrv", 0, "reply", reply, 1, sizeof(reply));
+	state_save_register_global(command_length);
+	state_save_register_global(reply_pos);
+	state_save_register_global(mode);
+	state_save_register_global(picture);
+	state_save_register_global(field);
+	state_save_register_global(target);
+	state_save_register_global(stop_picture);
+	state_save_register_global(seek_fields);
+	state_save_register_global(video_enabled);
+	state_save_register_global(audio_mask);
+	state_save_register_global(speed);
+	state_save_register_global(speed_fraction);
+	state_save_register_global(reply_on_stop);
+	state_save_register_global_array(panel);
+	state_save_register_global_array(peripheral);
+	state_save_register_global_array(timer_control);
+	state_save_register_global_array(timer_count);
+	state_save_register_global(timer_pending);
+	state_save_register_global(timer_in_service);
+
+	ldv1000_machine_state_save_register();
+
 	return ldv1000_init();
 }
 

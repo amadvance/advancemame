@@ -67,6 +67,9 @@ WRITE8_HANDLER(suna8_play_samples_w);
 WRITE8_HANDLER(suna8_samples_number_w);
 void suna8_sh_start(void);
 
+/* state of the functions */
+static UINT8 brickzn_cheats_bit2 = 0;
+
 DRIVER_INIT(hardhead)
 {
 	UINT8* rom = memory_region(REGION_CPU1);
@@ -141,9 +144,19 @@ static UINT8* brickzn_decrypt(void)
 	return decrypt;
 }
 
+static UINT8 brickzn_prot_opcode_toggle;
+
+static void brickzn_restore_opcodes(void)
+{
+	memory_set_decrypted_region(0, 0x0000, 0x7fff,
+		brickzn_prot_opcode_toggle ? memory_region(REGION_CPU1) : brickzn_decrypt_ptr);
+}
+
 static UINT8* init_brickzn_common(void)
 {
 	UINT8* decrypt = brickzn_decrypt();
+
+	state_save_register_func_postload(brickzn_restore_opcodes);
 
 	memory_configure_bank(1, 0, 16 * 2, memory_region(REGION_CPU1) + 0x10000, 0x4000);
 	memory_configure_bank_decrypted(1, 0, 16, decrypt + 0x10000, 0x4000);
@@ -187,6 +200,7 @@ DRIVER_INIT(hardhea2)
 	UINT8* RAM = memory_region(REGION_CPU1);
 	size_t size = memory_region_length(REGION_CPU1);
 	UINT8* decrypt = auto_malloc(size);
+	UINT8* banked_ram = auto_malloc(0x2000 * 2);
 	UINT8 x;
 	int i;
 
@@ -257,7 +271,9 @@ DRIVER_INIT(hardhea2)
 	}
 
 	memory_configure_bank(1, 0, 16, memory_region(REGION_CPU1) + 0x10000, 0x4000);
-	memory_configure_bank(2, 0, 2, auto_malloc(0x2000 * 2), 0x2000);
+	memset(banked_ram, 0, 0x2000 * 2);
+	memory_configure_bank(2, 0, 2, banked_ram, 0x2000);
+	state_save_register_global_pointer(banked_ram, 0x2000 * 2);
 }
 
 static DRIVER_INIT(starfigh)
@@ -562,7 +578,6 @@ static ADDRESS_MAP_START(rranger_writeport, ADDRESS_SPACE_IO, 8)
 ADDRESS_MAP_END
 
 static UINT8 brickzn_protection_val;
-static UINT8 brickzn_prot_opcode_toggle;
 static UINT8 brickzn_remap_sound;
 static UINT8 brickzn_wram_disable;
 static UINT8 brickzn_bank_alt;
@@ -570,9 +585,8 @@ static UINT8* brickzn_wram;
 
 static READ8_HANDLER(brickzn_cheats_r)
 {
-	static UINT8 bit2 = 0;
-	bit2 = 1 - bit2;
-	return (readinputport(6) & (~(1 << 2))) | (bit2 << 2);
+	brickzn_cheats_bit2 = 1 - brickzn_cheats_bit2;
+	return (readinputport(6) & (~(1 << 2))) | (brickzn_cheats_bit2 << 2);
 }
 
 static WRITE8_HANDLER(brickzn_leds_w)
@@ -618,10 +632,7 @@ static WRITE8_HANDLER(brickzn_multi_w)
 	if ((brickzn_protection_val & 0x1f) == 0x1c) {
 		brickzn_prot_opcode_toggle ^= 1;
 
-		if (brickzn_prot_opcode_toggle == 0)
-			memory_set_decrypted_region(0, 0x0000, 0x7fff, brickzn_decrypt_ptr);
-		else
-			memory_set_decrypted_region(0, 0x0000, 0x7fff, memory_region(REGION_CPU1));
+		brickzn_restore_opcodes();
 	}
 }
 
@@ -1567,6 +1578,26 @@ static struct Samplesinterface custom_interface =
 	suna8_sh_start
 };
 
+void suna8_sound_state_save_register(void);
+
+static MACHINE_START(suna8)
+{
+	state_save_register_global(protection_val);
+	state_save_register_global(brickzn_protection_val);
+	state_save_register_global(brickzn_prot_opcode_toggle);
+	state_save_register_global(brickzn_remap_sound);
+	state_save_register_global(brickzn_wram_disable);
+	state_save_register_global(brickzn_bank_alt);
+	state_save_register_global(brickzn_cheats_bit2);
+	state_save_register_global(suna8_nmi_enable);
+	state_save_register_global(spritebank_latch);
+	state_save_register_global(rombank_latch);
+	state_save_register_global(write_disable);
+	suna8_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hardhead)
 
 	/* basic machine hardware */
@@ -1583,6 +1614,8 @@ static MACHINE_DRIVER_START(hardhead)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(suna8)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1631,6 +1664,8 @@ static MACHINE_DRIVER_START(rranger)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(suna8)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1699,6 +1734,7 @@ static MACHINE_DRIVER_START(brickzn)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* we're using IPT_VBLANK */
 
+	MDRV_MACHINE_START(suna8)
 	MDRV_MACHINE_RESET(brickzn)
 
 	/* video hardware */
@@ -1785,6 +1821,7 @@ static MACHINE_DRIVER_START(starfigh)
 	MDRV_CPU_IO_MAP(hardhead_sound_readport, hardhead_sound_writeport)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 4) /* No NMI */
 
+	MDRV_MACHINE_START(suna8)
 	MDRV_MACHINE_RESET(suna8_new)
 	MDRV_FRAMES_PER_SECOND(6000000.0 / (384 * 264))
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -1837,6 +1874,7 @@ static MACHINE_DRIVER_START(sparkman)
 	MDRV_CPU_IO_MAP(hardhead_sound_readport, hardhead_sound_writeport)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 4) /* No NMI */
 
+	MDRV_MACHINE_START(suna8)
 	MDRV_MACHINE_RESET(suna8_new)
 	MDRV_FRAMES_PER_SECOND(6000000.0 / (384 * 264))
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)

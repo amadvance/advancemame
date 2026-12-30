@@ -314,6 +314,15 @@ static struct PSXSPUinterface konamigv_psxspu_interface =
 	psx_dma_install_write_handler
 };
 
+static void konamigv_driver_state_save_register(void);
+
+static MACHINE_START(konamigv)
+{
+	konamigv_driver_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(konamigv)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(PSXCPU, 33868800 / 2) /* 33MHz ?? */
@@ -323,6 +332,7 @@ static MACHINE_DRIVER_START(konamigv)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
 
+	MDRV_MACHINE_START(konamigv)
 	MDRV_MACHINE_RESET(konamigv)
 	MDRV_NVRAM_HANDLER(konamigv_93C46)
 
@@ -740,6 +750,19 @@ static DRIVER_INIT(btchamp)
 	memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0x1f380000, 0x1f3fffff, 0, 0, btcflash_w);
 
 	init_konamigv();
+}
+
+/**
+ * Register the state of the driver
+ */
+static void konamigv_driver_state_save_register(void)
+{
+	state_save_register_global_array(sector_buffer);
+	state_save_register_global(flash_address);
+	state_save_register_global_array(trackball_prev);
+	state_save_register_global_array(trackball_data);
+	state_save_register_global_array(btc_trackball_prev);
+	state_save_register_global_array(btc_trackball_data);
 }
 
 static MACHINE_DRIVER_START(btchamp)

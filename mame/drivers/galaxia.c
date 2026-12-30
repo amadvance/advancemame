@@ -240,6 +240,11 @@ static VIDEO_START(astrowar)
 				astrowar_stars[astrowar_star_count++].color = (generator >> 8) & 63;
 			}
 		}
+
+	state_save_register_global_bitmap(astrowar_background);
+	state_save_register_global_bitmap(astrowar_sprites);
+	state_save_register_global_bitmap(astrowar_skipped_bitmap);
+
 	return 0;
 }
 
@@ -373,6 +378,15 @@ static const gfx_decode astrowar_gfxdecode[] =
 	{ -1 }
 };
 
+static void galaxia_driver_state_save_register(void);
+
+static MACHINE_START(galaxia)
+{
+	galaxia_driver_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(astrowar)
 	MDRV_CPU_ADD(S2650, 14318181 / 8)
 	MDRV_CPU_PROGRAM_MAP(astrowar_readmem, astrowar_writemem)
@@ -380,6 +394,7 @@ static MACHINE_DRIVER_START(astrowar)
 	MDRV_CPU_VBLANK_INT(astrowar_interrupt, 1)
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(3500)
+	MDRV_MACHINE_START(galaxia)
 	MDRV_MACHINE_RESET(astrowar)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 312)
@@ -662,6 +677,28 @@ static VIDEO_EOF(galaxia)
 		video_update_galaxia(0, astrowar_skipped_bitmap, &Machine->visible_area);
 }
 
+/**
+ * Register the state of the driver
+ */
+static void galaxia_driver_state_save_register(void)
+{
+	state_save_register_global_array(astrowar_video);
+	state_save_register_global_array(astrowar_color);
+	state_save_register_global_array(astrowar_pvi);
+	state_save_register_global(astrowar_collision);
+	state_save_register_global(astrowar_stars_on);
+	state_save_register_global(astrowar_scroll);
+	state_save_register_global(astrowar_last_scanline);
+	state_save_register_global(astrowar_stars_scroll);
+	state_save_register_global(s2636_count);
+	state_save_register_global_array(s2636_period);
+	state_save_register_global_array(s2636_pos);
+	state_save_register_global_array(s2636_length);
+	state_save_register_global_2d_array(galaxia_pvi);
+	state_save_register_global(galaxia_collision);
+	state_save_register_global(galaxia_stars_on);
+}
+
 static ADDRESS_MAP_START(galaxia_readmem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x13ff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x1400, 0x14ff) AM_MIRROR(0x6000) AM_READ(MRA8_RAM)
@@ -724,6 +761,7 @@ static MACHINE_DRIVER_START(galaxia)
 	MDRV_CPU_VBLANK_INT(galaxia_interrupt, 1)
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(3500)
+	MDRV_MACHINE_START(galaxia)
 	MDRV_MACHINE_RESET(galaxia)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 312)

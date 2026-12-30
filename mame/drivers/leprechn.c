@@ -218,6 +218,13 @@ INPUT_PORTS_START(piratetr)
 	PORT_DIPSETTING(0x00, DEF_STR(On))
 INPUT_PORTS_END
 
+static MACHINE_START(leprechn)
+{
+	leprechn_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(leprechn)
 
 	/* basic machine hardware */
@@ -237,6 +244,8 @@ static MACHINE_DRIVER_START(leprechn)
 
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(leprechn)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

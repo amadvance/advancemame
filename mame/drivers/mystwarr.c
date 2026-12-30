@@ -812,6 +812,8 @@ static const gfx_decode gfxdecodeinfo_dadandrn[] =
 	{ -1 } /* end of array */
 };
 
+void konamigx_machine_state_save_register(void);
+
 static MACHINE_START(mystwarr)
 {
 	/* set default bankswitch */
@@ -823,6 +825,12 @@ static MACHINE_START(mystwarr)
 	state_save_register_global(mw_irq_control);
 	state_save_register_global(cur_sound_region);
 	state_save_register_func_postload(reset_sound_region);
+
+	state_save_register_global(init_eeprom_count);
+	K054000_state_save_register();
+	K053252_state_save_register();
+
+	konamigx_machine_state_save_register();
 
 	return 0;
 }

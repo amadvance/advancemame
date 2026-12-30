@@ -364,6 +364,19 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(drgnmst)
+{
+	state_save_register_global(drgnmst_snd_command);
+	state_save_register_global(drgnmst_snd_flag);
+	state_save_register_global(drgnmst_oki_control);
+	state_save_register_global(drgnmst_oki_command);
+	state_save_register_global(pic16c5x_port0);
+	state_save_register_global(drgnmst_oki0_bank);
+	state_save_register_global(drgnmst_oki1_bank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(drgnmst)
 	MDRV_CPU_ADD(M68000, 12000000) /* Confirmed */
 	MDRV_CPU_PROGRAM_MAP(drgnmst_main_map, 0)
@@ -377,6 +390,8 @@ static MACHINE_DRIVER_START(drgnmst)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
+
+	MDRV_MACHINE_START(drgnmst)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -409,6 +424,8 @@ static MACHINE_DRIVER_START(mastfury)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
+
+	MDRV_MACHINE_START(drgnmst)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)

@@ -81,6 +81,8 @@ VIDEO_START(markham)
 
 	tilemap_set_scroll_rows(bg_tilemap, 32);
 
+	state_save_register_global_array(markham_xscroll);
+
 	return 0;
 }
 

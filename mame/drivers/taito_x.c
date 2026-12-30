@@ -842,6 +842,7 @@ static struct YM2151interface ym2151_interface =
 
 MACHINE_START(taitox)
 {
+	taitosound_state_register();
 	state_save_register_global(banknum);
 	state_save_register_func_postload(reset_sound_region);
 	return 0;

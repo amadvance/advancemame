@@ -515,6 +515,18 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void twin16_video_state_save_register(void)
+{
+	state_save_register_global(need_process_spriteram);
+	state_save_register_global(gfx_bank);
+	state_save_register_global_array(scrollx);
+	state_save_register_global_array(scrolly);
+	state_save_register_global(video_register);
+}
+
 VIDEO_START(twin16)
 {
 	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows_flip_y,
@@ -524,6 +536,8 @@ VIDEO_START(twin16)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
+
+	twin16_video_state_save_register();
 
 	return 0;
 }
@@ -537,6 +551,8 @@ VIDEO_START(fround)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
+
+	twin16_video_state_save_register();
 
 	return 0;
 }

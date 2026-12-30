@@ -3737,6 +3737,7 @@ static struct YM2203interface ym2203_interface =
 
 MACHINE_START(f2)
 {
+	taitosound_state_register();
 	state_save_register_global(banknum);
 	state_save_register_global(mjnquest_input);
 	state_save_register_global_array(cameltry_paddle_last);

@@ -583,7 +583,45 @@ static void xavix_sound_update(void* param, stream_sample_t** inputs, stream_sam
 
 static void* xavix_sound_start(int clock, const struct CustomSound_interface* config)
 {
+	int i;
+
 	stream = stream_create(0, 2, Machine->sample_rate, 0, xavix_sound_update);
+
+	for (i = 0; i < 16; ++i) {
+		state_save_register_item("xavix_voice", i, voice[i].enabled);
+		state_save_register_item("xavix_voice", i, voice[i].position);
+		state_save_register_item("xavix_voice", i, voice[i].loop_position);
+		state_save_register_item("xavix_voice", i, voice[i].start_position);
+		state_save_register_item("xavix_voice", i, voice[i].env_pos_left);
+		state_save_register_item("xavix_voice", i, voice[i].env_pos_right);
+		state_save_register_item("xavix_voice", i, voice[i].env_bank);
+		state_save_register_item("xavix_voice", i, voice[i].bank);
+		state_save_register_item("xavix_voice", i, voice[i].rate);
+		state_save_register_item("xavix_voice", i, voice[i].type);
+		state_save_register_item("xavix_voice", i, voice[i].vol);
+		state_save_register_item("xavix_voice", i, voice[i].noise_state);
+		state_save_register_item("xavix_voice", i, voice[i].env_rom_base_left);
+		state_save_register_item("xavix_voice", i, voice[i].env_rom_base_right);
+		state_save_register_item("xavix_voice", i, voice[i].env_vol_left);
+		state_save_register_item("xavix_voice", i, voice[i].env_vol_right);
+		state_save_register_item("xavix_voice", i, voice[i].env_mode);
+		state_save_register_item("xavix_voice", i, voice[i].env_period_samples);
+		state_save_register_item("xavix_voice", i, voice[i].env_countdown);
+		state_save_register_item("xavix_voice", i, voice[i].env_active_left);
+		state_save_register_item("xavix_voice", i, voice[i].env_active_right);
+	}
+	state_save_register_item("xavix_mix", 0, mix.monaural);
+	state_save_register_item("xavix_mix", 0, mix.capacity);
+	state_save_register_item("xavix_mix", 0, mix.amp);
+	state_save_register_item("xavix_mix", 0, mix.dac);
+	state_save_register_item("xavix_mix", 0, mix.gap);
+	state_save_register_item("xavix_mix", 0, mix.lead);
+	state_save_register_item("xavix_mix", 0, mix.lag);
+	state_save_register_item("xavix_mix", 0, mix.mastervol);
+	state_save_register_item("xavix_mix", 0, mix.gain);
+	state_save_register_global_array(tempo_div);
+	state_save_register_global(cyclerate_div);
+	state_save_register_global(tick_accum);
 
 	return auto_malloc(1);
 }

@@ -102,6 +102,10 @@ static struct EEPROM_interface eeprom_interface_93C56 =
  */
 };
 
+/* state of the functions */
+static double ps4_screen1_brt_oldbrt1;
+static double ps4_screen2_brt_oldbrt2;
+
 static NVRAM_HANDLER(93C56)
 {
 	if (read_or_write) {
@@ -205,18 +209,17 @@ static WRITE32_HANDLER(ps4_screen1_brt_w)
 	if (ACCESSING_LSB32) {
 		/* Need seperate brightness for both screens if displaying together */
 		double brt1 = data & 0xff;
-		static double oldbrt1;
 
 		if (brt1 > 0x7f) brt1 = 0x7f; /* I reckon values must be clamped to 0x7f */
 
 		brt1 = (0x7f - brt1) / 127.0;
-		if (oldbrt1 != brt1) {
+		if (ps4_screen1_brt_oldbrt1 != brt1) {
 			int i;
 
 			for (i = 0; i < 0x800; i++)
 				palette_set_brightness(i, brt1);
 
-			oldbrt1 = brt1;
+			ps4_screen1_brt_oldbrt1 = brt1;
 		}
 	} else {
 		/* I believe this to be seperate rgb brightness due to strings in hotdebut, unused in 4 dumped games */
@@ -230,19 +233,18 @@ static WRITE32_HANDLER(ps4_screen2_brt_w)
 	if (ACCESSING_LSB32) {
 		/* Need seperate brightness for both screens if displaying together */
 		double brt2 = data & 0xff;
-		static double oldbrt2;
 
 		if (brt2 > 0x7f) brt2 = 0x7f; /* I reckon values must be clamped to 0x7f */
 
 		brt2 = (0x7f - brt2) / 127.0;
 
-		if (oldbrt2 != brt2) {
+		if (ps4_screen2_brt_oldbrt2 != brt2) {
 			int i;
 
 			for (i = 0x800; i < 0x1000; i++)
 				palette_set_brightness(i, brt2);
 
-			oldbrt2 = brt2;
+			ps4_screen2_brt_oldbrt2 = brt2;
 		}
 	} else {
 		/* I believe this to be seperate rgb brightness due to strings in hotdebut, unused in 4 dumped games */
@@ -324,7 +326,7 @@ static void set_hotgmck_pcm_bank(int n)
 	UINT8* ymf_pcmbank = memory_region(REGION_SOUND1) + 0x200000;
 	UINT8* pcm_rom = memory_region(REGION_SOUND2);
 
-	memcpy(ymf_pcmbank + n * 0x100000, pcm_rom + PCM_BANK_NO(n) * 0x100000, 0x100000);
+	memory_region_copy(ymf_pcmbank + n * 0x100000, pcm_rom + PCM_BANK_NO(n) * 0x100000, 0x100000);
 }
 
 static WRITE32_HANDLER(hotgmck_pcm_bank_w)
@@ -394,6 +396,14 @@ static struct YMF278B_interface ymf278b_interface =
 	irqhandler
 };
 
+static MACHINE_START(psikyo4)
+{
+	state_save_register_global(ps4_screen1_brt_oldbrt1);
+	state_save_register_global(ps4_screen2_brt_oldbrt2);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ps4big)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", SH2, MASTER_CLOCK / 2)
@@ -403,6 +413,7 @@ static MACHINE_DRIVER_START(ps4big)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(psikyo4)
 	MDRV_NVRAM_HANDLER(93C56)
 
 	/* video hardware */
@@ -1008,8 +1019,6 @@ static void install_hotgmck_pcm_bank(void)
 	set_hotgmck_pcm_bank(1);
 
 	memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0x5800008, 0x580000b, 0, 0, hotgmck_pcm_bank_w);
-	state_save_register_func_postload_int(set_hotgmck_pcm_bank, 0);
-	state_save_register_func_postload_int(set_hotgmck_pcm_bank, 1);
 }
 
 static DRIVER_INIT(hotgmck)

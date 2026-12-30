@@ -104,7 +104,7 @@ static WRITE16_HANDLER(zeropnt_sound_bank_w)
 		int bank = (data >> 8) & 1;
 		unsigned char* dst = memory_region(REGION_SOUND1);
 		unsigned char* src = dst + 0x80000 + 0x20000 + 0x20000 * bank;
-		memcpy(dst + 0x20000, src, 0x20000);
+		memory_region_copy(dst + 0x20000, src, 0x20000);
 
 		coin_counter_w(0, data & 0x1000);
 		set_led_status(0, data & 0x0800); /* Start 1 */
@@ -268,7 +268,7 @@ static WRITE32_HANDLER(zeropnt2_sound_bank_w)
 		int bank = ((data >> 24) & 3) % 4;
 		unsigned char* dst = memory_region(REGION_SOUND1);
 		unsigned char* src = dst + 0x80000 + 0x20000 + 0x20000 * bank;
-		memcpy(dst + 0x20000, src, 0x20000);
+		memory_region_copy(dst + 0x20000, src, 0x20000);
 	}
 }
 
@@ -645,6 +645,13 @@ void nvram_handler_zeropnt2(nvram_file* file, int read_or_write)
 	}
 }
 
+static MACHINE_START(unico)
+{
+	state_save_register_global(unico_has_lightgun);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(burglarx)
 
 	/* basic machine hardware */
@@ -655,6 +662,7 @@ static MACHINE_DRIVER_START(burglarx)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(unico)
 	MDRV_MACHINE_RESET(unico)
 
 	/* video hardware */
@@ -696,6 +704,7 @@ static MACHINE_DRIVER_START(zeropnt)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(unico)
 	MDRV_MACHINE_RESET(zeropt)
 
 	/* video hardware */
@@ -731,6 +740,7 @@ static MACHINE_DRIVER_START(zeropnt2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(unico)
 	MDRV_MACHINE_RESET(zeropt)
 
 	MDRV_NVRAM_HANDLER(zeropnt2)

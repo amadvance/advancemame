@@ -205,6 +205,13 @@ static const gfx_decode shaolins_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(shaolins)
+{
+	state_save_register_global(shaolins_nmi_enable);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(shaolins)
 
 	/* basic machine hardware */
@@ -214,6 +221,8 @@ static MACHINE_DRIVER_START(shaolins)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(shaolins)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

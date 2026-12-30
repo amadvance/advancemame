@@ -267,9 +267,32 @@ static ADDRESS_MAP_START(cop_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(COP400_PORT_SIO, COP400_PORT_SIO) AM_READWRITE(kbdata_r, kbclk_w)
 ADDRESS_MAP_END
 
+void ldv1000_machine_state_save_register(void);
+
 static MACHINE_START(thayers)
 {
 	intrq_timer = timer_alloc(intrq_tick);
+
+	state_save_register_global(laserdisc_data);
+	state_save_register_global(laserdisc_control);
+	state_save_register_global(rx_bit);
+	state_save_register_global(keylatch);
+	state_save_register_global(keydata);
+	state_save_register_global(kbdata);
+	state_save_register_global(kbclk);
+	state_save_register_global(cop_data_latch);
+	state_save_register_global(cop_data_latch_enable);
+	state_save_register_global(cop_l);
+	state_save_register_global(cop_cmd_latch);
+	state_save_register_global(z80_int);
+	state_save_register_global(periodic_int);
+	state_save_register_global(timer_int);
+	state_save_register_global(data_rdy_int);
+	state_save_register_global(ssi_data_request);
+	state_save_register_global_array(digits);
+
+	ldv1000_machine_state_save_register();
+
 	return ldv1000_init();
 }
 

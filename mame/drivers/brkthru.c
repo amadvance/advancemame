@@ -402,6 +402,13 @@ static struct YM3526interface ym3526_interface =
 	irqhandler
 };
 
+static MACHINE_START(brkthru)
+{
+	state_save_register_global(nmi_enable);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(brkthru)
 
 	/* basic machine hardware */
@@ -415,6 +422,8 @@ static MACHINE_DRIVER_START(brkthru)
 
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* frames per second, vblank duration (not sure) */
+
+	MDRV_MACHINE_START(brkthru)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -468,6 +477,8 @@ static MACHINE_DRIVER_START(darwin)
 	 *               = 57.444855Hz
 	 * tuned by Shingo SUZUKI(VSyncMAME Project) 2000/10/19
 	 */
+
+	MDRV_MACHINE_START(brkthru)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -989,6 +989,8 @@ static void tx1_build_luts(void)
 		tx1_chr_lut[i] = ((i & 0xc0) >> 2) | (chr_pal[i] & 0xf);
 }
 
+static void tx1_video_state_save_register(void);
+
 VIDEO_START(tx1)
 {
 	tx1_chr_bmp = auto_malloc(sizeof(UINT8) * 256 * 3 * 240);
@@ -1000,6 +1002,15 @@ VIDEO_START(tx1)
 	interrupt_timer = timer_alloc(interrupt_callback);
 
 	timer_adjust(interrupt_timer, cpu_getscanlinetime(CURSOR_YPOS), 0, 0);
+
+	state_save_register_global_pointer(tx1_chr_bmp, 256 * 3 * 240);
+
+	state_save_register_global_pointer(tx1_obj_bmp, 256 * 3 * 240);
+
+	state_save_register_global_pointer(tx1_rod_bmp, 256 * 3 * 240);
+
+	tx1_video_state_save_register();
+
 	return 0;
 }
 
@@ -2531,6 +2542,15 @@ VIDEO_START(buggyboy)
 	interrupt_timer = timer_alloc(interrupt_callback);
 
 	timer_adjust(interrupt_timer, cpu_getscanlinetime(CURSOR_YPOS), 0, 0);
+
+	state_save_register_global_pointer(bb_chr_bmp, 3 * 256 * 240);
+
+	state_save_register_global_pointer(bb_obj_bmp, 3 * 256 * 240);
+
+	state_save_register_global_pointer(bb_rod_bmp, 3 * 256 * 240);
+
+	tx1_video_state_save_register();
+
 	return 0;
 }
 
@@ -2543,6 +2563,15 @@ VIDEO_START(buggyb1)
 	interrupt_timer = timer_alloc(interrupt_callback);
 
 	timer_adjust(interrupt_timer, cpu_getscanlinetime(CURSOR_YPOS), 0, 0);
+
+	state_save_register_global_pointer(bb_chr_bmp, 256 * 240);
+
+	state_save_register_global_pointer(bb_obj_bmp, 256 * 240);
+
+	state_save_register_global_pointer(bb_rod_bmp, 256 * 240);
+
+	tx1_video_state_save_register();
+
 	return 0;
 }
 
@@ -2575,5 +2604,41 @@ VIDEO_UPDATE(buggyb1)
 	buggyboy_draw_objs(bb_obj_bmp, 0);
 
 	bb_combine_layers(bitmap, -1);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void tx1_video_state_save_register(void)
+{
+	state_save_register_item("tx1_vregs", 0, tx1_vregs.scol);
+	state_save_register_item("tx1_vregs", 0, tx1_vregs.slock);
+	state_save_register_item("tx1_vregs", 0, tx1_vregs.flags);
+	state_save_register_item("tx1_vregs", 0, tx1_vregs.ba_val);
+	state_save_register_item("tx1_vregs", 0, tx1_vregs.ba_inc);
+	state_save_register_item("tx1_vregs", 0, tx1_vregs.bank_mode);
+	state_save_register_item("tx1_vregs", 0, tx1_vregs.h_val);
+	state_save_register_item("tx1_vregs", 0, tx1_vregs.h_inc);
+	state_save_register_item("tx1_vregs", 0, tx1_vregs.slin_val);
+	state_save_register_item("tx1_vregs", 0, tx1_vregs.slin_inc);
+	state_save_register_global_array(tx1_road_lut);
+	state_save_register_global(tx1_road_lut_scol);
+	state_save_register_global(tx1_road_lut_valid);
+	state_save_register_item("vregs", 0, vregs.ba_val);
+	state_save_register_item("vregs", 0, vregs.ba_inc);
+	state_save_register_item("vregs", 0, vregs.bank_mode);
+	state_save_register_item("vregs", 0, vregs.h_val);
+	state_save_register_item("vregs", 0, vregs.h_inc);
+	state_save_register_item("vregs", 0, vregs.h_init);
+	state_save_register_item("vregs", 0, vregs.wa8);
+	state_save_register_item("vregs", 0, vregs.wa4);
+	state_save_register_item("vregs", 0, vregs.slin);
+	state_save_register_item("vregs", 0, vregs.slin_inc);
+	state_save_register_item("vregs", 0, vregs.wave_lfsr);
+	state_save_register_item("vregs", 0, vregs.scol);
+	state_save_register_item("vregs", 0, vregs.sky);
+	state_save_register_item("vregs", 0, vregs.gas);
+	state_save_register_item("vregs", 0, vregs.flags);
+	state_save_register_item("vregs", 0, vregs.shift);
 }
 

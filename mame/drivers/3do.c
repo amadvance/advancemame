@@ -285,10 +285,24 @@ static ADDRESS_MAP_START(three_do_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x0340c000, 0x0340ffff) AM_READWRITE(uncle_r, uncle_w)
 ADDRESS_MAP_END
 
+static void three_do_state_save_register(void);
+
+void m3do_cdrom_machine_state_save_register(void);
+
+void m3do_clio_machine_state_save_register(void);
+
+void m3do_dspp_machine_state_save_register(void);
+
+void m3do_madam_machine_state_save_register(void);
+
+void m3do_amy_video_state_save_register(void);
+
 static MACHINE_START(three_do)
 {
 	dram = auto_malloc(2 * MB);
+	state_save_register_global_pointer(dram, (2 * MB) / 4);
 	vram = auto_malloc(MB);
+	state_save_register_global_pointer(vram, MB / 4);
 	memset(dram, 0, 2 * MB);
 	memset(vram, 0, MB);
 	bios = (u32*)memory_region(REGION_USER1);
@@ -298,6 +312,19 @@ static MACHINE_START(three_do)
 	clio_start();
 	madam_start();
 	cr560b_start();
+
+	three_do_state_save_register();
+
+	m3do_cdrom_machine_state_save_register();
+
+	m3do_clio_machine_state_save_register();
+
+	m3do_dspp_machine_state_save_register();
+
+	m3do_madam_machine_state_save_register();
+
+	m3do_amy_video_state_save_register();
+
 	return 0;
 }
 
@@ -451,6 +478,33 @@ static VIDEO_UPDATE(alg_gun)
 		int x = visible->min_x + readinputport(2 + player * 2) * (visible->max_x - visible->min_x + 1) / 0x800;
 		int y = visible->min_y + readinputport(3 + player * 2) * (visible->max_y - visible->min_y + 1) / 0x800;
 		draw_crosshair(bitmap, x, y, cliprect, player);
+	}
+}
+
+/**
+ * Register the state of the driver
+ */
+static void three_do_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(bios_bank);
+	state_save_register_memory("globals", 0, "overlay", &overlay, sizeof(overlay), 1);
+	state_save_register_global_array(nvram_data);
+	state_save_register_global_array(sport);
+	state_save_register_global(sport_color);
+	state_save_register_global(slow_input);
+	state_save_register_global(slow_output);
+	state_save_register_global(slow_count);
+	state_save_register_global(uncle_addr);
+	state_save_register_global_array(track_previous);
+	state_save_register_global_array(track_delta);
+	state_save_register_global(p2_previous);
+	state_save_register_global(p2_countdown);
+	timer_register_callback(soft_reset_cb);
+
+	for (i = 0; i < sizeof(banks) / sizeof(banks[0]); ++i) {
+		state_save_register_item_ptr("banks", i, banks[i]);
 	}
 }
 

@@ -1086,6 +1086,12 @@ static DRIVER_INIT(hng64)
 	pit8253_init(1, &hng64_sound_pit);
 	hng64_com_virtual_mem = auto_malloc(0x100000);
 	hng64_com_op_base = auto_malloc(0x10000);
+
+	state_save_register_global_pointer(hng64_soundram, 0x200000);
+
+	state_save_register_global_pointer(hng64_com_virtual_mem, 0x100000);
+
+	state_save_register_global_pointer(hng64_com_op_base, 0x10000);
 }
 
 static NVRAM_HANDLER(hng64)
@@ -1202,6 +1208,42 @@ static MACHINE_RESET(hyperneo)
 	cpunum_set_info_int(0, CPUINFO_INT_MIPS3_FASTRAM_READONLY, 1);
 }
 
+void hng64_sound_state_save_register(void);
+
+static MACHINE_START(hng64)
+{
+	int i;
+
+	state_save_register_global(hng64_mcu_mode);
+	state_save_register_global(hng64_io_command_time);
+	state_save_register_global(hng64_io_test);
+	state_save_register_global(hng64_prev_coin);
+	state_save_register_global(hng64_irq_pending);
+	state_save_register_global_array(hng64_rtc_ctrl);
+	state_save_register_global_array(hng64_com_shared);
+	state_save_register_global(hng_dma_start);
+	state_save_register_global(hng_dma_dst);
+	state_save_register_global(hng_dma_len);
+	state_save_register_global_array(hng64_main_latch);
+	state_save_register_global_array(hng64_audio_latch);
+	state_save_register_global_array(hng64_sound_bank);
+	state_save_register_global_array(hng64_v53_regs);
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("hng64_sound_dma", i, hng64_sound_dma[i].address);
+		state_save_register_item("hng64_sound_dma", i, hng64_sound_dma[i].count);
+		state_save_register_item("hng64_sound_dma", i, hng64_sound_dma[i].mode);
+	}
+	state_save_register_global(hng64_dma_select);
+	state_save_register_global(hng64_dma_mask);
+	state_save_register_global(hng64_dma_status);
+	state_save_register_global(hng64_dma_request);
+	timer_register_callback(hng64_fifo_done);
+	timer_register_callback(network_irq);
+	hng64_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hng64)
 
 	MDRV_CPU_ADD(R4600BE, MASTER_CLOCK)
@@ -1221,6 +1263,7 @@ static MACHINE_DRIVER_START(hng64)
 	MDRV_VBLANK_DURATION(2549)
 
 	MDRV_GFXDECODE(hng64_gfxdecode)
+	MDRV_MACHINE_START(hng64)
 	MDRV_MACHINE_RESET(hyperneo)
 	MDRV_NVRAM_HANDLER(hng64)
 

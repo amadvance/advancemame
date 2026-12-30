@@ -353,6 +353,10 @@ static MACHINE_START(sangho)
 	state_save_register_global(pzlestar_rom_bank);
 	state_save_register_global_array(sec_slot);
 	state_save_register_global_array(sexyboom_bank);
+
+	state_save_register_global_array(rom_dummy);
+	state_save_register_global_array(rom_empty);
+
 	return 0;
 }
 

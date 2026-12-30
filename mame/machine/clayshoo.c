@@ -63,6 +63,10 @@ MACHINE_START(clayshoo)
 {
 	analog_timer[0] = timer_alloc(reset_analog_bit);
 	analog_timer[1] = timer_alloc(reset_analog_bit);
+
+	state_save_register_global(input_port_select);
+	state_save_register_global(analog_port_val);
+
 	return pit8253_init(1, &clayshoo_pit);
 }
 

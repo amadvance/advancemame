@@ -1009,6 +1009,15 @@ static PALETTE_INIT(decocass)
 	colortable[48 + 3 * 2 + 1] = 23; /* ???? */
 }
 
+void decocass_machine_state_save_register(void);
+
+static MACHINE_START(decocass)
+{
+	decocass_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(decocass)
 
 	/* basic machine hardware */
@@ -1026,6 +1035,7 @@ static MACHINE_DRIVER_START(decocass)
 	MDRV_VBLANK_DURATION(3072) /* frames per second, vblank duration */
 	MDRV_INTERLEAVE(7) /* interleave CPUs */
 
+	MDRV_MACHINE_START(decocass)
 	MDRV_MACHINE_RESET(decocass)
 
 	/* video hardware */
@@ -1865,6 +1875,8 @@ static DRIVER_INIT(decocass)
 	decocass_machine_state_save_init();
 	/* and in vidhrdw/decocass.c, too */
 	decocass_video_state_save_init();
+
+	state_save_register_global_pointer(decrypted, 0x10000);
 }
 
 static DRIVER_INIT(decocrom)

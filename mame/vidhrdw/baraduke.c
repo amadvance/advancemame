@@ -99,6 +99,8 @@ static void get_tile_info1(int tile_index)
 		0);
 }
 
+static void baraduke_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -119,6 +121,8 @@ VIDEO_START(baraduke)
 	tilemap_set_scrolldy(tx_tilemap, 16, 16);
 
 	spriteram = baraduke_spriteram + 0x1800;
+
+	baraduke_video_state_save_register();
 
 	return 0;
 }
@@ -310,5 +314,15 @@ VIDEO_EOF(baraduke)
 
 		copy_sprites = 0;
 	}
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void baraduke_video_state_save_register(void)
+{
+	state_save_register_global_array(xscroll);
+	state_save_register_global_array(yscroll);
+	state_save_register_global(copy_sprites);
 }
 

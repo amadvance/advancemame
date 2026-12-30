@@ -1110,6 +1110,13 @@ static struct st_chip {
 	unsigned char reg[4];
 } uPD71054;
 
+/* state of the functions */
+static int old_data = 0;
+static int seta_coin_lockout = 1;
+static int old_tiles_offset = 0;
+static int bit_count = 0;
+static int old_clock = 0;
+
 void uPD71054_update_timer(int no)
 {
 	int max = 0;
@@ -1239,8 +1246,6 @@ static WRITE16_HANDLER(sharedram_68000_w)
  */
 static WRITE16_HANDLER(sub_ctrl_w)
 {
-	static int old_data = 0;
-
 	switch (offset) {
 	case 0 / 2 : /* bit 0: reset sub cpu? */
 		if (ACCESSING_LSB) {
@@ -1272,7 +1277,6 @@ static WRITE16_HANDLER(sub_ctrl_w)
  */
 void seta_coin_lockout_w(int data)
 {
-	static int seta_coin_lockout = 1;
 	static const game_driver* seta_driver = NULL;
 	static const char* seta_nolockout[4] = { "blandia", "gundhara", "kamenrid", "zingzip" };
 
@@ -1517,8 +1521,6 @@ READ16_HANDLER(usclssic_trackball_y_r)
 
 WRITE16_HANDLER(usclssic_lockout_w)
 {
-	static int old_tiles_offset = 0;
-
 	if (ACCESSING_LSB) {
 		seta_tiles_offset = (data & 0x10) ? 0x4000 : 0;
 		if (old_tiles_offset != seta_tiles_offset) tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
@@ -1737,8 +1739,6 @@ static READ16_HANDLER(zombraid_gun_r) /* Serial interface */
  */
 static WRITE16_HANDLER(zombraid_gun_w)
 {
-	static int bit_count = 0, old_clock = 0;
-
 	if (data & 4) {
 		bit_count = 0; return;
 	} /* Reset */
@@ -2163,11 +2163,23 @@ static WRITE16_HANDLER(keroppi_prize_w)
 	}
 }
 
+static void seta_state_save_register(void);
+
+static MACHINE_START(seta)
+{
+	seta_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_START(keroppi)
 {
 	keroppi_prize_hop_timer = timer_alloc(keroppi_prize_hop_callback);
 	keroppi_prize_hop = 0;
 	keroppi_protection_count = 0;
+
+	seta_state_save_register();
+
 	return 0;
 }
 
@@ -6116,6 +6128,8 @@ static MACHINE_DRIVER_START(tndrcade)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -6161,6 +6175,8 @@ static MACHINE_DRIVER_START(twineagl)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -6195,6 +6211,8 @@ static MACHINE_DRIVER_START(downtown)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -6247,6 +6265,8 @@ static MACHINE_DRIVER_START(usclssic)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -6292,6 +6312,8 @@ static MACHINE_DRIVER_START(calibr50)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -6327,6 +6349,8 @@ static MACHINE_DRIVER_START(metafox)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -6355,6 +6379,8 @@ static MACHINE_DRIVER_START(atehate)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -6392,6 +6418,8 @@ static MACHINE_DRIVER_START(blandia)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -6423,6 +6451,8 @@ static MACHINE_DRIVER_START(blandiap)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -6456,6 +6486,8 @@ static MACHINE_DRIVER_START(blockcar)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -6484,6 +6516,8 @@ static MACHINE_DRIVER_START(daioh)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -6520,6 +6554,8 @@ static MACHINE_DRIVER_START(drgnunit)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -6555,6 +6591,8 @@ static MACHINE_DRIVER_START(qzkklgy2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -6584,6 +6622,8 @@ static MACHINE_DRIVER_START(eightfrc)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -6618,6 +6658,8 @@ static MACHINE_DRIVER_START(extdwnhl)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -6673,6 +6715,7 @@ static MACHINE_DRIVER_START(gundhara)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 #if     __uPD71054_TIMER
+	MDRV_MACHINE_START(seta)
 	MDRV_MACHINE_RESET(wrofaero)
 #endif  /* __uPD71054_TIMER */
 
@@ -6711,6 +6754,8 @@ static MACHINE_DRIVER_START(jjsquawk)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -6744,6 +6789,7 @@ static MACHINE_DRIVER_START(kamenrid)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 #if     __uPD71054_TIMER
+	MDRV_MACHINE_START(seta)
 	MDRV_MACHINE_RESET(wrofaero)
 #endif  /* __uPD71054_TIMER */
 
@@ -6774,6 +6820,8 @@ static MACHINE_DRIVER_START(orbs)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -6831,6 +6879,8 @@ static MACHINE_DRIVER_START(krzybowl)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -6862,6 +6912,7 @@ static MACHINE_DRIVER_START(madshark)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 #if     __uPD71054_TIMER
+	MDRV_MACHINE_START(seta)
 	MDRV_MACHINE_RESET(wrofaero)
 #endif  /* __uPD71054_TIMER */
 
@@ -6905,6 +6956,7 @@ static MACHINE_DRIVER_START(msgundam)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 #if     __uPD71054_TIMER
+	MDRV_MACHINE_START(seta)
 	MDRV_MACHINE_RESET(wrofaero)
 #endif  /* __uPD71054_TIMER */
 
@@ -6938,6 +6990,8 @@ static MACHINE_DRIVER_START(oisipuzl)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -6968,6 +7022,8 @@ static MACHINE_DRIVER_START(triplfun)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -7001,6 +7057,8 @@ static MACHINE_DRIVER_START(kiwame)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -7032,6 +7090,8 @@ static MACHINE_DRIVER_START(rezon)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -7062,6 +7122,8 @@ static MACHINE_DRIVER_START(thunderl)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -7095,6 +7157,8 @@ static MACHINE_DRIVER_START(wiggie)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -7122,6 +7186,8 @@ static MACHINE_DRIVER_START(wits)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -7151,6 +7217,8 @@ static MACHINE_DRIVER_START(umanclub)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -7185,6 +7253,8 @@ static MACHINE_DRIVER_START(utoukond)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -7226,6 +7296,7 @@ static MACHINE_DRIVER_START(wrofaero)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 #if     __uPD71054_TIMER
+	MDRV_MACHINE_START(seta)
 	MDRV_MACHINE_RESET(wrofaero)
 #endif  /* __uPD71054_TIMER */
 
@@ -7264,6 +7335,8 @@ static MACHINE_DRIVER_START(zingzip)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seta)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -7294,6 +7367,8 @@ static MACHINE_DRIVER_START(pairlove)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -7331,6 +7406,8 @@ static MACHINE_DRIVER_START(crazyfgt)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(seta)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -8672,6 +8749,7 @@ DRIVER_INIT(crazyfgt)
 
 	/* fixed priorities? */
 	seta_vregs = (UINT16*)auto_malloc(sizeof(UINT16) * 3);
+	state_save_register_global_pointer(seta_vregs, 3);
 	seta_vregs[0] = seta_vregs[1] = seta_vregs[2] = 0;
 
 	init_blandia();
@@ -8731,4 +8809,28 @@ GAME(1995, gundhara, 0, gundhara, gundhara, 0, ROT270, "Banpresto", "Gundhara", 
 GAME(1995, sokonuke, 0, extdwnhl, sokonuke, 0, ROT0, "Sammy Industries", "Sokonuke Taisen Game (Japan)", GAME_IMPERFECT_SOUND)
 GAME(1995, zombraid, 0, gundhara, zombraid, zombraid, ROT0, "American Sammy", "Zombie Raid (9/28/95, US)", GAME_NO_COCKTAIL)
 GAME(1996, crazyfgt, 0, crazyfgt, crazyfgt, crazyfgt, ROT0, "Subsino", "Crazy Fight", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND)
+
+/**
+ * Register the state of the driver
+ */
+static void seta_state_save_register(void)
+{
+	state_save_register_item_array("uPD71054", 0, uPD71054.max);
+	state_save_register_item("uPD71054", 0, uPD71054.write_select);
+	state_save_register_item_array("uPD71054", 0, uPD71054.reg);
+	state_save_register_global(old_data);
+	state_save_register_global(seta_coin_lockout);
+	state_save_register_global(old_tiles_offset);
+	state_save_register_global(gun_input_bit);
+	state_save_register_global(gun_input_src);
+	state_save_register_global(bit_count);
+	state_save_register_global(old_clock);
+	state_save_register_global(keroppi_prize_hop);
+	state_save_register_global(keroppi_protection_count);
+	state_save_register_global(wiggie_soundlatch);
+	state_save_register_global_array(pairslove_protram);
+	state_save_register_global_array(pairslove_protram_old);
+	state_save_register_global_array(xram);
+	state_save_register_global_array(downtown_protection);
+}
 

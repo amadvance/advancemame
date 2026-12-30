@@ -104,3 +104,11 @@ VIDEO_UPDATE(epos)
 	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void epos_video_state_save_register(void)
+{
+	state_save_register_global(current_palette);
+}
+

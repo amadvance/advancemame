@@ -269,6 +269,15 @@ static struct tms34010_config tms_config =
 	0 /* display interrupt callback */
 };
 
+static MACHINE_START(xtheball)
+{
+	state_save_register_global(display_start);
+	state_save_register_global_array(bitvals);
+	tlc34076_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(xtheball)
 
 	MDRV_CPU_ADD(TMS34010, 40000000 / TMS34010_CLOCK_DIVIDER)
@@ -276,6 +285,7 @@ static MACHINE_DRIVER_START(xtheball)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
 	MDRV_CPU_PERIODIC_INT(irq1_line_pulse, TIME_IN_HZ(15000))
 
+	MDRV_MACHINE_START(xtheball)
 	MDRV_MACHINE_RESET(xtheball)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((1000000 * (256 - 224)) / (60 * 256))

@@ -386,6 +386,8 @@ static DRIVER_INIT(konamigq)
 	m_p_n_pcmram = memory_region(REGION_SOUND1) + 0x80000;
 }
 
+void konamigx_machine_state_save_register(void);
+
 static MACHINE_START(konamigq)
 {
 	/* init the scsi controller and hook up it's DMA */
@@ -397,6 +399,9 @@ static MACHINE_START(konamigq)
 	state_save_register_global_array(sndto000);
 	state_save_register_global_array(sndtor3k);
 	state_save_register_global_array(sector_buffer);
+
+	konamigx_machine_state_save_register();
+
 	return 0;
 }
 

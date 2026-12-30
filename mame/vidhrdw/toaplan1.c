@@ -155,6 +155,7 @@ static int toaplan1_tile_buffers_alloc(void)
 
 	logerror("colorram_size: %08zx\n", toaplan1_colorram1_size + toaplan1_colorram2_size);
 	paletteram16 = auto_malloc(toaplan1_colorram1_size + toaplan1_colorram2_size);
+	state_save_register_global_pointer(paletteram16, (toaplan1_colorram1_size + toaplan1_colorram2_size) / 2);
 	memset(paletteram16, 0, toaplan1_colorram1_size + toaplan1_colorram2_size);
 
 	for (i = 0; i < 4; i++) {
@@ -172,7 +173,35 @@ static int toaplan1_tile_buffers_alloc(void)
 	tile_list[16] = (tile_struct*)auto_malloc(max_list_size[16] * sizeof(tile_struct));
 	memset(tile_list[16], 0, max_list_size[16] * sizeof(tile_struct));
 
+	state_save_register_global_pointer(toaplan1_tileram16, (TOAPLAN1_TILEVRAM_SIZE * 4) / 2);
+
 	return 0;
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void toaplan1_video_state_save_register(void)
+{
+	state_save_register_global(bcu_flipscreen);
+	state_save_register_global(fcu_flipscreen);
+	state_save_register_global(tileram_offs);
+	state_save_register_global(spriteram_offs);
+	state_save_register_global_array(scrollregs);
+	state_save_register_global_array(layer_scrollx);
+	state_save_register_global_array(layer_scrolly);
+	state_save_register_global_array(layer_offsetx);
+	state_save_register_global_array(layer_offsety);
+	state_save_register_global(scrollx_offs1);
+	state_save_register_global(scrollx_offs2);
+	state_save_register_global(scrollx_offs3);
+	state_save_register_global(scrollx_offs4);
+	state_save_register_global(scrolly_offs);
+	state_save_register_global(flip_y_offs);
+	state_save_register_global(tiles_offsetx);
+	state_save_register_global(tiles_offsety);
+	state_save_register_global(toaplan1_reset);
+	state_save_register_global_array(tile_count);
 }
 
 VIDEO_START(rallybik)
@@ -195,6 +224,8 @@ VIDEO_START(rallybik)
 	bcu_flipscreen = 0;
 	toaplan1_reset = 0;
 
+	toaplan1_video_state_save_register();
+
 	return 0;
 
 }
@@ -206,9 +237,11 @@ VIDEO_START(toaplan1)
 	tmpbitmap3 = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 
 	spriteram16 = auto_malloc(TOAPLAN1_SPRITERAM_SIZE);
+	state_save_register_global_pointer(spriteram16, TOAPLAN1_SPRITERAM_SIZE / 2);
 	memset(spriteram16, 0, TOAPLAN1_SPRITERAM_SIZE);
 
 	buffered_spriteram16 = auto_malloc(TOAPLAN1_SPRITERAM_SIZE);
+	state_save_register_global_pointer(buffered_spriteram16, TOAPLAN1_SPRITERAM_SIZE / 2);
 	memset(buffered_spriteram16, 0, TOAPLAN1_SPRITERAM_SIZE);
 
 	toaplan1_spritesizeram16 = auto_malloc(TOAPLAN1_SPRITESIZERAM_SIZE);
@@ -234,6 +267,15 @@ VIDEO_START(toaplan1)
 	bcu_flipscreen = 0;
 	fcu_flipscreen = 0;
 	toaplan1_reset = 1;
+
+	state_save_register_global_pointer(toaplan1_spritesizeram16, (TOAPLAN1_SPRITESIZERAM_SIZE) / 2);
+
+	state_save_register_global_pointer(toaplan1_buffered_spritesizeram16, (TOAPLAN1_SPRITESIZERAM_SIZE) / 2);
+
+	toaplan1_video_state_save_register();
+	state_save_register_global_bitmap(tmpbitmap1);
+	state_save_register_global_bitmap(tmpbitmap2);
+	state_save_register_global_bitmap(tmpbitmap3);
 
 	return 0;
 }

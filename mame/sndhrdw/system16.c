@@ -135,3 +135,17 @@ WRITE8_HANDLER(sys16_7751_sh_rom_select_w)
 
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void system16_sound_state_save_register(void)
+{
+	state_save_register_global(port_8255_c03);
+	state_save_register_global(port_8255_c47);
+	state_save_register_global(port_7751_p27);
+	state_save_register_global(rom_offset);
+	state_save_register_global(rom_base);
+	state_save_register_global(rom_bank);
+	timer_register_callback(trigger_7751_sound);
+}
+

@@ -140,6 +140,20 @@ static void* dribling_sound_start(int clock, const struct CustomSound_interface*
 	memset(sound_state, 0, sizeof(*sound_state));
 	sound_state->stream = stream_create(0, 1, Machine->sample_rate, sound_state, dribling_sound_update);
 	dribling_sound_reset(sound_state);
+
+	state_save_register_global(sound_state->data);
+	state_save_register_global(sound_state->control);
+	state_save_register_global(sound_state->pitch);
+	state_save_register_global(sound_state->noise);
+	state_save_register_global(sound_state->tone_phase);
+	state_save_register_global(sound_state->noise_phase);
+	state_save_register_global(sound_state->whistle_mod);
+	state_save_register_global_array(sound_state->phase);
+	state_save_register_global_array(sound_state->envelope);
+	state_save_register_global(sound_state->crowd_filter);
+	state_save_register_global_array(sound_state->output_filter);
+	state_save_register_global(sound_state->dc_input);
+	state_save_register_global(sound_state->dc_output);
 	return sound_state;
 }
 

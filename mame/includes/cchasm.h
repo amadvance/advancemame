@@ -24,3 +24,7 @@ extern UINT16* cchasm_ram;
 WRITE16_HANDLER(cchasm_refresh_control_w);
 VIDEO_START(cchasm);
 
+void cchasm_sound_state_save_register(void);
+
+void cchasm_machine_state_save_register(void);
+

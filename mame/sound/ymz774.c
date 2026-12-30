@@ -487,9 +487,9 @@ static void ymz774_state_save_register(void)
 		state_save_register_item("ymz774_channel", i, m_channels[i].volume_delay);
 		state_save_register_item("ymz774_channel", i, m_channels[i].volume2);
 		state_save_register_item("ymz774_channel", i, m_channels[i].loop);
-		state_save_register_item_pointer("ymz774_channel", i, ((UINT8*)&m_channels[i].is_playing), sizeof(m_channels[i].is_playing));
-		state_save_register_item_pointer("ymz774_channel", i, ((UINT8*)&m_channels[i].last_block), sizeof(m_channels[i].last_block));
-		state_save_register_item_pointer("ymz774_channel", i, ((UINT8*)&m_channels[i].is_paused), sizeof(m_channels[i].is_paused));
+		state_save_register_memory("ymz774_channel", i, "m_channels[i].is_playing", &m_channels[i].is_playing, sizeof(m_channels[i].is_playing), 1);
+		state_save_register_memory("ymz774_channel", i, "m_channels[i].last_block", &m_channels[i].last_block, sizeof(m_channels[i].last_block), 1);
+		state_save_register_memory("ymz774_channel", i, "m_channels[i].is_paused", &m_channels[i].is_paused, sizeof(m_channels[i].is_paused), 1);
 		state_save_register_item_array("ymz774_channel", i, m_channels[i].output_data);
 		state_save_register_item("ymz774_channel", i, m_channels[i].output_remaining);
 		state_save_register_item("ymz774_channel", i, m_channels[i].output_ptr);
@@ -523,15 +523,15 @@ static void ymz774_state_save_register(void)
 		state_save_register_item("ymz774_sequence", i, m_sequences[i].loop);
 		state_save_register_item("ymz774_sequence", i, m_sequences[i].offset);
 		state_save_register_item("ymz774_sequence", i, m_sequences[i].bank);
-		state_save_register_item_pointer("ymz774_sequence", i, ((UINT8*)&m_sequences[i].is_playing), sizeof(m_sequences[i].is_playing));
-		state_save_register_item_pointer("ymz774_sequence", i, ((UINT8*)&m_sequences[i].is_paused), sizeof(m_sequences[i].is_paused));
+		state_save_register_memory("ymz774_sequence", i, "m_sequences[i].is_playing", &m_sequences[i].is_playing, sizeof(m_sequences[i].is_playing), 1);
+		state_save_register_memory("ymz774_sequence", i, "m_sequences[i].is_paused", &m_sequences[i].is_paused, sizeof(m_sequences[i].is_paused), 1);
 	}
 	for (i = 0; i < 8; ++i) {
 		state_save_register_item("ymz774_sqc", i, m_sqcs[i].sqc);
 		state_save_register_item("ymz774_sqc", i, m_sqcs[i].loop);
 		state_save_register_item("ymz774_sqc", i, m_sqcs[i].offset);
-		state_save_register_item_pointer("ymz774_sqc", i, ((UINT8*)&m_sqcs[i].is_playing), sizeof(m_sqcs[i].is_playing));
-		state_save_register_item_pointer("ymz774_sqc", i, ((UINT8*)&m_sqcs[i].is_waiting), sizeof(m_sqcs[i].is_waiting));
+		state_save_register_memory("ymz774_sqc", i, "m_sqcs[i].is_playing", &m_sqcs[i].is_playing, sizeof(m_sqcs[i].is_playing), 1);
+		state_save_register_memory("ymz774_sqc", i, "m_sqcs[i].is_waiting", &m_sqcs[i].is_waiting, sizeof(m_sqcs[i].is_waiting), 1);
 	}
 	state_save_register_item("ymz774", 0, m_bank);
 	state_save_register_item("ymz774", 0, m_cur_reg);

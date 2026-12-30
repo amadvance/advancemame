@@ -337,6 +337,13 @@ static struct YM2151interface ym2151_interface =
 	irq_handler
 };
 
+static MACHINE_START(aquarium)
+{
+	state_save_register_global(aquarium_snd_ack);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(aquarium)
 
 	/* basic machine hardware */
@@ -351,6 +358,8 @@ static MACHINE_DRIVER_START(aquarium)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(aquarium)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

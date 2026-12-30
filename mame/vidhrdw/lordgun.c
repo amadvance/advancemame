@@ -108,6 +108,22 @@ WRITE16_HANDLER(lordgun_vram_3_w)
 	if (oldword != newword) tilemap_mark_tile_dirty(tilemap_3, offset / 2);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void lordgun_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(lordgun_whitescreen);
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("lordgun_gun", i, lordgun_gun[i].scr_x);
+		state_save_register_item("lordgun_gun", i, lordgun_gun[i].scr_y);
+		state_save_register_item("lordgun_gun", i, lordgun_gun[i].hw_x);
+		state_save_register_item("lordgun_gun", i, lordgun_gun[i].hw_y);
+	}
+}
+
 VIDEO_START(lordgun)
 {
 	tilemap_0 = tilemap_create(get_tile_info_0, tilemap_scan_rows,
@@ -140,6 +156,8 @@ VIDEO_START(lordgun)
 	tilemap_set_scroll_rows(tilemap_3, 1);
 	tilemap_set_scroll_cols(tilemap_3, 1);
 	tilemap_set_transparent_pen(tilemap_3, 0x3f);
+
+	lordgun_video_state_save_register();
 
 	return 0;
 }

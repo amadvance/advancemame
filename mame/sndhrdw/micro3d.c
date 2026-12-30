@@ -288,3 +288,35 @@ void micro3d_noise_reset(void* token)
 	chip->dac[3] = 255;
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void micro3d_sound_state_save_register(void)
+{
+	int i, j;
+
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("noise", i, noise[i].dac_data);
+		state_save_register_item_array("noise", i, noise[i].dac);
+		state_save_register_item("noise", i, noise[i].gain);
+		state_save_register_item("noise", i, noise[i].noise_shift);
+		state_save_register_item("noise", i, noise[i].noise_value);
+		state_save_register_item("noise", i, noise[i].noise_subcount);
+		for (j = 0; j < 4; ++j) {
+			state_save_register_item("noise", i * 4 + j, noise[i].noise_filters[j].capval);
+			state_save_register_item("noise", i * 4 + j, noise[i].noise_filters[j].exponent);
+		}
+		state_save_register_item_array("noise", i, noise[i].filter.history);
+		state_save_register_item_array("noise", i, noise[i].filter.coef);
+		state_save_register_item("noise", i, noise[i].filter.fs);
+		for (j = 0; j < 2; ++j) {
+			state_save_register_item("noise", i * 2 + j, noise[i].filter.proto_coef[j].a0);
+			state_save_register_item("noise", i * 2 + j, noise[i].filter.proto_coef[j].a1);
+			state_save_register_item("noise", i * 2 + j, noise[i].filter.proto_coef[j].a2);
+			state_save_register_item("noise", i * 2 + j, noise[i].filter.proto_coef[j].b0);
+			state_save_register_item("noise", i * 2 + j, noise[i].filter.proto_coef[j].b1);
+			state_save_register_item("noise", i * 2 + j, noise[i].filter.proto_coef[j].b2);
+		}
+	}
+}
+

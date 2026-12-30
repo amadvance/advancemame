@@ -219,6 +219,11 @@ VIDEO_START(tbowl)
 	tilemap_set_transparent_pen(bg_tilemap, 0);
 	tilemap_set_transparent_pen(bg2_tilemap, 0);
 
+	state_save_register_global(tbowl_xscroll);
+	state_save_register_global(tbowl_yscroll);
+	state_save_register_global(tbowl_bg2xscroll);
+	state_save_register_global(tbowl_bg2yscroll);
+
 	return 0;
 }
 

@@ -387,6 +387,24 @@ static VIDEO_START(cv1k)
 	return 0;
 }
 static struct CustomSound_interface cv1k_sound = { cv1k_ymz_start, NULL, cv1k_ymz_reset, NULL };
+void cv1k_flash_machine_state_save_register(void);
+
+static MACHINE_START(cv1k)
+{
+	cv1k_flash_machine_state_save_register();
+
+	return 0;
+}
+
+void cv1k_rtc_machine_state_save_register(void);
+
+static MACHINE_START(cv1k_driver)
+{
+	cv1k_rtc_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cv1k)
 	MDRV_CPU_ADD_TAG("main", SH3BE, 102400000)
 	MDRV_CPU_CONFIG(cv1k_sh3_config)
@@ -394,6 +412,8 @@ static MACHINE_DRIVER_START(cv1k)
 	MDRV_CPU_VBLANK_INT(irq2_line_hold, 1)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
+	MDRV_MACHINE_START(cv1k)
+	MDRV_MACHINE_START(cv1k_driver)
 	MDRV_MACHINE_RESET(cv1k)
 	MDRV_NVRAM_HANDLER(cv1k)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT)

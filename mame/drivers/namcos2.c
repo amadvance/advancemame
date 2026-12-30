@@ -413,18 +413,26 @@
 
 static UINT8* namcos2_dpram; /* 2Kx8 */
 
+/* state of the functions */
+static char GollyGhostUpdateLED_c4_zip100[32];
+static char GollyGhostUpdateLED_c4_zip10[32];
+static char GollyGhostUpdateLED_c6_zip1[32];
+static char GollyGhostUpdateLED_c6_time10[32];
+static char GollyGhostUpdateLED_c8_time1[32];
+static char GollyGhostUpdateLED_c8_zap100[32];
+static char GollyGhostUpdateLED_ca_zap10[32];
+static char GollyGhostUpdateLED_ca_zap1[32];
+
 static void
 GollyGhostUpdateLED_c4(int data)
 {
-	static char zip100[32];
-	static char zip10[32];
 	int i = 0;
 	for (;;) {
-		artwork_show(zip100, i);
-		artwork_show(zip10, i);
+		artwork_show(GollyGhostUpdateLED_c4_zip100, i);
+		artwork_show(GollyGhostUpdateLED_c4_zip10, i);
 		if (i) return;
-		sprintf(zip100, "zip100_%d", data >> 4);
-		sprintf(zip10, "zip10_%d", data & 0xf);
+		sprintf(GollyGhostUpdateLED_c4_zip100, "zip100_%d", data >> 4);
+		sprintf(GollyGhostUpdateLED_c4_zip10, "zip10_%d", data & 0xf);
 		i = 1;
 	}
 }
@@ -432,15 +440,13 @@ GollyGhostUpdateLED_c4(int data)
 static void
 GollyGhostUpdateLED_c6(int data)
 {
-	static char zip1[32];
-	static char time10[32];
 	int i = 0;
 	for (;;) {
-		artwork_show(zip1, i);
-		artwork_show(time10, i);
+		artwork_show(GollyGhostUpdateLED_c6_zip1, i);
+		artwork_show(GollyGhostUpdateLED_c6_time10, i);
 		if (i) return;
-		sprintf(zip1, "zip1_%d", data >> 4);
-		sprintf(time10, "time10_%d", data & 0xf);
+		sprintf(GollyGhostUpdateLED_c6_zip1, "zip1_%d", data >> 4);
+		sprintf(GollyGhostUpdateLED_c6_time10, "time10_%d", data & 0xf);
 		i = 1;
 	}
 }
@@ -448,15 +454,13 @@ GollyGhostUpdateLED_c6(int data)
 static void
 GollyGhostUpdateLED_c8(int data)
 {
-	static char time1[32];
-	static char zap100[32];
 	int i = 0;
 	for (;;) {
-		artwork_show(time1, i);
-		artwork_show(zap100, i);
+		artwork_show(GollyGhostUpdateLED_c8_time1, i);
+		artwork_show(GollyGhostUpdateLED_c8_zap100, i);
 		if (i) return;
-		sprintf(time1, "time1_%d", data >> 4);
-		sprintf(zap100, "zap100_%d", data & 0xf);
+		sprintf(GollyGhostUpdateLED_c8_time1, "time1_%d", data >> 4);
+		sprintf(GollyGhostUpdateLED_c8_zap100, "zap100_%d", data & 0xf);
 		i = 1;
 	}
 }
@@ -464,15 +468,13 @@ GollyGhostUpdateLED_c8(int data)
 static void
 GollyGhostUpdateLED_ca(int data)
 {
-	static char zap10[32];
-	static char zap1[32];
 	int i = 0;
 	for (;;) {
-		artwork_show(zap10, i);
-		artwork_show(zap1, i);
+		artwork_show(GollyGhostUpdateLED_ca_zap10, i);
+		artwork_show(GollyGhostUpdateLED_ca_zap1, i);
 		if (i) return;
-		sprintf(zap10, "zap10_%d", data >> 4);
-		sprintf(zap1, "zap1_%d", data & 0xf);
+		sprintf(GollyGhostUpdateLED_ca_zap10, "zap10_%d", data >> 4);
+		sprintf(GollyGhostUpdateLED_ca_zap1, "zap1_%d", data & 0xf);
 		i = 1;
 	}
 }
@@ -1511,6 +1513,21 @@ static struct C140interface C140_interface =
  * via software as INT1
  */
 
+static MACHINE_START(namcos2)
+{
+	state_save_register_memory("golly_ghost", 0, "c4_zip100", GollyGhostUpdateLED_c4_zip100, 1, sizeof(GollyGhostUpdateLED_c4_zip100));
+	state_save_register_memory("golly_ghost", 0, "c4_zip10", GollyGhostUpdateLED_c4_zip10, 1, sizeof(GollyGhostUpdateLED_c4_zip10));
+	state_save_register_memory("golly_ghost", 0, "c6_zip1", GollyGhostUpdateLED_c6_zip1, 1, sizeof(GollyGhostUpdateLED_c6_zip1));
+	state_save_register_memory("golly_ghost", 0, "c6_time10", GollyGhostUpdateLED_c6_time10, 1, sizeof(GollyGhostUpdateLED_c6_time10));
+	state_save_register_memory("golly_ghost", 0, "c8_time1", GollyGhostUpdateLED_c8_time1, 1, sizeof(GollyGhostUpdateLED_c8_time1));
+	state_save_register_memory("golly_ghost", 0, "c8_zap100", GollyGhostUpdateLED_c8_zap100, 1, sizeof(GollyGhostUpdateLED_c8_zap100));
+	state_save_register_memory("golly_ghost", 0, "ca_zap10", GollyGhostUpdateLED_ca_zap10, 1, sizeof(GollyGhostUpdateLED_ca_zap10));
+	state_save_register_memory("golly_ghost", 0, "ca_zap1", GollyGhostUpdateLED_ca_zap1, 1, sizeof(GollyGhostUpdateLED_ca_zap1));
+	namcos2_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(default)
 	MDRV_CPU_ADD(M68000, 12288000)
 	MDRV_CPU_PROGRAM_MAP(master_default_am, common_default_am)
@@ -1533,6 +1550,7 @@ static MACHINE_DRIVER_START(default)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* CPU slices per frame */
 
+	MDRV_MACHINE_START(namcos2)
 	MDRV_MACHINE_RESET(namcos2)
 	MDRV_NVRAM_HANDLER(namcos2)
 
@@ -1603,6 +1621,7 @@ static MACHINE_DRIVER_START(gollygho)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* CPU slices per frame */
 
+	MDRV_MACHINE_START(namcos2)
 	MDRV_MACHINE_RESET(namcos2)
 	MDRV_NVRAM_HANDLER(namcos2)
 
@@ -1649,6 +1668,7 @@ static MACHINE_DRIVER_START(finallap)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* CPU slices per frame */
 
+	MDRV_MACHINE_START(namcos2)
 	MDRV_MACHINE_RESET(namcos2)
 	MDRV_NVRAM_HANDLER(namcos2)
 
@@ -1696,6 +1716,7 @@ static MACHINE_DRIVER_START(sgunner)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* CPU slices per frame */
 
+	MDRV_MACHINE_START(namcos2)
 	MDRV_MACHINE_RESET(namcos2)
 	MDRV_NVRAM_HANDLER(namcos2)
 
@@ -1742,6 +1763,7 @@ static MACHINE_DRIVER_START(luckywld)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* CPU slices per frame */
 
+	MDRV_MACHINE_START(namcos2)
 	MDRV_MACHINE_RESET(namcos2)
 	MDRV_NVRAM_HANDLER(namcos2)
 
@@ -1788,6 +1810,7 @@ static MACHINE_DRIVER_START(metlhawk)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* CPU slices per frame */
 
+	MDRV_MACHINE_START(namcos2)
 	MDRV_MACHINE_RESET(namcos2)
 	MDRV_NVRAM_HANDLER(namcos2)
 

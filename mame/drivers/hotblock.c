@@ -102,6 +102,9 @@ ADDRESS_MAP_END
 VIDEO_START(hotblock)
 {
 	hotblock_pal = auto_malloc(0x10000);
+
+	state_save_register_global_pointer(hotblock_pal, 0x10000);
+
 	return 0;
 }
 
@@ -167,6 +170,14 @@ static struct AY8910interface ay8910_interface =
 	input_port_1_r,
 };
 
+static MACHINE_START(hotblock)
+{
+	state_save_register_global(hotblock_port0);
+	state_save_register_global(hotblock_port4);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hotblock)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(I88, 10000000)
@@ -176,6 +187,8 @@ static MACHINE_DRIVER_START(hotblock)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(hotblock)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

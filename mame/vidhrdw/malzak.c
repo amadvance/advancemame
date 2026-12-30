@@ -46,6 +46,8 @@ static struct playfield {
 	int code;
 } field[256];
 
+static void malzak_video_state_save_register(void);
+
 VIDEO_START(malzak)
 {
 	if ((collision_bitmap = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, 8)) == 0)
@@ -54,6 +56,9 @@ VIDEO_START(malzak)
 	saa5050_vidram = auto_malloc(0x800);
 	s2636_1_ram = auto_malloc(0x100);
 	s2636_2_ram = auto_malloc(0x100);
+
+	state_save_register_func_postload(s2636_postload);
+	malzak_video_state_save_register();
 
 	return 0;
 }
@@ -210,5 +215,19 @@ WRITE8_HANDLER(playfield_w)
 
 	field[tile].code = (data & 0x1f);
 	logerror("GFX: 0x16%02x write 0x%02x\n", offset, data);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void malzak_video_state_save_register(void)
+{
+	state_save_register_global(frame_count);
+	state_save_register_item("saa5050_state", 0, saa5050_state.saa5050_flags);
+	state_save_register_item("saa5050_state", 0, saa5050_state.saa5050_forecol);
+	state_save_register_item("saa5050_state", 0, saa5050_state.saa5050_backcol);
+	state_save_register_item("saa5050_state", 0, saa5050_state.saa5050_prvcol);
+	state_save_register_item("saa5050_state", 0, saa5050_state.saa5050_prvchr);
+	state_save_register_item_pointer("field", 0, ((UINT32*)field), 256 * (sizeof(field[0]) / sizeof(UINT32)));
 }
 

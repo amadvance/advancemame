@@ -265,6 +265,13 @@ static struct YM2203interface ym2203_interface =
 	input_port_2_r
 };
 
+static MACHINE_START(mosaic)
+{
+	state_save_register_global(prot_val);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mosaic)
 	MDRV_CPU_ADD_TAG("main", Z180, 7000000) /* ??? */
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
@@ -273,6 +280,8 @@ static MACHINE_DRIVER_START(mosaic)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(mosaic)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

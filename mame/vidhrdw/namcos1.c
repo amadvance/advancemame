@@ -77,6 +77,8 @@ static void bg_get_info3(int tile_index) { bg_get_info(tile_index, &namcos1_vide
 static void fg_get_info4(int tile_index) { fg_get_info(tile_index, &namcos1_videoram[0x7010]); }
 static void fg_get_info5(int tile_index) { fg_get_info(tile_index, &namcos1_videoram[0x7810]); }
 
+static void namcos1_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -130,6 +132,8 @@ VIDEO_START(namcos1)
 		palette_shadow_table[Machine->pens[i]] = Machine->pens[i + 0x0800];
 
 	spriteram = &namcos1_spriteram[0x800];
+
+	namcos1_video_state_save_register();
 
 	return 0;
 }
@@ -366,5 +370,13 @@ VIDEO_EOF(namcos1)
 
 		copy_sprites = 0;
 	}
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void namcos1_video_state_save_register(void)
+{
+	state_save_register_global(copy_sprites);
 }
 

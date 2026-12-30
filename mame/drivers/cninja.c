@@ -849,6 +849,14 @@ static struct YM2151interface ym2151_interface2 =
 	sound_irq2
 };
 
+static MACHINE_START(cninja)
+{
+	state_save_register_global(cninja_scanline);
+	state_save_register_global(cninja_irq_mask);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cninja)
 
 	/* basic machine hardware */
@@ -860,6 +868,7 @@ static MACHINE_DRIVER_START(cninja)
 	/* audio CPU */	/* Accurate */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem, sound_writemem)
 
+	MDRV_MACHINE_START(cninja)
 	MDRV_MACHINE_RESET(cninja)
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(529)
@@ -906,6 +915,7 @@ static MACHINE_DRIVER_START(stoneage)
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(stoneage_s_readmem, stoneage_s_writemem)
 
+	MDRV_MACHINE_START(cninja)
 	MDRV_MACHINE_RESET(cninja)
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(529)
@@ -949,6 +959,7 @@ static MACHINE_DRIVER_START(edrandy)
 	/* audio CPU */	/* Accurate */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem, sound_writemem)
 
+	MDRV_MACHINE_START(cninja)
 	MDRV_MACHINE_RESET(cninja)
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(529)
@@ -995,6 +1006,7 @@ static MACHINE_DRIVER_START(robocop2)
 	/* audio CPU */	/* Accurate */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem, sound_writemem)
 
+	MDRV_MACHINE_START(cninja)
 	MDRV_MACHINE_RESET(cninja)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
@@ -1046,6 +1058,8 @@ static MACHINE_DRIVER_START(mutantf)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(529)
+
+	MDRV_MACHINE_START(cninja)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_BUFFERS_SPRITERAM | VIDEO_RGB_DIRECT)
@@ -1708,6 +1722,8 @@ static DRIVER_INIT(mutantf)
 {
 	const UINT8* src = memory_region(REGION_GFX2);
 	UINT8* dst = memory_region(REGION_GFX1);
+
+	deco16_66_state_save_register();
 
 	/* The 16x16 graphic has some 8x8 chars in it - decode them in GFX1 */
 	memcpy(dst + 0x50000, dst + 0x10000, 0x10000);

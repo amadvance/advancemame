@@ -19,6 +19,9 @@
 #include "sndhrdw/atarijsa.h"
 #include "xybots.h"
 
+/* state of the functions */
+static int special_port1_h256 = 0x0400;
+
 static void update_interrupts(void)
 {
 	int newstate = 0;
@@ -44,12 +47,10 @@ static MACHINE_RESET(xybots)
 
 static READ16_HANDLER(special_port1_r)
 {
-	static int h256 = 0x0400;
-
 	int result = readinputport(1);
 
 	if (atarigen_cpu_to_sound_ready) result ^= 0x0200;
-	result ^= h256 ^= 0x0400;
+	result ^= special_port1_h256 ^= 0x0400;
 	return result;
 }
 
@@ -133,6 +134,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(xybots)
+{
+	state_save_register_global(special_port1_h256);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(xybots)
 
 	/* basic machine hardware */
@@ -143,6 +152,7 @@ static MACHINE_DRIVER_START(xybots)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(xybots)
 	MDRV_MACHINE_RESET(xybots)
 	MDRV_NVRAM_HANDLER(atarigen)
 

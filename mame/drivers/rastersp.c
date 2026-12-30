@@ -28,6 +28,10 @@ static READ32_HANDLER(uart_r);
 static WRITE32_HANDLER(uart_w);
 static void uart_init(void);
 static WRITE32_HANDLER(scsi_w);
+/* state of the functions */
+static int trackball_tick_oldx;
+static int trackball_tick_oldy;
+
 static READ32_HANDLER(rtc_r)
 {
 	return mc146818_port_r(offset);
@@ -100,6 +104,9 @@ static MACHINE_RESET(rastersp)
 VIDEO_START(rastersp)
 {
 	m_update_bitmap = auto_bitmap_alloc(320, 240);
+
+	state_save_register_global_bitmap(m_update_bitmap);
+
 	return 0;
 }
 
@@ -818,12 +825,11 @@ static void logger_ack(int param)
 
 static void trackball_tick(int param)
 {
-	static int oldx, oldy;
 	int x = readinputportbytag("TRACK_X"), y = readinputportbytag("TRACK_Y");
-	int dx = (x - oldx + 2048) % 4096 - 2048;
-	int dy = (y - oldy + 2048) % 4096 - 2048;
-	oldx = x;
-	oldy = y;
+	int dx = (x - trackball_tick_oldx + 2048) % 4096 - 2048;
+	int dy = (y - trackball_tick_oldy + 2048) % 4096 - 2048;
+	trackball_tick_oldx = x;
+	trackball_tick_oldy = y;
 	if (uart_regs[1][5] & 2) {
 		dx = dx < -127 ? -127 : dx > 127 ? 127 : dx;
 		dy = dy < -127 ? -127 : dy > 127 ? 127 : dy;
@@ -1088,6 +1094,37 @@ static PALETTE_INIT(rastersp)
 }
 
 static struct tms32031_config tms_config = { 0x400000, 0, 0, 0 };
+static MACHINE_START(rastersp)
+{
+	state_save_register_global_array(m_nvram8);
+	state_save_register_global(m_irq_status);
+	state_save_register_global(m_dlba);
+	state_save_register_global(m_speedup_count);
+	state_save_register_global_array(m_tms_io_regs);
+	state_save_register_global_array(m_paletteram);
+	state_save_register_global(m_palette_number);
+	state_save_register_global(m_dsp_ctrl_data);
+	state_save_register_global(m_aux_port3_data);
+	state_save_register_global(m_interrupt_mask);
+	state_save_register_global_2d_array(uart_regs);
+	state_save_register_global_array(uart_pointer);
+	state_save_register_global_2d_array(uart_fifo);
+	state_save_register_global_array(uart_head);
+	state_save_register_global_array(uart_count);
+	state_save_register_global(trackball_tick_oldx);
+	state_save_register_global(trackball_tick_oldy);
+	state_save_register_global_array(scsi_regs);
+	state_save_register_global(scsi_phase);
+	state_save_register_global(scsi_last);
+	state_save_register_global(scsi_remaining);
+	state_save_register_global(scsi_generation);
+	state_save_register_global_array(scsi_command);
+	timer_register_callback(logger_ack);
+	timer_register_callback(scsi_run);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(rastersp)
 	MDRV_CPU_ADD_TAG("maincpu", I486, 33330000)
 	MDRV_CPU_PROGRAM_MAP(cpu_map, 0)
@@ -1097,6 +1134,7 @@ static MACHINE_DRIVER_START(rastersp)
 	MDRV_CPU_CONFIG(tms_config)
 	MDRV_CPU_VBLANK_INT(vblank_irq, 1)
 	MDRV_CPU_PROGRAM_MAP(dsp_map, 0)
+	MDRV_MACHINE_START(rastersp)
 	MDRV_MACHINE_RESET(rastersp)
 	MDRV_NVRAM_HANDLER(rastersp)
 	MDRV_FRAMES_PER_SECOND(50)

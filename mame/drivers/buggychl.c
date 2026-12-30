@@ -409,6 +409,18 @@ static struct MSM5232interface msm5232_interface =
 	{ 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6, 0.39e-6 } /* default 0.39 uF capacitors (not verified) */
 };
 
+void buggychl_machine_state_save_register(void);
+
+static MACHINE_START(buggychl)
+{
+	state_save_register_global(sound_nmi_enable);
+	state_save_register_global(pending_nmi);
+	timer_register_callback(nmi_callback);
+	buggychl_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(buggychl)
 
 	/* basic machine hardware */
@@ -427,6 +439,8 @@ static MACHINE_DRIVER_START(buggychl)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(buggychl)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

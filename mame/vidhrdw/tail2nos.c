@@ -30,6 +30,8 @@ static void zoom_callback(int* code, int* color)
 	*color = 32 + ((*color & 0x38) >> 3);
 }
 
+static void tail2nos_video_postload(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -51,6 +53,13 @@ VIDEO_START(tail2nos)
 	K051316_wraparound_enable(0, 1);
 	K051316_set_offset(0, -89, -14);
 	zoomdata = (UINT16*)memory_region(REGION_GFX3);
+
+	state_save_register_global(charbank);
+	state_save_register_global(charpalette);
+	state_save_register_global(video_enable);
+	state_save_register_global(dirtygfx);
+	state_save_register_global_pointer(zoomdata, 0x20000 / 2);
+	state_save_register_func_postload(tail2nos_video_postload);
 
 	return 0;
 }
@@ -173,5 +182,14 @@ VIDEO_UPDATE(tail2nos)
 		tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	} else
 		fillbitmap(bitmap, Machine->pens[0], cliprect);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void tail2nos_video_postload(void)
+{
+	memset(dirtychar, 1, TOTAL_CHARS);
+	dirtygfx = 1;
 }
 

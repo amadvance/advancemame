@@ -199,3 +199,5 @@ READ16_HANDLER(namcos2_68k_gpu_C148_r);
 WRITE16_HANDLER(namcos2_68k_gpu_C148_w);
 INTERRUPT_GEN(namcos2_68k_gpu_vblank);
 
+void namcos2_machine_state_save_register(void);
+

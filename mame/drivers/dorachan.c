@@ -98,6 +98,15 @@ INPUT_PORTS_START(dorachan)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT)
 INPUT_PORTS_END
 
+void dorachan_video_state_save_register(void);
+
+static MACHINE_START(dorachan)
+{
+	dorachan_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(dorachan)
 	MDRV_CPU_ADD(Z80, 2000000)
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
@@ -105,6 +114,9 @@ static MACHINE_DRIVER_START(dorachan)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
+
+	MDRV_MACHINE_START(dorachan)
+
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
 	MDRV_VISIBLE_AREA(1 * 8, 31 * 8 - 1, 1 * 8, 31 * 8 - 1)

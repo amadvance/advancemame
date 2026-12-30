@@ -89,6 +89,8 @@ VIDEO_START(mustache)
 
 	tilemap_set_scroll_rows(bg_tilemap, 4);
 
+	state_save_register_global(control_byte);
+
 	return 0;
 }
 

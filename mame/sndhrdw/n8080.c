@@ -74,6 +74,9 @@ struct SN76477interface spacefev_sn76477_interface =
 	RES_K(820), /* 24 */
 };
 
+/* state of the functions */
+static UINT8 prev_data = 0;
+
 static void spacefev_update_SN76477_status(void)
 {
 	double dblR0 = RES_M(1.0);
@@ -217,8 +220,6 @@ static void sound_pins_changed(void)
 
 static void delayed_sound_1(int data)
 {
-	static UINT8 prev_data = 0;
-
 	curr_sound_pins &= ~(
 		(1 << 0x7) |
 		(1 << 0x5) |
@@ -525,4 +526,21 @@ MACHINE_DRIVER_START(helifire_sound)
 	MDRV_SOUND_ADD(DAC, 0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.30)
 MACHINE_DRIVER_END
+
+/**
+ * Register the state of the sound hardware
+ */
+void n8080_sound_state_save_register(void)
+{
+	state_save_register_global(n8080_hardware);
+	state_save_register_global(helifire_dac_phase);
+	state_save_register_global(helifire_dac_volume);
+	state_save_register_global(helifire_dac_timing);
+	state_save_register_global(prev_sound_pins);
+	state_save_register_global(curr_sound_pins);
+	state_save_register_global_array(mono_flop);
+	state_save_register_global(prev_data);
+	timer_register_callback(delayed_sound_1);
+	timer_register_callback(delayed_sound_2);
+}
 

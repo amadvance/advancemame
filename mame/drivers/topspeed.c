@@ -201,6 +201,9 @@ static UINT16* sharedram;
 
 extern UINT16* topspeed_raster_ctrl;
 
+/* state of the functions */
+static int adpcm_data = -1;
+
 static READ16_HANDLER(sharedram_r)
 {
 	return sharedram[offset];
@@ -344,8 +347,6 @@ static int adpcm_pos;
 
 static void topspeed_msm5205_vck(int chip)
 {
-	static int adpcm_data = -1;
-
 	if (adpcm_data != -1) {
 		MSM5205_data_w(0, adpcm_data & 0x0f);
 		adpcm_data = -1;
@@ -766,6 +767,7 @@ static struct MSM5205interface msm5205_interface =
 
 static MACHINE_START(topspeed)
 {
+	taitosound_state_register();
 	state_save_register_global(cpua_ctrl);
 	state_save_register_func_postload(parse_control);
 
@@ -773,6 +775,14 @@ static MACHINE_START(topspeed)
 
 	state_save_register_global(banknum);
 	state_save_register_func_postload(reset_sound_region);
+
+	state_save_register_global(adpcm_pos);
+	state_save_register_global(adpcm_data);
+	timer_register_callback(topspeed_interrupt6);
+	timer_register_callback(topspeed_cpub_interrupt6);
+
+	taitoic_io_state_save_register();
+
 	return 0;
 }
 

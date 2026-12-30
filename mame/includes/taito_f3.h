@@ -72,3 +72,5 @@ WRITE16_HANDLER(f3_volume_w);
 WRITE16_HANDLER(f3_es5505_bank_w);
 void f3_68681_reset(void);
 
+void taito_f3_sound_state_save_register(void);
+

@@ -221,3 +221,22 @@ WRITE8_HANDLER(wiping_sound_w)
 	}
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void wiping_sound_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(num_voices);
+	state_save_register_global(sound_enable);
+	for (i = 0; i < MAX_VOICES; ++i) {
+		state_save_register_item("wiping", i, channel_list[i].frequency);
+		state_save_register_item("wiping", i, channel_list[i].counter);
+		state_save_register_item("wiping", i, channel_list[i].volume);
+		state_save_register_item("wiping", i, channel_list[i].oneshot);
+		state_save_register_item("wiping", i, channel_list[i].oneshotplaying);
+		state_save_register_item_ptr("wiping", i, channel_list[i].wave);
+	}
+}
+

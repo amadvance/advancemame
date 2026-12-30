@@ -29,6 +29,8 @@ VIDEO_START(mayumi)
 	if (!mayumi_tilemap)
 		return 1;
 
+	state_save_register_global_pointer(mayumi_videoram, 0x1800);
+
 	return 0;
 }
 

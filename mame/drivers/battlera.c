@@ -41,6 +41,9 @@ WRITE8_HANDLER(HuC6270_debug_w);
 
 static int control_port_select;
 
+/* state of the functions */
+static int battlera_adpcm_int_toggle;
+
 static WRITE8_HANDLER(battlera_sound_w)
 {
 	if (offset == 0) {
@@ -104,13 +107,11 @@ static int msm5205next;
 
 static void battlera_adpcm_int(int data)
 {
-	static int toggle;
-
 	MSM5205_data_w(0, msm5205next >> 4);
 	msm5205next <<= 4;
 
-	toggle = 1 - toggle;
-	if (toggle)
+	battlera_adpcm_int_toggle = 1 - battlera_adpcm_int_toggle;
+	if (battlera_adpcm_int_toggle)
 		cpunum_set_input_line(1, 1, HOLD_LINE);
 }
 
@@ -253,6 +254,15 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B /* 8KHz            */
 };
 
+static MACHINE_START(battlera)
+{
+	state_save_register_global(control_port_select);
+	state_save_register_global(msm5205next);
+	state_save_register_global(battlera_adpcm_int_toggle);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(battlera)
 
 	/* basic machine hardware */
@@ -267,6 +277,8 @@ static MACHINE_DRIVER_START(battlera)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(battlera)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

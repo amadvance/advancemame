@@ -978,6 +978,13 @@ static struct SEGAPCMinterface segapcm_interface =
 	REGION_SOUND1
 };
 
+static MACHINE_START(segaybd)
+{
+	segaic16_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(yboard)
 
 	/* basic machine hardware */
@@ -998,6 +1005,7 @@ static MACHINE_DRIVER_START(yboard)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000000 * (262 - 224) / (262 * 60))
 
+	MDRV_MACHINE_START(segaybd)
 	MDRV_MACHINE_RESET(yboard)
 	MDRV_NVRAM_HANDLER(yboard)
 	MDRV_INTERLEAVE(100)

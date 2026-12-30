@@ -249,6 +249,28 @@ static INTERRUPT_GEN(m2)
 
 }
 
+void konamim2_video_state_save_register(void);
+void konamim2_sound_state_save_register(void);
+
+static void konamim2_driver_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void konamim2_state_save_register(void)
+{
+	konamim2_driver_state_save_register();
+	konamim2_video_state_save_register();
+	konamim2_sound_state_save_register();
+}
+
+static MACHINE_START(konamim2)
+{
+	konamim2_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(m2)
 
 	/* basic machine hardware */
@@ -259,6 +281,8 @@ static MACHINE_DRIVER_START(m2)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
+
+	MDRV_MACHINE_START(konamim2)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_RGB_DIRECT)
@@ -1394,6 +1418,51 @@ static NVRAM_HANDLER(m2_board)
 		timekeeper_nvram(0, file, "m48t58", read_or_write);
 }
 
+/**
+ * Register the state of the driver
+ */
+static void konamim2_driver_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(vdl0_address);
+	state_save_register_global(vdl1_address);
+	state_save_register_global(unk3);
+	state_save_register_global(counter1);
+	state_save_register_global(m2_memcfg);
+	state_save_register_global(m2_refresh);
+	state_save_register_global(m2_pb_status);
+	state_save_register_global(m2_pb_enable);
+	state_save_register_global(m2_vint);
+	state_save_register_global(m2_vdl);
+	state_save_register_global(m2_video_reset);
+	state_save_register_global(m2_cde_status);
+	state_save_register_global(m2_cde_enable);
+	state_save_register_global(m2_boot_block);
+	state_save_register_global(m2_visa);
+	state_save_register_global(m2_serial);
+	state_save_register_global(m2_sio);
+	state_save_register_global_array(m2_biobus_setup);
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("m2_dma", i, m2_dma[i].control);
+		state_save_register_item("m2_dma", i, m2_dma[i].source);
+		state_save_register_item("m2_dma", i, m2_dma[i].destination);
+		state_save_register_item("m2_dma", i, m2_dma[i].length);
+	}
+	state_save_register_global(m2_irq_state);
+	state_save_register_item_array("m2_atapi", 0, m2_atapi.reg);
+	state_save_register_item_array("m2_atapi", 0, m2_atapi.data);
+	state_save_register_item_array("m2_atapi", 0, m2_atapi.packet);
+	state_save_register_item("m2_atapi", 0, m2_atapi.audio_control);
+	state_save_register_item_array("m2_atapi", 0, m2_atapi.audio_volume);
+	state_save_register_item("m2_atapi", 0, m2_atapi.pos);
+	state_save_register_item("m2_atapi", 0, m2_atapi.length);
+	state_save_register_item("m2_atapi", 0, m2_atapi.lba);
+	state_save_register_item("m2_atapi", 0, m2_atapi.sectors);
+	state_save_register_item("m2_atapi", 0, m2_atapi.irq);
+	state_save_register_item("m2_atapi", 0, m2_atapi.receiving);
+}
+
 static MACHINE_START(m2_board)
 {
 	int cpu;
@@ -1419,6 +1488,9 @@ static MACHINE_START(m2_board)
 	m2_dma[1].timer = timer_alloc(m2_dma_complete);
 	m2_te_init(m2_guns);
 	m2_dspp_init();
+
+	konamim2_state_save_register();
+
 	return 0;
 }
 

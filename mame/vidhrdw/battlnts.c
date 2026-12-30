@@ -39,6 +39,8 @@ VIDEO_START(battlnts)
 	if (K007420_vh_start(1, sprite_callback))
 		return 1;
 
+	state_save_register_global(spritebank);
+
 	return 0;
 }
 

@@ -11,3 +11,5 @@ WRITE8_HANDLER(epos_port_1_w);
 
 VIDEO_UPDATE(epos);
 
+void epos_video_state_save_register(void);
+

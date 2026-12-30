@@ -421,6 +421,9 @@ static void voodoo_stall(int stall);
 static void widget_reset(void);
 static void update_widget_irq(void);
 
+/* state of the functions */
+static UINT32 gearshift_gear = 1;
+
 static VIDEO_START(seattle)
 {
 	if (voodoo_start(0, VOODOO_1, 2, 4, 0))
@@ -1531,14 +1534,13 @@ ADDRESS_MAP_END
  */
 static UINT32 gearshift_r(void* param)
 {
-	static UINT32 gear = 1;
 	UINT32 gear_read = readinputportbytag("GEAR");
 	int i;
 
 	for (i = 0; i < 4; ++i)
 		if (gear_read & (1 << i))
-			gear = 1 << i;
-	return gear;
+			gearshift_gear = 1 << i;
+	return gearshift_gear;
 }
 
 INPUT_PORTS_START(seattle_common)
@@ -2220,6 +2222,46 @@ static struct mips3_config config =
 	SYSTEM_CLOCK /* system clock rate */
 };
 
+static MACHINE_START(seattle)
+{
+	int i;
+
+	state_save_register_item_array("galileo", 0, galileo.reg);
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("galileo", i, galileo.timer[i].count);
+		state_save_register_item("galileo", i, galileo.timer[i].active);
+	}
+	state_save_register_item("galileo", 0, galileo.dma_active);
+	state_save_register_item_array("galileo", 0, galileo.dma_stalled_on_voodoo);
+	state_save_register_item_array("galileo", 0, galileo.pci_bridge_regs);
+	state_save_register_item_array("galileo", 0, galileo.pci_3dfx_regs);
+	state_save_register_item_array("galileo", 0, galileo.pci_ide_regs);
+	state_save_register_item("widget", 0, widget.ethernet_addr);
+	state_save_register_item("widget", 0, widget.irq_num);
+	state_save_register_item("widget", 0, widget.irq_mask);
+	state_save_register_global(voodoo_stalled);
+	state_save_register_global(cpu_stalled_on_voodoo);
+	state_save_register_global(cpu_stalled_offset);
+	state_save_register_global(cpu_stalled_data);
+	state_save_register_global(cpu_stalled_mem_mask);
+	state_save_register_global(ethernet_irq_num);
+	state_save_register_global(ethernet_irq_state);
+	state_save_register_global(vblank_irq_num);
+	state_save_register_global(vblank_latch);
+	state_save_register_global(vblank_state);
+	state_save_register_global(pending_analog_read);
+	state_save_register_global(wheel_force);
+	state_save_register_global(wheel_offset);
+	state_save_register_global(wheel_calibrated);
+	state_save_register_global(wheel_output_last);
+	state_save_register_global(wheel_output_mode);
+	state_save_register_global(status_leds);
+	state_save_register_global(cmos_write_enabled);
+	state_save_register_global(gearshift_gear);
+
+	return 0;
+}
+
 MACHINE_DRIVER_START(seattle_common)
 
 	/* basic machine hardware */
@@ -2230,6 +2272,7 @@ MACHINE_DRIVER_START(seattle_common)
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(seattle)
 	MDRV_MACHINE_RESET(seattle)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 

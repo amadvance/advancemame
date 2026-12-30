@@ -190,6 +190,7 @@ INPUT_PORTS_END
 static VIDEO_START(vega)
 {
 	vram = auto_malloc(0x14000 * 2);
+	state_save_register_global_pointer(vram, 0x14000 * 2);
 	memset(vram, 0, 0x14000 * 2);
 	return 0;
 }
@@ -224,6 +225,19 @@ static MACHINE_RESET(vega)
 	timer_set(TIME_NOW, 1, eolith_qs_configure);
 }
 
+void eolith_sound_state_save_register(void);
+
+static MACHINE_START(vegaeo)
+{
+	state_save_register_global(vbuffer);
+	state_save_register_global(qs_bank);
+	timer_register_callback(eolith_qs_configure);
+
+	eolith_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(vega)
 	MDRV_CPU_ADD(GMS30C2132, 55000000)
 	MDRV_CPU_PROGRAM_MAP(vega_map, 0)
@@ -234,6 +248,7 @@ static MACHINE_DRIVER_START(vega)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
 	MDRV_INTERLEAVE(10)
+	MDRV_MACHINE_START(vegaeo)
 	MDRV_MACHINE_RESET(vega)
 	MDRV_NVRAM_HANDLER(vega)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

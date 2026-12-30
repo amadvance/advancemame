@@ -11,6 +11,9 @@ extern UINT16* sderby_md_videoram;
 static tilemap* sderby_fg_tilemap;
 extern UINT16* sderby_fg_videoram;
 
+/* state of the functions */
+static UINT16 sderby_scroll[6];
+
 /**
  * BG Layer
  */
@@ -111,6 +114,8 @@ VIDEO_START(sderby)
 	sderby_fg_tilemap = tilemap_create(get_sderby_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 	tilemap_set_transparent_pen(sderby_fg_tilemap, 0);
 
+	state_save_register_global_array(sderby_scroll);
+
 	return 0;
 }
 
@@ -124,9 +129,7 @@ VIDEO_UPDATE(sderby)
 
 WRITE16_HANDLER(sderby_scroll_w)
 {
-	static UINT16 scroll[6];
-
-	data = COMBINE_DATA(&scroll[offset]);
+	data = COMBINE_DATA(&sderby_scroll[offset]);
 
 	switch (offset) {
 	case 0 : tilemap_set_scrollx(sderby_fg_tilemap, 0, data + 2); break;

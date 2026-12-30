@@ -9,6 +9,9 @@
 unsigned char* srumbler_backgroundram, * srumbler_foregroundram;
 static tilemap* bg_tilemap, * fg_tilemap;
 
+/* state of the functions */
+static int srumbler_scroll[4];
+
 static void get_fg_tile_info(int tile_index)
 {
 	unsigned char attr = srumbler_foregroundram[2 * tile_index];
@@ -45,6 +48,8 @@ VIDEO_START(srumbler)
 	tilemap_set_transmask(bg_tilemap, 0, 0xffff, 0x0000); /* split type 0 is totally transparent in front half */
 	tilemap_set_transmask(bg_tilemap, 1, 0x07ff, 0xf800); /* split type 1 has pens 0-10 transparent in front half */
 
+	state_save_register_global_array(srumbler_scroll);
+
 	return 0;
 }
 
@@ -78,12 +83,10 @@ WRITE8_HANDLER(srumbler_4009_w)
 
 WRITE8_HANDLER(srumbler_scroll_w)
 {
-	static int scroll[4];
+	srumbler_scroll[offset] = data;
 
-	scroll[offset] = data;
-
-	tilemap_set_scrollx(bg_tilemap, 0, scroll[0] | (scroll[1] << 8));
-	tilemap_set_scrolly(bg_tilemap, 0, scroll[2] | (scroll[3] << 8));
+	tilemap_set_scrollx(bg_tilemap, 0, srumbler_scroll[0] | (srumbler_scroll[1] << 8));
+	tilemap_set_scrolly(bg_tilemap, 0, srumbler_scroll[2] | (srumbler_scroll[3] << 8));
 }
 
 static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)

@@ -76,6 +76,9 @@ VIDEO_START(flower)
 	tilemap_set_scrolldx(fg_tilemap, 16, 0);
 	tilemap_set_scrolldy(tx_tilemap, 16, 0);
 
+	state_save_register_global(flower_flipscreen);
+	state_save_register_global_bitmap(temp_bitmap);
+
 	return 0;
 }
 

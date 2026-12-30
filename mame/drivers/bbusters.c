@@ -683,6 +683,13 @@ static VIDEO_EOF(mechatt)
 	buffer_spriteram16_w(0, 0, 0);
 }
 
+static MACHINE_START(bbusters)
+{
+	state_save_register_global(gun_select);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bbusters)
 
 	/* basic machine hardware */
@@ -698,6 +705,7 @@ static MACHINE_DRIVER_START(bbusters)
 	MDRV_FRAMES_PER_SECOND(60)
 
 #if BBUSTERS_HACK
+	MDRV_MACHINE_START(bbusters)
 	MDRV_MACHINE_RESET(bbusters)
 #endif
 
@@ -740,6 +748,7 @@ static MACHINE_DRIVER_START(mechatt)
 	MDRV_FRAMES_PER_SECOND(60)
 
 #if MECHATT_HACK
+	MDRV_MACHINE_START(bbusters)
 	MDRV_MACHINE_RESET(mechatt)
 #endif
 

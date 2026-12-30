@@ -22,6 +22,9 @@ extern PALETTE_INIT(compgolf);
 extern VIDEO_START(compgolf);
 extern VIDEO_UPDATE(compgolf);
 
+/* state of the functions */
+static int compgolf_ctrl_bank = -1;
+
 static WRITE8_HANDLER(compgolf_scrollx_lo_w)
 {
 	compgolf_scrollx_lo = data;
@@ -36,12 +39,11 @@ static WRITE8_HANDLER(compgolf_ctrl_w)
 {
 	/* bit 4 and 6 are always set */
 
-	static int bank = -1;
 	int new_bank = (data & 4) >> 2;
 
-	if (bank != new_bank) {
-		bank = new_bank;
-		memory_set_bankptr(1, memory_region(REGION_USER1) + 0x4000 * bank);
+	if (compgolf_ctrl_bank != new_bank) {
+		compgolf_ctrl_bank = new_bank;
+		memory_set_bankptr(1, memory_region(REGION_USER1) + 0x4000 * compgolf_ctrl_bank);
 	}
 
 	compgolf_scrollx_hi = (data & 1) << 8;
@@ -203,6 +205,13 @@ static struct YM2203interface ym2203_interface =
 	sound_irq
 };
 
+static MACHINE_START(compgolf)
+{
+	state_save_register_global(compgolf_ctrl_bank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(compgolf)
 	MDRV_CPU_ADD(M6809, 2000000)
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
@@ -210,6 +219,8 @@ static MACHINE_DRIVER_START(compgolf)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(compgolf)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

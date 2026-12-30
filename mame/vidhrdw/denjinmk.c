@@ -140,6 +140,7 @@ VIDEO_START(denjinmk)
 		return 1;
 
 	denjinmk_scrollram16 = auto_malloc(0x60);
+	state_save_register_global_pointer(denjinmk_scrollram16, 0x60 / 2);
 	denjinmk_sprite_xoffs = 0;
 	denjinmk_sprite_yoffs = 0;
 
@@ -152,6 +153,10 @@ VIDEO_START(denjinmk)
 	tilemap_set_transparent_pen(midground_layer, 15);
 	tilemap_set_transparent_pen(foreground_layer, 15);
 	tilemap_set_transparent_pen(text_layer, 7); /*?*/
+
+	state_save_register_global(back_gfx_bank);
+	state_save_register_global(fore_gfx_bank);
+	state_save_register_global(mid_gfx_bank);
 
 	return 0;
 }

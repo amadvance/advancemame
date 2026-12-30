@@ -122,6 +122,16 @@ void* flower_sh_start(int clock, const struct CustomSound_interface* config)
 	for (voice = channel_list; voice < channel_list + MAX_VOICES; voice++) {
 		memset(voice, 0, sizeof(*voice));
 		voice->channel_number = voice - channel_list;
+		state_save_register_item_array("flower", voice->channel_number, voice->start_nibbles);
+		state_save_register_item_array("flower", voice->channel_number, voice->raw_frequency);
+		state_save_register_item("flower", voice->channel_number, voice->start_address);
+		state_save_register_item("flower", voice->channel_number, voice->position);
+		state_save_register_item("flower", voice->channel_number, voice->frequency);
+		state_save_register_item("flower", voice->channel_number, voice->volume);
+		state_save_register_item("flower", voice->channel_number, voice->volume_bank);
+		state_save_register_item("flower", voice->channel_number, voice->effect);
+		state_save_register_item("flower", voice->channel_number, voice->enable);
+		state_save_register_item("flower", voice->channel_number, voice->repeat);
 	}
 
 	return (void*)1;

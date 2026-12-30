@@ -24,6 +24,8 @@ VIDEO_START(mjkjidai)
 
 	if (!bg_tilemap) return 1;
 
+	state_save_register_global(display_enable);
+
 	return 0;
 }
 

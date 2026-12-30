@@ -56,3 +56,5 @@ WRITE8_HANDLER(grchamp_portB_1_w);
 WRITE8_HANDLER(grchamp_portA_2_w);
 WRITE8_HANDLER(grchamp_portB_2_w);
 
+void grchamp_machine_state_save_register(void);
+

@@ -268,3 +268,16 @@ UINT8 model3_rtc72421_r(int reg)
 	return (reg & 1) ? value / 10 : value % 10;
 }
 
+/**
+ * Register the state of the machine
+ */
+void model3_machine_state_save_register(void)
+{
+	state_save_register_global(m3_step);
+	state_save_register_global(state);
+	state_save_register_global(ir);
+	state_save_register_global_array(id_data);
+	state_save_register_global(id_size);
+	state_save_register_global(tdo);
+}
+

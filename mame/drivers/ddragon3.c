@@ -38,6 +38,9 @@ extern VIDEO_START(ddragon3);
 extern VIDEO_UPDATE(ddragon3);
 extern VIDEO_UPDATE(ctribe);
 
+/* state of the functions */
+static UINT16 ddragon3_io16_reg[8];
+
 /**
  * Read/Write Handlers
  */
@@ -48,17 +51,15 @@ static WRITE8_HANDLER(oki_bankswitch_w)
 
 static WRITE16_HANDLER(ddragon3_io16_w)
 {
-	static UINT16 reg[8];
-
-	COMBINE_DATA(&reg[offset]);
+	COMBINE_DATA(&ddragon3_io16_reg[offset]);
 
 	switch (offset) {
 	case 0 :
-		ddragon3_vreg = reg[0];
+		ddragon3_vreg = ddragon3_io16_reg[0];
 		break;
 
 	case 1 : /* soundlatch_w */
-		soundlatch_w(1, reg[1] & 0xff);
+		soundlatch_w(1, ddragon3_io16_reg[1] & 0xff);
 		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 		break;
 
@@ -500,6 +501,13 @@ static INTERRUPT_GEN(ddragon3_cpu_interrupt) /* 6:0x177e - 5:0x176a */
 
 /* Machine Drivers */
 
+static MACHINE_START(ddragon3)
+{
+	state_save_register_global_array(ddragon3_io16_reg);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ddragon3)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", M68000, 12000000) /* Guess */
@@ -512,6 +520,8 @@ static MACHINE_DRIVER_START(ddragon3)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(ddragon3)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

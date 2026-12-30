@@ -131,6 +131,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(klax)
+{
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(klax)
 
 	/* basic machine hardware */
@@ -141,6 +148,7 @@ static MACHINE_DRIVER_START(klax)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(klax)
 	MDRV_MACHINE_RESET(klax)
 	MDRV_NVRAM_HANDLER(atarigen)
 

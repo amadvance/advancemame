@@ -286,6 +286,24 @@ static MACHINE_START(ertictac)
 	int i;
 	for (i = 0; i < 4; i++) ioc_timer[i] = timer_alloc(ioc_tick);
 	sound_timer = timer_alloc(sound_tick);
+
+	state_save_register_global_array(memc_pages);
+	state_save_register_global(memc_page_size);
+	state_save_register_global(boot_rom);
+	state_save_register_global_array(ioc);
+	state_save_register_global_array(vidc);
+	state_save_register_global(video_start);
+	state_save_register_global(video_end);
+	state_save_register_global(video_pointer);
+	state_save_register_global(sound_start);
+	state_save_register_global(sound_end);
+	state_save_register_global(sound_current);
+	state_save_register_global(sound_limit);
+	state_save_register_global(video_enabled);
+	state_save_register_global(sound_enabled);
+	state_save_register_global_array(timer_count);
+	state_save_register_global_array(timer_output);
+
 	return 0;
 }
 

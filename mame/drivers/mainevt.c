@@ -682,6 +682,14 @@ static struct upd7759_interface upd7759_interface =
 	0
 };
 
+static MACHINE_START(mainevt)
+{
+	state_save_register_global(nmi_enable);
+	K051733_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mainevt)
 
 	/* basic machine hardware */
@@ -696,6 +704,8 @@ static MACHINE_DRIVER_START(mainevt)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(mainevt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
@@ -733,6 +743,8 @@ static MACHINE_DRIVER_START(devstors)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(mainevt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)

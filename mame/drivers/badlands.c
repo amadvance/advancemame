@@ -121,7 +121,7 @@ static MACHINE_RESET(badlands)
 	atarigen_scanline_timer_reset(scanline_update, 32);
 
 	atarigen_sound_io_reset(1);
-	memcpy(bank_base, &bank_source_data[0x0000], 0x1000);
+	memory_region_copy(bank_base, &bank_source_data[0x0000], 0x1000);
 }
 
 static INTERRUPT_GEN(vblank_int)
@@ -235,7 +235,7 @@ static WRITE8_HANDLER(audio_io_w)
 		 */
 
 		/* update the bank */
-		memcpy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);
+		memory_region_copy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);
 		break;
 	}
 }
@@ -333,6 +333,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(badlands)
+{
+	state_save_register_global_array(pedal_value);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(badlands)
 
 	/* basic machine hardware */
@@ -346,6 +354,7 @@ static MACHINE_DRIVER_START(badlands)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(badlands)
 	MDRV_MACHINE_RESET(badlands)
 	MDRV_NVRAM_HANDLER(atarigen)
 

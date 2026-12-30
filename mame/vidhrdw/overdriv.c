@@ -48,6 +48,10 @@ VIDEO_START(overdriv)
 	K051316_set_offset(0, 14, -1);
 	K051316_set_offset(1, 15, 0);
 
+	state_save_register_global_array(zoom_colorbase);
+	state_save_register_global_array(road_colorbase);
+	state_save_register_global(sprite_colorbase);
+
 	return 0;
 }
 

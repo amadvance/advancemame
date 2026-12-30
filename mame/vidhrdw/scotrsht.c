@@ -155,6 +155,9 @@ VIDEO_START(scotrsht)
 
 	tilemap_set_scroll_cols(bg_tilemap, 64);
 
+	state_save_register_global(scotrsht_charbank);
+	state_save_register_global(scotrsht_palette_bank);
+
 	return 0;
 }
 

@@ -211,6 +211,8 @@ VIDEO_START(yard)
 	if ((scroll_panel_bitmap = auto_bitmap_alloc(SCROLL_PANEL_WIDTH, Machine->drv->screen_height)) == 0)
 		return 1;
 
+	state_save_register_global_bitmap(scroll_panel_bitmap);
+
 	return 0;
 }
 

@@ -63,3 +63,5 @@ WRITE8_HANDLER(exidy_sprite_enable_w);
 
 READ8_HANDLER(exidy_interrupt_r);
 
+void exidy_sound_state_save_register(void);
+

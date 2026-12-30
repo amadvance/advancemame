@@ -706,6 +706,8 @@ static void Video_Reset(void)
 	update_irq_func = sprtmtch_update_irq;
 }
 
+static void dynax_video_state_save_register(void);
+
 VIDEO_START(hanamai)
 {
 	dynax_pixmap[0][0] = auto_malloc(256 * 256);
@@ -719,6 +721,8 @@ VIDEO_START(hanamai)
 
 	Video_Reset();
 	layer_layout = LAYOUT_HANAMAI;
+
+	dynax_video_state_save_register();
 
 	return 0;
 }
@@ -738,6 +742,8 @@ VIDEO_START(hnoridur)
 	layer_layout = LAYOUT_HNORIDUR;
 
 	priority_table = priority_hnoridur;
+
+	dynax_video_state_save_register();
 
 	return 0;
 }
@@ -760,6 +766,8 @@ VIDEO_START(sprtmtch)
 
 	Video_Reset();
 	layer_layout = LAYOUT_DRGPUNCH;
+
+	dynax_video_state_save_register();
 
 	return 0;
 }
@@ -788,6 +796,8 @@ VIDEO_START(jantouki)
 
 	update_irq_func = jantouki_update_irq;
 
+	dynax_video_state_save_register();
+
 	return 0;
 }
 
@@ -800,6 +810,8 @@ VIDEO_START(mjdialq2)
 	layer_layout = LAYOUT_MJDIALQ2;
 
 	update_irq_func = 0;
+
+	dynax_video_state_save_register();
 
 	return 0;
 }
@@ -1227,5 +1239,48 @@ VIDEO_UPDATE(cdracula)
 	if (layers & 2) hanamai_copylayer(bitmap, cliprect, 1);
 	if (layers & 4) hanamai_copylayer(bitmap, cliprect, 2);
 	if (layers & 1) hanamai_copylayer(bitmap, cliprect, 0);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void dynax_video_state_save_register(void)
+{
+	int i, j;
+
+	state_save_register_global(dynax_blit_scroll_x);
+	state_save_register_global(dynax_blit2_scroll_x);
+	state_save_register_global(dynax_blit_scroll_y);
+	state_save_register_global(dynax_blit2_scroll_y);
+	state_save_register_global(dynax_blit_wrap_enable);
+	state_save_register_global(dynax_blit2_wrap_enable);
+	state_save_register_global(blit_x);
+	state_save_register_global(blit_y);
+	state_save_register_global(blit2_x);
+	state_save_register_global(blit2_y);
+	state_save_register_global(blit_src);
+	state_save_register_global(blit2_src);
+	state_save_register_global(dynax_blit_dest);
+	state_save_register_global(dynax_blit2_dest);
+	state_save_register_global(dynax_blit_pen);
+	state_save_register_global(dynax_blit2_pen);
+	state_save_register_global(dynax_blit_palbank);
+	state_save_register_global(dynax_blit2_palbank);
+	state_save_register_global(dynax_blit_palettes);
+	state_save_register_global(dynax_blit2_palettes);
+	state_save_register_global(dynax_layer_enable);
+	state_save_register_global(dynax_blit_backpen);
+	state_save_register_global(hanamai_layer_half);
+	state_save_register_global(hnoridur_layer_half2);
+	state_save_register_global(extra_scroll_x);
+	state_save_register_global(extra_scroll_y);
+	state_save_register_global(flipscreen);
+	state_save_register_global(hanamai_priority);
+
+	for (i = 0; i < sizeof(dynax_pixmap) / sizeof(dynax_pixmap[0]); ++i) {
+		for (j = 0; j < 2; ++j)
+			if (dynax_pixmap[i][j])
+				state_save_register_item_pointer("dynax_pixmap", i * 2 + j, dynax_pixmap[i][j], 256 * 256);
+	}
 }
 

@@ -9,6 +9,9 @@
 
 static int SN76496_latch;
 
+/* state of the functions */
+static int konami_sh_irqtrigger_last;
+
 /**
  * The timer port on TnF and HyperSports sound hardware is derived from
  * a 14.318 MHz clock crystal which is passed  through a couple of 74ls393
@@ -81,14 +84,12 @@ WRITE8_HANDLER(hyperspt_sound_w)
 
 WRITE8_HANDLER(konami_sh_irqtrigger_w)
 {
-	static int last;
-
-	if (last == 0 && data) {
+	if (konami_sh_irqtrigger_last == 0 && data) {
 		/* setting bit 0 low then high triggers IRQ on the sound CPU */
 		cpunum_set_input_line_and_vector(1, 0, HOLD_LINE, 0xff);
 	}
 
-	last = data;
+	konami_sh_irqtrigger_last = data;
 }
 
 WRITE8_HANDLER(konami_SN76496_latch_w)
@@ -115,5 +116,15 @@ WRITE8_HANDLER(hyprolyb_ADPCM_data_w)
 	cmd = RAM[0xfe01 + data] + 256 * RAM[0xfe00 + data];
 	start = RAM[cmd + 1] + 256 * RAM[cmd];
 	end = RAM[cmd + 3] + 256 * RAM[cmd + 2];
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void trackfld_sound_state_save_register(void)
+{
+	state_save_register_global(SN76496_latch);
+	state_save_register_global(last_addr);
+	state_save_register_global(konami_sh_irqtrigger_last);
 }
 

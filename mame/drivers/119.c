@@ -170,6 +170,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(119)
+{
+	state_save_register_global(sound_nmi_enable);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(119)
 	MDRV_CPU_ADD(Z80, 18432000 / 6)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -177,6 +184,7 @@ static MACHINE_DRIVER_START(119)
 	MDRV_CPU_PROGRAM_MAP(sound_map, 0)
 	MDRV_CPU_IO_MAP(sound_ports, 0)
 	MDRV_CPU_PERIODIC_INT(sound_nmi, TIME_IN_HZ(8000000.0 / 0x800))
+	MDRV_MACHINE_START(119)
 	MDRV_MACHINE_RESET(119)
 	MDRV_FRAMES_PER_SECOND(18432000.0 / 3 / 384 / 264)
 	MDRV_VBLANK_DURATION((int)(1000000.0 * 40 * 384 / (18432000.0 / 3)))

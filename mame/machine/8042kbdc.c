@@ -603,6 +603,6 @@ void m8042kbdc_machine_state_save_register(void)
 	state_save_register_item("kbdc8042", 0, kbdc8042.offset1);
 	state_save_register_global(poll_delay);
 	timer_register_callback(at_8042_receive);
-	state_save_register_item_pointer("8042kbdc", 0, ((UINT8*)&kbdc8042.type), sizeof(kbdc8042.type));
+	state_save_register_memory("8042kbdc", 0, "kbdc8042.type", &kbdc8042.type, sizeof(kbdc8042.type), 1);
 }
 

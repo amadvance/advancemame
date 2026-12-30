@@ -94,6 +94,8 @@ VIDEO_START(funkybee)
 	if (!bg_tilemap)
 		return 1;
 
+	state_save_register_global(gfx_bank);
+
 	return 0;
 }
 

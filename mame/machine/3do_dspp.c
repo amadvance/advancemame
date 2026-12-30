@@ -1345,3 +1345,76 @@ uint16_t dspp_read_output_fifo(void)
 	return data;
 }
 
+/**
+ * Register the state of the machine
+ */
+void m3do_dspp_machine_state_save_register(void)
+{
+	int i;
+
+	state_save_register_item("3do_dspp_core", 0, local_core.m_icount);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_pc);
+	state_save_register_item_array("3do_dspp_core", 0, local_core.m_stack);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_stack_ptr);
+	state_save_register_item_array("3do_dspp_core", 0, local_core.m_rbase);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_rmap);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_rbase_xor);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_acc);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_tclock);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_flag_carry);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_flag_zero);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_flag_neg);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_flag_over);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_flag_exact);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_flag_audlock);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_flag_sleep);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_partial_int);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_op);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_opidx);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_writeback);
+	state_save_register_item("3do_dspp_core", 0, local_core.m_dspx_control);
+	for (i = 0; i < MAX_OPERANDS; ++i) {
+		state_save_register_item("3do_dspp_core", i, local_core.m_operands[i].value);
+		state_save_register_item("3do_dspp_core", i, local_core.m_operands[i].addr);
+	}
+	state_save_register_item("3do_dspp", 0, m_dspx_int_enable);
+	state_save_register_item("3do_dspp", 0, m_dspx_channel_8bit);
+	state_save_register_item("3do_dspp", 0, m_dspx_channel_sqxd);
+	state_save_register_item("3do_dspp", 0, m_dspx_dmanext_enable);
+	state_save_register_item("3do_dspp", 0, m_dspx_consumed_enable);
+	state_save_register_item("3do_dspp", 0, m_semaphore_status);
+	state_save_register_item("3do_dspp", 0, m_semaphore_data);
+	state_save_register_item("3do_dspp", 0, m_frame_period);
+	state_save_register_item("3do_dspp", 0, m_frame_counter);
+	state_save_register_item("3do_dspp", 0, m_tick);
+	for (i = 0; i < 32; ++i) {
+		state_save_register_item("m_fifo_dma", i, m_fifo_dma[i].m_current_addr);
+		state_save_register_item("m_fifo_dma", i, m_fifo_dma[i].m_current_count);
+		state_save_register_item("m_fifo_dma", i, m_fifo_dma[i].m_next_addr);
+		state_save_register_item("m_fifo_dma", i, m_fifo_dma[i].m_next_count);
+		state_save_register_item("m_fifo_dma", i, m_fifo_dma[i].m_prev_value);
+		state_save_register_item("m_fifo_dma", i, m_fifo_dma[i].m_prev_current);
+		state_save_register_item("m_fifo_dma", i, m_fifo_dma[i].m_go_forever);
+		state_save_register_item("m_fifo_dma", i, m_fifo_dma[i].m_next_valid);
+		state_save_register_item("m_fifo_dma", i, m_fifo_dma[i].m_reserved);
+		state_save_register_item_array("m_fifo_dma", i, m_fifo_dma[i].m_fifo);
+		state_save_register_item("m_fifo_dma", i, m_fifo_dma[i].m_dma_ptr);
+		state_save_register_item("m_fifo_dma", i, m_fifo_dma[i].m_dspi_ptr);
+		state_save_register_item("m_fifo_dma", i, m_fifo_dma[i].m_depth);
+	}
+	state_save_register_item_array("3do_dspp", 0, m_outputs);
+	state_save_register_item_array("3do_dspp", 0, m_output_fifo);
+	state_save_register_item("3do_dspp", 0, m_output_fifo_start);
+	state_save_register_item("3do_dspp", 0, m_output_fifo_count);
+	state_save_register_item("3do_dspp", 0, m_dspx_channel_enable);
+	state_save_register_item("3do_dspp", 0, m_dspx_channel_complete);
+	state_save_register_item("3do_dspp", 0, m_dspx_channel_direction);
+	state_save_register_item("3do_dspp", 0, m_dspx_dmanext_int);
+	state_save_register_item("3do_dspp", 0, m_dspx_consumed_int);
+	state_save_register_item("3do_dspp", 0, m_dspx_underover_int);
+	state_save_register_item_array("3do_dspp", 0, code_ram);
+	state_save_register_item_array("3do_dspp", 0, data_ram);
+	state_save_register_memory("3do_dspp", 0, "m_frame_sync", &m_frame_sync, sizeof(m_frame_sync), 1);
+	state_save_register_memory("3do_dspp", 0, "m_dma_idle", &m_dma_idle, sizeof(m_dma_idle), 1);
+}
+

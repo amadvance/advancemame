@@ -521,6 +521,14 @@ static struct Samplesinterface subroc3d_samples_interface =
 	subroc3d_sample_names
 };
 
+static MACHINE_START(turbo)
+{
+	turbo_sound_state_save_register();
+	turbo_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(turbo)
 
 	/* basic machine hardware */
@@ -530,6 +538,7 @@ static MACHINE_DRIVER_START(turbo)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(turbo)
 	MDRV_MACHINE_RESET(turbo)
 
 	/* video hardware */
@@ -560,6 +569,7 @@ static MACHINE_DRIVER_START(subroc3d)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(turbo)
 	MDRV_MACHINE_RESET(subroc3d)
 
 	/* video hardware */
@@ -594,6 +604,7 @@ static MACHINE_DRIVER_START(buckrog)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+	MDRV_MACHINE_START(turbo)
 	MDRV_MACHINE_RESET(buckrog)
 
 	/* video hardware */

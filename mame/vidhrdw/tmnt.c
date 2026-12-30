@@ -16,6 +16,11 @@ static tilemap* roz_tilemap;
 
 static int glfgreat_roz_rom_bank, glfgreat_roz_char_bank, glfgreat_roz_rom_mode;
 
+/* state of the functions */
+static int tmnt_0a0000_last;
+static int punkshot_0a0020_last;
+static int lgtnfght_0a0018_last;
+
 static void glfgreat_get_roz_tile_info(int tile_index)
 {
 	UINT8* rom = memory_region(REGION_USER1);
@@ -161,6 +166,8 @@ static void prmrsocr_sprite_callback(int* code, int* color, int* priority_mask)
 	*color = sprite_colorbase + (*color & 0x1f);
 }
 
+static void tmnt_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -174,6 +181,9 @@ VIDEO_START(mia)
 		return 1;
 	if (K051960_vh_start(REGION_GFX2, REVERSE_PLANE_ORDER, mia_sprite_callback))
 		return 1;
+
+	tmnt_video_state_save_register();
+
 	return 0;
 }
 
@@ -187,6 +197,9 @@ VIDEO_START(cuebrckj)
 		return 1;
 	if (K051960_vh_start(REGION_GFX2, REVERSE_PLANE_ORDER, mia_sprite_callback))
 		return 1;
+
+	tmnt_video_state_save_register();
+
 	return 0;
 }
 
@@ -200,6 +213,9 @@ VIDEO_START(tmnt)
 		return 1;
 	if (K051960_vh_start(REGION_GFX2, REVERSE_PLANE_ORDER, tmnt_sprite_callback))
 		return 1;
+
+	tmnt_video_state_save_register();
+
 	return 0;
 }
 
@@ -211,6 +227,9 @@ VIDEO_START(punkshot)
 		return 1;
 	if (K051960_vh_start(REGION_GFX2, NORMAL_PLANE_ORDER, punkshot_sprite_callback))
 		return 1;
+
+	tmnt_video_state_save_register();
+
 	return 0;
 }
 
@@ -232,6 +251,8 @@ VIDEO_START(lgtnfght) /* also tmnt2, ssriders */
 	state_save_register_global(lastdim);
 	state_save_register_global(lasten);
 
+	tmnt_video_state_save_register();
+
 	return 0;
 }
 
@@ -243,6 +264,9 @@ VIDEO_START(sunsetbl)
 		return 1;
 	if (K053245_vh_start(0, REGION_GFX2, NORMAL_PLANE_ORDER, lgtnfght_sprite_callback))
 		return 1;
+
+	tmnt_video_state_save_register();
+
 	return 0;
 }
 
@@ -254,6 +278,9 @@ VIDEO_START(detatwin)
 		return 1;
 	if (K053245_vh_start(0, REGION_GFX2, NORMAL_PLANE_ORDER, detatwin_sprite_callback))
 		return 1;
+
+	tmnt_video_state_save_register();
+
 	return 0;
 }
 
@@ -276,6 +303,8 @@ VIDEO_START(glfgreat)
 	K053936_wraparound_enable(0, 1);
 	K053936_set_offset(0, 85, 0);
 
+	tmnt_video_state_save_register();
+
 	return 0;
 }
 
@@ -287,6 +316,9 @@ VIDEO_START(thndrx2)
 		return 1;
 	if (K051960_vh_start(REGION_GFX2, NORMAL_PLANE_ORDER, thndrx2_sprite_callback))
 		return 1;
+
+	tmnt_video_state_save_register();
+
 	return 0;
 }
 
@@ -308,6 +340,8 @@ VIDEO_START(prmrsocr)
 
 	K053936_wraparound_enable(0, 0);
 	K053936_set_offset(0, 85, 1);
+
+	tmnt_video_state_save_register();
 
 	return 0;
 }
@@ -335,17 +369,16 @@ WRITE16_HANDLER(tmnt_paletteram_word_w)
 WRITE16_HANDLER(tmnt_0a0000_w)
 {
 	if (ACCESSING_LSB) {
-		static int last;
 
 		/* bit 0/1 = coin counters */
 		coin_counter_w(0, data & 0x01);
 		coin_counter_w(1, data & 0x02); /* 2 players version */
 
 		/* bit 3 high then low triggers irq on sound CPU */
-		if (last == 0x08 && (data & 0x08) == 0)
+		if (tmnt_0a0000_last == 0x08 && (data & 0x08) == 0)
 			cpunum_set_input_line_and_vector(1, 0, HOLD_LINE, 0xff);
 
-		last = data & 0x08;
+		tmnt_0a0000_last = data & 0x08;
 
 		/* bit 5 = irq enable */
 		interrupt_enable_w(0, data & 0x20);
@@ -360,16 +393,15 @@ WRITE16_HANDLER(tmnt_0a0000_w)
 WRITE16_HANDLER(punkshot_0a0020_w)
 {
 	if (ACCESSING_LSB) {
-		static int last;
 
 		/* bit 0 = coin counter */
 		coin_counter_w(0, data & 0x01);
 
 		/* bit 2 = trigger irq on sound CPU */
-		if (last == 0x04 && (data & 0x04) == 0)
+		if (punkshot_0a0020_last == 0x04 && (data & 0x04) == 0)
 			cpunum_set_input_line_and_vector(1, 0, HOLD_LINE, 0xff);
 
-		last = data & 0x04;
+		punkshot_0a0020_last = data & 0x04;
 
 		/* bit 3 = enable char ROM reading through the video RAM */
 		K052109_set_RMRD_line((data & 0x08) ? ASSERT_LINE : CLEAR_LINE);
@@ -379,17 +411,16 @@ WRITE16_HANDLER(punkshot_0a0020_w)
 WRITE16_HANDLER(lgtnfght_0a0018_w)
 {
 	if (ACCESSING_LSB) {
-		static int last;
 
 		/* bit 0,1 = coin counter */
 		coin_counter_w(0, data & 0x01);
 		coin_counter_w(1, data & 0x02);
 
 		/* bit 2 = trigger irq on sound CPU */
-		if (last == 0x00 && (data & 0x04) == 0x04)
+		if (lgtnfght_0a0018_last == 0x00 && (data & 0x04) == 0x04)
 			cpunum_set_input_line_and_vector(1, 0, HOLD_LINE, 0xff);
 
-		last = data & 0x04;
+		lgtnfght_0a0018_last = data & 0x04;
 
 		/* bit 3 = enable char ROM reading through the video RAM */
 		K052109_set_RMRD_line((data & 0x08) ? ASSERT_LINE : CLEAR_LINE);
@@ -777,5 +808,27 @@ VIDEO_UPDATE(thndrx2)
 VIDEO_EOF(detatwin)
 {
 	K053245_clear_buffer(0);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void tmnt_video_state_save_register(void)
+{
+	state_save_register_global_array(layer_colorbase);
+	state_save_register_global(sprite_colorbase);
+	state_save_register_global(bg_colorbase);
+	state_save_register_global(priorityflag);
+	state_save_register_global_array(layerpri);
+	state_save_register_global(prmrsocr_sprite_bank);
+	state_save_register_global_array(sorted_layer);
+	state_save_register_global(glfgreat_roz_rom_bank);
+	state_save_register_global(glfgreat_roz_char_bank);
+	state_save_register_global(glfgreat_roz_rom_mode);
+	state_save_register_global(detatwin_rombank);
+	state_save_register_global(tmnt_0a0000_last);
+	state_save_register_global(punkshot_0a0020_last);
+	state_save_register_global(lgtnfght_0a0018_last);
+	state_save_register_global(glfgreat_pixel);
 }
 

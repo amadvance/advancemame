@@ -636,3 +636,15 @@ VIDEO_EOF(rshark)
 	buffer_spriteram16_w(0, 0, 0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void dooyong_video_state_save_register(void)
+{
+	state_save_register_global(tx_pri);
+	state_save_register_global(flytiger_pri);
+	state_save_register_global(flytiger_palette_bank);
+	state_save_register_global_array(flytiger_palette_ram);
+	state_save_register_global(sprites_disabled);
+}
+

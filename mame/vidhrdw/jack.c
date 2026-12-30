@@ -57,12 +57,22 @@ static UINT32 tilemap_scan_cols_flipy(UINT32 col, UINT32 row, UINT32 num_cols, U
 	return (col * num_rows) + (num_rows - 1 - row);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void jack_video_state_save_register(void)
+{
+	state_save_register_global(joinem_palette_bank);
+}
+
 VIDEO_START(jack)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_cols_flipy, TILEMAP_OPAQUE, 8, 8, 32, 32);
 
 	if (!bg_tilemap)
 		return 1;
+
+	jack_video_state_save_register();
 
 	return 0;
 }
@@ -163,6 +173,9 @@ VIDEO_START(joinem)
 		return 1;
 
 	tilemap_set_scroll_cols(bg_tilemap, 32);
+
+	jack_video_state_save_register();
+
 	return 0;
 }
 

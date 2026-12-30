@@ -63,6 +63,10 @@ VIDEO_START(rampart)
 
 	/* set the intial scroll offset */
 	atarimo_set_xscroll(0, -4);
+
+	state_save_register_global(xdim);
+	state_save_register_global(ydim);
+
 	return 0;
 }
 
@@ -106,6 +110,9 @@ int rampart_bitmap_init(int _xdim, int _ydim)
 	pfbitmap = auto_bitmap_alloc(xdim, ydim);
 	if (!pfbitmap)
 		return 0;
+
+	state_save_register_global_bitmap(pfbitmap);
+
 	return 1;
 }
 

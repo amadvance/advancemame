@@ -191,3 +191,14 @@ VIDEO_UPDATE(xxmissio)
 
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void xxmissio_video_state_save_register(void)
+{
+	state_save_register_global(xxmissio_xscroll);
+	state_save_register_global(xxmissio_yscroll);
+	state_save_register_global(flipscreen);
+	state_save_register_global(xxmissio_bg_redraw);
+}
+

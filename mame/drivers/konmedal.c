@@ -312,9 +312,23 @@ static DRIVER_INIT(ddboy)
 	scan_timer = timer_alloc(scanline);
 }
 
+static MACHINE_START(konmedal)
+{
+	state_save_register_global(control);
+	state_save_register_global(control2);
+	state_save_register_global(scc_enable);
+	state_save_register_global_array(ccu_regs);
+	state_save_register_global(ccu_time);
+	state_save_register_global(ccu_count);
+	state_save_register_global(avac_state);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ddboy)
 	MDRV_CPU_ADD(Z80, 14318181 / 2)
 	MDRV_CPU_PROGRAM_MAP(ddboy_map, 0)
+	MDRV_MACHINE_START(konmedal)
 	MDRV_MACHINE_RESET(konmedal)
 	MDRV_NVRAM_HANDLER(konmedal)
 	MDRV_FRAMES_PER_SECOND(59.62)

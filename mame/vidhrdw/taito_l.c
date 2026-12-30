@@ -58,6 +58,19 @@ static void get_ch1a_tile_info(int tile_index)
 }
 
 /**
+ * Decode again the characters in RAM after loading a state
+ */
+static void taitol_video_postload(void)
+{
+	int i;
+
+	/* the characters are in two separate areas of the RAM */
+	decodegfx(Machine->gfx[2], taitol_rambanks, 0, 512);
+	for (i = 0; i < 512; ++i)
+		decodechar(Machine->gfx[2], 512 + i, taitol_rambanks + 0x4000, Machine->drv->gfxdecodeinfo[2].gfxlayout);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(taitol)
@@ -84,6 +97,13 @@ VIDEO_START(taitol)
 	tilemap_set_scrolldx(ch1a_tilemap, -8, -8);
 	tilemap_set_scrolldx(bg18_tilemap, 28, -11);
 	tilemap_set_scrolldx(bg19_tilemap, 38, -21);
+
+	state_save_register_func_postload(taitol_video_postload);
+	state_save_register_global(cur_ctrl);
+	state_save_register_global(horshoes_gfxbank);
+	state_save_register_global_array(bankc);
+	state_save_register_global(flipscreen);
+	state_save_register_global_array(buff_spriteram);
 
 	return 0;
 }

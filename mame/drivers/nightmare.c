@@ -300,6 +300,29 @@ INPUT_PORTS_START(nightmare)
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_TILT)
 INPUT_PORTS_END
 
+static MACHINE_START(nightmare)
+{
+	state_save_register_item_array("nightmare", 0, eeprom_data);
+	state_save_register_global(eeprom_stream);
+	state_save_register_global(eeprom_latch);
+	state_save_register_global(eeprom_address);
+	state_save_register_global(eeprom_reading);
+	state_save_register_global(eeprom_pos);
+	state_save_register_global(eeprom_length);
+	state_save_register_global(eeprom_end);
+	state_save_register_global(eeprom_enable);
+	state_save_register_global(eeprom_clock);
+	state_save_register_global(main_mode);
+	state_save_register_global(sound_command);
+	state_save_register_global(sound_pending);
+	state_save_register_global(sound_read);
+	state_save_register_global_array(old_backdrop);
+	timer_register_callback(latch_sound_command);
+	timer_register_callback(release_reset);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(nightmare)
 	MDRV_CPU_ADD(CDP1802, 10816000 / 3)
 	MDRV_CPU_CONFIG(main_config)
@@ -315,6 +338,7 @@ static MACHINE_DRIVER_START(nightmare)
 	MDRV_FRAMES_PER_SECOND(10816000.0 / 2 / 346 / 313)
 	MDRV_VBLANK_DURATION(2500)
 	MDRV_INTERLEAVE(100)
+	MDRV_MACHINE_START(nightmare)
 	MDRV_MACHINE_RESET(nightmare)
 	MDRV_NVRAM_HANDLER(nightmare)
 

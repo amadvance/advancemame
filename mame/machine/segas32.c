@@ -309,3 +309,11 @@ WRITE16_HANDLER(arescue_dsp_w)
 	COMBINE_DATA(&arescue_dsp_io[offset]);
 }
 
+/**
+ * Register the state of the machine
+ */
+void segas32_machine_state_save_register(void)
+{
+	state_save_register_global_array(arescue_dsp_io);
+}
+

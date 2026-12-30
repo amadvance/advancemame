@@ -181,6 +181,19 @@ VIDEO_START(pitnrun)
 	tmp_bitmap[2] = auto_bitmap_alloc(128, 128);
 	tmp_bitmap[3] = auto_bitmap_alloc(128, 128);
 	pitnrun_spotlights();
+
+	state_save_register_global(pitnrun_h_heed);
+	state_save_register_global(pitnrun_v_heed);
+	state_save_register_global(pitnrun_ha);
+	state_save_register_global(pitnrun_scroll);
+	state_save_register_global(pitnrun_char_bank);
+	state_save_register_global(pitnrun_color_select);
+
+	state_save_register_bitmap("tmp_bitmap", 0, "bitmap", tmp_bitmap[0]);
+	state_save_register_bitmap("tmp_bitmap", 1, "bitmap", tmp_bitmap[1]);
+	state_save_register_bitmap("tmp_bitmap", 2, "bitmap", tmp_bitmap[2]);
+	state_save_register_bitmap("tmp_bitmap", 3, "bitmap", tmp_bitmap[3]);
+
 	return video_start_generic();
 }
 

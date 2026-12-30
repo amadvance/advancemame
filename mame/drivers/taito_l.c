@@ -75,6 +75,12 @@ WRITE8_HANDLER(horshoes_bankg_w);
 WRITE8_HANDLER(taitol_bankc_w);
 READ8_HANDLER(taitol_bankc_r);
 
+/* state of the functions */
+static int rombankswitch_high = 0;
+static int rombank2switch_high = 0;
+static int adpcm_data = -1;
+static int cur_bank = 0;
+
 static void (*rambank_modify_notifiers[12])(int) =
 {
 	taitol_chardef14_m, /* 14 */
@@ -133,8 +139,11 @@ static void machine_init(void)
 	int i;
 
 	taitol_rambanks = auto_malloc(0x1000 * 12);
+	state_save_register_global_pointer(taitol_rambanks, 0x1000 * 12);
 	palette_ram = auto_malloc(0x1000);
+	state_save_register_global_pointer(palette_ram, 0x1000);
 	empty_ram = auto_malloc(0x1000);
+	state_save_register_global_pointer(empty_ram, 0x1000);
 
 	for (i = 0; i < 3; i++)
 		irq_adr_table[i] = 0;
@@ -302,11 +311,10 @@ static READ8_HANDLER(irq_enable_r)
 
 static WRITE8_HANDLER(rombankswitch_w)
 {
-	static int high = 0;
 	if (cur_rombank != data) {
-		if (data > high) {
-			high = data;
-			logerror("New rom size : %x\n", (high + 1) * 0x2000);
+		if (data > rombankswitch_high) {
+			rombankswitch_high = data;
+			logerror("New rom size : %x\n", (rombankswitch_high + 1) * 0x2000);
 		}
 
 		cur_rombank = data;
@@ -316,14 +324,12 @@ static WRITE8_HANDLER(rombankswitch_w)
 
 static WRITE8_HANDLER(rombank2switch_w)
 {
-	static int high = 0;
-
 	data &= 0xf;
 
 	if (cur_rombank2 != data) {
-		if (data > high) {
-			high = data;
-			logerror("New rom2 size : %x\n", (high + 1) * 0x4000);
+		if (data > rombank2switch_high) {
+			rombank2switch_high = data;
+			logerror("New rom2 size : %x\n", (rombank2switch_high + 1) * 0x4000);
 		}
 
 		cur_rombank2 = data;
@@ -341,23 +347,41 @@ static READ8_HANDLER(rombank2switch_r)
 	return cur_rombank2;
 }
 
+static void select_rambank(int bank)
+{
+	int data = cur_rambank[bank];
+
+	if (data >= 0x14 && data <= 0x1f) {
+		data -= 0x14;
+		current_notifier[bank] = rambank_modify_notifiers[data];
+		current_base[bank] = taitol_rambanks + 0x1000 * data;
+	} else if (data == 0x80) {
+		current_notifier[bank] = palette_notifier;
+		current_base[bank] = palette_ram;
+	} else {
+		logerror("unknown rambankswitch %d, %02x\n", bank, data);
+		current_notifier[bank] = 0;
+		current_base[bank] = empty_ram;
+	}
+	memory_set_bankptr(2 + bank, current_base[bank]);
+}
+
+/**
+ * Set the pointers of the RAM banks after loading a state
+ */
+static void taito_l_postload(void)
+{
+	int i;
+
+	for (i = 0; i < 4; ++i)
+		select_rambank(i);
+}
+
 static WRITE8_HANDLER(rambankswitch_w)
 {
 	if (cur_rambank[offset] != data) {
 		cur_rambank[offset] = data;
-		if (data >= 0x14 && data <= 0x1f) {
-			data -= 0x14;
-			current_notifier[offset] = rambank_modify_notifiers[data];
-			current_base[offset] = taitol_rambanks + 0x1000 * data;
-		} else if (data == 0x80) {
-			current_notifier[offset] = palette_notifier;
-			current_base[offset] = palette_ram;
-		} else {
-			logerror("unknown rambankswitch %d, %02x (%04x)\n", offset, data, activecpu_get_pc());
-			current_notifier[offset] = 0;
-			current_base[offset] = empty_ram;
-		}
-		memory_set_bankptr(2 + offset, current_base[offset]);
+		select_rambank(offset);
 	}
 }
 
@@ -436,11 +460,11 @@ static READ8_HANDLER(ym2203_data1_r)
 	return YM2203_read_port_0_r(offset);
 }
 
-static int* mcu_reply;
 static int mcu_pos = 0, mcu_reply_len = 0;
 static int last_data_adr, last_data;
 
 static int puzznic_mcu_reply[] = { 0x50, 0x1f, 0xb6, 0xba, 0x06, 0x03, 0x47, 0x05, 0x00 };
+static int* mcu_reply = puzznic_mcu_reply;
 
 static WRITE8_HANDLER(mcu_data_w)
 {
@@ -523,8 +547,6 @@ static int adpcm_pos;
 
 static void champwr_msm5205_vck(int chip)
 {
-	static int adpcm_data = -1;
-
 	if (adpcm_data != -1) {
 		MSM5205_data_w(0, adpcm_data & 0x0f);
 		adpcm_data = -1;
@@ -2132,8 +2154,6 @@ static void irqhandler(int irq)
 
 static WRITE8_HANDLER(portA_w)
 {
-	static int cur_bank = 0;
-
 	if (cur_bank != (data & 0x03)) {
 		int bankaddress;
 		unsigned char* RAM = memory_region(REGION_CPU2);
@@ -2181,6 +2201,34 @@ static struct YM2203interface ym2203_interface_single =
 	portB_r
 };
 
+static MACHINE_START(taito_l)
+{
+	taitosound_state_register();
+	state_save_register_global(cur_rombank);
+	state_save_register_global(cur_rombank2);
+	state_save_register_global_array(cur_rambank);
+	state_save_register_global_array(irq_adr_table);
+	state_save_register_global(irq_enable);
+	state_save_register_global(last_irq_level);
+	state_save_register_global(rombankswitch_high);
+	state_save_register_global(rombank2switch_high);
+	state_save_register_global(extport);
+	state_save_register_global(mcu_pos);
+	state_save_register_global(mcu_reply_len);
+	state_save_register_global(last_data_adr);
+	state_save_register_global(last_data);
+	state_save_register_global(mux_ctrl);
+	state_save_register_global(adpcm_pos);
+	state_save_register_global(adpcm_data);
+	state_save_register_global(trackx);
+	state_save_register_global(tracky);
+	state_save_register_global(cur_bank);
+
+	state_save_register_func_postload(taito_l_postload);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(fhawk)
 
 	/* basic machine hardware */
@@ -2200,6 +2248,7 @@ static MACHINE_DRIVER_START(fhawk)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(taito_l)
 	MDRV_MACHINE_RESET(fhawk)
 
 	/* video hardware */
@@ -2290,6 +2339,7 @@ static MACHINE_DRIVER_START(kurikint)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(taito_l)
 	MDRV_MACHINE_RESET(kurikint)
 
 	/* video hardware */
@@ -2332,6 +2382,7 @@ static MACHINE_DRIVER_START(plotting)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(taito_l)
 	MDRV_MACHINE_RESET(plotting)
 
 	/* video hardware */
@@ -2411,6 +2462,7 @@ static MACHINE_DRIVER_START(evilston)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(taito_l)
 	MDRV_MACHINE_RESET(evilston)
 
 	/* video hardware */

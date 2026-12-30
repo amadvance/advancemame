@@ -81,6 +81,9 @@ WRITE8_HANDLER(fenraya_videoram_w);
 
 static int soundlatch;
 
+/* state of the functions */
+static int sound_control_last;
+
 static WRITE8_HANDLER(sound_data_w)
 {
 	soundlatch = data;
@@ -88,14 +91,13 @@ static WRITE8_HANDLER(sound_data_w)
 
 static WRITE8_HANDLER(sound_control_w)
 {
-	static int last;
-	if ((last & 0x04) == 0x04 && (data & 0x4) == 0x00) {
-		if (last & 0x01)
+	if ((sound_control_last & 0x04) == 0x04 && (data & 0x4) == 0x00) {
+		if (sound_control_last & 0x01)
 			AY8910_control_port_0_w(0, soundlatch);
 		else
 			AY8910_write_port_0_w(0, soundlatch);
 	}
-	last = data;
+	sound_control_last = data;
 }
 
 static ADDRESS_MAP_START(readmem, ADDRESS_SPACE_PROGRAM, 8)
@@ -289,6 +291,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(4enraya)
+{
+	state_save_register_global(soundlatch);
+	state_save_register_global(sound_control_last);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(4enraya)
 
 	/* basic machine hardware */
@@ -299,6 +309,8 @@ static MACHINE_DRIVER_START(4enraya)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(4enraya)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

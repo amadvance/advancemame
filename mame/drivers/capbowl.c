@@ -245,6 +245,14 @@ static struct YM2203interface ym2203_interface =
 	firqhandler
 };
 
+static MACHINE_START(capbowl)
+{
+	state_save_register_global_array(last_trackball_val);
+	timer_register_callback(capbowl_update);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(capbowl)
 
 	/* basic machine hardware */
@@ -259,6 +267,7 @@ static MACHINE_DRIVER_START(capbowl)
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(5000)
 
+	MDRV_MACHINE_START(capbowl)
 	MDRV_MACHINE_RESET(capbowl)
 	MDRV_NVRAM_HANDLER(capbowl)
 

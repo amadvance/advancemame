@@ -175,10 +175,12 @@ VIDEO_UPDATE(kungfut);
 #define STINGER_BOOM_EN1 NODE_03
 #define STINGER_BOOM_EN2 NODE_04
 
+/* state of the functions */
+static int sound_command_dsc0 = 1;
+static int sound_command_dsc1 = 1;
+
 static WRITE8_HANDLER(sound_command_w)
 {
-	static int dsc0 = 1, dsc1 = 1;
-
 	switch (offset) {
 	/* 0x90 triggers a jump to non-existant address(development system?) and must be filtered */
 	case 0x00 :
@@ -187,14 +189,14 @@ static WRITE8_HANDLER(sound_command_w)
 
 	/* explosion sound trigger(analog?) */
 	case 0x08 :
-		discrete_sound_w(STINGER_BOOM_EN1, dsc1);
-		discrete_sound_w(STINGER_BOOM_EN2, dsc1 ^= 1);
+		discrete_sound_w(STINGER_BOOM_EN1, sound_command_dsc1);
+		discrete_sound_w(STINGER_BOOM_EN2, sound_command_dsc1 ^= 1);
 		break;
 
 	/* player shot sound trigger(analog?) */
 	case 0x0a :
-		discrete_sound_w(STINGER_SHOT_EN1, dsc0);
-		discrete_sound_w(STINGER_SHOT_EN2, dsc0 ^= 1);
+		discrete_sound_w(STINGER_SHOT_EN1, sound_command_dsc0);
+		discrete_sound_w(STINGER_SHOT_EN2, sound_command_dsc0 ^= 1);
 		break;
 	}
 }
@@ -677,6 +679,14 @@ DISCRETE_SOUND_START(stinger_discrete_interface)
 DISCRETE_SOUND_END
 /* * ANALOG SOUND ENDS */
 
+static MACHINE_START(wiz)
+{
+	state_save_register_global(sound_command_dsc0);
+	state_save_register_global(sound_command_dsc1);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(wiz)
 
 	/* basic machine hardware */
@@ -691,6 +701,8 @@ static MACHINE_DRIVER_START(wiz)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* frames per second, vblank duration */
+
+	MDRV_MACHINE_START(wiz)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

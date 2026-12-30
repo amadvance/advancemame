@@ -8,6 +8,7 @@ MACHINE_DRIVER_EXTERN(sega_speech_board);
 
 WRITE8_HANDLER(sega_speech_data_w);
 WRITE8_HANDLER(sega_speech_control_w);
+void sega_speech_state_save_register(void);
 
 MACHINE_DRIVER_EXTERN(sega_universal_sound_board);
 MACHINE_DRIVER_EXTERN(sega_universal_sound_board_rom);

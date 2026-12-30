@@ -215,6 +215,12 @@ VIDEO_START(galpani3)
 		grap2[i].bgcol = 0;
 	}
 
+	state_save_register_global_pointer(galpani3_spriteram32, (0x4000) / 4);
+
+	state_save_register_global_pointer(galpani3_spc_regs, (0x40) / 4);
+
+	state_save_register_global_bitmap(galpani3_sprite_bitmap);
+
 	return 0;
 }
 
@@ -517,6 +523,34 @@ static MACHINE_RESET(galpani3)
 	timer_set(cpu_getscanlinetime(0), 0, galpani3_scanline);
 }
 
+void kaneko16_machine_state_save_register(void);
+
+static MACHINE_START(galpani3)
+{
+	int i;
+
+	state_save_register_global(galpani3_priority_scrollx);
+	state_save_register_global(galpani3_priority_scrolly);
+	for (i = 0; i < 3; ++i) {
+		state_save_register_item_ptr("grap2", i, grap2[i].framebuffer);
+		state_save_register_item_ptr("grap2", i, grap2[i].palette);
+		state_save_register_item("grap2", i, grap2[i].bgcol);
+		state_save_register_item("grap2", i, grap2[i].scrollx);
+		state_save_register_item("grap2", i, grap2[i].scrolly);
+		state_save_register_item("grap2", i, grap2[i].enable);
+		state_save_register_item("grap2", i, grap2[i].bright1);
+		state_save_register_item("grap2", i, grap2[i].bright2);
+		state_save_register_item_array("grap2", i, grap2[i].address);
+		state_save_register_item("grap2", i, grap2[i].regs2);
+		state_save_register_item("grap2", i, grap2[i].regs1_i);
+	}
+	timer_register_callback(galpani3_scanline);
+
+	kaneko16_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(galpani3)
 	MDRV_CPU_ADD_TAG("main", M68000, 28636363 / 2)
 	MDRV_CPU_PROGRAM_MAP(galpani3_map, 0)
@@ -524,6 +558,7 @@ static MACHINE_DRIVER_START(galpani3)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
 
+	MDRV_MACHINE_START(galpani3)
 	MDRV_MACHINE_RESET(galpani3)
 	MDRV_NVRAM_HANDLER(toybox)
 

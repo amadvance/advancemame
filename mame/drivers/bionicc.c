@@ -302,6 +302,14 @@ static const gfx_decode gfxdecodeinfo_bionicc[] =
 	{ -1 }
 };
 
+static MACHINE_START(bionicc)
+{
+	state_save_register_global_array(bionicc_inp);
+	state_save_register_global(soundcommand);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bionicc)
 
 	/* basic machine hardware */
@@ -316,6 +324,8 @@ static MACHINE_DRIVER_START(bionicc)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(bionicc)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_BUFFERS_SPRITERAM)

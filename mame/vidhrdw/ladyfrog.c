@@ -127,6 +127,15 @@ void ladyfrog_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void ladyfrog_video_state_save_register(void)
+{
+	state_save_register_global(tilebank);
+	state_save_register_global(palette_bank);
+}
+
 VIDEO_START(ladyfrog)
 {
 	sprite_tilebase = 0x800;
@@ -135,9 +144,16 @@ VIDEO_START(ladyfrog)
 	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 
 	paletteram = auto_malloc(0x200);
+	state_save_register_global_pointer(paletteram, 0x200);
 	paletteram_2 = auto_malloc(0x200);
+	state_save_register_global_pointer(paletteram_2, 0x200);
 	tilemap_set_scroll_cols(bg_tilemap, 32);
 	tilemap_set_scrolldy(bg_tilemap, 15, 15);
+
+	state_save_register_global_pointer(ladyfrog_spriteram, 160);
+
+	ladyfrog_video_state_save_register();
+
 	return 0;
 
 }

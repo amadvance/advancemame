@@ -7,6 +7,9 @@ UINT16* gotcha_fgvideoram, * gotcha_bgvideoram;
 static tilemap* fg_tilemap, * bg_tilemap;
 static int banksel, gfxbank[4];
 
+/* state of the functions */
+static UINT16 gotcha_scroll[4];
+
 UINT32 gotcha_tilemap_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return (col & 0x1f) | (row << 5) | ((col & 0x20) << 5);
@@ -38,6 +41,10 @@ VIDEO_START(gotcha)
 
 	tilemap_set_scrolldx(fg_tilemap, -1, 0);
 	tilemap_set_scrolldx(bg_tilemap, -5, 0);
+
+	state_save_register_global(banksel);
+	state_save_register_global_array(gfxbank);
+	state_save_register_global_array(gotcha_scroll);
 
 	return 0;
 }
@@ -76,14 +83,13 @@ WRITE16_HANDLER(gotcha_gfxbank_w)
 
 WRITE16_HANDLER(gotcha_scroll_w)
 {
-	static UINT16 scroll[4];
-	COMBINE_DATA(&scroll[offset]);
+	COMBINE_DATA(&gotcha_scroll[offset]);
 
 	switch (offset) {
-	case 0 : tilemap_set_scrollx(fg_tilemap, 0, scroll[0]); break;
-	case 1 : tilemap_set_scrolly(fg_tilemap, 0, scroll[1]); break;
-	case 2 : tilemap_set_scrollx(bg_tilemap, 0, scroll[2]); break;
-	case 3 : tilemap_set_scrolly(bg_tilemap, 0, scroll[3]); break;
+	case 0 : tilemap_set_scrollx(fg_tilemap, 0, gotcha_scroll[0]); break;
+	case 1 : tilemap_set_scrolly(fg_tilemap, 0, gotcha_scroll[1]); break;
+	case 2 : tilemap_set_scrollx(bg_tilemap, 0, gotcha_scroll[2]); break;
+	case 3 : tilemap_set_scrolly(bg_tilemap, 0, gotcha_scroll[3]); break;
 	}
 }
 

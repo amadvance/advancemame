@@ -91,6 +91,9 @@ static struct EEPROM_interface eeprom_interface =
 	"0100110000000" /* unlock command */
 };
 
+/* state of the functions */
+static int xexex_objdma_frame = -1;
+
 static NVRAM_HANDLER(xexex)
 {
 	if (read_or_write)
@@ -107,14 +110,12 @@ static NVRAM_HANDLER(xexex)
 
 static void xexex_objdma(int limiter)
 {
-	static int frame = -1;
-
 	int counter, num_inactive;
 	UINT16* src, * dst;
 
-	counter = frame;
-	frame = cpu_getcurrentframe();
-	if (limiter && counter == frame) return; /* make sure we only do DMA transfer once per frame */
+	counter = xexex_objdma_frame;
+	xexex_objdma_frame = cpu_getcurrentframe();
+	if (limiter && counter == xexex_objdma_frame) return; /* make sure we only do DMA transfer once per xexex_objdma_frame */
 
 	K053247_export_config(&dst, 0, 0, 0, &counter);
 	src = spriteram16;
@@ -588,6 +589,12 @@ MACHINE_START(xexex)
 	resume_trigger = 1000;
 
 	dmadelay_timer = timer_alloc(dmaend_callback);
+
+	state_save_register_global(init_eeprom_count);
+	state_save_register_global(suspension_active);
+	state_save_register_global(xexex_objdma_frame);
+	K053252_state_save_register();
+
 	return 0;
 }
 

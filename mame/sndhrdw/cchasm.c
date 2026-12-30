@@ -13,6 +13,9 @@
 
 static int sound_flags;
 
+/* state of the functions */
+static int cchasm_io_led;
+
 READ8_HANDLER(cchasm_snd_io_r)
 {
 	int coin;
@@ -82,8 +85,6 @@ WRITE8_HANDLER(cchasm_snd_io_w)
 
 WRITE16_HANDLER(cchasm_io_w)
 {
-	static int led;
-
 	if (ACCESSING_MSB) {
 		data >>= 8;
 		switch (offset & 0xf) {
@@ -97,7 +98,7 @@ WRITE16_HANDLER(cchasm_io_w)
 			cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 			break;
 		case 2 :
-			led = data;
+			cchasm_io_led = data;
 			break;
 		}
 	}
@@ -194,5 +195,18 @@ void* cchasm_sh_start(int clock, const struct CustomSound_interface* config)
 	timer_pulse(TIME_IN_HZ(Machine->drv->frames_per_second), 0, cchasm_sh_update);
 
 	return auto_malloc(1);
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void cchasm_sound_state_save_register(void)
+{
+	state_save_register_global(sound_flags);
+	state_save_register_global(cchasm_io_led);
+	state_save_register_global_array(channel_active);
+	state_save_register_global_array(output);
+	state_save_register_item("ctc_intf", 0, ctc_intf.baseclock);
+	state_save_register_item("ctc_intf", 0, ctc_intf.notimer);
 }
 

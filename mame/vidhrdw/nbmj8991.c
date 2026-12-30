@@ -28,6 +28,13 @@ static void nbmj8991_vramflip(void);
 static void nbmj8991_gfxdraw(void);
 static void update_pixel(int x, int y);
 
+/* state of the functions */
+static int nbmj8991_flipscreen_old = 0;
+static int nbmj8991_type1_scrollx;
+static int nbmj8991_type1_scrolly;
+static int nbmj8991_type2_scrollx;
+static int nbmj8991_type2_scrolly;
+
 WRITE8_HANDLER(nbmj8991_palette_type1_w)
 {
 	int r, g, b;
@@ -143,7 +150,6 @@ WRITE8_HANDLER(nbmj8991_clut_w)
 
 static void nbmj8991_vramflip(void)
 {
-	static int nbmj8991_flipscreen_old = 0;
 	int x, y;
 	unsigned char color1, color2;
 
@@ -273,6 +279,34 @@ VIDEO_START(nbmj8991)
 	nbmj8991_videoram = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT8));
 	nbmj8991_clut = auto_malloc(0x800 * sizeof(UINT8));
 	memset(nbmj8991_videoram, 0x00, (Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT8)));
+
+	state_save_register_global_pointer(nbmj8991_videoram, Machine->drv->screen_width * Machine->drv->screen_height);
+
+	state_save_register_global_pointer(nbmj8991_clut, 0x800);
+
+	state_save_register_global(nbmj8991_scrollx);
+	state_save_register_global(nbmj8991_scrolly);
+	state_save_register_global(blitter_destx);
+	state_save_register_global(blitter_desty);
+	state_save_register_global(blitter_sizex);
+	state_save_register_global(blitter_sizey);
+	state_save_register_global(blitter_src_addr);
+	state_save_register_global(blitter_direction_x);
+	state_save_register_global(blitter_direction_y);
+	state_save_register_global(nbmj8991_gfxrom);
+	state_save_register_global(nbmj8991_dispflag);
+	state_save_register_global(nbmj8991_flipscreen);
+	state_save_register_global(nbmj8991_clutsel);
+	state_save_register_global(nbmj8991_screen_refresh);
+	state_save_register_global(nbmj8991_flipscreen_old);
+	state_save_register_global(nbmj8991_type1_scrollx);
+	state_save_register_global(nbmj8991_type1_scrolly);
+	state_save_register_global(nbmj8991_type2_scrollx);
+	state_save_register_global(nbmj8991_type2_scrolly);
+	timer_register_callback(blitter_timer_callback);
+
+	state_save_register_global_bitmap(nbmj8991_tmpbitmap);
+
 	return 0;
 }
 
@@ -291,17 +325,16 @@ VIDEO_UPDATE(nbmj8991_type1)
 	}
 
 	if (nbmj8991_dispflag) {
-		static int scrollx, scrolly;
 
 		if (nbmj8991_flipscreen) {
-			scrollx = (((-nbmj8991_scrollx) + 0x000) & 0x1ff) * 2;
-			scrolly = ((-nbmj8991_scrolly) - 0x00f) & 0x1ff;
+			nbmj8991_type1_scrollx = (((-nbmj8991_scrollx) + 0x000) & 0x1ff) * 2;
+			nbmj8991_type1_scrolly = ((-nbmj8991_scrolly) - 0x00f) & 0x1ff;
 		} else {
-			scrollx = (((-nbmj8991_scrollx) - 0x100) & 0x1ff) * 2;
-			scrolly = ((nbmj8991_scrolly) + 0x0f1) & 0x1ff;
+			nbmj8991_type1_scrollx = (((-nbmj8991_scrollx) - 0x100) & 0x1ff) * 2;
+			nbmj8991_type1_scrolly = ((nbmj8991_scrolly) + 0x0f1) & 0x1ff;
 		}
 
-		copyscrollbitmap(bitmap, nbmj8991_tmpbitmap, 1, &scrollx, 1, &scrolly, &Machine->visible_area, TRANSPARENCY_NONE, 0);
+		copyscrollbitmap(bitmap, nbmj8991_tmpbitmap, 1, &nbmj8991_type1_scrollx, 1, &nbmj8991_type1_scrolly, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 	} else {
 		fillbitmap(bitmap, Machine->pens[0x00], 0);
 	}
@@ -322,17 +355,16 @@ VIDEO_UPDATE(nbmj8991_type2)
 	}
 
 	if (nb1413m3_inputport & 0x20) {
-		static int scrollx, scrolly;
 
 		if (nbmj8991_flipscreen) {
-			scrollx = (((-nbmj8991_scrollx) + 0x000) & 0x1ff) * 2;
-			scrolly = ((-nbmj8991_scrolly) - 0x00f) & 0x1ff;
+			nbmj8991_type2_scrollx = (((-nbmj8991_scrollx) + 0x000) & 0x1ff) * 2;
+			nbmj8991_type2_scrolly = ((-nbmj8991_scrolly) - 0x00f) & 0x1ff;
 		} else {
-			scrollx = (((-nbmj8991_scrollx) - 0x100) & 0x1ff) * 2;
-			scrolly = ((nbmj8991_scrolly) + 0x0f1) & 0x1ff;
+			nbmj8991_type2_scrollx = (((-nbmj8991_scrollx) - 0x100) & 0x1ff) * 2;
+			nbmj8991_type2_scrolly = ((nbmj8991_scrolly) + 0x0f1) & 0x1ff;
 		}
 
-		copyscrollbitmap(bitmap, nbmj8991_tmpbitmap, 1, &scrollx, 1, &scrolly, &Machine->visible_area, TRANSPARENCY_NONE, 0);
+		copyscrollbitmap(bitmap, nbmj8991_tmpbitmap, 1, &nbmj8991_type2_scrollx, 1, &nbmj8991_type2_scrolly, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 	} else {
 		fillbitmap(bitmap, Machine->pens[0x00], 0);
 	}

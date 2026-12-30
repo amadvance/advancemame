@@ -297,6 +297,9 @@ static VIDEO_START(firefox)
 	tilemap_set_transparent_pen(bgtiles, 0);
 	tilemap_set_scrolldy(bgtiles, 44, 0);
 	overlay = auto_bitmap_alloc_depth(512, 524, 32);
+
+	state_save_register_global_bitmap(overlay);
+
 	return 0;
 }
 
@@ -354,9 +357,33 @@ static INTERRUPT_GEN(firefox_field)
 		timer_set(TIME_IN_USEC(line * 63.555 / 2), line, video_irq);
 }
 
+void ldv1000_machine_state_save_register(void);
+
+void ldvp931_machine_state_save_register(void);
+
 static MACHINE_START(firefox)
 {
 	r6532_init(0, &riot);
+
+	state_save_register_global_array(novram);
+	state_save_register_global_array(saved_novram);
+	state_save_register_global(disc_data);
+	state_save_register_global(disc_read);
+	state_save_register_global(latch0);
+	state_save_register_global(adc_channel);
+	state_save_register_global(sprite_bank);
+	state_save_register_global(main_pending);
+	state_save_register_global(sound_pending);
+	state_save_register_global(riot_pa);
+	state_save_register_global(riot_pb);
+	state_save_register_global(riot_status);
+	state_save_register_global_array(overlay_palette);
+	timer_register_callback(video_irq);
+
+	ldv1000_machine_state_save_register();
+
+	ldvp931_machine_state_save_register();
+
 	return vp931_init();
 }
 

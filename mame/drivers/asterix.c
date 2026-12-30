@@ -245,6 +245,16 @@ static struct K053260_interface k053260_interface =
 	REGION_SOUND1 /* memory region */
 };
 
+static MACHINE_START(asterix)
+{
+	state_save_register_global(cur_control2);
+	state_save_register_global(init_eeprom_count);
+	state_save_register_global_array(prot);
+	timer_register_callback(nmi_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(asterix)
 
 	/* basic machine hardware */
@@ -259,6 +269,7 @@ static MACHINE_DRIVER_START(asterix)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(asterix)
 	MDRV_NVRAM_HANDLER(asterix)
 
 	/* video hardware */

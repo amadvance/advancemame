@@ -45,6 +45,9 @@ static tilemap* bg_tilemap, * tx_tilemap;
 static const unsigned char* spritepalettebank;
 static int ninjemak_dispdisable;
 
+/* state of the functions */
+static int galivan_scrollx_up = 0;
+
 /**
  * Convert the color PROMs into a more useable format.
  */
@@ -163,6 +166,19 @@ static void ninjemak_get_tx_tile_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void galivan_video_state_save_register(void)
+{
+	state_save_register_global_array(scrollx);
+	state_save_register_global_array(scrolly);
+	state_save_register_global(flipscreen);
+	state_save_register_global(layers);
+	state_save_register_global(ninjemak_dispdisable);
+	state_save_register_global(galivan_scrollx_up);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(galivan)
@@ -174,6 +190,8 @@ VIDEO_START(galivan)
 		return 1;
 
 	tilemap_set_transparent_pen(tx_tilemap, 15);
+
+	galivan_video_state_save_register();
 
 	return 0;
 }
@@ -187,6 +205,8 @@ VIDEO_START(ninjemak)
 		return 1;
 
 	tilemap_set_transparent_pen(tx_tilemap, 15);
+
+	galivan_video_state_save_register();
 
 	return 0;
 }
@@ -278,13 +298,12 @@ WRITE8_HANDLER(ninjemak_gfxbank_w)
  */
 WRITE8_HANDLER(galivan_scrollx_w)
 {
-	static int up = 0;
 	if (offset == 1) {
 		if (data & 0x80)
-			up = 1;
-		else if (up) {
+			galivan_scrollx_up = 1;
+		else if (galivan_scrollx_up) {
 			layers = data & 0x60;
-			up = 0;
+			galivan_scrollx_up = 0;
 		}
 	}
 	scrollx[offset] = data;

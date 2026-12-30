@@ -28,17 +28,18 @@ extern PALETTE_INIT(ssozumo);
 extern VIDEO_START(ssozumo);
 extern VIDEO_UPDATE(ssozumo);
 
+/* state of the functions */
+static int ssozumo_interrupt_coin;
+
 static INTERRUPT_GEN(ssozumo_interrupt)
 {
-	static int coin;
-
 	if ((readinputport(0) & 0xc0) != 0xc0) {
-		if (coin == 0) {
-			coin = 1;
+		if (ssozumo_interrupt_coin == 0) {
+			ssozumo_interrupt_coin = 1;
 			nmi_line_pulse();
 			return;
 		}
-	} else coin = 0;
+	} else ssozumo_interrupt_coin = 0;
 
 	irq0_line_hold();
 }
@@ -214,6 +215,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(ssozumo)
+{
+	state_save_register_global(ssozumo_interrupt_coin);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ssozumo)
 
 	/* basic machine hardware */
@@ -228,6 +236,8 @@ static MACHINE_DRIVER_START(ssozumo)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(ssozumo)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

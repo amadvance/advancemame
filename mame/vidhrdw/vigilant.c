@@ -40,12 +40,29 @@ static int rear_refresh = 1;
 
 static mame_bitmap* bg_bitmap;
 
+/**
+ * Register the state of the video hardware
+ */
+static void vigilant_video_state_save_register(void)
+{
+	state_save_register_global(horiz_scroll_low);
+	state_save_register_global(horiz_scroll_high);
+	state_save_register_global(rear_horiz_scroll_low);
+	state_save_register_global(rear_horiz_scroll_high);
+	state_save_register_global(rear_color);
+	state_save_register_global(rear_disable);
+	state_save_register_global(rear_refresh);
+}
+
 VIDEO_START(vigilant)
 {
 	video_start_generic();
 
 	if ((bg_bitmap = auto_bitmap_alloc(512 * 4, 256)) == 0)
 		return 1;
+
+	vigilant_video_state_save_register();
+	state_save_register_global_bitmap(bg_bitmap);
 
 	return 0;
 }
@@ -61,6 +78,10 @@ VIDEO_START(bowmen)
 	video_start_generic();
 	bg_bitmap = auto_bitmap_alloc(512 * 16, 256);
 	rear_refresh = 1;
+
+	vigilant_video_state_save_register();
+	state_save_register_global_bitmap(bg_bitmap);
+
 	return bg_bitmap == 0;
 }
 

@@ -512,6 +512,20 @@ static PALETTE_INIT(dacholer)
 	}
 }
 
+static MACHINE_START(dacholer)
+{
+	state_save_register_global(bg_bank);
+	state_save_register_global(scroll_x);
+	state_save_register_global(scroll_y);
+	state_save_register_global(snd_ack);
+	state_save_register_global(snd_interrupt_enable);
+	state_save_register_global(music_interrupt_enable);
+	state_save_register_global(msm_data);
+	state_save_register_global(msm_toggle);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(dacholer)
 
 	/* basic machine hardware */
@@ -525,6 +539,7 @@ static MACHINE_DRIVER_START(dacholer)
 	MDRV_CPU_IO_MAP(snd_io_map, 0)
 	MDRV_CPU_VBLANK_INT(sound_irq, 1)
 
+	MDRV_MACHINE_START(dacholer)
 	MDRV_MACHINE_RESET(dacholer)
 	MDRV_INTERLEAVE(10)
 	MDRV_FRAMES_PER_SECOND(60)

@@ -262,6 +262,13 @@ static VIDEO_EOF(raiden)
 	buffer_spriteram_w(0, 0); /* Could be a memory location instead */
 }
 
+static MACHINE_START(raiden)
+{
+	seibu_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(raidenb)
 
 	/* basic machine hardware */
@@ -279,6 +286,7 @@ static MACHINE_DRIVER_START(raidenb)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(200)
 
+	MDRV_MACHINE_START(raiden)
 	MDRV_MACHINE_RESET(seibu_sound_2)
 
 	/* video hardware */
@@ -313,6 +321,7 @@ static MACHINE_DRIVER_START(raiden)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(120)
 
+	MDRV_MACHINE_START(raiden)
 	MDRV_MACHINE_RESET(seibu_sound_2)
 
 	/* video hardware */

@@ -245,7 +245,7 @@ static WRITE8_HANDLER(oki_setbank)
 	int bank = (data ^ 0xff) & 3;
 	if (bank != oki_bank) {
 		UINT8* sound = memory_region(REGION_SOUND1);
-		memcpy(sound + 0x20000, sound + 0x100000 + 0x20000 * bank, 0x20000);
+		memory_region_copy(sound + 0x20000, sound + 0x100000 + 0x20000 * bank, 0x20000);
 		oki_bank = bank;
 	}
 }
@@ -294,6 +294,9 @@ static VIDEO_START(sliver)
 	fillbitmap(sliver_bitmap_bg, 0, NULL);
 	njInit();
 	add_exit_callback(njDone);
+	state_save_register_global_bitmap(sliver_bitmap_fg);
+	state_save_register_global_bitmap(sliver_bitmap_bg);
+
 	return 0;
 }
 
@@ -402,11 +405,35 @@ static INPUT_PORTS_START(sliver)
 	PORT_DIPSETTING(0x0000, DEF_STR(On))
 INPUT_PORTS_END
 
+static MACHINE_START(sliver)
+{
+	state_save_register_global_array(fifo);
+	state_save_register_global_array(tempbuf);
+	state_save_register_global(fptr);
+	state_save_register_global(tmp_counter);
+	state_save_register_global(oki_bank);
+	state_save_register_global(dac_index);
+	state_save_register_global(dac_component);
+	state_save_register_global_2d_array(dac_colors);
+	state_save_register_global(jpeg1);
+	state_save_register_global(jpeg2);
+	state_save_register_global(io_offset);
+	state_save_register_global_array(io_reg);
+	state_save_register_global(jpeg_x);
+	state_save_register_global(jpeg_y);
+	state_save_register_global(jpeg_selected);
+	state_save_register_global(jpeg_decoded);
+	state_save_register_global(jpeg_cached_addr);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sliver)
 	MDRV_CPU_ADD_TAG("main", M68000, 12000000)
 	MDRV_CPU_PROGRAM_MAP(sliver_map, 0)
 	MDRV_CPU_VBLANK_INT(irq4_line_hold, 1)
 	MDRV_CPU_PERIODIC_INT(sliver_obj_interrupt, TIME_IN_HZ(60))
+	MDRV_MACHINE_START(sliver)
 	MDRV_MACHINE_RESET(sliver)
 
 	MDRV_CPU_ADD(I8051, 8000000)

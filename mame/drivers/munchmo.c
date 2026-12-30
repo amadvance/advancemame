@@ -41,6 +41,9 @@ VIDEO_UPDATE(mnchmobl);
 
 static int mnchmobl_nmi_enable = 0;
 
+/* state of the functions */
+static int mnchmobl_interrupt_which;
+
 static WRITE8_HANDLER(mnchmobl_nmi_enable_w)
 {
 	mnchmobl_nmi_enable = data;
@@ -48,9 +51,8 @@ static WRITE8_HANDLER(mnchmobl_nmi_enable_w)
 
 static INTERRUPT_GEN(mnchmobl_interrupt)
 {
-	static int which;
-	which = !which;
-	if (which) cpunum_set_input_line(0, 0, HOLD_LINE);
+	mnchmobl_interrupt_which = !mnchmobl_interrupt_which;
+	if (mnchmobl_interrupt_which) cpunum_set_input_line(0, 0, HOLD_LINE);
 	else if (mnchmobl_nmi_enable) cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
@@ -274,6 +276,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(munchmo)
+{
+	state_save_register_global(mnchmobl_nmi_enable);
+	state_save_register_global(mnchmobl_interrupt_which);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(munchmo)
 
 	/* basic machine hardware */
@@ -288,6 +298,8 @@ static MACHINE_DRIVER_START(munchmo)
 
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(munchmo)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

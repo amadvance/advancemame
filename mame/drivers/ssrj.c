@@ -166,6 +166,13 @@ static struct AY8910interface ay8910_interface =
 	input_port_3_r,
 };
 
+static MACHINE_START(ssrj)
+{
+	state_save_register_global(oldport);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ssrj)
 
 	/* basic machine hardware */
@@ -175,6 +182,8 @@ static MACHINE_DRIVER_START(ssrj)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(ssrj)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

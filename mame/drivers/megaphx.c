@@ -257,6 +257,29 @@ static MACHINE_START(megaphx)
 {
 	ppi8255_init(&ppi_interface);
 	z80ctc_init(0, &ctc_interface);
+
+	state_save_register_global(command_pending);
+	state_save_register_global(ppi_clock);
+	state_save_register_global(ppi_data);
+	state_save_register_global(pic_clock);
+	state_save_register_global(pic_data);
+	state_save_register_global(dsw_shift);
+	state_save_register_global(dsw_control);
+	state_save_register_global(shift_full);
+	state_save_register_global(display_base);
+	state_save_register_global(display_rowbytes);
+	state_save_register_global(display_scanline);
+	state_save_register_global(sound_data);
+	state_save_register_global(sound_sent);
+	state_save_register_global(sound_back);
+	state_save_register_global_array(sound_bank);
+	state_save_register_global_array(sound_volume);
+	state_save_register_global_array(sound_sample);
+	timer_register_callback(sound_command_sync);
+	timer_register_callback(sound_reply_sync);
+	timer_register_callback(disable_bootrom);
+	tlc34076_state_save_register();
+
 	return 0;
 }
 static MACHINE_RESET(megaphx)

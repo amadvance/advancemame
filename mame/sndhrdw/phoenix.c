@@ -52,9 +52,19 @@ static sound_stream* channel;
 
 static UINT32* poly18 = NULL;
 
+/* state of the functions */
+static int update_c24_counter;
+static int update_c24_level;
+static int update_c25_counter;
+static int update_c25_level;
+static int noise_counter;
+static int noise_polyoffs;
+static int noise_polybit;
+static int lowpass_counter;
+static int lowpass_polybit;
+
 INLINE int update_c24(int samplerate)
 {
-	static int counter, level;
 	/*
 	 * Noise frequency control (Port B):
 	 * Bit 6 lo charges C24 (6.8u) via R51 (330) and when
@@ -66,32 +76,31 @@ INLINE int update_c24(int samplerate)
 #define R51 330
 #define R52 20000
 	if (sound_latch_a & 0x40) {
-		if (level > VMIN) {
-			counter -= (int)((level - VMIN) / (R52 * C24));
-			if (counter <= 0) {
-				int n = -counter / samplerate + 1;
-				counter += n * samplerate;
-				if ((level -= n) < VMIN)
-					level = VMIN;
+		if (update_c24_level > VMIN) {
+			update_c24_counter -= (int)((update_c24_level - VMIN) / (R52 * C24));
+			if (update_c24_counter <= 0) {
+				int n = -update_c24_counter / samplerate + 1;
+				update_c24_counter += n * samplerate;
+				if ((update_c24_level -= n) < VMIN)
+					update_c24_level = VMIN;
 			}
 		}
 	} else {
-		if (level < VMAX) {
-			counter -= (int)((VMAX - level) / ((R51 + R49) * C24));
-			if (counter <= 0) {
-				int n = -counter / samplerate + 1;
-				counter += n * samplerate;
-				if ((level += n) > VMAX)
-					level = VMAX;
+		if (update_c24_level < VMAX) {
+			update_c24_counter -= (int)((VMAX - update_c24_level) / ((R51 + R49) * C24));
+			if (update_c24_counter <= 0) {
+				int n = -update_c24_counter / samplerate + 1;
+				update_c24_counter += n * samplerate;
+				if ((update_c24_level += n) > VMAX)
+					update_c24_level = VMAX;
 			}
 		}
 	}
-	return VMAX - level;
+	return VMAX - update_c24_level;
 }
 
 INLINE int update_c25(int samplerate)
 {
-	static int counter, level;
 	/*
 	 * Bit 7 hi charges C25 (6.8u) over a R50 (1k) and R53 (330) and when
 	 * bit 7 is lo, C25 is discharged through R54 (47k)
@@ -103,32 +112,31 @@ INLINE int update_c25(int samplerate)
 #define R54 47000
 
 	if (sound_latch_a & 0x80) {
-		if (level < VMAX) {
-			counter -= (int)((VMAX - level) / ((R50 + R53) * C25));
-			if (counter <= 0) {
-				int n = -counter / samplerate + 1;
-				counter += n * samplerate;
-				if ((level += n) > VMAX)
-					level = VMAX;
+		if (update_c25_level < VMAX) {
+			update_c25_counter -= (int)((VMAX - update_c25_level) / ((R50 + R53) * C25));
+			if (update_c25_counter <= 0) {
+				int n = -update_c25_counter / samplerate + 1;
+				update_c25_counter += n * samplerate;
+				if ((update_c25_level += n) > VMAX)
+					update_c25_level = VMAX;
 			}
 		}
 	} else {
-		if (level > VMIN) {
-			counter -= (int)((level - VMIN) / (R54 * C25));
-			if (counter <= 0) {
-				int n = -counter / samplerate + 1;
-				counter += n * samplerate;
-				if ((level -= n) < VMIN)
-					level = VMIN;
+		if (update_c25_level > VMIN) {
+			update_c25_counter -= (int)((update_c25_level - VMIN) / (R54 * C25));
+			if (update_c25_counter <= 0) {
+				int n = -update_c25_counter / samplerate + 1;
+				update_c25_counter += n * samplerate;
+				if ((update_c25_level -= n) < VMIN)
+					update_c25_level = VMIN;
 			}
 		}
 	}
-	return level;
+	return update_c25_level;
 }
 
 INLINE int noise(int samplerate)
 {
-	static int counter, polyoffs, polybit, lowpass_counter, lowpass_polybit;
 	int vc24 = update_c24(samplerate);
 	int vc25 = update_c25(samplerate);
 	int sum = 0, level, frequency;
@@ -151,21 +159,21 @@ INLINE int noise(int samplerate)
 	 * R71 (2700 Ohms) parallel to R73 (47k Ohms) = approx. 2553 Ohms
 	 * maxfreq = 1.44 / ((2553+2*1000) * 0.05e-6) = approx. 6325 Hz
 	 */
-	counter -= frequency;
-	if (counter <= 0) {
-		int n = (-counter / samplerate) + 1;
-		counter += n * samplerate;
-		polyoffs = (polyoffs + n) & 0x3ffff;
-		polybit = (poly18[polyoffs >> 5] >> (polyoffs & 31)) & 1;
+	noise_counter -= frequency;
+	if (noise_counter <= 0) {
+		int n = (-noise_counter / samplerate) + 1;
+		noise_counter += n * samplerate;
+		noise_polyoffs = (noise_polyoffs + n) & 0x3ffff;
+		noise_polybit = (poly18[noise_polyoffs >> 5] >> (noise_polyoffs & 31)) & 1;
 	}
-	if (!polybit)
+	if (!noise_polybit)
 		sum += vc24;
 
 	/* 400Hz crude low pass filter: this is only a guess!! */
 	lowpass_counter -= 400;
 	if (lowpass_counter <= 0) {
 		lowpass_counter += samplerate;
-		lowpass_polybit = polybit;
+		lowpass_polybit = noise_polybit;
 	}
 	if (!lowpass_polybit)
 		sum += vc25;
@@ -394,5 +402,22 @@ void* phoenix_sh_start(int clock, const struct CustomSound_interface* config)
 
 	/* a dummy token */
 	return auto_malloc(1);
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void phoenix_sound_state_save_register(void)
+{
+	state_save_register_global(sound_latch_a);
+	state_save_register_global(update_c24_counter);
+	state_save_register_global(update_c24_level);
+	state_save_register_global(update_c25_counter);
+	state_save_register_global(update_c25_level);
+	state_save_register_global(noise_counter);
+	state_save_register_global(noise_polyoffs);
+	state_save_register_global(noise_polybit);
+	state_save_register_global(lowpass_counter);
+	state_save_register_global(lowpass_polybit);
 }
 

@@ -57,7 +57,7 @@ static WRITE16_HANDLER(powerins_okibank_w)
 
 		if (new_bank != oki_bank) {
 			oki_bank = new_bank;
-			memcpy(&RAM[0x30000], &RAM[0x40000 + 0x10000 * new_bank], 0x10000);
+			memory_region_copy(&RAM[0x30000], &RAM[0x40000 + 0x10000 * new_bank], 0x10000);
 		}
 	}
 }
@@ -305,6 +305,14 @@ static struct YM2203interface ym2203_interface =
 	irqhandler
 };
 
+static MACHINE_START(powerins)
+{
+	state_save_register_global(oki_bank);
+	NMK112_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(powerins)
 
 	/* basic machine hardware */
@@ -320,6 +328,7 @@ static MACHINE_DRIVER_START(powerins)
 	MDRV_FRAMES_PER_SECOND(56)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(powerins)
 	MDRV_MACHINE_RESET(powerins)
 
 	/* video hardware */

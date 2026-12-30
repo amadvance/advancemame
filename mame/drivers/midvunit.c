@@ -52,6 +52,9 @@ static UINT32* tms32031_control;
 
 static UINT32* midvplus_misc;
 
+/* state of the functions */
+static int midvplus_xf1_lastval;
+
 static MACHINE_RESET(midvunit)
 {
 	dcs_reset_w(1);
@@ -328,12 +331,10 @@ static WRITE32_HANDLER(midvplus_misc_w)
 
 static void midvplus_xf1_w(UINT8 val)
 {
-	static int lastval;
-
-	if (lastval && !val)
+	if (midvplus_xf1_lastval && !val)
 		memcpy(ram_base, fastram_base, 0x20000 * 4);
 
-	lastval = val;
+	midvplus_xf1_lastval = val;
 }
 
 static ADDRESS_MAP_START(midvunit_map, ADDRESS_SPACE_PROGRAM, 32)
@@ -832,6 +833,21 @@ INPUT_PORTS_START(wargods)
 	PORT_BIT(0xff80, IP_ACTIVE_LOW, IPT_UNUSED)
 INPUT_PORTS_END
 
+static MACHINE_START(midvunit)
+{
+	state_save_register_global(cmos_protected);
+	state_save_register_global(control_data);
+	state_save_register_global(adc_data);
+	state_save_register_global(last_port0);
+	state_save_register_global(shifter_state);
+	state_save_register_global(timer_rate);
+	state_save_register_global(bit_index);
+	state_save_register_global(midvplus_xf1_lastval);
+	timer_register_callback(adc_ready);
+
+	return 0;
+}
+
 MACHINE_DRIVER_START(midvcommon)
 
 	/* basic machine hardware */
@@ -841,6 +857,7 @@ MACHINE_DRIVER_START(midvcommon)
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(midvunit)
 	MDRV_MACHINE_RESET(midvunit)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 
@@ -1306,10 +1323,10 @@ static DRIVER_INIT(wargods)
 	generic_speedup = memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x2f4c, 0x2f4c, 0, 0, generic_speedup_r);
 }
 
-GAME(1994, crusnusa, 0, midvunit, crusnusa, crusnusa, ROT0, "Midway", "Cruis'n USA (v4.5)", 0)
-GAME(1994, crusnusa41, crusnusa, midvunit, crusnusa, crusnusa, ROT0, "Midway", "Cruis'n USA (v4.1)", 0)
-GAME(1994, crusnusa40, crusnusa, midvunit, crusnusa, crusnu40, ROT0, "Midway", "Cruis'n USA (v4.0)", 0)
-GAME(1994, crusnusa21, crusnusa, midvunit, crusnusa, crusnu21, ROT0, "Midway", "Cruis'n USA (v2.1)", 0)
+GAME(1994, crusnusa, 0, midvunit, crusnusa, crusnusa, ROT0, "Midway", "Cruis'n USA (v4.5)", GAME_SUPPORTS_SAVE)
+GAME(1994, crusnusa41, crusnusa, midvunit, crusnusa, crusnusa, ROT0, "Midway", "Cruis'n USA (v4.1)", GAME_SUPPORTS_SAVE)
+GAME(1994, crusnusa40, crusnusa, midvunit, crusnusa, crusnu40, ROT0, "Midway", "Cruis'n USA (v4.0)", GAME_SUPPORTS_SAVE)
+GAME(1994, crusnusa21, crusnusa, midvunit, crusnusa, crusnu21, ROT0, "Midway", "Cruis'n USA (v2.1)", GAME_SUPPORTS_SAVE)
 GAME(1996, crusnwld, 0, midvunit, crusnwld, crusnwld, ROT0, "Midway", "Cruis'n World (v2.5)", 0)
 GAME(1996, crusnwld23, crusnwld, midvunit, crusnwld, crusnwld, ROT0, "Midway", "Cruis'n World (v2.3)", 0)
 GAME(1996, crusnwld20, crusnwld, midvunit, crusnwld, crusnwld, ROT0, "Midway", "Cruis'n World (v2.0)", 0)

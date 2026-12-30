@@ -241,6 +241,15 @@ static INTERRUPT_GEN(spaceint_interrupt)
 	cpunum_set_input_line(0, 0, HOLD_LINE);
 }
 
+void astinvad_sound_state_save_register(void);
+
+static MACHINE_START(astinvad)
+{
+	astinvad_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(astinvad)
 
 	/* basic machine hardware */
@@ -251,6 +260,8 @@ static MACHINE_DRIVER_START(astinvad)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(astinvad)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -290,6 +301,8 @@ static MACHINE_DRIVER_START(spaceint)
 	MDRV_CPU_VBLANK_INT(spaceint_interrupt, 1)
 
 	MDRV_FRAMES_PER_SECOND(60)
+
+	MDRV_MACHINE_START(astinvad)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -53,6 +53,13 @@ VIDEO_START(gijoe)
 	for (i = 0; i < 4; i++) AVAC_occupancy[i] = 0;
 	AVAC_vrc = 0xffff;
 
+	state_save_register_global_array(AVAC_bits);
+	state_save_register_global_array(AVAC_occupancy);
+	state_save_register_global_array(layer_colorbase);
+	state_save_register_global_array(layer_pri);
+	state_save_register_global(AVAC_vrc);
+	state_save_register_global(sprite_colorbase);
+
 	return 0;
 }
 

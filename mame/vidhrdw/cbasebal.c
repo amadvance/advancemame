@@ -8,6 +8,10 @@ static int tilebank, spritebank;
 static int text_on, bg_on, obj_on;
 static int flipscreen;
 
+/* state of the functions */
+static UINT8 cbasebal_scrollx_scroll[2];
+static UINT8 cbasebal_scrolly_scroll[2];
+
 static void get_bg_tile_info(int tile_index)
 {
 	UINT8 attr = cbasebal_scrollram[2 * tile_index + 1];
@@ -43,6 +47,20 @@ VIDEO_START(cbasebal)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 3);
+
+	state_save_register_global_pointer(cbasebal_textram, 0x1000);
+
+	state_save_register_global_pointer(cbasebal_scrollram, 0x1000);
+
+	state_save_register_global(tilebank);
+	state_save_register_global(spritebank);
+	state_save_register_global(text_on);
+	state_save_register_global(bg_on);
+	state_save_register_global(obj_on);
+	state_save_register_global(flipscreen);
+	state_save_register_global_array(cbasebal_scrollx_scroll);
+	state_save_register_global_array(cbasebal_scrolly_scroll);
+
 	return 0;
 }
 
@@ -99,18 +117,14 @@ WRITE8_HANDLER(cbasebal_gfxctrl_w)
 
 WRITE8_HANDLER(cbasebal_scrollx_w)
 {
-	static UINT8 scroll[2];
-
-	scroll[offset] = data;
-	tilemap_set_scrollx(bg_tilemap, 0, scroll[0] + 256 * scroll[1]);
+	cbasebal_scrollx_scroll[offset] = data;
+	tilemap_set_scrollx(bg_tilemap, 0, cbasebal_scrollx_scroll[0] + 256 * cbasebal_scrollx_scroll[1]);
 }
 
 WRITE8_HANDLER(cbasebal_scrolly_w)
 {
-	static UINT8 scroll[2];
-
-	scroll[offset] = data;
-	tilemap_set_scrolly(bg_tilemap, 0, scroll[0] + 256 * scroll[1]);
+	cbasebal_scrolly_scroll[offset] = data;
+	tilemap_set_scrolly(bg_tilemap, 0, cbasebal_scrolly_scroll[0] + 256 * cbasebal_scrolly_scroll[1]);
 }
 
 static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)

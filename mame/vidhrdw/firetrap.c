@@ -12,6 +12,12 @@ unsigned char* firetrap_fgvideoram;
 
 static tilemap* fg_tilemap, * bg1_tilemap, * bg2_tilemap;
 
+/* state of the functions */
+static unsigned char firetrap_bg1_scrollx_scroll[2];
+static unsigned char firetrap_bg1_scrolly_scroll[2];
+static unsigned char firetrap_bg2_scrollx_scroll[2];
+static unsigned char firetrap_bg2_scrolly_scroll[2];
+
 /**
  * Convert the color PROMs into a more useable format.
  *
@@ -123,6 +129,11 @@ VIDEO_START(firetrap)
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 	tilemap_set_transparent_pen(bg1_tilemap, 0);
 
+	state_save_register_global_array(firetrap_bg1_scrollx_scroll);
+	state_save_register_global_array(firetrap_bg1_scrolly_scroll);
+	state_save_register_global_array(firetrap_bg2_scrollx_scroll);
+	state_save_register_global_array(firetrap_bg2_scrolly_scroll);
+
 	return 0;
 }
 
@@ -146,34 +157,26 @@ WRITE8_HANDLER(firetrap_bg2videoram_w)
 
 WRITE8_HANDLER(firetrap_bg1_scrollx_w)
 {
-	static unsigned char scroll[2];
-
-	scroll[offset] = data;
-	tilemap_set_scrollx(bg1_tilemap, 0, scroll[0] | (scroll[1] << 8));
+	firetrap_bg1_scrollx_scroll[offset] = data;
+	tilemap_set_scrollx(bg1_tilemap, 0, firetrap_bg1_scrollx_scroll[0] | (firetrap_bg1_scrollx_scroll[1] << 8));
 }
 
 WRITE8_HANDLER(firetrap_bg1_scrolly_w)
 {
-	static unsigned char scroll[2];
-
-	scroll[offset] = data;
-	tilemap_set_scrolly(bg1_tilemap, 0, -(scroll[0] | (scroll[1] << 8)));
+	firetrap_bg1_scrolly_scroll[offset] = data;
+	tilemap_set_scrolly(bg1_tilemap, 0, -(firetrap_bg1_scrolly_scroll[0] | (firetrap_bg1_scrolly_scroll[1] << 8)));
 }
 
 WRITE8_HANDLER(firetrap_bg2_scrollx_w)
 {
-	static unsigned char scroll[2];
-
-	scroll[offset] = data;
-	tilemap_set_scrollx(bg2_tilemap, 0, scroll[0] | (scroll[1] << 8));
+	firetrap_bg2_scrollx_scroll[offset] = data;
+	tilemap_set_scrollx(bg2_tilemap, 0, firetrap_bg2_scrollx_scroll[0] | (firetrap_bg2_scrollx_scroll[1] << 8));
 }
 
 WRITE8_HANDLER(firetrap_bg2_scrolly_w)
 {
-	static unsigned char scroll[2];
-
-	scroll[offset] = data;
-	tilemap_set_scrolly(bg2_tilemap, 0, -(scroll[0] | (scroll[1] << 8)));
+	firetrap_bg2_scrolly_scroll[offset] = data;
+	tilemap_set_scrolly(bg2_tilemap, 0, -(firetrap_bg2_scrolly_scroll[0] | (firetrap_bg2_scrolly_scroll[1] << 8)));
 }
 
 static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)

@@ -256,6 +256,14 @@ static struct POKEYinterface pokey_interface =
 	{ pot_r, pot_r, pot_r, pot_r, pot_r, pot_r, pot_r, pot_r }
 };
 
+static MACHINE_START(foodf)
+{
+	state_save_register_global(whichport);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(foodf)
 
 	/* basic machine hardware */
@@ -266,6 +274,7 @@ static MACHINE_DRIVER_START(foodf)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(foodf)
 	MDRV_MACHINE_RESET(foodf)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 

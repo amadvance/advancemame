@@ -83,6 +83,17 @@ AllocatePolyFrameBuffer(void)
 
 	namcos21_ClearPolyFrameBuffer();
 	namcos21_ClearPolyFrameBuffer();
+
+	/* the buffers are exchanged, so also the pointers to them are saved */
+	state_save_register_global_pointer(mpPolyFrameBufferZ, (FRAMEBUFFER_SIZE_IN_BYTES) / 2);
+	state_save_register_global_pointer(mpPolyFrameBufferZ2, (FRAMEBUFFER_SIZE_IN_BYTES) / 2);
+	state_save_register_global_pointer(mpPolyFrameBufferPens, (FRAMEBUFFER_SIZE_IN_BYTES) / 2);
+	state_save_register_global_pointer(mpPolyFrameBufferPens2, (FRAMEBUFFER_SIZE_IN_BYTES) / 2);
+	state_save_register_global_ptr(mpPolyFrameBufferZ);
+	state_save_register_global_ptr(mpPolyFrameBufferZ2);
+	state_save_register_global_ptr(mpPolyFrameBufferPens);
+	state_save_register_global_ptr(mpPolyFrameBufferPens2);
+
 	return 0;
 } /* AllocatePolyFrameBuffer */
 
@@ -135,19 +146,29 @@ VIDEO_START(namcos21)
 	if (AllocatePolyFrameBuffer() == 0) {
 		if (namcos2_gametype == NAMCOS21_WINRUN91) {
 			winrun_videoram = auto_malloc(0x80000);
+			state_save_register_global_pointer(winrun_videoram, 0x80000);
 			winrun_maskram = auto_malloc(0x80000);
 			memset(winrun_maskram, 0, 0x80000);
 			memset(winrun_videoram, 0xff, 0x80000);
 			winrun_color = 0;
 			memset(winrun_gpu_register, 0, sizeof(winrun_gpu_register));
+			state_save_register_global_pointer(winrun_maskram, 0x80000);
+			state_save_register_global(winrun_color);
+			state_save_register_global_array(winrun_gpu_register);
+
 			return 0;
 		}
 		namco_obj_init(
 			0, /* gfx bank */
 			0xf, /* reverse palette mapping */
 			objcode2tile);
+		state_save_register_global_pointer(winrun_maskram, 0x80000);
+		state_save_register_global(winrun_color);
+		state_save_register_global_array(winrun_gpu_register);
+
 		return 0;
 	}
+
 	return -1;
 } /* VIDEO_START( namcos21 ) */
 

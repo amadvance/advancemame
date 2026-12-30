@@ -117,6 +117,10 @@ extern unsigned char* pang_colorram;
 
 extern size_t pang_videoram_size;
 
+/* state of the functions */
+static int pang_port5_kludge = 0;
+static int block_input_dir[2];
+
 static WRITE8_HANDLER(pang_bankswitch_w)
 {
 	memory_set_bank(1, data & 0x0f);
@@ -169,7 +173,6 @@ static READ8_HANDLER(pang_port5_r)
 
 	{
 		static const game_driver* mitchell_driver = NULL;
-		static int pang_port5_kludge = 0;
 
 		/* Only compute pang_port5_kludge when confronted with a new gamedrv */
 		if (mitchell_driver != Machine->gamedrv) {
@@ -205,23 +208,21 @@ static int dial[2], dial_selected;
 
 static READ8_HANDLER(block_input_r)
 {
-	static int dir[2];
-
 	if (dial_selected) {
 		int delta;
 
 		delta = (readinputport(4 + offset) - dial[offset]) & 0xff;
 		if (delta & 0x80) {
 			delta = (-delta) & 0xff;
-			if (dir[offset]) {
+			if (block_input_dir[offset]) {
 				/* don't report movement on a direction change, otherwise it will stutter */
-				dir[offset] = 0;
+				block_input_dir[offset] = 0;
 				delta = 0;
 			}
 		} else if (delta > 0) {
-			if (dir[offset] == 0) {
+			if (block_input_dir[offset] == 0) {
 				/* don't report movement on a direction change, otherwise it will stutter */
-				dir[offset] = 1;
+				block_input_dir[offset] = 1;
 				delta = 0;
 			}
 		}
@@ -231,7 +232,7 @@ static READ8_HANDLER(block_input_r)
 		int res;
 
 		res = readinputport(2 + offset) & 0xf7;
-		if (dir[offset]) res |= 0x08;
+		if (block_input_dir[offset]) res |= 0x08;
 
 		return res;
 	}
@@ -1075,6 +1076,18 @@ static const gfx_decode mstworld_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(mitchell)
+{
+	state_save_register_global(init_eeprom_count);
+	state_save_register_global(pang_port5_kludge);
+	state_save_register_global_array(dial);
+	state_save_register_global(dial_selected);
+	state_save_register_global_array(block_input_dir);
+	state_save_register_global(keymatrix);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mgakuen)
 
 	/* basic machine hardware */
@@ -1085,6 +1098,8 @@ static MACHINE_DRIVER_START(mgakuen)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(mitchell)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1118,6 +1133,7 @@ static MACHINE_DRIVER_START(pang)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(mitchell)
 	MDRV_NVRAM_HANDLER(mitchell)
 
 	/* video hardware */
@@ -1163,6 +1179,8 @@ static MACHINE_DRIVER_START(mstworld)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(mitchell)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -1192,6 +1210,7 @@ static MACHINE_DRIVER_START(marukin)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(mitchell)
 	MDRV_NVRAM_HANDLER(mitchell)
 
 	/* video hardware */

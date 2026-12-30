@@ -206,6 +206,18 @@ INPUT_PORTS_START(dribling)
 	PORT_DIPSETTING(0x80, DEF_STR(Off))
 INPUT_PORTS_END
 
+static MACHINE_START(dribling)
+{
+	state_save_register_global(dribling_abca);
+	state_save_register_global(dr);
+	state_save_register_global(ds);
+	state_save_register_global(sh);
+	state_save_register_global(input_mux);
+	state_save_register_global(di);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(dribling)
 
 	/* basic machine hardware */
@@ -217,6 +229,7 @@ static MACHINE_DRIVER_START(dribling)
 	MDRV_FRAMES_PER_SECOND(5000000.0 / 320 / 262)
 	MDRV_VBLANK_DURATION(1000000.0 * 46 * 320 / 5000000)
 
+	MDRV_MACHINE_START(dribling)
 	MDRV_MACHINE_RESET(dribling)
 
 	/* video hardware */

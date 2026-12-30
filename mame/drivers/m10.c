@@ -88,6 +88,7 @@
 
 extern UINT8* iremm15_chargen;
 
+VIDEO_START(skychut);
 VIDEO_UPDATE(skychut);
 VIDEO_UPDATE(iremm15);
 WRITE8_HANDLER(skychut_colorram_w);
@@ -395,10 +396,30 @@ static const char* m10_sample_names[] =
 };
 static struct Samplesinterface m10_samples = { 6, m10_sample_names };
 
+/**
+ * Register the state of the driver
+ */
+static void m10_state_save_register(void)
+{
+	state_save_register_global(m10_flip);
+	state_save_register_global(m10_bottomline);
+	state_save_register_global(m10_coin);
+}
+
+static MACHINE_START(m10_driver)
+{
+	m10_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_START(m10)
 {
 	m10_irq_timer = timer_alloc(m10_irq_tick);
 	m10_irq_clear_timer = timer_alloc(m10_irq_clear);
+
+	m10_state_save_register();
+
 	return 0;
 }
 
@@ -464,6 +485,8 @@ static MACHINE_DRIVER_START(skychut)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(m10_driver)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -473,7 +496,7 @@ static MACHINE_DRIVER_START(skychut)
 	MDRV_COLORTABLE_LENGTH(2 * 8)
 
 	MDRV_PALETTE_INIT(skychut)
-	MDRV_VIDEO_START(generic)
+	MDRV_VIDEO_START(skychut)
 	MDRV_VIDEO_UPDATE(skychut)
 
 	/* sound hardware */
@@ -488,6 +511,8 @@ static MACHINE_DRIVER_START(greenberet)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(m10_driver)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -202,6 +202,9 @@ VIDEO_START(powerbls);
 VIDEO_UPDATE(sslam);
 VIDEO_UPDATE(powerbls);
 
+/* state of the functions */
+static int oki_old_bank = -1;
+
 static void sslam_play(int melody, int data)
 {
 	int status = OKIM6295_status_0_r(0);
@@ -383,8 +386,6 @@ static WRITE8_HANDLER(playmark_oki_w)
 
 static WRITE8_HANDLER(playmark_snd_control_w)
 {
-	static int oki_old_bank = -1;
-
 	playmark_oki_control = data;
 
 	if (data & 3) {
@@ -643,6 +644,19 @@ static const gfx_decode powerbls_gfxdecodeinfo[] =
 
 /* Machine Driver */
 
+static MACHINE_START(sslam)
+{
+	state_save_register_global(sslam_sound);
+	state_save_register_global(sslam_melody);
+	state_save_register_global(sslam_melody_loop);
+	state_save_register_global(sslam_snd_bank);
+	state_save_register_global(playmark_oki_control);
+	state_save_register_global(playmark_oki_command);
+	state_save_register_global(oki_old_bank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sslam)
 
 	/* basic machine hardware */
@@ -653,6 +667,8 @@ static MACHINE_DRIVER_START(sslam)
 
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(sslam)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -685,6 +701,8 @@ static MACHINE_DRIVER_START(powerbls)
 
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(sslam)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

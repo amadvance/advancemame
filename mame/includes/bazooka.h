@@ -38,5 +38,7 @@ void bazooka_ambulance_sound_off(void);
 void bazooka_effects_sound(int type);
 void bazooka_noise_set_volume(int volume);
 
+void bazooka_sound_state_save_register(void);
+
 #endif /* __BAZOOKA_H__ */
 

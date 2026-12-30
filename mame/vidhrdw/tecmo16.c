@@ -21,6 +21,14 @@ static mame_bitmap* sprite_bitmap, * tile_bitmap_bg, * tile_bitmap_fg;
 
 static int flipscreen, game_is_riot;
 
+/* state of the functions */
+static UINT16 tecmo16_scroll_x;
+static UINT16 tecmo16_scroll_y;
+static UINT16 tecmo16_scroll2_x_scroll;
+static UINT16 tecmo16_scroll2_y_scroll;
+static UINT16 tecmo16_scroll_char_x;
+static UINT16 tecmo16_scroll_char_y;
+
 static void fg_get_tile_info(int tile_index)
 {
 	int tile = tecmo16_videoram[tile_index] & 0x1fff;
@@ -58,6 +66,20 @@ static void tx_get_tile_info(int tile_index)
 		0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void tecmo16_video_state_save_register(void)
+{
+	state_save_register_global(flipscreen);
+	state_save_register_global(tecmo16_scroll_x);
+	state_save_register_global(tecmo16_scroll_y);
+	state_save_register_global(tecmo16_scroll2_x_scroll);
+	state_save_register_global(tecmo16_scroll2_y_scroll);
+	state_save_register_global(tecmo16_scroll_char_x);
+	state_save_register_global(tecmo16_scroll_char_y);
+}
+
 VIDEO_START(fstarfrc)
 {
 	/* set up tile layers */
@@ -87,6 +109,11 @@ VIDEO_START(fstarfrc)
 	tilemap_set_scrolly(tx_tilemap, 0, -16);
 	flipscreen = 0;
 	game_is_riot = 0;
+
+	tecmo16_video_state_save_register();
+	state_save_register_global_bitmap(sprite_bitmap);
+	state_save_register_global_bitmap(tile_bitmap_bg);
+	state_save_register_global_bitmap(tile_bitmap_fg);
 
 	return 0;
 }
@@ -119,6 +146,11 @@ VIDEO_START(ginkun)
 	flipscreen = 0;
 	game_is_riot = 0;
 
+	tecmo16_video_state_save_register();
+	state_save_register_global_bitmap(sprite_bitmap);
+	state_save_register_global_bitmap(tile_bitmap_bg);
+	state_save_register_global_bitmap(tile_bitmap_fg);
+
 	return 0;
 }
 
@@ -150,6 +182,11 @@ VIDEO_START(riot)
 	tilemap_set_scrolldy(tx_tilemap, -16, -16);
 	flipscreen = 0;
 	game_is_riot = 1;
+
+	tecmo16_video_state_save_register();
+	state_save_register_global_bitmap(sprite_bitmap);
+	state_save_register_global_bitmap(tile_bitmap_bg);
+	state_save_register_global_bitmap(tile_bitmap_fg);
 
 	return 0;
 }
@@ -202,44 +239,38 @@ WRITE16_HANDLER(tecmo16_flipscreen_w)
 
 WRITE16_HANDLER(tecmo16_scroll_x_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrollx(fg_tilemap, 0, scroll);
+	COMBINE_DATA(&tecmo16_scroll_x);
+	tilemap_set_scrollx(fg_tilemap, 0, tecmo16_scroll_x);
 }
 
 WRITE16_HANDLER(tecmo16_scroll_y_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrolly(fg_tilemap, 0, scroll);
+	COMBINE_DATA(&tecmo16_scroll_y);
+	tilemap_set_scrolly(fg_tilemap, 0, tecmo16_scroll_y);
 }
 
 WRITE16_HANDLER(tecmo16_scroll2_x_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrollx(bg_tilemap, 0, scroll);
+	COMBINE_DATA(&tecmo16_scroll2_x_scroll);
+	tilemap_set_scrollx(bg_tilemap, 0, tecmo16_scroll2_x_scroll);
 }
 
 WRITE16_HANDLER(tecmo16_scroll2_y_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrolly(bg_tilemap, 0, scroll);
+	COMBINE_DATA(&tecmo16_scroll2_y_scroll);
+	tilemap_set_scrolly(bg_tilemap, 0, tecmo16_scroll2_y_scroll);
 }
 
 WRITE16_HANDLER(tecmo16_scroll_char_x_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrollx(tx_tilemap, 0, scroll);
+	COMBINE_DATA(&tecmo16_scroll_char_x);
+	tilemap_set_scrollx(tx_tilemap, 0, tecmo16_scroll_char_x);
 }
 
 WRITE16_HANDLER(tecmo16_scroll_char_y_w)
 {
-	static UINT16 scroll;
-	COMBINE_DATA(&scroll);
-	tilemap_set_scrolly(tx_tilemap, 0, scroll - 16);
+	COMBINE_DATA(&tecmo16_scroll_char_y);
+	tilemap_set_scrolly(tx_tilemap, 0, tecmo16_scroll_char_y - 16);
 }
 
 /**

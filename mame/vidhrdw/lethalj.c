@@ -59,12 +59,15 @@ READ16_HANDLER(lethalj_gun_r)
 
 static int has_guns;
 
+static void lethalj_video_state_save_register(void);
+
 VIDEO_START(lethalj)
 {
 	const input_port_entry* port;
 
 	/* allocate video RAM for screen */
 	screenram = auto_malloc(BLITTER_DEST_WIDTH * BLITTER_DEST_HEIGHT * sizeof(screenram[0]));
+	state_save_register_global_pointer(screenram, BLITTER_DEST_WIDTH * BLITTER_DEST_HEIGHT);
 
 	/* predetermine blitter info */
 	blitter_base = (UINT16*)memory_region(REGION_GFX1);
@@ -79,6 +82,8 @@ VIDEO_START(lethalj)
 				break;
 			}
 	}
+
+	lethalj_video_state_save_register();
 
 	return 0;
 }
@@ -169,5 +174,18 @@ VIDEO_UPDATE(lethalj)
 
 	if (cliprect->max_y == Machine->visible_area.max_y)
 		blank_palette = 0;
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void lethalj_video_state_save_register(void)
+{
+	state_save_register_global_array(blitter_data);
+	state_save_register_global(vispage);
+	state_save_register_global(gunx);
+	state_save_register_global(guny);
+	state_save_register_global(blank_palette);
+	timer_register_callback(gen_ext1_int);
 }
 

@@ -293,6 +293,8 @@ VIDEO_START(rallyx)
 		}
 	}
 
+	state_save_register_global(stars_enable);
+
 	return 0;
 }
 

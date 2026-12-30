@@ -79,6 +79,9 @@ static int irq1_on = 0;
 static int irq2_on = 0;
 static int irq4_on = 0;
 
+/* state of the functions */
+static int wd_a = 1;
+
 MACHINE_RESET(nemesis)
 {
 	irq_on = 0;
@@ -723,9 +726,8 @@ ADDRESS_MAP_END
 
 static READ8_HANDLER(wd_r)
 {
-	static int a = 1;
-	a ^= 1;
-	return a;
+	wd_a ^= 1;
+	return wd_a;
 }
 
 static WRITE8_HANDLER(city_sound_bank_w)
@@ -2099,6 +2101,19 @@ static struct K007232_interface k007232_interface =
 	volume_callback /* external port callback */
 };
 
+static MACHINE_START(nemesis)
+{
+	state_save_register_global(irq_on);
+	state_save_register_global(irq1_on);
+	state_save_register_global(irq2_on);
+	state_save_register_global(irq4_on);
+	state_save_register_global(gx400_irq1_cnt);
+	state_save_register_global(hcrash_selected_ip);
+	state_save_register_global(wd_a);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(nemesis)
 
 	/* basic machine hardware */
@@ -2114,6 +2129,7 @@ static MACHINE_DRIVER_START(nemesis)
 	MDRV_FRAMES_PER_SECOND((18432000.0 / 4) / (288 * 264)) /* ??? */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(nemesis)
 	MDRV_MACHINE_RESET(nemesis)
 
 	/* video hardware */
@@ -2160,6 +2176,7 @@ static MACHINE_DRIVER_START(konamigt)
 	MDRV_FRAMES_PER_SECOND((18432000.0 / 4) / (288 * 264)) /* 60.606060 Hz */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(nemesis)
 	MDRV_MACHINE_RESET(nemesis)
 
 	/* video hardware */
@@ -2202,6 +2219,7 @@ static MACHINE_DRIVER_START(salamand)
 	MDRV_FRAMES_PER_SECOND((18432000.0 / 4) / (288 * 264)) /* 60.606060 Hz */
 	MDRV_VBLANK_DURATION((264 - 256) * 62.5)
 
+	MDRV_MACHINE_START(nemesis)
 	MDRV_MACHINE_RESET(nemesis)
 
 	/* video hardware */
@@ -2249,6 +2267,7 @@ static MACHINE_DRIVER_START(blkpnthr)
 	MDRV_FRAMES_PER_SECOND((18432000.0 / 4) / (288 * 264)) /* 60.606060 Hz */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(nemesis)
 	MDRV_MACHINE_RESET(nemesis)
 
 	/* video hardware */
@@ -2291,6 +2310,7 @@ static MACHINE_DRIVER_START(citybomb)
 	MDRV_FRAMES_PER_SECOND((18432000.0 / 4) / (288 * 264)) /* 60.606060 Hz */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(nemesis)
 	MDRV_MACHINE_RESET(nemesis)
 
 	/* video hardware */
@@ -2337,6 +2357,7 @@ static MACHINE_DRIVER_START(nyanpani)
 	MDRV_FRAMES_PER_SECOND((18432000.0 / 4) / (288 * 264)) /* 60.606060 Hz */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(nemesis)
 	MDRV_MACHINE_RESET(nemesis)
 
 	/* video hardware */
@@ -2383,6 +2404,7 @@ static MACHINE_DRIVER_START(gx400)
 	MDRV_FRAMES_PER_SECOND((18432000.0 / 4) / (288 * 264)) /* 60.606060 Hz */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(nemesis)
 	MDRV_MACHINE_RESET(nemesis)
 
 	/* video hardware */
@@ -2430,6 +2452,7 @@ static MACHINE_DRIVER_START(rf2_gx400)
 	MDRV_FRAMES_PER_SECOND((18432000.0 / 4) / (288 * 264)) /* 60.606060 Hz */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(nemesis)
 	MDRV_MACHINE_RESET(nemesis)
 
 	/* video hardware */
@@ -2476,6 +2499,7 @@ static MACHINE_DRIVER_START(hcrash)
 	MDRV_FRAMES_PER_SECOND((18432000.0 / 4) / (288 * 264)) /* 60.606060 Hz */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(nemesis)
 	MDRV_MACHINE_RESET(nemesis)
 
 	/* video hardware */

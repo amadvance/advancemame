@@ -14,6 +14,9 @@ static UINT16* drtomy_spriteram;
 static UINT16* drtomy_videoram_bg, * drtomy_videoram_fg;
 static tilemap* tilemap_bg, * tilemap_fg;
 
+/* state of the functions */
+static int oki_bank;
+
 static void get_tile_info_fg(int tile_index)
 {
 	int code = drtomy_videoram_fg[tile_index] & 0xfff;
@@ -118,8 +121,6 @@ WRITE16_HANDLER(drtomy_vram_bg_w)
 
 WRITE16_HANDLER(drtomy_okibank_w)
 {
-	static int oki_bank;
-
 	if (oki_bank != (data & 3)) {
 		oki_bank = data & 3;
 		OKIM6295_set_bank_base(0, oki_bank * 0x40000);
@@ -245,6 +246,13 @@ INPUT_PORTS_START(drtomy)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START2)
 INPUT_PORTS_END
 
+static MACHINE_START(drtomy)
+{
+	state_save_register_global(oki_bank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(drtomy)
 
 	/* basic machine hardware */
@@ -254,6 +262,8 @@ static MACHINE_DRIVER_START(drtomy)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(drtomy)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

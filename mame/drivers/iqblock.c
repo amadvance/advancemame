@@ -328,6 +328,7 @@ static DRIVER_INIT(iqblock)
 	paletteram_2 = rom + 0x12800;
 	iqblock_fgvideoram = rom + 0x16800;
 	iqblock_bgvideoram = rom + 0x17000;
+	state_save_register_item_pointer("region_ram", 0, (rom + 0x12000), 0x6000);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfe26, 0xfe26, 0, 0, iqblock_prot_w);
 	iqblock_vidhrdw_type = 1;
 }
@@ -349,6 +350,7 @@ static DRIVER_INIT(grndtour)
 	paletteram_2 = rom + 0x12800;
 	iqblock_fgvideoram = rom + 0x16800;
 	iqblock_bgvideoram = rom + 0x17000;
+	state_save_register_item_pointer("region_ram", 0, (rom + 0x12000), 0x6000);
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfe39, 0xfe39, 0, 0, grndtour_prot_w);
 	iqblock_vidhrdw_type = 0;
 }

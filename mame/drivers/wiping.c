@@ -291,6 +291,17 @@ static struct CustomSound_interface custom_interface =
 	wiping_sh_start
 };
 
+void wiping_video_state_save_register(void);
+void wiping_sound_state_save_register(void);
+
+static MACHINE_START(wiping)
+{
+	wiping_video_state_save_register();
+	wiping_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(wiping)
 
 	/* basic machine hardware */
@@ -305,6 +316,8 @@ static MACHINE_DRIVER_START(wiping)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(wiping)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

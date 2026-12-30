@@ -58,6 +58,9 @@ OVERLAY_END
 
 static UINT8 * sbrkout_sound;
 
+/* state of the functions */
+static int sbrkout_tones_4V_vlines = 0;
+
 static WRITE8_HANDLER(sbrkout_dac_w)
 {
 	sbrkout_sound[offset] = data;
@@ -65,14 +68,12 @@ static WRITE8_HANDLER(sbrkout_dac_w)
 
 static void sbrkout_tones_4V(int foo)
 {
-	static int vlines = 0;
-
-	if ((*sbrkout_sound) & vlines)
+	if ((*sbrkout_sound) & sbrkout_tones_4V_vlines)
 		DAC_data_w(0, 255);
 	else
 		DAC_data_w(0, 0);
 
-	vlines = (vlines + 1) % 16;
+	sbrkout_tones_4V_vlines = (sbrkout_tones_4V_vlines + 1) % 16;
 }
 
 static MACHINE_RESET(sbrkout)
@@ -202,6 +203,16 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void sbrkout_machine_state_save_register(void);
+
+static MACHINE_START(sbrkout)
+{
+	state_save_register_global(sbrkout_tones_4V_vlines);
+	sbrkout_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sbrkout)
 
 	/* basic machine hardware */
@@ -212,6 +223,7 @@ static MACHINE_DRIVER_START(sbrkout)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(sbrkout)
 	MDRV_MACHINE_RESET(sbrkout)
 
 	/* video hardware */

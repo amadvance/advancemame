@@ -175,6 +175,8 @@ static void get_tile_info(int tile_index)
 	if ((attr & 0x0f) == 0x0f) tile_info.flags |= TILE_SPLIT(1); /* tunnels */
 }
 
+static void travrusa_video_state_save_register(void);
+
 /**
  * Start the video hardware emulation.
  */
@@ -189,6 +191,8 @@ VIDEO_START(travrusa)
 	tilemap_set_transmask(bg_tilemap, 1, 0x3f, 0xc0); /* split type 1 has pens 6 and 7 opaque - tunnels */
 
 	tilemap_set_scroll_rows(bg_tilemap, 4);
+
+	travrusa_video_state_save_register();
 
 	return 0;
 }
@@ -283,5 +287,13 @@ VIDEO_UPDATE(travrusa)
 	tilemap_draw(bitmap, cliprect, bg_tilemap, TILEMAP_BACK, 0);
 	draw_sprites(bitmap, cliprect);
 	tilemap_draw(bitmap, cliprect, bg_tilemap, TILEMAP_FRONT, 0);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void travrusa_video_state_save_register(void)
+{
+	state_save_register_global_array(scrollx);
 }
 

@@ -61,10 +61,14 @@ VIDEO_START(finalizr)
 	tmpbitmap = 0;
 
 	dirtybuffer = auto_malloc(videoram_size);
+	state_save_register_global_pointer(dirtybuffer, videoram_size);
 	memset(dirtybuffer, 1, videoram_size);
 
 	if ((tmpbitmap = auto_bitmap_alloc(256, 256)) == 0)
 		return 1;
+
+	state_save_register_global(spriterambank);
+	state_save_register_global(charbank);
 
 	return 0;
 }

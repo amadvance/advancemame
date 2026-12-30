@@ -170,6 +170,11 @@ VIDEO_UPDATE(superqix);
 /* pbillian sample playback */
 static INT16* samplebuf;
 
+/* state of the functions */
+static int read_dial_oldpos[2];
+static int read_dial_sign[2];
+static int curr_player;
+
 void pbillian_sh_start(void)
 {
 	UINT8* src = memory_region(REGION_SOUND1);
@@ -177,6 +182,7 @@ void pbillian_sh_start(void)
 
 	/* convert 8-bit unsigned samples to 8-bit signed */
 	samplebuf = auto_malloc(memory_region_length(REGION_SOUND1) * 2);
+	state_save_register_constant(samplebuf, memory_region_length(REGION_SOUND1) * 2);
 	for (i = 0; i < memory_region_length(REGION_SOUND1); i++)
 		samplebuf[i] = (INT8)(src[i] ^ 0x80) * 256;
 }
@@ -387,20 +393,18 @@ WRITE8_HANDLER(bootleg_flipscreen_w)
 int read_dial(int player)
 {
 	int newpos;
-	static int oldpos[2];
-	static int sign[2];
 
 	/* get the new position and adjust the result */
 	newpos = readinputport(3 + player);
-	if (newpos != oldpos[player]) {
-		sign[player] = ((newpos - oldpos[player]) & 0x80) >> 7;
-		oldpos[player] = newpos;
+	if (newpos != read_dial_oldpos[player]) {
+		read_dial_sign[player] = ((newpos - read_dial_oldpos[player]) & 0x80) >> 7;
+		read_dial_oldpos[player] = newpos;
 	}
 
 	if (player == 0)
-		return ((oldpos[player] & 1) << 2) | (sign[player] << 3);
+		return ((read_dial_oldpos[player] & 1) << 2) | (read_dial_sign[player] << 3);
 	else /* player == 1 */
-		return ((oldpos[player] & 1) << 3) | (sign[player] << 2);
+		return ((read_dial_oldpos[player] & 1) << 3) | (read_dial_sign[player] << 2);
 }
 
 static void delayed_z80_mcu_w(int data)
@@ -517,8 +521,6 @@ static WRITE8_HANDLER(pbillian_z80_mcu_w)
 
 static READ8_HANDLER(pbillian_from_mcu_r)
 {
-	static int curr_player;
-
 	switch (from_z80) {
 	case 0x01 : return readinputport(4 + 2 * curr_player);
 	case 0x02 : return readinputport(5 + 2 * curr_player);
@@ -1083,6 +1085,33 @@ INTERRUPT_GEN(bootleg_interrupt)
 		nmi_line_pulse();
 }
 
+static MACHINE_START(superqix)
+{
+	state_save_register_global(port2);
+	state_save_register_global(bl_port1);
+	state_save_register_global(bl_fake_port2);
+	state_save_register_global(bl_port3_out);
+	state_save_register_global(from_mcu);
+	state_save_register_global(from_z80);
+	state_save_register_global(from_mcu_pending);
+	state_save_register_global(from_z80_pending);
+	state_save_register_global_array(read_dial_oldpos);
+	state_save_register_global_array(read_dial_sign);
+	state_save_register_global(portA_in);
+	state_save_register_global(portB_out);
+	state_save_register_global(portC);
+	state_save_register_global(curr_player);
+	timer_register_callback(z80_semaphore_callback);
+	timer_register_callback(z80_mcu_w_callback);
+	timer_register_callback(mcu_port2_callback);
+	timer_register_callback(mcu_port3_callback);
+	timer_register_callback(bootleg_mcu_port1_callback);
+	timer_register_callback(delayed_mcu_z80_w);
+	timer_register_callback(delayed_z80_mcu_w);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pbillian)
 	MDRV_CPU_ADD_TAG("main", Z80, 12000000 / 2) /* 6 MHz */
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -1091,6 +1120,8 @@ static MACHINE_DRIVER_START(pbillian)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(superqix)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1136,6 +1167,8 @@ static MACHINE_DRIVER_START(hotsmash)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(superqix)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)
@@ -1173,6 +1206,7 @@ static MACHINE_DRIVER_START(sqix)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(500)
 
+	MDRV_MACHINE_START(superqix)
 	MDRV_MACHINE_RESET(sqix)
 
 	/* video hardware */
@@ -1215,6 +1249,8 @@ static MACHINE_DRIVER_START(sqixbl)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(superqix)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -9,6 +9,9 @@
 static int palette_offset;
 static tilemap* bg_tilemap;
 
+/* state of the functions */
+static int holeland_pal_offs_po[2];
+
 static void holeland_get_tile_info(int tile_index)
 {
 	int attr = colorram[tile_index];
@@ -34,6 +37,15 @@ static void crzrally_get_tile_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void holeland_video_state_save_register(void)
+{
+	state_save_register_global(palette_offset);
+	state_save_register_global_array(holeland_pal_offs_po);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(holeland)
@@ -45,6 +57,9 @@ VIDEO_START(holeland)
 
 	tilemap_set_transmask(bg_tilemap, 0, 0xff, 0x00); /* split type 0 is totally transparent in front half */
 	tilemap_set_transmask(bg_tilemap, 1, 0x01, 0xfe); /* split type 1 has pen 0? transparent in front half */
+
+	holeland_video_state_save_register();
+
 	return 0;
 }
 
@@ -54,6 +69,8 @@ VIDEO_START(crzrally)
 
 	if (!bg_tilemap)
 		return 1;
+
+	holeland_video_state_save_register();
 
 	return 0;
 }
@@ -76,10 +93,9 @@ WRITE8_HANDLER(holeland_colorram_w)
 
 WRITE8_HANDLER(holeland_pal_offs_w)
 {
-	static int po[2];
-	if ((data & 1) != po[offset]) {
-		po[offset] = data & 1;
-		palette_offset = (po[0] + (po[1] << 1)) << 4;
+	if ((data & 1) != holeland_pal_offs_po[offset]) {
+		holeland_pal_offs_po[offset] = data & 1;
+		palette_offset = (holeland_pal_offs_po[0] + (holeland_pal_offs_po[1] << 1)) << 4;
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
 }

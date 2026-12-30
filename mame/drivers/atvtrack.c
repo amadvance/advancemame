@@ -544,6 +544,45 @@ static void get_altera10ke_eab(UINT8* dst, const UINT8* pof, int eab)
 	}
 }
 
+void powervr250_video_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void atvtrack_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(control);
+	state_save_register_global(porta);
+	state_save_register_global(subcpu_enable);
+	state_save_register_global_array(audio_buf);
+	state_save_register_global(audio_pos);
+	state_save_register_global(audio_irq);
+	state_save_register_global(steering_sweep);
+	state_save_register_global_array(ball_frame);
+	state_save_register_global_array(ball_swing);
+	state_save_register_global_array(ball_kick);
+	state_save_register_global_array(ball_data);
+	state_save_register_global_array(ball_away);
+	state_save_register_global(ball_clock);
+	state_save_register_global(ball_edges);
+	state_save_register_global(ball_edge_time);
+	for (i = 0; i < 4; ++i) {
+		if (!is_smashdrv)
+			state_save_register_memory("nand", i, "data", nand[i].data, 1, NAND_PAGES * NAND_PAGE_SIZE);
+		state_save_register_item("nand", i, nand[i].mode);
+		state_save_register_item("nand", i, nand[i].field);
+		state_save_register_item("nand", i, nand[i].cycles);
+		state_save_register_item("nand", i, nand[i].page);
+		state_save_register_item("nand", i, nand[i].column);
+		state_save_register_item("nand", i, nand[i].status);
+		state_save_register_item_array("nand", i, nand[i].buffer);
+		state_save_register_item_array("nand", i, nand[i].changed);
+	}
+	powervr250_video_state_save_register();
+}
+
 static MACHINE_START(atvtrack)
 {
 	audio_timer = timer_alloc(audio_tick);
@@ -583,6 +622,9 @@ static MACHINE_START(atvtrack)
 			boot[i] = ((UINT32)high << 16) | low;
 		}
 	}
+
+	atvtrack_state_save_register();
+
 	return 0;
 }
 

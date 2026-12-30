@@ -329,6 +329,14 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(mnight)
+{
+	state_save_register_global(mnight_bank_latch);
+	state_save_register_global(main_cpu_num);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mnight)
 
 	/* basic machine hardware */
@@ -346,6 +354,7 @@ static MACHINE_DRIVER_START(mnight)
 	MDRV_VBLANK_DURATION(10000)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(mnight)
 	MDRV_MACHINE_RESET(mnight)
 
 	/* video hardware */

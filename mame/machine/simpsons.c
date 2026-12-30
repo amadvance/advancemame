@@ -122,3 +122,12 @@ MACHINE_RESET(simpsons)
 	simpsons_video_banking(0);
 }
 
+/**
+ * Register the state of the machine
+ */
+void simpsons_machine_state_save_register(void)
+{
+	state_save_register_global(simpsons_firq_enabled);
+	state_save_register_global(init_eeprom_count);
+}
+

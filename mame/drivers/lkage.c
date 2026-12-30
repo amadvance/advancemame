@@ -450,6 +450,18 @@ static struct YM2203interface ym2203_interface =
 	irqhandler
 };
 
+void lkage_machine_state_save_register(void);
+
+static void lkage_driver_state_save_register(void);
+
+static MACHINE_START(lkage)
+{
+	lkage_driver_state_save_register();
+	lkage_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(lkage)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 6000000)
@@ -463,6 +475,7 @@ static MACHINE_DRIVER_START(lkage)
 	MDRV_CPU_ADD_TAG("mcu", M68705, 4000000 / 2) /* ??? */
 	MDRV_CPU_PROGRAM_MAP(m68705_readmem, m68705_writemem)
 
+	MDRV_MACHINE_START(lkage)
 	MDRV_MACHINE_RESET(lkage)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -504,6 +517,7 @@ static MACHINE_DRIVER_START(lkageb)
 	MDRV_CPU_ADD_TAG("audiocpu", Z80, 6000000)
 	MDRV_CPU_PROGRAM_MAP(readmem_sound, writemem_sound)
 	/* IRQs are triggered by the YM2203 */
+	MDRV_MACHINE_START(lkage)
 	MDRV_MACHINE_RESET(lkage)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -743,4 +757,15 @@ GAME(1984, lkagebl2, lkage, lkageb, lkage, lkageb, ROT0, "bootleg", "The Legend 
 GAME(1984, lkagebl3, lkage, lkageb, lkage, lkageb, ROT0, "bootleg", "The Legend of Kage (bootleg set 3)", 0)
 
 GAME(1985, bygone, 0, bygone, bygone, 0, ROT0, "Taito", "Bygone (prototype)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
+
+/**
+ * Register the state of the driver
+ */
+static void lkage_driver_state_save_register(void)
+{
+	state_save_register_global(sound_nmi_enable);
+	state_save_register_global(pending_nmi);
+	state_save_register_global(mcu_val);
+	timer_register_callback(nmi_callback);
+}
 

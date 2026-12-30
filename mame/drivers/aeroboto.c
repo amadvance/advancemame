@@ -38,14 +38,16 @@ WRITE8_HANDLER(aeroboto_tilecolor_w);
 static UINT8* aeroboto_mainram;
 static int disable_irq = 0;
 
+/* state of the functions */
+static int aeroboto_201_count;
+
 static READ8_HANDLER(aeroboto_201_r)
 {
 	/* if you keep a button pressed during boot, the game will expect this */
 	/* serie of values to be returned from 3004, and display "PASS 201" if it is */
 	static const UINT8 res[4] = { 0xff, 0x9f, 0x1b, 0x03 };
-	static int count;
 	logerror("PC %04x: read 3004\n", activecpu_get_pc());
-	return res[(count++) & 3];
+	return res[(aeroboto_201_count++) & 3];
 }
 
 static INTERRUPT_GEN(aeroboto_interrupt)
@@ -243,6 +245,14 @@ static struct AY8910interface ay8910_interface =
 	soundlatch2_r
 };
 
+static MACHINE_START(aeroboto)
+{
+	state_save_register_global(disable_irq);
+	state_save_register_global(aeroboto_201_count);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(formatz)
 
 	/* basic machine hardware */
@@ -257,6 +267,8 @@ static MACHINE_DRIVER_START(formatz)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(aeroboto)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

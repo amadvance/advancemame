@@ -456,6 +456,19 @@ static WRITE16_HANDLER(sys16_coinctrl_w)
 	}
 }
 
+void fd1094_state_save_register(void);
+
+static void system16_driver_state_save_register(void);
+
+static MACHINE_START(system16)
+{
+	system16_driver_state_save_register();
+	fd1094_state_save_register();
+	system16_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(system16)
 
 	/* basic machine hardware */
@@ -469,6 +482,8 @@ static MACHINE_DRIVER_START(system16)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(system16)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1295,6 +1310,21 @@ static READ16_HANDLER(passht4b_io2_r)
 static READ16_HANDLER(passht4b_io3_r)
 {
 	return passht4b_io3_val;
+}
+
+/**
+ * Register the state of the driver
+ */
+static void system16_driver_state_save_register(void)
+{
+	state_save_register_global(coinctrl);
+	state_save_register_global(sample_buffer);
+	state_save_register_global(sample_select);
+	state_save_register_global_ptr(tturfbl_soundbank_ptr);
+	state_save_register_global(eswat_tilebank0);
+	state_save_register_global(passht4b_io1_val);
+	state_save_register_global(passht4b_io2_val);
+	state_save_register_global(passht4b_io3_val);
 }
 
 static ADDRESS_MAP_START(passht4b_readmem, ADDRESS_SPACE_PROGRAM, 16)

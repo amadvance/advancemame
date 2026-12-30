@@ -228,6 +228,21 @@ WRITE8_HANDLER(liberate_videoram_w)
 	tilemap_mark_tile_dirty(fix_tilemap, offset & 0x3ff);
 }
 
+static void liberate_video_postload(void);
+
+/**
+ * Register the state of the video hardware
+ */
+static void liberate_video_state_save_register(void)
+{
+	state_save_register_global(background_color);
+	state_save_register_global(background_disable);
+	state_save_register_global_array(deco16_io_ram);
+	state_save_register_global_array(prosoccr_charram);
+	state_save_register_global(prosoccr_gfx_rom_readback);
+	state_save_register_func_postload(liberate_video_postload);
+}
+
 VIDEO_START(prosoccr)
 {
 	background_tilemap = tilemap_create(prosoccr_get_back_tile_info, back_scan, TILEMAP_OPAQUE, 16, 16, 32, 32);
@@ -242,6 +257,9 @@ VIDEO_START(prosoccr)
 	memset(prosoccr_char_dirty, 0, sizeof(prosoccr_char_dirty));
 	prosoccr_gfx_dirty = 0;
 
+	liberate_video_state_save_register();
+	state_save_register_memory("prosoccr_gfx", 0, "ram", memory_region(REGION_GFX1), 1, 0x6000);
+
 	return 0;
 }
 
@@ -254,6 +272,10 @@ VIDEO_START(prosport)
 	memset(prosport_char_dirty, 0, sizeof(prosport_char_dirty));
 	memset(prosport_sprite_dirty, 0, sizeof(prosport_sprite_dirty));
 	prosport_gfx_dirty = 0;
+
+	liberate_video_state_save_register();
+	state_save_register_memory("prosport_gfx", 0, "ram", memory_region(REGION_GFX6), 1, memory_region_length(REGION_GFX6));
+
 	return 0;
 }
 
@@ -268,6 +290,8 @@ VIDEO_START(boomrang)
 	tilemap_set_transmask(background_tilemap, 0, 0x0001, 0x007e); /* Bottom 1 pen/Top 7 pens */
 	tilemap_set_transparent_pen(fix_tilemap, 0);
 
+	liberate_video_state_save_register();
+
 	return 0;
 }
 
@@ -280,6 +304,8 @@ VIDEO_START(liberate)
 		return 1;
 
 	tilemap_set_transparent_pen(fix_tilemap, 0);
+
+	liberate_video_state_save_register();
 
 	return 0;
 }
@@ -541,5 +567,17 @@ VIDEO_UPDATE(liberate)
 
 	liberate_drawsprites(bitmap);
 	tilemap_draw(bitmap, cliprect, fix_tilemap, 0, 0);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void liberate_video_postload(void)
+{
+	memset(prosport_char_dirty, 1, sizeof(prosport_char_dirty));
+	memset(prosport_sprite_dirty, 1, sizeof(prosport_sprite_dirty));
+	memset(prosoccr_char_dirty, 1, sizeof(prosoccr_char_dirty));
+	prosport_gfx_dirty = 1;
+	prosoccr_gfx_dirty = 1;
 }
 

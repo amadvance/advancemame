@@ -190,6 +190,11 @@ VIDEO_START(exedexes)
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 	tilemap_set_transparent_pen(tx_tilemap, 207);
 
+	state_save_register_global(chon);
+	state_save_register_global(objon);
+	state_save_register_global(sc1on);
+	state_save_register_global(sc2on);
+
 	return 0;
 }
 

@@ -289,6 +289,17 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(contra)
+{
+	state_save_register_global_array(math_regs);
+	state_save_register_global(multiply_result);
+	state_save_register_global(divide_quotient);
+	state_save_register_global(divide_remainder);
+	K007121_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(contra)
 
 	/* basic machine hardware */
@@ -303,6 +314,8 @@ static MACHINE_DRIVER_START(contra)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - enough for the sound CPU to read all commands */
+
+	MDRV_MACHINE_START(contra)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

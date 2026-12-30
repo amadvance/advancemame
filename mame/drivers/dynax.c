@@ -77,6 +77,11 @@ UINT8 dynax_blitter_irq;
 UINT8 dynax_sound_irq;
 UINT8 dynax_vblank_irq;
 
+/* state of the functions */
+static int adpcm_int_toggle;
+static int adpcm_int_cpu1_toggle;
+static int yarunara_clock_interrupt_i = 0;
+
 /**
  * It runs in IM 0, thus needs an opcode on the data bus
  */
@@ -355,26 +360,22 @@ static int resetkludge;
 
 static void adpcm_int(int data)
 {
-	static int toggle;
-
 	MSM5205_data_w(0, msm5205next >> 4);
 	msm5205next <<= 4;
 
-	toggle = 1 - toggle;
-	if (toggle) {
+	adpcm_int_toggle = 1 - adpcm_int_toggle;
+	if (adpcm_int_toggle) {
 		if (resetkludge) /* don't know what's wrong, but NMIs when the 5205 is reset make the game crash */
 			cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 	}
 }
 static void adpcm_int_cpu1(int data)
 {
-	static int toggle;
-
 	MSM5205_data_w(0, msm5205next >> 4);
 	msm5205next <<= 4;
 
-	toggle = 1 - toggle;
-	if (toggle) {
+	adpcm_int_cpu1_toggle = 1 - adpcm_int_cpu1_toggle;
+	if (adpcm_int_cpu1_toggle) {
 		if (resetkludge) /* don't know what's wrong, but NMIs when the 5205 is reset make the game crash */
 			cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE); /* cpu1 */
 	}
@@ -2551,8 +2552,39 @@ static INPUT_PORTS_START(cdracula)
 	PORT_DIPSETTING(0x00, DEF_STR(On))
 INPUT_PORTS_END
 
+static MACHINE_START(dynax)
+{
+	state_save_register_global(dynax_blitter_irq);
+	state_save_register_global(dynax_sound_irq);
+	state_save_register_global(dynax_vblank_irq);
+	state_save_register_global(dynax_blitter2_irq);
+	state_save_register_global(dynax_soundlatch_irq);
+	state_save_register_global(dynax_sound_vblank_irq);
+	state_save_register_global(keyb);
+	state_save_register_global(hnoridur_bank);
+	/* RAM in the bank 0x18, see hnoridur_palette_w() */
+	if (memory_region_length(REGION_CPU1) >= 0x10000 + 0x19 * 0x8000)
+		state_save_register_memory("dynax", 0, "bank_ram", memory_region(REGION_CPU1) + 0x10000 + 0x18 * 0x8000, 1, 0x8000);
+	state_save_register_global_array(palette_ram);
+	state_save_register_global(palbank);
+	state_save_register_global(msm5205next);
+	state_save_register_global(resetkludge);
+	state_save_register_global(adpcm_int_toggle);
+	state_save_register_global(adpcm_int_cpu1_toggle);
+	state_save_register_global(yarunara_select);
+	state_save_register_global(yarunara_ip);
+	state_save_register_global(dynax_soundlatch_ack);
+	state_save_register_global(dynax_soundlatch_full);
+	state_save_register_global(latch);
+	state_save_register_global(cdracula_blitter_irq_mask);
+	state_save_register_global(yarunara_clock_interrupt_i);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cdracula)
 	MDRV_CPU_ADD(Z80, 21477272 / 4)
+	MDRV_MACHINE_START(dynax)
 	MDRV_MACHINE_RESET(cdracula)
 	MDRV_CPU_PROGRAM_MAP(cdracula_readmem, cdracula_writemem)
 	MDRV_CPU_IO_MAP(cdracula_readport, cdracula_writeport)
@@ -2582,6 +2614,7 @@ static MACHINE_DRIVER_START(hanamai)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(dynax)
 	MDRV_MACHINE_RESET(adpcm)
 
 	MDRV_NVRAM_HANDLER(generic_0fill)
@@ -2629,6 +2662,7 @@ static MACHINE_DRIVER_START(hnoridur)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(dynax)
 	MDRV_MACHINE_RESET(adpcm)
 
 	MDRV_NVRAM_HANDLER(generic_0fill)
@@ -2677,6 +2711,7 @@ static MACHINE_DRIVER_START(sprtmtch)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(dynax)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	/* video hardware */
@@ -2711,6 +2746,7 @@ static MACHINE_DRIVER_START(mjfriday)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(dynax)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	/* video hardware */
@@ -2745,10 +2781,9 @@ MACHINE_DRIVER_END
  */
 INTERRUPT_GEN(yarunara_clock_interrupt)
 {
-	static int i = 0;
-	i ^= 1;
+	yarunara_clock_interrupt_i ^= 1;
 
-	if (i == 1) {
+	if (yarunara_clock_interrupt_i == 1) {
 		dynax_sound_irq = 0;
 	} else {
 		dynax_sound_irq = 1;
@@ -2822,6 +2857,7 @@ static MACHINE_DRIVER_START(jantouki)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(dynax)
 	MDRV_MACHINE_RESET(adpcm)
 
 	MDRV_NVRAM_HANDLER(generic_0fill)

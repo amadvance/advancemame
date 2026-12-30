@@ -364,3 +364,27 @@ VIDEO_UPDATE(panther)
 	m27_draw(bitmap, 1);
 }
 
+static void redalert_video_postload(void);
+
+/**
+ * Register the state of the video hardware
+ */
+void redalert_video_state_save_register(void)
+{
+	state_save_register_global_array(redalert_backcolor);
+	state_save_register_global(backcolor);
+	state_save_register_global(flip);
+	state_save_register_func_postload(redalert_video_postload);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void redalert_video_postload(void)
+{
+	memset(redalert_dirtyback, 1, sizeof(redalert_dirtyback));
+	memset(redalert_dirtycharacter, 1, sizeof(redalert_dirtycharacter));
+	/* only the upper half has the second RAM */
+	memset(redalert_dirtycharacter2 + 0x80, 1, 0x80);
+}
+

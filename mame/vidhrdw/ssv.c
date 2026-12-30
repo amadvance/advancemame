@@ -188,11 +188,26 @@ void ssv_drawgfx(mame_bitmap* bitmap, const gfx_element* gfx,
 	}
 }
 
+static void ssv_video_state_save_register(void);
+
 VIDEO_START(ssv)
 {
 	Machine->gfx[0]->color_granularity = 64; /* 256 colour sprites with palette selectable on 64 colour boundaries */
 
+	ssv_video_state_save_register();
+
 	return 0;
+}
+
+static int eaglshot_dirty_size;
+
+/**
+ * Decode again the tiles in RAM after loading a state
+ */
+static void eaglshot_video_postload(void)
+{
+	memset(eaglshot_dirty_tile, 1, eaglshot_dirty_size);
+	eaglshot_dirty = 1;
 }
 
 VIDEO_START(eaglshot)
@@ -201,7 +216,10 @@ VIDEO_START(eaglshot)
 		return 1;
 
 	eaglshot_gfxram = (UINT16*)auto_malloc(16 * 0x40000);
-	eaglshot_dirty_tile = (char*)auto_malloc(16 * 0x40000 / (16 * 8));
+	state_save_register_global_pointer(eaglshot_gfxram, (16 * 0x40000) / 2);
+	eaglshot_dirty_size = 16 * 0x40000 / (16 * 8);
+	eaglshot_dirty_tile = auto_malloc(eaglshot_dirty_size);
+	state_save_register_func_postload(eaglshot_video_postload);
 
 	if (!eaglshot_gfxram || !eaglshot_dirty_tile)
 		return 1;
@@ -232,7 +250,10 @@ VIDEO_START(gdfs)
 	Machine->gfx[2]->color_granularity = 64; /* 256 colour sprites with palette selectable on 64 colour boundaries */
 
 	eaglshot_gfxram = (UINT16*)auto_malloc(4 * 0x100000);
-	eaglshot_dirty_tile = (char*)auto_malloc(4 * 0x100000 / (16 * 8));
+	state_save_register_global_pointer(eaglshot_gfxram, (4 * 0x100000) / 2);
+	eaglshot_dirty_size = 4 * 0x100000 / (16 * 8);
+	eaglshot_dirty_tile = auto_malloc(eaglshot_dirty_size);
+	state_save_register_func_postload(eaglshot_video_postload);
 
 	gdfs_tmap = tilemap_create(get_tile_info_0, tilemap_scan_rows,
 			TILEMAP_TRANSPARENT, 16, 16, 0x100, 0x100);
@@ -259,7 +280,7 @@ int ssv_sprites_offsx, ssv_sprites_offsy;
 int ssv_tilemap_offsx, ssv_tilemap_offsy;
 
 UINT16* eaglshot_gfxram, * gdfs_tmapram, * gdfs_tmapscroll;
-char eaglshot_dirty, * eaglshot_dirty_tile;
+INT8 eaglshot_dirty, * eaglshot_dirty_tile;
 
 /**
  * CRT controller, registers that are read
@@ -1547,5 +1568,20 @@ VIDEO_UPDATE(ssv)
 		ssv_draw_sprites2(bitmap);
 		ssv_draw_layer2(bitmap, 3);
 	}
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void ssv_video_state_save_register(void)
+{
+	state_save_register_global(shadow_pen_mask);
+	state_save_register_global(shadow_pen_shift);
+	state_save_register_item("ssv_clip", 0, ssv_clip.min_x);
+	state_save_register_item("ssv_clip", 0, ssv_clip.max_x);
+	state_save_register_item("ssv_clip", 0, ssv_clip.min_y);
+	state_save_register_item("ssv_clip", 0, ssv_clip.max_y);
+	state_save_register_global_array(ssv_tile_code);
+	state_save_register_global(enable_video);
 }
 

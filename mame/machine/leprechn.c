@@ -84,3 +84,11 @@ READ8_HANDLER(leprechn_sh_0805_r)
 	return 0xc0;
 }
 
+/**
+ * Register the state of the machine
+ */
+void leprechn_machine_state_save_register(void)
+{
+	state_save_register_global(input_port_select);
+}
+

@@ -372,3 +372,13 @@ WRITE32_HANDLER(jaguar_serial_w)
 	}
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void jaguar_sound_state_save_register(void)
+{
+	state_save_register_global_array(dsp_regs);
+	state_save_register_global(serial_frequency);
+	state_save_register_global(gpu_irq_state);
+}
+

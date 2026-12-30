@@ -442,6 +442,25 @@ WRITE16_HANDLER(fromanc4_gfxreg_2_w)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void fromanc2_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(fromanc2_dispvram);
+	state_save_register_global(fromanc2_dispvram_old);
+	state_save_register_global_2d_array(fromanc2_scrollx);
+	state_save_register_global_2d_array(fromanc2_scrolly);
+	state_save_register_global_2d_array(fromanc2_gfxbank);
+
+	for (i = 0; i < sizeof(fromanc2_paletteram) / sizeof(fromanc2_paletteram[0]); ++i) {
+		if (fromanc2_paletteram[i])
+			state_save_register_item_pointer("fromanc2_paletteram", i, fromanc2_paletteram[i], (0x800 * 2) / 2);
+	}
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(fromanc2)
@@ -456,13 +475,21 @@ VIDEO_START(fromanc2)
 	fromanc2_tilemap[1][3] = tilemap_create(fromanc2_get_v1_l3_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 64);
 
 	fromanc2_videoram[0][0] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 0 * 4 + 0, fromanc2_videoram[0][0], (64 * 64));
 	fromanc2_videoram[0][1] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 0 * 4 + 1, fromanc2_videoram[0][1], (64 * 64));
 	fromanc2_videoram[0][2] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 0 * 4 + 2, fromanc2_videoram[0][2], (64 * 64));
 	fromanc2_videoram[0][3] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 0 * 4 + 3, fromanc2_videoram[0][3], (64 * 64));
 	fromanc2_videoram[1][0] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 1 * 4 + 0, fromanc2_videoram[1][0], (64 * 64));
 	fromanc2_videoram[1][1] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 1 * 4 + 1, fromanc2_videoram[1][1], (64 * 64));
 	fromanc2_videoram[1][2] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 1 * 4 + 2, fromanc2_videoram[1][2], (64 * 64));
 	fromanc2_videoram[1][3] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 1 * 4 + 3, fromanc2_videoram[1][3], (64 * 64));
 
 	fromanc2_paletteram[0] = auto_malloc(0x800 * 2);
 	fromanc2_paletteram[1] = auto_malloc(0x800 * 2);
@@ -487,6 +514,8 @@ VIDEO_START(fromanc2)
 
 	fromanc2_dispvram = 0;
 
+	fromanc2_video_state_save_register();
+
 	return 0;
 }
 
@@ -502,11 +531,17 @@ VIDEO_START(fromancr)
 	fromanc2_tilemap[1][3] = 0;
 
 	fromanc2_videoram[0][0] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 0 * 4 + 0, fromanc2_videoram[0][0], (64 * 64));
 	fromanc2_videoram[0][1] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 0 * 4 + 1, fromanc2_videoram[0][1], (64 * 64));
 	fromanc2_videoram[0][2] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 0 * 4 + 2, fromanc2_videoram[0][2], (64 * 64));
 	fromanc2_videoram[1][0] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 1 * 4 + 0, fromanc2_videoram[1][0], (64 * 64));
 	fromanc2_videoram[1][1] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 1 * 4 + 1, fromanc2_videoram[1][1], (64 * 64));
 	fromanc2_videoram[1][2] = auto_malloc((64 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 1 * 4 + 2, fromanc2_videoram[1][2], (64 * 64));
 
 	fromanc2_paletteram[0] = auto_malloc(0x800 * 2);
 	fromanc2_paletteram[1] = auto_malloc(0x800 * 2);
@@ -527,6 +562,8 @@ VIDEO_START(fromancr)
 
 	fromanc2_dispvram = 0;
 
+	fromanc2_video_state_save_register();
+
 	return 0;
 }
 
@@ -542,11 +579,17 @@ VIDEO_START(fromanc4)
 	fromanc2_tilemap[1][3] = 0;
 
 	fromanc2_videoram[0][0] = auto_malloc((256 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 0 * 4 + 0, fromanc2_videoram[0][0], (256 * 64));
 	fromanc2_videoram[0][1] = auto_malloc((256 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 0 * 4 + 1, fromanc2_videoram[0][1], (256 * 64));
 	fromanc2_videoram[0][2] = auto_malloc((256 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 0 * 4 + 2, fromanc2_videoram[0][2], (256 * 64));
 	fromanc2_videoram[1][0] = auto_malloc((256 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 1 * 4 + 0, fromanc2_videoram[1][0], (256 * 64));
 	fromanc2_videoram[1][1] = auto_malloc((256 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 1 * 4 + 1, fromanc2_videoram[1][1], (256 * 64));
 	fromanc2_videoram[1][2] = auto_malloc((256 * 64) * sizeof(UINT16));
+	state_save_register_item_pointer("fromanc2_videoram", 1 * 4 + 2, fromanc2_videoram[1][2], (256 * 64));
 
 	fromanc2_paletteram[0] = auto_malloc(0x800 * 2);
 	fromanc2_paletteram[1] = auto_malloc(0x800 * 2);
@@ -566,6 +609,8 @@ VIDEO_START(fromanc4)
 	tilemap_set_transparent_pen(fromanc2_tilemap[1][2], 0x000);
 
 	fromanc2_dispvram = 0;
+
+	fromanc2_video_state_save_register();
 
 	return 0;
 }

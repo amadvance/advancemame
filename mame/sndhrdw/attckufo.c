@@ -229,3 +229,20 @@ void* attckufo_custom_start(int clock, const struct CustomSound_interface* confi
 	return (void*)~0;
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void attckufo_sound_state_save_register(void)
+{
+	state_save_register_global(tone1pos);
+	state_save_register_global(tone2pos);
+	state_save_register_global(tone3pos);
+	state_save_register_global(tonesize);
+	state_save_register_global(tone1samples);
+	state_save_register_global(tone2samples);
+	state_save_register_global(tone3samples);
+	state_save_register_global(noisesize);
+	state_save_register_global(noisepos);
+	state_save_register_global(noisesamples);
+}
+

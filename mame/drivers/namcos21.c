@@ -288,6 +288,9 @@ static struct {
 	unsigned masterDirectDrawSize;
 } dsp_state, * mpDspState = &dsp_state;
 
+/* state of the functions */
+static int dspram16_count;
+
 /*static*/ void
 UpdatePolyFrameBufferAndResetDSPs(void)
 {
@@ -357,7 +360,6 @@ static READ16_HANDLER(dspram16_r)
 		if (namcos21_dspram16[0x10e / 2] == 0x0001) {
 			int i;
 			unsigned len;
-			static int count;
 
 			/*
 			 * This signals that a large chunk of code/data has been written by the main CPU.
@@ -366,7 +368,7 @@ static READ16_HANDLER(dspram16_r)
 			logerror("%d:0x%x upload %d\n",
 				cpu_getactivecpu(),
 				activecpu_get_pc(),
-				count++);
+				dspram16_count++);
 
 			namcos21_dspram16[0x10e / 2] = 0; /* ack */
 
@@ -1236,6 +1238,25 @@ static struct C140interface C140_interface_typeB =
 	REGION_SOUND1
 };
 
+static MACHINE_START(namcos21)
+{
+	state_save_register_global_array(namcos21_dsp_control);
+	state_save_register_global(dspram16_count);
+	state_save_register_global(ptram_addr);
+	state_save_register_global(namcos21_unk_reg);
+	state_save_register_global_array(winrun_dspcomram);
+	state_save_register_global_array(winrun_dspcomram_control);
+	state_save_register_global_array(winrun_poly_buf);
+	state_save_register_global(winrun_poly_index);
+	state_save_register_global(winrun_pointrom_addr);
+	if (memory_region(REGION_CPU6)) /* program of the DSP, loaded by the main CPU */
+		state_save_register_memory("winrun_dspbios", 0, "program", memory_region(REGION_CPU6), 2, 0x1000);
+
+	namcos2_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(s21base)
 	MDRV_CPU_ADD(M68000, 12288000) /* Master */
 	MDRV_CPU_PROGRAM_MAP(namcos21_68k_master, namcos21_68k_common)
@@ -1268,6 +1289,7 @@ static MACHINE_DRIVER_START(s21base)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10 /*0*/)
 
+	MDRV_MACHINE_START(namcos21)
 	MDRV_MACHINE_RESET(namcos2)
 	MDRV_NVRAM_HANDLER(namcos2)
 
@@ -1353,6 +1375,7 @@ static MACHINE_DRIVER_START(winrun_base)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame */
 
+	MDRV_MACHINE_START(namcos21)
 	MDRV_MACHINE_RESET(winrun)
 	MDRV_NVRAM_HANDLER(winrun)
 
@@ -1607,6 +1630,8 @@ static DRIVER_INIT(winrun)
 	memset(ptram, 0, PTRAM_SIZE);
 	namcos2_gametype = NAMCOS21_WINRUN91;
 	mpDataROM = (UINT16*)memory_region(REGION_USER1);
+
+	state_save_register_global_pointer(ptram, PTRAM_SIZE);
 }
 
 DRIVER_INIT(driveyes)

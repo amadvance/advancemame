@@ -265,6 +265,7 @@ void kageki_init_samples(void)
 		}
 		sampledata[i] = auto_malloc(size * sizeof(sampledata[0]));
 		samplesize[i] = size;
+		state_save_register_constant(sampledata[i], size * sizeof(sampledata[0][0]));
 
 		if (start < 0x100) start = size = 0;
 
@@ -1406,6 +1407,20 @@ static struct Samplesinterface samples_interface =
 	kageki_init_samples
 };
 
+void tnzs_video_state_save_register(void);
+void tnzs_machine_state_save_register(void);
+
+static MACHINE_START(tnzs)
+{
+	state_save_register_memory("banked", 0, "ram", memory_region(REGION_CPU1) + 0x10000, 1, 0x8000);
+	state_save_register_global_array(samplesize);
+	state_save_register_global(kageki_csport_sel);
+	tnzs_video_state_save_register();
+	tnzs_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(arknoid2)
 
 	/* basic machine hardware */
@@ -1422,6 +1437,7 @@ static MACHINE_DRIVER_START(arknoid2)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(tnzs)
 	MDRV_MACHINE_RESET(tnzs)
 
 	/* video hardware */
@@ -1458,6 +1474,7 @@ static MACHINE_DRIVER_START(drtoppel)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(tnzs)
 	MDRV_MACHINE_RESET(tnzs)
 
 	/* video hardware */
@@ -1498,6 +1515,7 @@ static MACHINE_DRIVER_START(tnzs)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(tnzs)
 	MDRV_MACHINE_RESET(tnzs)
 
 	/* video hardware */
@@ -1533,6 +1551,7 @@ static MACHINE_DRIVER_START(insectx)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(tnzs)
 	MDRV_MACHINE_RESET(tnzs)
 
 	/* video hardware */
@@ -1567,6 +1586,7 @@ static MACHINE_DRIVER_START(jpopnics)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(tnzs)
 	MDRV_MACHINE_RESET(tnzs)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1599,6 +1619,7 @@ static MACHINE_DRIVER_START(kageki)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(tnzs)
 	MDRV_MACHINE_RESET(tnzs)
 
 	/* video hardware */
@@ -1645,6 +1666,7 @@ static MACHINE_DRIVER_START(tnzsb)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(tnzs)
 	MDRV_MACHINE_RESET(tnzs)
 
 	/* video hardware */

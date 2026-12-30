@@ -95,6 +95,9 @@ static int msm5205next;
 
 static UINT8* wc90b_shared;
 
+/* state of the functions */
+static int adpcm_int_toggle = 0;
+
 static READ8_HANDLER(wc90b_shared_r)
 {
 	return wc90b_shared[offset];
@@ -364,13 +367,11 @@ static struct YM2203interface ym2203_interface =
 
 static void adpcm_int(int data)
 {
-	static int toggle = 0;
-
 	MSM5205_data_w(0, msm5205next);
 	msm5205next >>= 4;
 
-	toggle ^= 1;
-	if (toggle)
+	adpcm_int_toggle ^= 1;
+	if (adpcm_int_toggle)
 		cpunum_set_input_line(2, INPUT_LINE_NMI, PULSE_LINE);
 
 }
@@ -380,6 +381,14 @@ static struct MSM5205interface msm5205_interface =
 	adpcm_int, /* interrupt function */
 	MSM5205_S96_4B /* 4KHz 4-bit */
 };
+
+static MACHINE_START(wc90b)
+{
+	state_save_register_global(msm5205next);
+	state_save_register_global(adpcm_int_toggle);
+
+	return 0;
+}
 
 static MACHINE_DRIVER_START(wc90b)
 
@@ -398,6 +407,8 @@ static MACHINE_DRIVER_START(wc90b)
 	/* IRQs are triggered by the main CPU */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(wc90b)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

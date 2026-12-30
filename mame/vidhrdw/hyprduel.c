@@ -332,6 +332,13 @@ VIDEO_START(hyprduel_14220)
 	tilemap_set_scrolldx(bg_tilemap[1], 0, 0);
 	tilemap_set_scrolldx(bg_tilemap[2], 0, 0);
 
+	state_save_register_global_pointer(hypr_tiletable_old, (hyprduel_tiletable_size) / 2);
+
+	state_save_register_global_2d_array(hyprduel_scrollx);
+	state_save_register_global_2d_array(hyprduel_scrolly);
+	state_save_register_global(hyprduel_sprite_xoffs);
+	state_save_register_global(hyprduel_sprite_yoffs);
+
 	return 0;
 }
 

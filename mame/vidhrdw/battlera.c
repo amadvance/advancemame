@@ -18,6 +18,8 @@ static mame_bitmap* tile_bitmap, * front_bitmap;
 static int current_scanline, inc_value;
 static int irq_enable, rcr_enable, sb_enable, bb_enable, bldwolf_vblank;
 
+static void battlera_video_postload(void);
+
 VIDEO_START(battlera)
 {
 	HuC6270_vram = auto_malloc(0x20000);
@@ -40,6 +42,23 @@ VIDEO_START(battlera)
 	inc_value = 1;
 	current_scanline = 0;
 	irq_enable = rcr_enable = sb_enable = bb_enable = 0;
+
+	state_save_register_global_pointer(HuC6270_vram, 0x20000);
+
+	state_save_register_global_array(HuC6270_registers);
+	state_save_register_global(VDC_register);
+	state_save_register_global(current_scanline);
+	state_save_register_global(inc_value);
+	state_save_register_global(irq_enable);
+	state_save_register_global(rcr_enable);
+	state_save_register_global(sb_enable);
+	state_save_register_global(bb_enable);
+	state_save_register_global(bldwolf_vblank);
+	state_save_register_func_postload(battlera_video_postload);
+
+	state_save_register_global_bitmap(tile_bitmap);
+
+	state_save_register_global_bitmap(front_bitmap);
 
 	return 0;
 }
@@ -394,5 +413,18 @@ INTERRUPT_GEN(battlera_interrupt)
 	if (current_scanline == 254) {
 		bldwolf_vblank = 0;
 	}
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void battlera_video_postload(void)
+{
+	if (tile_dirty)
+		memset(tile_dirty, 1, 0x1000);
+	if (sprite_dirty)
+		memset(sprite_dirty, 1, 0x400);
+	if (vram_dirty)
+		memset(vram_dirty, 1, 0x1000);
 }
 

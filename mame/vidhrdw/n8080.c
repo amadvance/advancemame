@@ -162,6 +162,20 @@ void helifire_next_line(void)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void n8080_video_state_save_register(void)
+{
+	state_save_register_global(spacefev_red_screen);
+	state_save_register_global(spacefev_red_cannon);
+	state_save_register_global(helifire_flash);
+	state_save_register_global(sheriff_color_mode);
+	state_save_register_global(sheriff_color_data);
+	state_save_register_global(helifire_mv);
+	state_save_register_global(helifire_sc);
+}
+
 VIDEO_START(spacefev)
 {
 	cannon_timer = timer_alloc(spacefev_stop_red_cannon);
@@ -170,6 +184,8 @@ VIDEO_START(spacefev)
 
 	spacefev_red_screen = 0;
 	spacefev_red_cannon = 0;
+
+	n8080_video_state_save_register();
 
 	return 0;
 }
@@ -180,6 +196,8 @@ VIDEO_START(sheriff)
 
 	sheriff_color_mode = 0;
 	sheriff_color_data = 0;
+
+	n8080_video_state_save_register();
 
 	return 0;
 }
@@ -206,6 +224,8 @@ VIDEO_START(helifire)
 	flip_screen = 0;
 
 	helifire_flash = 0;
+
+	n8080_video_state_save_register();
 
 	return 0;
 }

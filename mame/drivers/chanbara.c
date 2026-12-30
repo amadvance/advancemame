@@ -264,9 +264,17 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(chanbara)
+{
+	state_save_register_global(scroll);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(chanbara)
 	MDRV_CPU_ADD(M6809, 12000000 / 8)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
+	MDRV_MACHINE_START(chanbara)
 	MDRV_MACHINE_RESET(chanbara)
 	MDRV_FRAMES_PER_SECOND(6000000.0 / (384 * 272))
 	MDRV_VBLANK_DURATION(1000000.0 * 384 * (272 - 240) / 6000000)

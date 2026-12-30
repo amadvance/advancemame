@@ -35,6 +35,8 @@ VIDEO_START(groundfx)
 	hack_cliprect.min_y = 24 + 5;
 	hack_cliprect.max_y = 24 + 44;
 
+	state_save_register_global_array(groundfx_rotate_ctrl);
+
 	return 0;
 }
 

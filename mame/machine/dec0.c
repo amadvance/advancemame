@@ -12,6 +12,12 @@
 
 static int GAME, i8751_return, slyspy_state;
 
+/* state of the functions */
+static int hbarrel_i8751_write_level;
+static int hbarrel_i8751_write_state;
+static int birdtry_i8751_write_pwr;
+static int birdtry_i8751_write_hgt;
+
 READ16_HANDLER(dec0_controls_r)
 {
 	switch (offset << 1) {
@@ -279,8 +285,6 @@ static WRITE16_HANDLER(hippodrm_68000_share_w)
 
 static void hbarrel_i8751_write(int data)
 {
-	static int level, state;
-
 	static const int title[] = { 1, 2, 5, 6, 9, 10, 13, 14, 17, 18, 21, 22, 25, 26, 29, 30, 33, 34, 37, 38, 41, 42, 0,
 				     3, 4, 7, 8, 11, 12, 15, 16, 19, 20, 23, 24, 27, 28, 31, 32, 35, 36, 39, 40, 43, 44, 0,
 				     45, 46, 49, 50, 53, 54, 57, 58, 61, 62, 65, 66, 69, 70, 73, 74, 77, 78, 81, 82, 0,
@@ -303,19 +307,19 @@ static void hbarrel_i8751_write(int data)
 	};
 
 	switch (data >> 8) {
-	case 0x2 : /* Selects level */
-		i8751_return = level;
+	case 0x2 : /* Selects hbarrel_i8751_write_level */
+		i8751_return = hbarrel_i8751_write_level;
 		break;
-	case 0x3 : /* Increment level counter */
-		level++;
+	case 0x3 : /* Increment hbarrel_i8751_write_level counter */
+		hbarrel_i8751_write_level++;
 		i8751_return = 0x301;
 		break;
-	case 0x5 : /* Set level 0 */
+	case 0x5 : /* Set hbarrel_i8751_write_level 0 */
 		i8751_return = 0xb3b;
-		level = 0;
+		hbarrel_i8751_write_level = 0;
 		break;
 	case 0x06 : /* Controls appearance & placement of special weapons */
-		i8751_return = weapons_table[level][data & 0x1f];
+		i8751_return = weapons_table[hbarrel_i8751_write_level][data & 0x1f];
 		break;
 	case 0xb : /* Initialise the variables? */
 		i8751_return = 0;
@@ -330,16 +334,16 @@ static void hbarrel_i8751_write(int data)
 	if (data == 0x174) i8751_return = 0x68c; /* ID check - World version */
 
 	/* All commands in range 4xx are related to title screen.. */
-	if (data == 0x4ff) state = 0;
+	if (data == 0x4ff) hbarrel_i8751_write_state = 0;
 	if (data > 0x3ff && data < 0x4ff) {
-		state++;
+		hbarrel_i8751_write_state++;
 
-		if (title[state - 1] == 0) i8751_return = 0xfffe;
-		else if (title[state - 1] == -1) i8751_return = 0xffff;
-		else if (title[state - 1] > 0x1000) i8751_return = (title[state - 1] & 0xfff) + 128 + 15;
-		else i8751_return = title[state - 1] + 128 + 15 + 0x2000;
+		if (title[hbarrel_i8751_write_state - 1] == 0) i8751_return = 0xfffe;
+		else if (title[hbarrel_i8751_write_state - 1] == -1) i8751_return = 0xffff;
+		else if (title[hbarrel_i8751_write_state - 1] > 0x1000) i8751_return = (title[hbarrel_i8751_write_state - 1] & 0xfff) + 128 + 15;
+		else i8751_return = title[hbarrel_i8751_write_state - 1] + 128 + 15 + 0x2000;
 
-		/* We have to use a state as the microcontroller remembers previous commands */
+		/* We have to use a hbarrel_i8751_write_state as the microcontroller remembers previous commands */
 	}
 
 }
@@ -372,9 +376,6 @@ static void baddudes_i8751_write(int data)
 
 static void birdtry_i8751_write(int data)
 {
-	static int pwr,
-		hgt;
-
 	i8751_return = 0;
 
 	switch (data & 0xffff) {
@@ -395,44 +396,44 @@ static void birdtry_i8751_write(int data)
 	 * Returned value to i8751 doesn't matter,but send the result to 0x481.     *
 	 * Lower the value,stronger is the power.
 	 */
-	case 0x100 : pwr = 0x30; break; /*1W*/
-	case 0x101 : pwr = 0x34; break; /*3W*/
-	case 0x102 : pwr = 0x38; break; /*4W*/
-	case 0x103 : pwr = 0x3c; break; /*1I*/
-	case 0x104 : pwr = 0x40; break; /*3I*/
-	case 0x105 : pwr = 0x44; break; /*4I*/
-	case 0x106 : pwr = 0x48; break; /*5I*/
-	case 0x107 : pwr = 0x4c; break; /*6I*/
-	case 0x108 : pwr = 0x50; break; /*7I*/
-	case 0x109 : pwr = 0x54; break; /*8I*/
-	case 0x10a : pwr = 0x58; break; /*9I*/
-	case 0x10b : pwr = 0x5c; break; /*PW*/
-	case 0x10c : pwr = 0x60; break; /*SW*/
-	case 0x10d : pwr = 0x80; break; /*PT*/
-	case 0x481 : i8751_return = pwr; break; /*Power meter*/
+	case 0x100 : birdtry_i8751_write_pwr = 0x30; break; /*1W*/
+	case 0x101 : birdtry_i8751_write_pwr = 0x34; break; /*3W*/
+	case 0x102 : birdtry_i8751_write_pwr = 0x38; break; /*4W*/
+	case 0x103 : birdtry_i8751_write_pwr = 0x3c; break; /*1I*/
+	case 0x104 : birdtry_i8751_write_pwr = 0x40; break; /*3I*/
+	case 0x105 : birdtry_i8751_write_pwr = 0x44; break; /*4I*/
+	case 0x106 : birdtry_i8751_write_pwr = 0x48; break; /*5I*/
+	case 0x107 : birdtry_i8751_write_pwr = 0x4c; break; /*6I*/
+	case 0x108 : birdtry_i8751_write_pwr = 0x50; break; /*7I*/
+	case 0x109 : birdtry_i8751_write_pwr = 0x54; break; /*8I*/
+	case 0x10a : birdtry_i8751_write_pwr = 0x58; break; /*9I*/
+	case 0x10b : birdtry_i8751_write_pwr = 0x5c; break; /*PW*/
+	case 0x10c : birdtry_i8751_write_pwr = 0x60; break; /*SW*/
+	case 0x10d : birdtry_i8751_write_pwr = 0x80; break; /*PT*/
+	case 0x481 : i8751_return = birdtry_i8751_write_pwr; break; /*Power meter*/
 
 	/*
 	 * 0x200-0x20f values are for shot height(STRONG=0x200<<-->>WEAK=0x20f).    *
 	 * Returned value to i8751 doesn't matter,but send the result to 0x534.     *
 	 * Higher the value,stronger is the height.
 	 */
-	case 0x200 : hgt = 0x5c0; break; /*H*/
-	case 0x201 : hgt = 0x580; break; /*|*/
-	case 0x202 : hgt = 0x540; break; /*|*/
-	case 0x203 : hgt = 0x500; break; /*|*/
-	case 0x204 : hgt = 0x4c0; break; /*|*/
-	case 0x205 : hgt = 0x480; break; /*|*/
-	case 0x206 : hgt = 0x440; break; /*|*/
-	case 0x207 : hgt = 0x400; break; /*M*/
-	case 0x208 : hgt = 0x3c0; break; /*|*/
-	case 0x209 : hgt = 0x380; break; /*|*/
-	case 0x20a : hgt = 0x340; break; /*|*/
-	case 0x20b : hgt = 0x300; break; /*|*/
-	case 0x20c : hgt = 0x2c0; break; /*|*/
-	case 0x20d : hgt = 0x280; break; /*|*/
-	case 0x20e : hgt = 0x240; break; /*|*/
-	case 0x20f : hgt = 0x200; break; /*L*/
-	case 0x534 : i8751_return = hgt; break; /*Shot height*/
+	case 0x200 : birdtry_i8751_write_hgt = 0x5c0; break; /*H*/
+	case 0x201 : birdtry_i8751_write_hgt = 0x580; break; /*|*/
+	case 0x202 : birdtry_i8751_write_hgt = 0x540; break; /*|*/
+	case 0x203 : birdtry_i8751_write_hgt = 0x500; break; /*|*/
+	case 0x204 : birdtry_i8751_write_hgt = 0x4c0; break; /*|*/
+	case 0x205 : birdtry_i8751_write_hgt = 0x480; break; /*|*/
+	case 0x206 : birdtry_i8751_write_hgt = 0x440; break; /*|*/
+	case 0x207 : birdtry_i8751_write_hgt = 0x400; break; /*M*/
+	case 0x208 : birdtry_i8751_write_hgt = 0x3c0; break; /*|*/
+	case 0x209 : birdtry_i8751_write_hgt = 0x380; break; /*|*/
+	case 0x20a : birdtry_i8751_write_hgt = 0x340; break; /*|*/
+	case 0x20b : birdtry_i8751_write_hgt = 0x300; break; /*|*/
+	case 0x20c : birdtry_i8751_write_hgt = 0x2c0; break; /*|*/
+	case 0x20d : birdtry_i8751_write_hgt = 0x280; break; /*|*/
+	case 0x20e : birdtry_i8751_write_hgt = 0x240; break; /*|*/
+	case 0x20f : birdtry_i8751_write_hgt = 0x200; break; /*L*/
+	case 0x534 : i8751_return = birdtry_i8751_write_hgt; break; /*Shot height*/
 
 	/* At the ending screen(???) */
 
@@ -576,5 +577,21 @@ DRIVER_INIT(birdtry)
 			}
 		}
 	}
+}
+
+/**
+ * Register the state of the machine
+ */
+void dec0_machine_state_save_register(void)
+{
+	state_save_register_global(i8751_return);
+	state_save_register_global(slyspy_state);
+	state_save_register_global_array(share);
+	state_save_register_global(hippodrm_msb);
+	state_save_register_global(hippodrm_lsb);
+	state_save_register_global(hbarrel_i8751_write_level);
+	state_save_register_global(hbarrel_i8751_write_state);
+	state_save_register_global(birdtry_i8751_write_pwr);
+	state_save_register_global(birdtry_i8751_write_hgt);
 }
 

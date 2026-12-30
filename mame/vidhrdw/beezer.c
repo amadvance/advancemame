@@ -83,3 +83,11 @@ READ8_HANDLER(beezer_line_r)
 	return (scanline & 0xfe) << 1;
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void beezer_video_state_save_register(void)
+{
+	state_save_register_global(scanline);
+}
+

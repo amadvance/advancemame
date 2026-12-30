@@ -380,6 +380,16 @@ static NVRAM_HANDLER(gunbustr)
 	}
 }
 
+static MACHINE_START(gunbustr)
+{
+	state_save_register_global(coin_word);
+	timer_register_callback(gunbustr_interrupt5);
+
+	taito_f3_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(gunbustr)
 
 	/* basic machine hardware */
@@ -394,6 +404,7 @@ static MACHINE_DRIVER_START(gunbustr)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(gunbustr)
 	MDRV_MACHINE_RESET(gunbustr)
 	MDRV_NVRAM_HANDLER(gunbustr)
 

@@ -1227,6 +1227,33 @@ static struct Samplesinterface samples_interface_pulsar =
 	pulsar_sample_names
 };
 
+void depthch_sound_state_save_register(void);
+
+void invinco_sound_state_save_register(void);
+
+void pulsar_sound_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void vicdual_state_save_register(void)
+{
+	state_save_register_global(last_coin_bit);
+	state_save_register_global(protection_data);
+	vicdual_video_state_save_register();
+	vicdual_sound_state_save_register();
+	depthch_sound_state_save_register();
+	invinco_sound_state_save_register();
+	pulsar_sound_state_save_register();
+}
+
+static MACHINE_START(vicdual)
+{
+	vicdual_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(2ports)
 
 	/* basic machine hardware */
@@ -1237,6 +1264,8 @@ static MACHINE_DRIVER_START(2ports)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(5000) /* frames per second, vblank duration */
+
+	MDRV_MACHINE_START(vicdual)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1423,6 +1452,9 @@ MACHINE_DRIVER_END
 static MACHINE_START(carnival)
 {
 	carnival_sh_start();
+
+	vicdual_state_save_register();
+
 	return 0;
 }
 

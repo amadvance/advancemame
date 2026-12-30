@@ -916,6 +916,28 @@ static struct YM2203interface ym2203_interface =
 	irqhandler
 };
 
+void bublbobl_video_state_save_register(void);
+void bublbobl_machine_state_save_register(void);
+
+static MACHINE_START(bublbobl)
+{
+	state_save_register_global(from_main);
+	state_save_register_global(from_mcu);
+	state_save_register_global(mcu_sent);
+	state_save_register_global(main_sent);
+	state_save_register_global(portA_in);
+	state_save_register_global(portA_out);
+	state_save_register_global(ddrA);
+	state_save_register_global(portB_out);
+	state_save_register_global(ddrB);
+	state_save_register_global(portC_out);
+	state_save_register_global(ddrC);
+	bublbobl_video_state_save_register();
+	bublbobl_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tokio)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", Z80, MAIN_XTAL / 4) /* 6 MHz */
@@ -936,6 +958,8 @@ static MACHINE_DRIVER_START(tokio)
 	MDRV_FRAMES_PER_SECOND(VSYNC) /* 59.185606 Hz */
 	MDRV_VBLANK_DURATION(VBLANK) /* 2560 us */
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - a high value to ensure proper synchronization of the CPUs */
+
+	MDRV_MACHINE_START(bublbobl)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -988,6 +1012,8 @@ static MACHINE_DRIVER_START(bublbobl)
 	MDRV_FRAMES_PER_SECOND(VSYNC) /* 59.185606 Hz */
 	MDRV_VBLANK_DURATION(VBLANK) /* 2560 us */
 	MDRV_INTERLEAVE(100) /* 100 CPU slices per frame - a high value to ensure proper synchronization of the CPUs */
+
+	MDRV_MACHINE_START(bublbobl)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

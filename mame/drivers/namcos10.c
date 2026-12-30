@@ -924,6 +924,8 @@ static void ns10_init(const struct ns10_crypto* crypto)
 	psx_driver_init();
 	psx_dma_install_read_handler(5, ns10_dma_read);
 	timer_pulse(TIME_IN_HZ(100), 0, ns10_io_tick);
+
+	state_save_register_global_pointer(ns10_sdram, NS10_SDRAM_SIZE);
 }
 
 static DRIVER_INIT(g13jnr)
@@ -1002,6 +1004,55 @@ static MACHINE_RESET(ns10)
 	ns10_mp3_reset();
 }
 
+static MACHINE_START(namcos10)
+{
+	state_save_register_global(ns10_cipher);
+	state_save_register_global(ns10_plain);
+	state_save_register_global(ns10_mask);
+	state_save_register_global(ns10_active);
+	state_save_register_global(ns10_address);
+	state_save_register_global(ns10_column);
+	state_save_register_global(ns10_bank);
+	state_save_register_global(ns10_control);
+	state_save_register_global(ns10_interrupt);
+	state_save_register_global(ns10_command);
+	state_save_register_global(ns10_area);
+	state_save_register_global_array(ns10_program);
+	state_save_register_global(ns10_sdram_bank);
+	state_save_register_global(ns10_track_table);
+	state_save_register_global_2d_array(ns10_playlist);
+	state_save_register_global(ns10_playlist_index);
+	state_save_register_global(ns10_playlist_pos);
+	state_save_register_global(ns10_mp3_state);
+	state_save_register_global(ns10_mp3_pos);
+	state_save_register_global(ns10_mp3_end);
+	state_save_register_item_2d_array("ns10_mp3_decoder", 0, ns10_mp3_decoder.mdct_overlap);
+	state_save_register_item_array("ns10_mp3_decoder", 0, ns10_mp3_decoder.qmf_state);
+	state_save_register_item("ns10_mp3_decoder", 0, ns10_mp3_decoder.reserv);
+	state_save_register_item("ns10_mp3_decoder", 0, ns10_mp3_decoder.free_format_bytes);
+	state_save_register_item_array("ns10_mp3_decoder", 0, ns10_mp3_decoder.header);
+	state_save_register_item_array("ns10_mp3_decoder", 0, ns10_mp3_decoder.reserv_buf);
+	state_save_register_global(ns10_pcm_count);
+	state_save_register_global(ns10_pcm_pos);
+	state_save_register_global(ns10_pcm_stereo);
+	state_save_register_global(ns10_volume);
+	state_save_register_global(ns10_volume_start);
+	state_save_register_global(ns10_volume_target);
+	state_save_register_global(ns10_fade_steps);
+	state_save_register_global(ns10_fade_acc);
+	state_save_register_global(ns10_fade_samples);
+	state_save_register_global(ns10_mp3_rate);
+	state_save_register_global(ns10_i2c_clock);
+	state_save_register_global(ns10_i2c_data);
+	state_save_register_global(ns10_i2c_device);
+	state_save_register_global(ns10_i2c_prev_clock);
+	state_save_register_global(ns10_i2c_prev_data);
+	state_save_register_global(ns10_i2c_mode);
+	state_save_register_global(ns10_i2c_bit);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ns10)
 	MDRV_CPU_ADD_TAG("main", PSXCPU, 33868800 / 2)
 	MDRV_CPU_PROGRAM_MAP(ns10_map, 0)
@@ -1009,6 +1060,7 @@ static MACHINE_DRIVER_START(ns10)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)
+	MDRV_MACHINE_START(namcos10)
 	MDRV_MACHINE_RESET(ns10)
 	MDRV_NVRAM_HANDLER(ns10)
 

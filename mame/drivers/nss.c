@@ -448,6 +448,15 @@ static PALETTE_INIT(snes)
 		colortable[i] = 0;
 }
 
+void snes_sound_state_save_register(void);
+
+static MACHINE_START(snes_nss)
+{
+	snes_sound_state_save_register();
+
+	return machine_start_snes();
+}
+
 static MACHINE_DRIVER_START(snes)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", G65816, 3580000) /* 2.68Mhz, also 3.58Mhz */
@@ -462,7 +471,7 @@ static MACHINE_DRIVER_START(snes)
 	MDRV_VBLANK_DURATION((int)(((262. - 240.) / 262.) * 1000000. / 60.))
 	MDRV_INTERLEAVE(400)
 
-	MDRV_MACHINE_START(snes)
+	MDRV_MACHINE_START(snes_nss)
 	MDRV_MACHINE_RESET(snes)
 
 	/* video hardware */

@@ -110,6 +110,10 @@ VIDEO_START(tehkanwc)
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
 
+	state_save_register_global_array(scroll_x);
+	state_save_register_global(led0);
+	state_save_register_global(led1);
+
 	return 0;
 }
 

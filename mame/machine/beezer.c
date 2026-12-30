@@ -121,8 +121,12 @@ DRIVER_INIT(beezer)
 	pbus = 0;
 }
 
+static int beezer_bank;
+
 WRITE8_HANDLER(beezer_bankswitch_w)
 {
+	beezer_bank = data;
+
 	if ((data & 0x07) == 0) {
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc600, 0xc7ff, 0, 0, watchdog_reset_w);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc800, 0xc9ff, 0, 0, beezer_map_w);
@@ -135,5 +139,23 @@ WRITE8_HANDLER(beezer_bankswitch_w)
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc000, 0xcfff, 0, 0, MWA8_BANK1);
 		memory_set_bankptr(1, rom + (data & 0x07) * 0x2000 + ((data & 0x08) ? 0x1000 : 0));
 	}
+}
+
+/**
+ * Install again the handlers of the selected bank after loading a state
+ */
+static void beezer_bank_postload(void)
+{
+	beezer_bankswitch_w(0, beezer_bank);
+}
+
+/**
+ * Register the state of the machine
+ */
+void beezer_machine_state_save_register(void)
+{
+	state_save_register_global(pbus);
+	state_save_register_global(beezer_bank);
+	state_save_register_func_postload(beezer_bank_postload);
 }
 

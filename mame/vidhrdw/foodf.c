@@ -28,6 +28,9 @@ VIDEO_START(foodf)
 	/* adjust the playfield for the 8 pixel offset */
 	tilemap_set_scrollx(atarigen_playfield_tilemap, 0, -8);
 	playfield_flip = 0;
+
+	state_save_register_global(playfield_flip);
+
 	return 0;
 }
 

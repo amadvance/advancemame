@@ -367,12 +367,26 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(fgoal)
+{
+	state_save_register_global(row);
+	state_save_register_global(col);
+	state_save_register_global(fgoal_player);
+	state_save_register_global(shift_data);
+	state_save_register_global(shift_bits);
+	state_save_register_global(prev_coin);
+	timer_register_callback(interrupt_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(fgoal)
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6800, 10065000 / 10) /* ? */
 	MDRV_CPU_PROGRAM_MAP(cpu_map, 0)
 
+	MDRV_MACHINE_START(fgoal)
 	MDRV_MACHINE_RESET(fgoal)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(24 * 1000000 / 15750)

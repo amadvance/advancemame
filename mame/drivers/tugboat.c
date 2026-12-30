@@ -28,6 +28,10 @@ UINT8* tugboat_ram, * tugboat_score;
 
 static UINT8 hd46505_0_reg[18], hd46505_1_reg[18];
 
+/* state of the functions */
+static int tugboat_hd46505_0_reg;
+static int tugboat_hd46505_1_reg;
+
 /**
  * There isn't the usual resistor array anywhere near the color prom,
  * just four 1k resistors.
@@ -55,15 +59,13 @@ PALETTE_INIT(tugboat)
  */
 static WRITE8_HANDLER(tugboat_hd46505_0_w)
 {
-	static int reg;
-	if (offset == 0) reg = data & 0x0f;
-	else if (reg < 18) hd46505_0_reg[reg] = data;
+	if (offset == 0) tugboat_hd46505_0_reg = data & 0x0f;
+	else if (tugboat_hd46505_0_reg < 18) hd46505_0_reg[tugboat_hd46505_0_reg] = data;
 }
 static WRITE8_HANDLER(tugboat_hd46505_1_w)
 {
-	static int reg;
-	if (offset == 0) reg = data & 0x0f;
-	else if (reg < 18) hd46505_1_reg[reg] = data;
+	if (offset == 0) tugboat_hd46505_1_reg = data & 0x0f;
+	else if (tugboat_hd46505_1_reg < 18) hd46505_1_reg[tugboat_hd46505_1_reg] = data;
 }
 
 static WRITE8_HANDLER(tugboat_score_w)
@@ -162,6 +164,14 @@ MACHINE_START(tugboat)
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &pia0_intf);
 	pia_config(1, PIA_STANDARD_ORDERING, &pia1_intf);
+
+	state_save_register_global_array(hd46505_0_reg);
+	state_save_register_global_array(hd46505_1_reg);
+	state_save_register_global(tugboat_hd46505_0_reg);
+	state_save_register_global(tugboat_hd46505_1_reg);
+	state_save_register_global(ctrl);
+	timer_register_callback(interrupt_gen);
+
 	return 0;
 }
 

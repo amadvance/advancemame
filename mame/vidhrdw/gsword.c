@@ -168,6 +168,10 @@ VIDEO_START(gsword)
 	if (!bg_tilemap)
 		return 1;
 
+	state_save_register_global(charbank);
+	state_save_register_global(charpalbank);
+	state_save_register_global(flipscreen);
+
 	return 0;
 }
 

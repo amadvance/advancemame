@@ -318,6 +318,8 @@ static void seta2_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 	} /* sprite list */
 }
 
+static void seta2_video_state_save_register(void);
+
 VIDEO_START(seta2)
 {
 	Machine->gfx[2]->color_granularity = 16;
@@ -326,8 +328,12 @@ VIDEO_START(seta2)
 	Machine->gfx[5]->color_granularity = 16;
 
 	buffered_spriteram16 = auto_malloc(spriteram_size);
+	state_save_register_global_pointer(buffered_spriteram16, spriteram_size / 2);
 
 	yoffset = 0;
+
+	seta2_video_state_save_register();
+
 	return 0;
 }
 
@@ -379,5 +385,13 @@ VIDEO_EOF(seta2)
 {
 	/* Buffer sprites by 1 frame */
 	memcpy(buffered_spriteram16, spriteram16, spriteram_size);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void seta2_video_state_save_register(void)
+{
+	state_save_register_global(xpos);
 }
 

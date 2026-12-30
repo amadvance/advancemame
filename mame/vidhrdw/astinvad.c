@@ -76,9 +76,20 @@ WRITE8_HANDLER(astinvad_videoram_w)
 	astinvad_refresh(offset);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void astinvad_video_state_save_register(void)
+{
+	state_save_register_global(spaceint_color);
+	state_save_register_global(astinvad_flash);
+}
+
 VIDEO_START(astinvad)
 {
 	astinvad_adjust = 0x80;
+
+	astinvad_video_state_save_register();
 
 	return video_start_generic_bitmapped();
 }
@@ -87,13 +98,18 @@ VIDEO_START(spcking2)
 {
 	astinvad_adjust = 0;
 
+	astinvad_video_state_save_register();
+
 	return video_start_generic_bitmapped();
 }
 
 VIDEO_START(spaceint)
 {
 	colorram = auto_malloc(0x2000);
+	state_save_register_global_pointer(colorram, 0x2000);
 	memset(colorram, 0, 0x2000);
+
+	astinvad_video_state_save_register();
 
 	return video_start_generic_bitmapped();
 }

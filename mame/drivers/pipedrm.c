@@ -450,6 +450,15 @@ static struct YM2610interface ym2610_interface =
 	REGION_SOUND2
 };
 
+static MACHINE_START(pipedrm)
+{
+	state_save_register_global(pending_command);
+	state_save_register_global(sound_command);
+	timer_register_callback(delayed_command_w);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pipedrm)
 
 	/* basic machine hardware */
@@ -466,6 +475,7 @@ static MACHINE_DRIVER_START(pipedrm)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(pipedrm)
 	MDRV_MACHINE_RESET(pipedrm)
 
 	/* video hardware */
@@ -504,6 +514,7 @@ static MACHINE_DRIVER_START(hatris)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(pipedrm)
 	MDRV_MACHINE_RESET(pipedrm)
 
 	/* video hardware */

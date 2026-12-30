@@ -34,6 +34,11 @@ static int freq1 = 1000;
 static int freq2 = 1000;
 static INT16 waveform[2] = { -120 * 256, 120 * 256 };
 
+/* state of the functions */
+static unsigned char latched_0c01 = 0;
+static unsigned char latched_0c02 = 0;
+static unsigned char latched_0c03 = 0;
+
 void meadows_sh_start(void)
 {
 	int vol[2];
@@ -48,9 +53,6 @@ void meadows_sh_start(void)
 
 void meadows_sh_update(void)
 {
-	static unsigned char latched_0c01 = 0;
-	static unsigned char latched_0c02 = 0;
-	static unsigned char latched_0c03 = 0;
 	int preset, amp;
 
 	if (latched_0c01 != meadows_0c01 || latched_0c03 != meadows_0c03) {
@@ -109,5 +111,24 @@ void meadows_sh_dac_w(int data)
 		DAC_data_w(0, meadows_dac);
 	else
 		DAC_data_w(0, 0);
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void meadows_sound_state_save_register(void)
+{
+	state_save_register_global(meadows_0c00);
+	state_save_register_global(meadows_0c01);
+	state_save_register_global(meadows_0c02);
+	state_save_register_global(meadows_0c03);
+	state_save_register_global(meadows_dac);
+	state_save_register_global(dac_enable);
+	state_save_register_global(freq1);
+	state_save_register_global(freq2);
+	state_save_register_global_array(waveform);
+	state_save_register_global(latched_0c01);
+	state_save_register_global(latched_0c02);
+	state_save_register_global(latched_0c03);
 }
 

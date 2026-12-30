@@ -66,3 +66,7 @@ VIDEO_UPDATE(buckrog);
 
 WRITE8_HANDLER(buckrog_bitmap_w);
 
+void turbo_sound_state_save_register(void);
+
+void turbo_machine_state_save_register(void);
+

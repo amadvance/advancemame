@@ -254,6 +254,16 @@ INTERRUPT_GEN(jackal_interrupt)
 
 /* Machine Driver */
 
+void jackal_machine_state_save_register(void);
+
+static MACHINE_START(jackal)
+{
+	state_save_register_global(irq_enable);
+	jackal_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(jackal)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6809, 2000000) /* ??? */
@@ -267,6 +277,7 @@ static MACHINE_DRIVER_START(jackal)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10) /* 10 CPU slices per frame - seems enough to keep the CPUs in sync */
 
+	MDRV_MACHINE_START(jackal)
 	MDRV_MACHINE_RESET(jackal)
 
 	/* video hardware */

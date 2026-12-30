@@ -662,8 +662,14 @@ ROM_END
 
 MACHINE_START(warriorb)
 {
+	taitosound_state_register();
 	state_save_register_global(banknum);
 	state_save_register_func_postload(reset_sound_region);
+
+	state_save_register_global_array(ninjaw_pandata);
+
+	taitoic_io_state_save_register();
+
 	return 0;
 }
 

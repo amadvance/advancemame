@@ -297,6 +297,18 @@ static int scanline;
 #define ABUSIRQ(_irq_, _vector_, _mask_) \
 	if (!(stv_scu[40] & _mask_)) { cpunum_set_input_line_and_vector(0, _irq_, HOLD_LINE, _vector_); }
 
+/* state of the functions */
+static int stv_io_r32_i = -1;
+static UINT32 dma_direct_lv0_tmp_src;
+static UINT32 dma_direct_lv0_tmp_dst;
+static UINT32 dma_direct_lv0_tmp_size;
+static UINT32 dma_direct_lv1_tmp_src;
+static UINT32 dma_direct_lv1_tmp_dst;
+static UINT32 dma_direct_lv1_tmp_size;
+static UINT32 dma_direct_lv2_tmp_src;
+static UINT32 dma_direct_lv2_tmp_dst;
+static UINT32 dma_direct_lv2_tmp_size;
+
 static int DectoBCD(int num)
 {
 	int i, cnt = 0, tmp, res = 0;
@@ -923,8 +935,6 @@ static UINT16 stv_counter_value(int index)
 
 READ32_HANDLER(stv_io_r32)
 {
-	static int i = -1;
-
 	switch (offset) {
 	case 0 :
 		switch (port_sel) {
@@ -990,8 +1000,8 @@ READ32_HANDLER(stv_io_r32)
 		if (port_tag_to_index("PORTG.0") >= 0) return 0xff00ffff | (stv_ioga_mode << 16);
 		if (LOG_IOGA) logerror("(PC %d=%06x) Warning: READ from PORT_AD\n", cpu_getactivecpu(), activecpu_get_pc());
 		ui_popup("Read from PORT_AD");
-		i++;
-		return port_ad[i & 7];
+		stv_io_r32_i++;
+		return port_ad[stv_io_r32_i & 7];
 	default :
 		return ioga[offset];
 	}
@@ -1422,7 +1432,6 @@ WRITE32_HANDLER(stv_scu_w32)
 
 static void dma_direct_lv0()
 {
-	static UINT32 tmp_src, tmp_dst, tmp_size;
 	if (LOG_SCU) logerror("DMA lv 0 transfer START\n"
 			"Start %08x End %08x Size %04x\n", scu_src_0, scu_dst_0, scu_size_0);
 	if (LOG_SCU) logerror("Start Add %04x Destination Add %04x\n", scu_src_add_0, scu_dst_add_0);
@@ -1479,9 +1488,9 @@ static void dma_direct_lv0()
 		scu_add_tmp |= 0x80000000;
 	}
 
-	tmp_size = scu_size_0;
-	if (!(DRUP(0))) tmp_src = scu_src_0;
-	if (!(DWUP(0))) tmp_dst = scu_dst_0;
+	dma_direct_lv0_tmp_size = scu_size_0;
+	if (!(DRUP(0))) dma_direct_lv0_tmp_src = scu_src_0;
+	if (!(DWUP(0))) dma_direct_lv0_tmp_dst = scu_dst_0;
 
 	for (; scu_size_0 > 0; scu_size_0 -= scu_dst_add_0) {
 		if (scu_dst_add_0 == 2)
@@ -1501,11 +1510,11 @@ static void dma_direct_lv0()
 	}
 
 	if (sh2_jit_code_present)
-		sh2_jit_ram_written(tmp_dst, tmp_size);
+		sh2_jit_ram_written(dma_direct_lv0_tmp_dst, dma_direct_lv0_tmp_size);
 
-	scu_size_0 = tmp_size;
-	if (!(DRUP(0))) scu_src_0 = tmp_src;
-	if (!(DWUP(0))) scu_dst_0 = tmp_dst;
+	scu_size_0 = dma_direct_lv0_tmp_size;
+	if (!(DRUP(0))) scu_src_0 = dma_direct_lv0_tmp_src;
+	if (!(DWUP(0))) scu_dst_0 = dma_direct_lv0_tmp_dst;
 
 	if (LOG_SCU) logerror("DMA transfer END\n");
 	scu_dma_lv0_end_irq();
@@ -1521,7 +1530,6 @@ static void dma_direct_lv0()
 
 static void dma_direct_lv1()
 {
-	static UINT32 tmp_src, tmp_dst, tmp_size;
 	if (LOG_SCU) logerror("DMA lv 1 transfer START\n"
 			"Start %08x End %08x Size %04x\n", scu_src_1, scu_dst_1, scu_size_1);
 	if (LOG_SCU) logerror("Start Add %04x Destination Add %04x\n", scu_src_add_1, scu_dst_add_1);
@@ -1578,9 +1586,9 @@ static void dma_direct_lv1()
 		scu_add_tmp |= 0x80000000;
 	}
 
-	tmp_size = scu_size_1;
-	if (!(DRUP(1))) tmp_src = scu_src_1;
-	if (!(DWUP(1))) tmp_dst = scu_dst_1;
+	dma_direct_lv1_tmp_size = scu_size_1;
+	if (!(DRUP(1))) dma_direct_lv1_tmp_src = scu_src_1;
+	if (!(DWUP(1))) dma_direct_lv1_tmp_dst = scu_dst_1;
 
 	for (; scu_size_1 > 0; scu_size_1 -= scu_dst_add_1) {
 		if (scu_dst_add_1 == 2)
@@ -1595,11 +1603,11 @@ static void dma_direct_lv1()
 	}
 
 	if (sh2_jit_code_present)
-		sh2_jit_ram_written(tmp_dst, tmp_size);
+		sh2_jit_ram_written(dma_direct_lv1_tmp_dst, dma_direct_lv1_tmp_size);
 
-	scu_size_1 = tmp_size;
-	if (!(DRUP(1))) scu_src_1 = tmp_src;
-	if (!(DWUP(1))) scu_dst_1 = tmp_dst;
+	scu_size_1 = dma_direct_lv1_tmp_size;
+	if (!(DRUP(1))) scu_src_1 = dma_direct_lv1_tmp_src;
+	if (!(DWUP(1))) scu_dst_1 = dma_direct_lv1_tmp_dst;
 
 	if (LOG_SCU) logerror("DMA transfer END\n");
 	if (!(stv_scu[40] & 0x400)) /*Lv 1 DMA end irq*/
@@ -1624,7 +1632,6 @@ static void scu_dma_lv2_done(int param)
 
 static void dma_direct_lv2()
 {
-	static UINT32 tmp_src, tmp_dst, tmp_size;
 	if (LOG_SCU) logerror("DMA lv 2 transfer START\n"
 			"Start %08x End %08x Size %04x\n", scu_src_2, scu_dst_2, scu_size_2);
 	if (LOG_SCU) logerror("Start Add %04x Destination Add %04x\n", scu_src_add_2, scu_dst_add_2);
@@ -1681,9 +1688,9 @@ static void dma_direct_lv2()
 		scu_add_tmp |= 0x80000000;
 	}
 
-	tmp_size = scu_size_2;
-	if (!(DRUP(2))) tmp_src = scu_src_2;
-	if (!(DWUP(2))) tmp_dst = scu_dst_2;
+	dma_direct_lv2_tmp_size = scu_size_2;
+	if (!(DRUP(2))) dma_direct_lv2_tmp_src = scu_src_2;
+	if (!(DWUP(2))) dma_direct_lv2_tmp_dst = scu_dst_2;
 
 	for (; scu_size_2 > 0; scu_size_2 -= scu_dst_add_2) {
 		if (scu_dst_add_2 == 2)
@@ -1698,11 +1705,11 @@ static void dma_direct_lv2()
 	}
 
 	if (sh2_jit_code_present)
-		sh2_jit_ram_written(tmp_dst, tmp_size);
+		sh2_jit_ram_written(dma_direct_lv2_tmp_dst, dma_direct_lv2_tmp_size);
 
-	scu_size_2 = tmp_size;
-	if (!(DRUP(2))) scu_src_2 = tmp_src;
-	if (!(DWUP(2))) scu_dst_2 = tmp_dst;
+	scu_size_2 = dma_direct_lv2_tmp_size;
+	if (!(DRUP(2))) scu_src_2 = dma_direct_lv2_tmp_src;
+	if (!(DWUP(2))) scu_dst_2 = dma_direct_lv2_tmp_dst;
 
 	if (scu_add_tmp & 0x80000000) {
 		scu_dst_add_2 = (scu_add_tmp & 0xff00) >> 8;
@@ -1714,7 +1721,7 @@ static void dma_direct_lv2()
 	 * Wanpaku Safari sets its wait flag just after starting DMA. Allow time
 	 * for that write before the completion interrupt clears the flag.
 	 */
-	timer_adjust(scu_dma_lv2_timer, TIME_IN_CYCLES((tmp_size + 3) / 4, 0), 0, 0);
+	timer_adjust(scu_dma_lv2_timer, TIME_IN_CYCLES((dma_direct_lv2_tmp_size + 3) / 4, 0), 0, 0);
 }
 
 static void dma_indirect_lv0()
@@ -2667,6 +2674,12 @@ DRIVER_INIT(stv)
 #ifdef MAME_DEBUG
 	/* Uncomment this to enable header info */
 #endif
+
+	state_save_register_global_pointer(smpc_ram, 0x80);
+
+	state_save_register_global_pointer(stv_scu, (0x100) / 4);
+
+	state_save_register_global_pointer(scsp_regs, (0x1000) / 2);
 }
 
 #define DATA_TRANSFER(_max_) \
@@ -2705,10 +2718,15 @@ static void print_game_info(void)
 	print_file = NULL;
 }
 
+static void stv_state_save_register(void);
+
 MACHINE_START(stv)
 {
 	scu_dma_lv2_timer = timer_alloc(scu_dma_lv2_done);
 	SCSP_set_ram_base(0, sound_ram);
+
+	stv_state_save_register();
+
 	return 0;
 }
 
@@ -2852,6 +2870,79 @@ static struct SCSPinterface scsp_interface =
 	scsp_irq
 };
 
+void scudsp_machine_state_save_register(void);
+
+void stvcd_machine_state_save_register(void);
+
+void stvcrypt_machine_state_save_register(void);
+
+/**
+ * Register the state of the driver
+ */
+static void stv_state_save_register(void)
+{
+	state_save_register_global_array(stv_backupram);
+	state_save_register_global(scu_dma_lv0_irq_pending);
+	state_save_register_global(stv_vblank);
+	state_save_register_global(stv_hblank);
+	state_save_register_global(stv_enable_slave_sh2);
+	state_save_register_global(NMI_reset);
+	state_save_register_global(en_68k);
+	state_save_register_global(timer_0);
+	state_save_register_global(timer_1);
+	state_save_register_global(scu_src_0);
+	state_save_register_global(scu_src_1);
+	state_save_register_global(scu_src_2);
+	state_save_register_global(scu_dst_0);
+	state_save_register_global(scu_dst_1);
+	state_save_register_global(scu_dst_2);
+	state_save_register_global(scu_src_add_0);
+	state_save_register_global(scu_src_add_1);
+	state_save_register_global(scu_src_add_2);
+	state_save_register_global(scu_dst_add_0);
+	state_save_register_global(scu_dst_add_1);
+	state_save_register_global(scu_dst_add_2);
+	state_save_register_global(scu_size_0);
+	state_save_register_global(scu_size_1);
+	state_save_register_global(scu_size_2);
+	state_save_register_global(scanline);
+	state_save_register_global(IOSEL1);
+	state_save_register_global(IOSEL2);
+	state_save_register_global(EXLE1);
+	state_save_register_global(EXLE2);
+	state_save_register_global(PDR1);
+	state_save_register_global(PDR2);
+	state_save_register_global(intback_stage);
+	state_save_register_global(intback_pmode);
+	state_save_register_global(port_sel);
+	state_save_register_global(mux_data);
+	state_save_register_global(stv_counter_select);
+	state_save_register_global(stv_ioga_mode);
+	state_save_register_global_array(stv_counter_base);
+	state_save_register_global(stv_io_r32_i);
+	state_save_register_global(scu_index_0);
+	state_save_register_global(scu_index_1);
+	state_save_register_global(scu_index_2);
+	state_save_register_global(scsp_to_main_irq);
+	state_save_register_global(scu_add_tmp);
+	state_save_register_global(dma_direct_lv0_tmp_src);
+	state_save_register_global(dma_direct_lv0_tmp_dst);
+	state_save_register_global(dma_direct_lv0_tmp_size);
+	state_save_register_global(dma_direct_lv1_tmp_src);
+	state_save_register_global(dma_direct_lv1_tmp_dst);
+	state_save_register_global(dma_direct_lv1_tmp_size);
+	state_save_register_global(dma_direct_lv2_tmp_src);
+	state_save_register_global(dma_direct_lv2_tmp_dst);
+	state_save_register_global(dma_direct_lv2_tmp_size);
+	state_save_register_global_array(a_bus);
+	state_save_register_global(ctrl_index);
+	state_save_register_global(scsp_last_line);
+	timer_register_callback(stv_intback_peripheral);
+	scudsp_machine_state_save_register();
+	stvcd_machine_state_save_register();
+	stvcrypt_machine_state_save_register();
+}
+
 static MACHINE_DRIVER_START(stv)
 
 	/* basic machine hardware */
@@ -2953,6 +3044,7 @@ WRITE32_HANDLER(stv_rax_w)
 static MACHINE_START(batmanfr)
 {
 	rax_init(REGION_USER2);
+
 	return machine_start_stv();
 }
 static MACHINE_RESET(batmanfr)

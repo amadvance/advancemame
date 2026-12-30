@@ -348,6 +348,16 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(sub)
+{
+	state_save_register_global(int_en);
+	state_save_register_global(nmi_en);
+	state_save_register_global(sound_latch_data);
+	timer_register_callback(sub_latch_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sub)
 	MDRV_CPU_ADD(Z80, MASTER_CLOCK / 6)
 	MDRV_CPU_PROGRAM_MAP(main_readmem, main_writemem)
@@ -361,6 +371,7 @@ static MACHINE_DRIVER_START(sub)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(sub)
 	MDRV_MACHINE_RESET(sub)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

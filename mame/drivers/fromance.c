@@ -931,6 +931,19 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S48_4B /* 8 KHz */
 };
 
+static MACHINE_START(fromance)
+{
+	state_save_register_global(fromance_directionflag);
+	state_save_register_global(fromance_commanddata);
+	state_save_register_global(fromance_portselect);
+	state_save_register_global(fromance_adpcm_reset);
+	state_save_register_global(fromance_adpcm_data);
+	state_save_register_global(fromance_vclk_left);
+	timer_register_callback(deferred_commanddata_w);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(nekkyoku)
 
 	/* basic machine hardware */
@@ -945,6 +958,7 @@ static MACHINE_DRIVER_START(nekkyoku)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(fromance)
 	MDRV_MACHINE_RESET(fromance)
 
 	/* video hardware */
@@ -982,6 +996,7 @@ static MACHINE_DRIVER_START(idolmj)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(fromance)
 	MDRV_MACHINE_RESET(fromance)
 
 	/* video hardware */
@@ -1019,6 +1034,7 @@ static MACHINE_DRIVER_START(fromance)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(fromance)
 	MDRV_MACHINE_RESET(fromance)
 
 	/* video hardware */

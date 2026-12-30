@@ -46,6 +46,9 @@ typedef struct sound_channel_data {
 	INT16* base;
 	int offset;
 	int remaining;
+	int address; /* sample played, to find it again after loading a state */
+	int length;
+	int frequency;
 } sound_channel_data;
 
 /* sound_cache_entry structure contains info on each decoded sample */
@@ -596,6 +599,9 @@ void play_cvsd(int ch)
 
 	/* set the pointer and count */
 	channel->base = base;
+	channel->address = address;
+	channel->length = length;
+	channel->frequency = channel_frequency[ch];
 	channel->offset = 0;
 	channel->remaining = length * 8;
 
@@ -822,4 +828,45 @@ static void finish_wav_file(void)
 }
 
 #endif
+
+/**
+ * Convert again the samples in play after loading a state
+ */
+static void exidy440_sound_postload(void)
+{
+	int i;
+
+	for (i = 0; i < 4; ++i) {
+		sound_channel_data* channel = &sound_channel[i];
+
+		if (channel->remaining > 0)
+			channel->base = find_or_add_to_sound_cache(channel->address, channel->length, channel_bits[i], channel->frequency);
+	}
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void exidy440_sound_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("m6844_channel", i, m6844_channel[i].active);
+		state_save_register_item("m6844_channel", i, m6844_channel[i].address);
+		state_save_register_item("m6844_channel", i, m6844_channel[i].counter);
+		state_save_register_item("m6844_channel", i, m6844_channel[i].control);
+		state_save_register_item("m6844_channel", i, m6844_channel[i].start_address);
+		state_save_register_item("m6844_channel", i, m6844_channel[i].start_counter);
+	}
+	for (i = 0; i < 4; ++i) {
+		state_save_register_item("sound_channel", i, sound_channel[i].address);
+		state_save_register_item("sound_channel", i, sound_channel[i].length);
+		state_save_register_item("sound_channel", i, sound_channel[i].frequency);
+		state_save_register_item("sound_channel", i, sound_channel[i].offset);
+		state_save_register_item("sound_channel", i, sound_channel[i].remaining);
+	}
+	state_save_register_global_array(channel_frequency);
+	state_save_register_func_postload(exidy440_sound_postload);
+}
 

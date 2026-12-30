@@ -410,6 +410,14 @@ INPUT_PORTS_START(paclandp)
 	PORT_DIPSETTING(0x00, DEF_STR(On))
 INPUT_PORTS_END
 
+static MACHINE_START(uapce)
+{
+	state_save_register_global(jamma_if_control_latch);
+	state_save_register_global(joystick_data_select);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(uapce)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(H6280, PCE_MAIN_CLOCK / 3)
@@ -424,6 +432,7 @@ static MACHINE_DRIVER_START(uapce)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(1)
 
+	MDRV_MACHINE_START(uapce)
 	MDRV_MACHINE_RESET(uapce)
 
 	/* video hardware */

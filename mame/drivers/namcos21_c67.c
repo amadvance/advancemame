@@ -1262,7 +1262,15 @@ static VIDEO_START(namcos21_c67)
 	state_save_register_global_pointer(poly_z, FRAME_SIZE);
 	state_save_register_global_pointer(poly_pens2, FRAME_SIZE);
 	state_save_register_global_pointer(poly_z2, FRAME_SIZE);
+	/* the two frames are exchanged at each frame */
+	state_save_register_global_ptr(poly_pens);
+	state_save_register_global_ptr(poly_z);
+	state_save_register_global_ptr(poly_pens2);
+	state_save_register_global_ptr(poly_z2);
 	state_save_register_global(video_enable);
+
+	state_save_register_global_pointer(mix_layer0, FRAME_SIZE);
+
 	return 0;
 }
 
@@ -1708,6 +1716,15 @@ static MACHINE_RESET(namcos21_c67)
 	reset_dsps(ASSERT_LINE);
 }
 
+static MACHINE_START(namcos21_c67)
+{
+	state_save_register_global(idle_found);
+
+	namcos2_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(namcos21_c67)
 	MDRV_CPU_ADD(M68000, 12288000) /* Master */
 	MDRV_CPU_PROGRAM_MAP(master_map, common_map)
@@ -1738,6 +1755,7 @@ static MACHINE_DRIVER_START(namcos21_c67)
 	/* as the 60 kHz quantum of MAME: with 250 slices the DSP handshake of solvalou stalls and the 3D stops */
 	MDRV_INTERLEAVE(1000)
 
+	MDRV_MACHINE_START(namcos21_c67)
 	MDRV_MACHINE_RESET(namcos21_c67)
 	MDRV_NVRAM_HANDLER(namcos21_c67)
 

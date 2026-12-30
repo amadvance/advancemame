@@ -69,6 +69,8 @@ static int zoomy_conv_table[] =
 
 static mame_bitmap* framebuffer[2];
 
+static void taitoair_video_state_save_register(void);
+
 VIDEO_START(taitoair)
 {
 	if (TC0080VCO_vh_start(0, 0, 1, 1, -2))
@@ -80,6 +82,11 @@ VIDEO_START(taitoair)
 		return 1;
 	fillbitmap(framebuffer[0], 0, 0);
 	fillbitmap(framebuffer[1], 0, 0);
+
+	taitoair_video_state_save_register();
+	state_save_register_bitmap("framebuffer", 0, "bitmap", framebuffer[0]);
+	state_save_register_bitmap("framebuffer", 1, "bitmap", framebuffer[1]);
+
 	return 0;
 }
 
@@ -450,5 +457,16 @@ VIDEO_UPDATE(taitoair)
 	TC0080VCO_tilemap_draw(bitmap, cliprect, 1, 0, 0);
 	TC0080VCO_tilemap_draw(bitmap, cliprect, 2, 0, 0);
 	taitoair_draw_sprites(bitmap, cliprect, sprite_ptr);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void taitoair_video_state_save_register(void)
+{
+	state_save_register_item("view", 0, view.x1);
+	state_save_register_item("view", 0, view.y1);
+	state_save_register_item("view", 0, view.x2);
+	state_save_register_item("view", 0, view.y2);
 }
 

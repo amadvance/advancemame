@@ -474,6 +474,17 @@ static void get_cobracom_fix_tile_info(int tile_index)
 		0);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void dec8_video_state_save_register(void)
+{
+	state_save_register_global_array(scroll1);
+	state_save_register_global_array(scroll2);
+	state_save_register_global_array(dec8_pf0_control);
+	state_save_register_global_array(dec8_pf1_control);
+}
+
 VIDEO_START(cobracom)
 {
 	dec8_pf0_tilemap = tilemap_create(get_bac0_tile_info, bac0_scan_rows, 0, 16, 16, 32, 32);
@@ -488,6 +499,8 @@ VIDEO_START(cobracom)
 
 	game_uses_priority = 0;
 	gfx_mask = 0x3;
+
+	dec8_video_state_save_register();
 
 	return 0;
 }
@@ -536,6 +549,8 @@ VIDEO_START(ghostb)
 	game_uses_priority = 0;
 	gfx_mask = 0xf;
 
+	dec8_video_state_save_register();
+
 	return 0;
 }
 
@@ -579,6 +594,8 @@ VIDEO_START(oscar)
 
 	game_uses_priority = 1;
 	gfx_mask = 0x7;
+
+	dec8_video_state_save_register();
 
 	return 0;
 }
@@ -651,6 +668,8 @@ VIDEO_START(lastmiss)
 	tilemap_set_transparent_pen(dec8_fix_tilemap, 0);
 	game_uses_priority = 0;
 
+	dec8_video_state_save_register();
+
 	return 0;
 }
 
@@ -665,6 +684,8 @@ VIDEO_START(shackled)
 	tilemap_set_transparent_pen(dec8_fix_tilemap, 0);
 	tilemap_set_transmask(dec8_pf0_tilemap, 0, 0x000f, 0xfff0); /* Bottom 12 pens */
 	game_uses_priority = 1;
+
+	dec8_video_state_save_register();
 
 	return 0;
 }
@@ -727,6 +748,8 @@ VIDEO_START(srdarwin)
 	tilemap_set_transmask(dec8_pf0_tilemap, 1, 0x00ff, 0xff00); /* Bottom 8 pens */
 	tilemap_set_transmask(dec8_pf0_tilemap, 2, 0x00ff, 0xff00); /* Bottom 8 pens */
 	tilemap_set_transmask(dec8_pf0_tilemap, 3, 0x0000, 0xffff); /* * draw as foreground only */
+
+	dec8_video_state_save_register();
 
 	return 0;
 }
@@ -794,6 +817,8 @@ VIDEO_START(gondo)
 	tilemap_set_transmask(dec8_pf0_tilemap, 0, 0x00ff, 0xff00); /* Bottom 8 pens */
 	game_uses_priority = 0;
 
+	dec8_video_state_save_register();
+
 	return 0;
 }
 
@@ -807,6 +832,8 @@ VIDEO_START(garyoret)
 
 	tilemap_set_transparent_pen(dec8_fix_tilemap, 0);
 	game_uses_priority = 1;
+
+	dec8_video_state_save_register();
 
 	return 0;
 }

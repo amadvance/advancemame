@@ -856,6 +856,18 @@ static struct CustomSound_interface custom_interface =
 	exidy440_sh_stop
 };
 
+static MACHINE_START(exidy440)
+{
+	state_save_register_global(exidy440_bank);
+	state_save_register_memory("exidy440", 0, "nvram", &memory_region(REGION_CPU1)[0x10000 + 15 * 0x4000 + 0x2000], 1, 0x2000);
+	state_save_register_global(coin_state);
+	state_save_register_global(last_coins);
+	timer_register_callback(delayed_sound_command_w);
+	exidy440_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(exidy440)
 
 	/* basic machine hardware */
@@ -871,6 +883,7 @@ static MACHINE_DRIVER_START(exidy440)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(exidy440)
 	MDRV_MACHINE_RESET(exidy440)
 	MDRV_NVRAM_HANDLER(exidy440)
 

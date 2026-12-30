@@ -855,6 +855,28 @@ static struct MSM5232interface msm5232_interface =
 	{ 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6, 1.0e-6 } /* 1.0 uF capacitors (verified on real PCB) */
 };
 
+void buggychl_machine_state_save_register(void);
+
+static MACHINE_START(40love)
+{
+	state_save_register_global(sound_nmi_enable);
+	state_save_register_global(pending_nmi);
+	state_save_register_global(pix1);
+	state_save_register_global_array(pix2);
+	state_save_register_global(snd_data);
+	state_save_register_global(snd_flag);
+	state_save_register_global_array(vol_ctrl);
+	state_save_register_global(snd_ctrl0);
+	state_save_register_global(snd_ctrl1);
+	state_save_register_global(snd_ctrl2);
+	state_save_register_global(snd_ctrl3);
+	timer_register_callback(nmi_callback);
+
+	buggychl_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(40love)
 
 	/* basic machine hardware */
@@ -873,6 +895,7 @@ static MACHINE_DRIVER_START(40love)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* high interleave to ensure proper synchronization of CPUs */
+	MDRV_MACHINE_START(40love)
 	MDRV_MACHINE_RESET(ta7630) /* init machine */
 
 	/* video hardware */
@@ -919,6 +942,7 @@ static MACHINE_DRIVER_START(undoukai)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100) /* high interleave to ensure proper synchronization of CPUs */
+	MDRV_MACHINE_START(40love)
 	MDRV_MACHINE_RESET(ta7630) /* init machine */
 
 	/* video hardware */

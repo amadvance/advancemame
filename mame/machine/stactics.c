@@ -84,3 +84,12 @@ WRITE8_HANDLER(stactics_coin_lockout_w)
 	coin_lockout_w(offset, ~data & 0x01);
 }
 
+/**
+ * Register the state of the machine
+ */
+void stactics_machine_state_save_register(void)
+{
+	state_save_register_global(stactics_vert_pos);
+	state_save_register_global(stactics_horiz_pos);
+}
+

@@ -49,9 +49,11 @@ static UINT8* bwp1_sharedram1, * bwp2_sharedram1;
 static size_t bwp3_romsize;
 static int bwp3_nmimask, bwp3_u8F_d, ffcount, ffhead, fftail;
 
+/* state of the functions */
+static int bwp1_interrupt_coin = 0;
+
 INTERRUPT_GEN(bwp1_interrupt)
 {
-	static int coin = 0;
 	UINT8 latch_data;
 
 	switch (cpu_getiloops()) {
@@ -67,11 +69,11 @@ INTERRUPT_GEN(bwp1_interrupt)
 
 	case 1 :
 		if (~readinputport(4) & 0x03) {
-			if (!coin) {
-				coin = 1; cpunum_set_input_line(0, INPUT_LINE_NMI, ASSERT_LINE);
+			if (!bwp1_interrupt_coin) {
+				bwp1_interrupt_coin = 1; cpunum_set_input_line(0, INPUT_LINE_NMI, ASSERT_LINE);
 			}
 		} else
-			coin = 0;
+			bwp1_interrupt_coin = 0;
 		break;
 
 	case 2 :
@@ -369,6 +371,19 @@ MACHINE_RESET(bwing)
 	fftail = ffhead = ffcount = 0;
 }
 
+static MACHINE_START(bwing)
+{
+	state_save_register_global_array(sound_fifo);
+	state_save_register_global(bwp3_nmimask);
+	state_save_register_global(bwp3_u8F_d);
+	state_save_register_global(ffcount);
+	state_save_register_global(ffhead);
+	state_save_register_global(fftail);
+	state_save_register_global(bwp1_interrupt_coin);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bwing)
 
 	/* basic machine hardware */
@@ -389,6 +404,8 @@ static MACHINE_DRIVER_START(bwing)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(600) /* must be long enough for polling */
 	MDRV_INTERLEAVE(300) /* high enough? */
+
+	MDRV_MACHINE_START(bwing)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_BEFORE_VBLANK)

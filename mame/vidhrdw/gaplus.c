@@ -184,6 +184,9 @@ VIDEO_START(gaplus)
 
 	starfield_init();
 
+	state_save_register_item_pointer("stars", 0, ((UINT32*)stars), MAX_STARS * (sizeof(stars[0]) / sizeof(UINT32)));
+	state_save_register_global_array(gaplus_starfield_control);
+
 	return 0;
 }
 

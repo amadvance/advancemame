@@ -190,3 +190,13 @@ VIDEO_UPDATE(raiders5)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+void raiders5_video_state_save_register(void)
+{
+	state_save_register_global(raiders5_xscroll);
+	state_save_register_global(raiders5_yscroll);
+	state_save_register_global(flipscreen);
+}
+

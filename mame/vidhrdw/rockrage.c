@@ -64,6 +64,8 @@ VIDEO_START(rockrage)
 
 	K007420_set_banklimit(0x3ff); /* bladestl and battlnts may also need this */
 
+	state_save_register_global(rockrage_vreg);
+
 	return 0;
 }
 

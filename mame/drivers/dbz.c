@@ -414,6 +414,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(dbz)
+{
+	state_save_register_global(dbz_control);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(dbz)
 
 	/* basic machine hardware */
@@ -430,6 +437,8 @@ static MACHINE_DRIVER_START(dbz)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
+
+	MDRV_MACHINE_START(dbz)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_HAS_SHADOWS)

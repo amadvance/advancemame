@@ -196,6 +196,14 @@ static int coin_id;
 
 static unsigned trigstate = 0, deposits1 = 0, deposits2 = 0, credits = 0;
 
+/* state of the functions */
+static unsigned alpha_II_trigger_coinvalue = 0;
+static unsigned alpha_II_trigger_microcontroller_data = 0;
+static int alpha_II_trigger_latch;
+static unsigned alpha_V_trigger_coinvalue = 0;
+static unsigned alpha_V_trigger_microcontroller_data = 0;
+static int alpha_V_trigger_latch;
+
 /**
  * Resets the values related to the microcontroller
  */
@@ -320,11 +328,9 @@ static READ16_HANDLER(alpha_II_trigger_r)
 	 *   - Sky Soldiers  : 0x21,0x22,0x23,0x24,0x34,0x37,0x3a,0x3d,0x40,0x43,0x46,0x49
 	 *   - Gold Medalist : 0x21,0x23,0x24,0x5b
 	 */
-	static unsigned coinvalue = 0, microcontroller_data = 0;
 	static UINT8 coinage1[8][2] = { { 1, 1 }, { 1, 2 }, { 1, 3 }, { 1, 4 }, { 1, 5 }, { 1, 6 }, { 2, 3 }, { 3, 2 } };
 	static UINT8 coinage2[8][2] = { { 1, 1 }, { 2, 1 }, { 3, 1 }, { 4, 1 }, { 5, 1 }, { 6, 1 }, { 7, 1 }, { 8, 1 } };
 
-	static int latch;
 	int source = shared_ram[offset];
 
 	switch (offset) {
@@ -337,49 +343,49 @@ static READ16_HANDLER(alpha_II_trigger_r)
 		return 0;
 
 	case 0x29 : /* Query microcontroller for coin insert */
-		if ((readinputportbytag("IN2") & 0x3) == 3) latch = 0;
-		if ((readinputportbytag("IN2") & 0x1) == 0 && !latch) {
+		if ((readinputportbytag("IN2") & 0x3) == 3) alpha_II_trigger_latch = 0;
+		if ((readinputportbytag("IN2") & 0x1) == 0 && !alpha_II_trigger_latch) {
 			shared_ram[0x29] = (source & 0xff00) | (coin_id & 0xff); /* coinA */
 			shared_ram[0x22] = (source & 0xff00) | 0x0;
-			latch = 1;
+			alpha_II_trigger_latch = 1;
 
 			if ((coin_id & 0xff) == 0x22) {
 				if (!strcmp(Machine->gamedrv->name, "btlfieldb"))
-					coinvalue = (readinputportbytag("IN4") >> 0) & 7;
+					alpha_II_trigger_coinvalue = (readinputportbytag("IN4") >> 0) & 7;
 				else
-					coinvalue = (~readinputportbytag("IN4") >> 0) & 7;
+					alpha_II_trigger_coinvalue = (~readinputportbytag("IN4") >> 0) & 7;
 
 				deposits1++;
-				if (deposits1 == coinage1[coinvalue][0]) {
-					credits = coinage1[coinvalue][1];
+				if (deposits1 == coinage1[alpha_II_trigger_coinvalue][0]) {
+					credits = coinage1[alpha_II_trigger_coinvalue][1];
 					deposits1 = 0;
 				} else
 					credits = 0;
 			}
-		} else if ((readinputportbytag("IN2") & 0x2) == 0 && !latch) {
+		} else if ((readinputportbytag("IN2") & 0x2) == 0 && !alpha_II_trigger_latch) {
 			shared_ram[0x29] = (source & 0xff00) | (coin_id >> 8); /* coinB */
 			shared_ram[0x22] = (source & 0xff00) | 0x0;
-			latch = 1;
+			alpha_II_trigger_latch = 1;
 
 			if ((coin_id >> 8) == 0x22) {
 				if (!strcmp(Machine->gamedrv->name, "btlfieldb"))
-					coinvalue = (readinputportbytag("IN4") >> 0) & 7;
+					alpha_II_trigger_coinvalue = (readinputportbytag("IN4") >> 0) & 7;
 				else
-					coinvalue = (~readinputportbytag("IN4") >> 0) & 7;
+					alpha_II_trigger_coinvalue = (~readinputportbytag("IN4") >> 0) & 7;
 
 				deposits2++;
-				if (deposits2 == coinage2[coinvalue][0]) {
-					credits = coinage2[coinvalue][1];
+				if (deposits2 == coinage2[alpha_II_trigger_coinvalue][0]) {
+					credits = coinage2[alpha_II_trigger_coinvalue][1];
 					deposits2 = 0;
 				} else
 					credits = 0;
 			}
 		} else {
 			if (microcontroller_id == 0x8803) /* Gold Medalist */
-				microcontroller_data = 0x21; /* timer */
+				alpha_II_trigger_microcontroller_data = 0x21; /* timer */
 			else
-				microcontroller_data = 0x00;
-			shared_ram[0x29] = (source & 0xff00) | microcontroller_data;
+				alpha_II_trigger_microcontroller_data = 0x00;
+			shared_ram[0x29] = (source & 0xff00) | alpha_II_trigger_microcontroller_data;
 		}
 
 		return 0;
@@ -407,11 +413,9 @@ static READ16_HANDLER(alpha_V_trigger_r)
 	 *   - Gang Wars               : 0x21,0x23,0x24,0x54
 	 *   - Super Champion Baseball : 0x21,0x23,0x24
 	 */
-	static unsigned coinvalue = 0, microcontroller_data = 0;
 	static UINT8 coinage1[8][2] = { { 1, 1 }, { 1, 5 }, { 1, 3 }, { 2, 3 }, { 1, 2 }, { 1, 6 }, { 1, 4 }, { 3, 2 } };
 	static UINT8 coinage2[8][2] = { { 1, 1 }, { 5, 1 }, { 3, 1 }, { 7, 1 }, { 2, 1 }, { 6, 1 }, { 4, 1 }, { 8, 1 } };
 
-	static int latch;
 	int source = shared_ram[offset];
 
 	switch (offset) {
@@ -422,38 +426,38 @@ static READ16_HANDLER(alpha_V_trigger_r)
 		shared_ram[0x22] = (source & 0xff00) | (credits & 0x00ff);
 		return 0;
 	case 0x29 : /* Query microcontroller for coin insert */
-		if ((readinputportbytag("IN2") & 0x3) == 3) latch = 0;
-		if ((readinputportbytag("IN2") & 0x1) == 0 && !latch) {
+		if ((readinputportbytag("IN2") & 0x3) == 3) alpha_V_trigger_latch = 0;
+		if ((readinputportbytag("IN2") & 0x1) == 0 && !alpha_V_trigger_latch) {
 			shared_ram[0x29] = (source & 0xff00) | (coin_id & 0xff); /* coinA */
 			shared_ram[0x22] = (source & 0xff00) | 0x0;
-			latch = 1;
+			alpha_V_trigger_latch = 1;
 
 			if ((coin_id & 0xff) == 0x22) {
-				coinvalue = (~readinputportbytag("IN4") >> 1) & 7;
+				alpha_V_trigger_coinvalue = (~readinputportbytag("IN4") >> 1) & 7;
 				deposits1++;
-				if (deposits1 == coinage1[coinvalue][0]) {
-					credits = coinage1[coinvalue][1];
+				if (deposits1 == coinage1[alpha_V_trigger_coinvalue][0]) {
+					credits = coinage1[alpha_V_trigger_coinvalue][1];
 					deposits1 = 0;
 				} else
 					credits = 0;
 			}
-		} else if ((readinputportbytag("IN2") & 0x2) == 0 && !latch) {
+		} else if ((readinputportbytag("IN2") & 0x2) == 0 && !alpha_V_trigger_latch) {
 			shared_ram[0x29] = (source & 0xff00) | (coin_id >> 8); /* coinB */
 			shared_ram[0x22] = (source & 0xff00) | 0x0;
-			latch = 1;
+			alpha_V_trigger_latch = 1;
 
 			if ((coin_id >> 8) == 0x22) {
-				coinvalue = (~readinputportbytag("IN4") >> 1) & 7;
+				alpha_V_trigger_coinvalue = (~readinputportbytag("IN4") >> 1) & 7;
 				deposits2++;
-				if (deposits2 == coinage2[coinvalue][0]) {
-					credits = coinage2[coinvalue][1];
+				if (deposits2 == coinage2[alpha_V_trigger_coinvalue][0]) {
+					credits = coinage2[alpha_V_trigger_coinvalue][1];
 					deposits2 = 0;
 				} else
 					credits = 0;
 			}
 		} else {
-			microcontroller_data = 0x00;
-			shared_ram[0x29] = (source & 0xff00) | microcontroller_data;
+			alpha_V_trigger_microcontroller_data = 0x00;
+			shared_ram[0x29] = (source & 0xff00) | alpha_V_trigger_microcontroller_data;
 		}
 
 		return 0;
@@ -468,38 +472,38 @@ static READ16_HANDLER(alpha_V_trigger_r)
 		shared_ram[0x1f00] = (source & 0xff00) | readinputportbytag("IN4");
 		return 0;
 	case 0x1f29 : /* Query microcontroller for coin insert */
-		if ((readinputportbytag("IN2") & 0x3) == 3) latch = 0;
-		if ((readinputportbytag("IN2") & 0x1) == 0 && !latch) {
+		if ((readinputportbytag("IN2") & 0x3) == 3) alpha_V_trigger_latch = 0;
+		if ((readinputportbytag("IN2") & 0x1) == 0 && !alpha_V_trigger_latch) {
 			shared_ram[0x1f29] = (source & 0xff00) | (coin_id & 0xff); /* coinA */
 			shared_ram[0x1f22] = (source & 0xff00) | 0x0;
-			latch = 1;
+			alpha_V_trigger_latch = 1;
 
 			if ((coin_id & 0xff) == 0x22) {
-				coinvalue = (~readinputportbytag("IN4") >> 1) & 7;
+				alpha_V_trigger_coinvalue = (~readinputportbytag("IN4") >> 1) & 7;
 				deposits1++;
-				if (deposits1 == coinage1[coinvalue][0]) {
-					credits = coinage1[coinvalue][1];
+				if (deposits1 == coinage1[alpha_V_trigger_coinvalue][0]) {
+					credits = coinage1[alpha_V_trigger_coinvalue][1];
 					deposits1 = 0;
 				} else
 					credits = 0;
 			}
-		} else if ((readinputportbytag("IN2") & 0x2) == 0 && !latch) {
+		} else if ((readinputportbytag("IN2") & 0x2) == 0 && !alpha_V_trigger_latch) {
 			shared_ram[0x1f29] = (source & 0xff00) | (coin_id >> 8); /* coinB */
 			shared_ram[0x1f22] = (source & 0xff00) | 0x0;
-			latch = 1;
+			alpha_V_trigger_latch = 1;
 
 			if ((coin_id >> 8) == 0x22) {
-				coinvalue = (~readinputportbytag("IN4") >> 1) & 7;
+				alpha_V_trigger_coinvalue = (~readinputportbytag("IN4") >> 1) & 7;
 				deposits2++;
-				if (deposits2 == coinage2[coinvalue][0]) {
-					credits = coinage2[coinvalue][1];
+				if (deposits2 == coinage2[alpha_V_trigger_coinvalue][0]) {
+					credits = coinage2[alpha_V_trigger_coinvalue][1];
 					deposits2 = 0;
 				} else
 					credits = 0;
 			}
 		} else {
-			microcontroller_data = 0x00;
-			shared_ram[0x1f29] = (source & 0xff00) | microcontroller_data;
+			alpha_V_trigger_microcontroller_data = 0x00;
+			shared_ram[0x1f29] = (source & 0xff00) | alpha_V_trigger_microcontroller_data;
 		}
 
 		/*
@@ -1563,6 +1567,22 @@ static INTERRUPT_GEN(alpha68k_interrupt)
 }
 /* ZT */
 
+static MACHINE_START(alpha68k)
+{
+	state_save_register_global(trigstate);
+	state_save_register_global(deposits1);
+	state_save_register_global(deposits2);
+	state_save_register_global(credits);
+	state_save_register_global(alpha_II_trigger_coinvalue);
+	state_save_register_global(alpha_II_trigger_microcontroller_data);
+	state_save_register_global(alpha_II_trigger_latch);
+	state_save_register_global(alpha_V_trigger_coinvalue);
+	state_save_register_global(alpha_V_trigger_microcontroller_data);
+	state_save_register_global(alpha_V_trigger_latch);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(alpha68k_I)
 
 	/* basic machine hardware */
@@ -1576,6 +1596,8 @@ static MACHINE_DRIVER_START(alpha68k_I)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(alpha68k)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -1613,6 +1635,7 @@ static MACHINE_DRIVER_START(alpha68k_II)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(alpha68k)
 	MDRV_MACHINE_RESET(common)
 
 	/* video hardware */
@@ -1662,6 +1685,7 @@ static MACHINE_DRIVER_START(alpha68k_II_gm)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(alpha68k)
 	MDRV_MACHINE_RESET(common)
 
 	/* video hardware */
@@ -1705,6 +1729,7 @@ static MACHINE_DRIVER_START(alpha68k_V)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(alpha68k)
 	MDRV_MACHINE_RESET(common)
 
 	/* video hardware */
@@ -1747,6 +1772,7 @@ static MACHINE_DRIVER_START(alpha68k_V_sb)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(alpha68k)
 	MDRV_MACHINE_RESET(common)
 
 	/* video hardware */
@@ -1788,6 +1814,7 @@ static MACHINE_DRIVER_START(tnexspce)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(alpha68k)
 	MDRV_MACHINE_RESET(tnexspce)
 
 	/* video hardware */

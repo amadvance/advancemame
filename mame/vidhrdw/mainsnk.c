@@ -103,6 +103,11 @@ VIDEO_START(mainsnk)
 	me_bg_tilemap = tilemap_create(get_me_bg_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 8, 8, 32, 32);
 	tilemap_set_scrollx(me_fg_tilemap, 0, -mainsnk_offset);
 	tilemap_set_scrollx(me_bg_tilemap, 0, -mainsnk_offset);
+
+	state_save_register_global(bg_color);
+	state_save_register_global(old_bg_color);
+	state_save_register_global(me_gfx_ctrl);
+
 	return 0;
 }
 

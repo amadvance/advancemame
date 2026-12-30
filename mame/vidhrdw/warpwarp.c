@@ -158,6 +158,17 @@ static void warpwarp_get_tile_info(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void warpwarp_video_state_save_register(void)
+{
+	state_save_register_global(geebee_bgw);
+	state_save_register_global(warpwarp_ball_on);
+	state_save_register_global(warpwarp_ball_h);
+	state_save_register_global(warpwarp_ball_v);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(geebee)
@@ -166,6 +177,8 @@ VIDEO_START(geebee)
 
 	if (!bg_tilemap)
 		return 1;
+
+	warpwarp_video_state_save_register();
 
 	return 0;
 }
@@ -177,6 +190,8 @@ VIDEO_START(navarone)
 	if (!bg_tilemap)
 		return 1;
 
+	warpwarp_video_state_save_register();
+
 	return 0;
 }
 
@@ -186,6 +201,8 @@ VIDEO_START(warpwarp)
 
 	if (!bg_tilemap)
 		return 1;
+
+	warpwarp_video_state_save_register();
 
 	return 0;
 }

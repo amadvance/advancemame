@@ -83,6 +83,17 @@ INPUT_PORTS_START(beezer)
 	PORT_DIPSETTING(0x00, DEF_STR(Hardest))
 INPUT_PORTS_END
 
+void beezer_video_state_save_register(void);
+void beezer_machine_state_save_register(void);
+
+static MACHINE_START(beezer)
+{
+	beezer_video_state_save_register();
+	beezer_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(beezer)
 
 	/* basic machine hardware */
@@ -95,6 +106,8 @@ static MACHINE_DRIVER_START(beezer)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(beezer)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

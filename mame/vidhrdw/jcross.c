@@ -102,6 +102,11 @@ VIDEO_START(jcross)
 	tilemap_set_transparent_pen(bg_tilemap, 0x0f);
 	tilemap_set_transparent_pen(tx_tilemap, 0xf);
 	tilemap_set_scrolldx(bg_tilemap, 16, 22);
+
+	state_save_register_global(fg_color);
+	state_save_register_global(old_fg_color);
+	state_save_register_global_array(jcross_vregs);
+
 	return 0;
 
 }

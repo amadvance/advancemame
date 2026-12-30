@@ -264,6 +264,15 @@ static struct K007232_interface k007232_interface =
 	volume_callback0 /* external port callback */
 };
 
+void K007121_state_save_register(void);
+
+static MACHINE_START(flkatck)
+{
+	K007121_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(flkatck)
 
 	/* basic machine hardware */
@@ -278,6 +287,7 @@ static MACHINE_DRIVER_START(flkatck)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(flkatck)
 	MDRV_MACHINE_RESET(flkatck)
 
 	/* video hardware */

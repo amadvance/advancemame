@@ -39,12 +39,22 @@ static void get_usg_tile_info(int tile_index)
 	SET_TILE_INFO(0, tileno, colour, 0);
 }
 
+/**
+ * Decode again the characters in RAM after loading a state
+ */
+static void usg_video_postload(void)
+{
+	decodegfx(Machine->gfx[0], usg_charram, 0, Machine->gfx[0]->total_elements);
+}
+
 VIDEO_START(usg)
 {
 	usg_tilemap = tilemap_create(get_usg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 64, 32);
 
 	if (!usg_tilemap)
 		return 1;
+
+	state_save_register_func_postload(usg_video_postload);
 
 	return 0;
 }

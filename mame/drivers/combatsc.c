@@ -131,6 +131,11 @@ VIDEO_UPDATE(combasc);
 WRITE8_HANDLER(combasc_io_w);
 WRITE8_HANDLER(combasc_vreg_w);
 
+/* state of the functions */
+static UINT8 trackball_pos[4];
+static UINT8 trackball_sign[4];
+static int combasc_YM2203_status_port_0_boost = 1;
+
 static WRITE8_HANDLER(combasc_coin_counter_w)
 {
 	/* b7-b3: unused? */
@@ -143,8 +148,6 @@ static WRITE8_HANDLER(combasc_coin_counter_w)
 
 static READ8_HANDLER(trackball_r)
 {
-	static UINT8 pos[4], sign[4];
-
 	if (offset == 0) {
 		int i, dir[4];
 
@@ -153,23 +156,23 @@ static READ8_HANDLER(trackball_r)
 
 			curr = readinputport(4 + i);
 
-			dir[i] = curr - pos[i];
-			sign[i] = dir[i] & 0x80;
-			pos[i] = curr;
+			dir[i] = curr - trackball_pos[i];
+			trackball_sign[i] = dir[i] & 0x80;
+			trackball_pos[i] = curr;
 		}
 
-		/* fix sign for orthogonal movements */
+		/* fix trackball_sign for orthogonal movements */
 		if (dir[0] || dir[1]) {
-			if (!dir[0]) sign[0] = sign[1] ^ 0x80;
-			if (!dir[1]) sign[1] = sign[0];
+			if (!dir[0]) trackball_sign[0] = trackball_sign[1] ^ 0x80;
+			if (!dir[1]) trackball_sign[1] = trackball_sign[0];
 		}
 		if (dir[2] || dir[3]) {
-			if (!dir[2]) sign[2] = sign[3] ^ 0x80;
-			if (!dir[3]) sign[3] = sign[2];
+			if (!dir[2]) trackball_sign[2] = trackball_sign[3] ^ 0x80;
+			if (!dir[3]) trackball_sign[3] = trackball_sign[2];
 		}
 	}
 
-	return sign[offset] | (pos[offset] & 0x7f);
+	return trackball_sign[offset] | (trackball_pos[offset] & 0x7f);
 }
 
 /* the protection is a simple multiply */
@@ -212,15 +215,14 @@ static mame_timer* combasc_interleave_timer;
 
 static READ8_HANDLER(combasc_YM2203_status_port_0_r)
 {
-	static int boost = 1;
 	int status = YM2203_status_port_0_r(0);
 
 	if (activecpu_get_pc() == 0x334) {
-		if (boost) {
-			boost = 0;
+		if (combasc_YM2203_status_port_0_boost) {
+			combasc_YM2203_status_port_0_boost = 0;
 			timer_adjust(combasc_interleave_timer, TIME_NOW, 0, TIME_IN_CYCLES(80, 1));
 		} else if (status & 2) {
-			boost = 1;
+			combasc_YM2203_status_port_0_boost = 1;
 			timer_adjust(combasc_interleave_timer, TIME_NOW, 0, TIME_NEVER);
 		}
 	}
@@ -649,6 +651,19 @@ static struct MSM5205interface combascb_msm5205_interface =
 	MSM5205_S96_4B
 };
 
+void K007121_state_save_register(void);
+
+static MACHINE_START(combatsc)
+{
+	state_save_register_global_array(trackball_pos);
+	state_save_register_global_array(trackball_sign);
+	state_save_register_global_array(prot);
+	state_save_register_global(combasc_YM2203_status_port_0_boost);
+	K007121_state_save_register();
+
+	return 0;
+}
+
 /* combat school (original) */
 static MACHINE_DRIVER_START(combasc)
 
@@ -665,6 +680,7 @@ static MACHINE_DRIVER_START(combasc)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(20)
 
+	MDRV_MACHINE_START(combatsc)
 	MDRV_MACHINE_RESET(combasc)
 
 	/* video hardware */
@@ -707,6 +723,7 @@ static MACHINE_DRIVER_START(combascb)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(20)
 
+	MDRV_MACHINE_START(combatsc)
 	MDRV_MACHINE_RESET(combasc)
 
 	/* video hardware */

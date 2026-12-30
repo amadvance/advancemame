@@ -40,6 +40,10 @@ WRITE16_HANDLER(blmbycar_vram_1_w);
 VIDEO_START(blmbycar);
 VIDEO_UPDATE(blmbycar);
 
+/* state of the functions */
+static int blmbycar_pot_wheel_shift_old;
+static int waterball_unk_retvalue = 0;
+
 /**
  * The top 64k of samples are banked (16 banks total)
  */
@@ -47,7 +51,7 @@ WRITE16_HANDLER(blmbycar_okibank_w)
 {
 	if (ACCESSING_LSB) {
 		unsigned char* RAM = memory_region(REGION_SOUND1);
-		memcpy(&RAM[0x30000], &RAM[0x40000 + 0x10000 * (data & 0xf)], 0x10000);
+		memory_region_copy(&RAM[0x30000], &RAM[0x40000 + 0x10000 * (data & 0xf)], 0x10000);
 	}
 }
 
@@ -64,10 +68,9 @@ static WRITE16_HANDLER(blmbycar_pot_wheel_reset_w)
 static WRITE16_HANDLER(blmbycar_pot_wheel_shift_w)
 {
 	if (ACCESSING_LSB) {
-		static int old;
-		if (((old & 0xff) == 0xff) && ((data & 0xff) == 0))
+		if (((blmbycar_pot_wheel_shift_old & 0xff) == 0xff) && ((data & 0xff) == 0))
 			pot_wheel <<= 1;
-		old = data;
+		blmbycar_pot_wheel_shift_old = data;
 	}
 }
 
@@ -128,11 +131,9 @@ ADDRESS_MAP_END
 
 READ16_HANDLER(waterball_unk_r)
 {
-	static int retvalue = 0;
+	waterball_unk_retvalue ^= 0x0008; /* must toggle.. but not vblank? */
 
-	retvalue ^= 0x0008; /* must toggle.. but not vblank? */
-
-	return retvalue;
+	return waterball_unk_retvalue;
 }
 
 static ADDRESS_MAP_START(watrball_readmem, ADDRESS_SPACE_PROGRAM, 16)
@@ -341,6 +342,15 @@ static const gfx_decode blmbycar_gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(blmbycar)
+{
+	state_save_register_global(pot_wheel);
+	state_save_register_global(blmbycar_pot_wheel_shift_old);
+	state_save_register_global(waterball_unk_retvalue);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(blmbycar)
 
 	/* basic machine hardware */
@@ -350,6 +360,8 @@ static MACHINE_DRIVER_START(blmbycar)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(blmbycar)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -379,6 +391,8 @@ static MACHINE_DRIVER_START(watrball)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(blmbycar)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

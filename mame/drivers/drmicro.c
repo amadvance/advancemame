@@ -215,6 +215,14 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_S64_4B /* 6 KHz */
 };
 
+static MACHINE_START(drmicro)
+{
+	state_save_register_global(drmicro_nmi_enable);
+	state_save_register_global(pcm_adr);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(drmicro)
 
 	/* basic machine hardware */
@@ -226,6 +234,8 @@ static MACHINE_DRIVER_START(drmicro)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(1)
+
+	MDRV_MACHINE_START(drmicro)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

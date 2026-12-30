@@ -399,6 +399,15 @@ static struct Samplesinterface tinvader_samples_interface =
 	tinvader_sample_names
 };
 
+static MACHINE_START(zac1b1120)
+{
+	state_save_register_global(tone_period);
+	state_save_register_global(tone_count);
+	state_save_register_global(tone_level);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tinvader)
 
 	/* basic machine hardware */
@@ -408,6 +417,8 @@ static MACHINE_DRIVER_START(tinvader)
 
 	MDRV_FRAMES_PER_SECOND(15625000.0 / (227 * 4 * 312))
 	MDRV_VBLANK_DURATION(1000000.0 * (312 - 256) * 227 * 4 / 15625000)
+
+	MDRV_MACHINE_START(zac1b1120)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

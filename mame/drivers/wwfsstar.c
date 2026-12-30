@@ -371,6 +371,15 @@ static struct YM2203interface ym2203_interface_1 =
 	0
 };
 
+static MACHINE_START(wwfsstar)
+{
+	state_save_register_global(vblank);
+	state_save_register_global(wwfsstar_scrollx);
+	state_save_register_global(wwfsstar_scrolly);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(wwfsstar)
 
 	/* basic machine hardware */
@@ -383,6 +392,8 @@ static MACHINE_DRIVER_START(wwfsstar)
 
 	MDRV_FRAMES_PER_SECOND(57.44)
 	MDRV_VBLANK_DURATION(0)
+
+	MDRV_MACHINE_START(wwfsstar)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -420,6 +431,8 @@ static MACHINE_DRIVER_START(wwfsstarb2)
 
 	MDRV_FRAMES_PER_SECOND(57.44)
 	MDRV_VBLANK_DURATION(0)
+
+	MDRV_MACHINE_START(wwfsstar)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

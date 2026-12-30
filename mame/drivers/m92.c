@@ -234,12 +234,16 @@ static void set_m92_bank(void)
 	memory_set_bankptr(1, &RAM[bankaddress]);
 }
 
+static void m92_driver_state_save_register(void);
+
 static MACHINE_START(m92)
 {
 	state_save_register_global(irqvector);
 	state_save_register_global(sound_status);
 	state_save_register_global(bankaddress);
-	state_save_register_func_postload(set_m92_bank);
+
+	m92_driver_state_save_register();
+
 	return 0;
 }
 
@@ -342,6 +346,14 @@ static WRITE8_HANDLER(m92_sound_status_w)
 static WRITE8_HANDLER(m92_sound_reset_w)
 {
 	cpunum_set_input_line(1, INPUT_LINE_RESET, (data) ? CLEAR_LINE : ASSERT_LINE);
+}
+
+/**
+ * Register the state of the driver
+ */
+static void m92_driver_state_save_register(void)
+{
+	timer_register_callback(setvector_callback);
 }
 
 static ADDRESS_MAP_START(readmem, ADDRESS_SPACE_PROGRAM, 8)

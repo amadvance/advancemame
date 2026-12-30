@@ -24,7 +24,6 @@ VIDEO_START(missile)
 	memset(missile_videoram, 0, 256 * 256);
 
 	state_save_register_global_pointer(missile_videoram, 256 * 256);
-	state_save_register_global_bitmap(tmpbitmap);
 	return 0;
 }
 

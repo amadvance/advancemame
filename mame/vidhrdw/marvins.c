@@ -191,8 +191,15 @@ VIDEO_START(marvins)
 		tilemap_set_scrolldx(tx_tilemap, 16, 16);
 		tilemap_set_scrolldy(tx_tilemap, 0, 0);
 
+		state_save_register_global(flipscreen);
+		state_save_register_global(bg_color);
+		state_save_register_global(fg_color);
+		state_save_register_global(old_bg_color);
+		state_save_register_global(old_fg_color);
+
 		return 0;
 	}
+
 }
 
 static void draw_status(mame_bitmap* bitmap, const rectangle* cliprect)

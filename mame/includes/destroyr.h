@@ -20,3 +20,5 @@ extern struct discrete_sound_block destroyr_sound[];
 
 #endif
 
+void destroyr_video_state_save_register(void);
+

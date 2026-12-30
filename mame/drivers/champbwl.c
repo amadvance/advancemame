@@ -280,6 +280,13 @@ static struct x1_010_interface champbwl_sound_intf =
 	0x0000 /* address */
 };
 
+static MACHINE_START(champbwl)
+{
+	state_save_register_global_array(last_trackball_val);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(champbwl)
 
 	/* basic machine hardware */
@@ -290,6 +297,7 @@ static MACHINE_DRIVER_START(champbwl)
 	MDRV_FRAMES_PER_SECOND(57.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(champbwl)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
 	/* video hardware */

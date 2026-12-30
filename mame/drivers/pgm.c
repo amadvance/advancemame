@@ -6639,6 +6639,9 @@ static MACHINE_START(pgm)
 	pgm_025_state_save_register();
 	pgm_prot_state_save_register();
 
+	timer_register_callback(arm_irq);
+	timer_register_callback(pgm_type3_bank_sync);
+
 	return 0;
 }
 

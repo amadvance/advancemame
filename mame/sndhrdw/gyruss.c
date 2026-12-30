@@ -26,22 +26,24 @@ static int gyruss_timer[10] =
 	0x00, 0x01, 0x02, 0x03, 0x04, 0x09, 0x0a, 0x0b, 0x0a, 0x0d
 };
 
+/* state of the functions */
+static int last_totalcycles = 0;
+static int gyruss_portA_clock;
+
 READ8_HANDLER(gyruss_portA_r)
 {
 	/* need to protect from totalcycles overflow */
-	static int last_totalcycles = 0;
 
-	/* number of Z80 clock cycles to count */
-	static int clock;
+	/* number of Z80 gyruss_portA_clock cycles to count */
 
 	int current_totalcycles;
 
 	current_totalcycles = activecpu_gettotalcycles();
-	clock = (clock + (current_totalcycles - last_totalcycles)) % 10240;
+	gyruss_portA_clock = (gyruss_portA_clock + (current_totalcycles - last_totalcycles)) % 10240;
 
 	last_totalcycles = current_totalcycles;
 
-	return gyruss_timer[clock / 1024];
+	return gyruss_timer[gyruss_portA_clock / 1024];
 }
 
 static void filter_w(int chip, int data)
@@ -78,5 +80,14 @@ WRITE8_HANDLER(gyruss_sh_irqtrigger_w)
 WRITE8_HANDLER(gyruss_i8039_irq_w)
 {
 	cpunum_set_input_line(3, 0, PULSE_LINE);
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void gyruss_sound_state_save_register(void)
+{
+	state_save_register_global(last_totalcycles);
+	state_save_register_global(gyruss_portA_clock);
 }
 

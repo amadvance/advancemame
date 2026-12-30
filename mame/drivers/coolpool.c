@@ -53,6 +53,11 @@ static mame_timer* nvram_write_timer;
 
 static void nvram_write_timeout(int param);
 
+/* state of the functions */
+static UINT8 coolpool_input_oldx;
+static UINT8 coolpool_input_oldy;
+static UINT16 coolpool_input_lastresult;
+
 static VIDEO_UPDATE(amerdart)
 {
 	UINT16* base = &vram_base[TOWORD(0x800) + cliprect->min_y * TOWORD(0x800)];
@@ -385,17 +390,14 @@ WRITE16_HANDLER(dsp_dac_w)
 
 static READ16_HANDLER(coolpool_input_r)
 {
-	static UINT8 oldx, oldy;
-	static UINT16 lastresult;
-
-	int result = (readinputportbytag("IN1") & 0x00ff) | (lastresult & 0xff00);
+	int result = (readinputportbytag("IN1") & 0x00ff) | (coolpool_input_lastresult & 0xff00);
 	UINT8 newx = readinputportbytag("XAXIS");
 	UINT8 newy = readinputportbytag("YAXIS");
-	int dx = (INT8)(newx - oldx);
-	int dy = (INT8)(newy - oldy);
+	int dx = (INT8)(newx - coolpool_input_oldx);
+	int dy = (INT8)(newy - coolpool_input_oldy);
 
 	if (dx < 0) {
-		oldx--;
+		coolpool_input_oldx--;
 		switch (result & 0x300) {
 		case 0x000 :     result ^= 0x200; break;
 		case 0x100 :     result ^= 0x100; break;
@@ -404,7 +406,7 @@ static READ16_HANDLER(coolpool_input_r)
 		}
 	}
 	if (dx > 0) {
-		oldx++;
+		coolpool_input_oldx++;
 		switch (result & 0x300) {
 		case 0x000 :     result ^= 0x100; break;
 		case 0x100 :     result ^= 0x200; break;
@@ -414,7 +416,7 @@ static READ16_HANDLER(coolpool_input_r)
 	}
 
 	if (dy < 0) {
-		oldy--;
+		coolpool_input_oldy--;
 		switch (result & 0xc00) {
 		case 0x000 :     result ^= 0x800; break;
 		case 0x400 :     result ^= 0x400; break;
@@ -423,7 +425,7 @@ static READ16_HANDLER(coolpool_input_r)
 		}
 	}
 	if (dy > 0) {
-		oldy++;
+		coolpool_input_oldy++;
 		switch (result & 0xc00) {
 		case 0x000 :     result ^= 0x400; break;
 		case 0x400 :     result ^= 0x800; break;
@@ -432,7 +434,7 @@ static READ16_HANDLER(coolpool_input_r)
 		}
 	}
 
-	lastresult = result;
+	coolpool_input_lastresult = result;
 	return result;
 }
 
@@ -590,6 +592,30 @@ static struct tms34010_config tms_config =
 	coolpool_dpyint_callback /* display interrupt callback */
 };
 
+static MACHINE_START(coolpool)
+{
+	state_save_register_global(dpyadr);
+	state_save_register_global(dpyadrscan);
+	state_save_register_global(last_dpyint);
+	state_save_register_global(cmd_pending);
+	state_save_register_global(iop_cmd);
+	state_save_register_global(iop_answer);
+	state_save_register_global(iop_romaddr);
+	state_save_register_global_array(amerdart_oldx);
+	state_save_register_global_array(amerdart_oldy);
+	state_save_register_global(amerdart_lastresult);
+	state_save_register_global_array(nvram_write_seq);
+	state_save_register_global(nvram_write_enable);
+	state_save_register_global(coolpool_input_oldx);
+	state_save_register_global(coolpool_input_oldy);
+	state_save_register_global(coolpool_input_lastresult);
+	timer_register_callback(coolpool_reset_dpyadr);
+	timer_register_callback(deferred_iop_w);
+	tlc34076_state_save_register();
+
+	return 0;
+}
+
 MACHINE_DRIVER_START(amerdart)
 
 	/* basic machine hardware */
@@ -604,6 +630,7 @@ MACHINE_DRIVER_START(amerdart)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(coolpool)
 	MDRV_MACHINE_RESET(amerdart)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
@@ -635,6 +662,7 @@ static MACHINE_DRIVER_START(coolpool)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000000 * (261 - 240) / (261 * 60))
+	MDRV_MACHINE_START(coolpool)
 	MDRV_MACHINE_RESET(coolpool)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

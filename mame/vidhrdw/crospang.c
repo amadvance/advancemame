@@ -178,6 +178,9 @@ VIDEO_START(crospang)
 
 	tilemap_set_transparent_pen(fg_layer, 0);
 
+	state_save_register_global_array(tilebank);
+	state_save_register_global(tilebank_select);
+
 	return 0;
 }
 

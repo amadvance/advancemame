@@ -83,10 +83,15 @@ WRITE8_HANDLER(mnchmobl_sprite_tile_w)
 VIDEO_START(mnchmobl)
 {
 	dirtybuffer = auto_malloc(0x100);
+	state_save_register_global_pointer(dirtybuffer, 0x100);
 	memset(dirtybuffer, 1, 0x100);
 	tmpbitmap = auto_bitmap_alloc(512, 512);
 	if (!tmpbitmap)
 		return 1;
+
+	state_save_register_global(mnchmobl_palette_bank);
+	state_save_register_global(flipscreen);
+
 	return 0;
 }
 

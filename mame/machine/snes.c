@@ -335,6 +335,8 @@ static void snes_ppu_state_save_register(void)
 {
 	int i;
 
+	dsp1_state_save_register();
+
 	for (i = 0; i < 5; ++i) {
 		state_save_register_item("snes_ppu", i, snes_ppu.layer[i].blend);
 		state_save_register_item("snes_ppu", i, snes_ppu.layer[i].data);

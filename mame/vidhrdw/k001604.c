@@ -163,6 +163,8 @@ static int alloc_gfx(const gfx_layout* layout, UINT8* src, int palette_base)
 	return index;
 }
 
+static void k001604_state_save_register(int chip);
+
 int k001604_start(int chip, int palette_base)
 {
 	k001604_state* k = &k001604_chip[chip];
@@ -210,6 +212,8 @@ int k001604_start(int chip, int palette_base)
 
 	k->layer_offset_x = Machine->visible_area.min_x;
 	k->layer_offset_y = Machine->visible_area.min_y;
+
+	k001604_state_save_register(chip);
 
 	return 0;
 }
@@ -503,5 +507,32 @@ READ32_HANDLER(k001604_1_reg_r)
 WRITE32_HANDLER(k001604_1_reg_w)
 {
 	k001604_reg_w(&k001604_chip[1], offset, data, mem_mask);
+}
+
+/**
+ * Decode again all the characters
+ */
+static void k001604_postload(int chip)
+{
+	k001604_state* k = &k001604_chip[chip];
+
+	memset(k->char_dirty_map[0], 1, FG_TILES);
+	memset(k->char_dirty_map[1], 1, BG8_TILES);
+	memset(k->char_dirty_map[2], 1, BG16_TILES);
+	memset(k->char_dirty, 1, sizeof(k->char_dirty));
+}
+
+/**
+ * Register the state of a chip
+ */
+static void k001604_state_save_register(int chip)
+{
+	k001604_state* k = &k001604_chip[chip];
+
+	state_save_register_item_pointer("k001604", chip, k->fg_char_ram, 0x80000 / sizeof(k->fg_char_ram[0]));
+	state_save_register_item_pointer("k001604", chip, k->bg_char_ram, 0x80000 / sizeof(k->bg_char_ram[0]));
+	state_save_register_item_pointer("k001604", chip, k->tile_ram, 0x8000);
+	state_save_register_item_array("k001604", chip, k->reg);
+	state_save_register_func_postload_int(k001604_postload, chip);
 }
 

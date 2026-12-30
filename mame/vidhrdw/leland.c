@@ -43,6 +43,8 @@ static UINT16 xscroll;
 static UINT16 yscroll;
 static UINT8 gfxbank;
 
+static void leland_video_state_save_register(void);
+
 /**
  * Start video hardware
  */
@@ -58,6 +60,13 @@ VIDEO_START(leland)
 
 	/* reset videoram */
 	memset(leland_video_ram, 0, VRAM_SIZE);
+
+	state_save_register_global_pointer(leland_video_ram, VRAM_SIZE);
+
+	leland_video_state_save_register();
+
+	state_save_register_global_bitmap(fgbitmap);
+
 	return 0;
 }
 
@@ -72,6 +81,9 @@ VIDEO_START(ataxx)
 
 	/* reset QRAM */
 	memset(ataxx_qram, 0, QRAM_SIZE);
+
+	state_save_register_global_pointer(ataxx_qram, QRAM_SIZE);
+
 	return 0;
 }
 
@@ -436,5 +448,25 @@ VIDEO_UPDATE(ataxx)
 
 	/* Merge the two bitmaps together */
 	copybitmap(bitmap, fgbitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_BLEND, 6);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void leland_video_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(sync_next_write);
+	state_save_register_global(next_update_scanline);
+	state_save_register_global(xscroll);
+	state_save_register_global(yscroll);
+	state_save_register_global(gfxbank);
+	timer_register_callback(leland_delayed_mvram_w);
+	timer_register_callback(scanline_reset);
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("vram_state", i, vram_state[i].addr);
+		state_save_register_item_array("vram_state", i, vram_state[i].latch);
+	}
 }
 

@@ -256,6 +256,29 @@ static MACHINE_START(ttchamp)
 	memory_set_bankptr(3, rom + 0x120000);
 	generic_nvram = backram;
 	generic_nvram_size = sizeof(backram);
+
+	state_save_register_global_array(mainram);
+	state_save_register_global_2d_array(vram);
+	state_save_register_global_array(backram);
+	state_save_register_global(paloff);
+	state_save_register_global(paldata);
+	state_save_register_global(port10);
+	state_save_register_global(rombank);
+	state_save_register_global(spritesinit);
+	state_save_register_global(spriteswidth);
+	state_save_register_global(spritesaddr);
+	state_save_register_global(pair_address);
+	state_save_register_global(pair_pc);
+	state_save_register_global(pair_pending);
+	state_save_register_global(picmode);
+	state_save_register_global(pic_readaddr);
+	state_save_register_global(pic_writeaddr);
+	state_save_register_global(pic_latched);
+	state_save_register_global(pic_writelatched);
+	state_save_register_global(pic_data);
+	state_save_register_global(pic_pending);
+	timer_register_callback(pic_commit);
+
 	return 0;
 }
 

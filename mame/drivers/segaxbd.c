@@ -932,6 +932,20 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+void fd1094_state_save_register(void);
+
+static MACHINE_START(segaxbd)
+{
+	state_save_register_global_2d_array(iochip_regs);
+	state_save_register_global(vblank_irq_state);
+	state_save_register_global(timer_irq_state);
+	timer_register_callback(scanline_callback);
+	segaic16_machine_state_save_register();
+	fd1094_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(xboard)
 
 	/* basic machine hardware */
@@ -949,6 +963,7 @@ static MACHINE_DRIVER_START(xboard)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(1000000 * (262 - 224) / (262 * 60))
 
+	MDRV_MACHINE_START(segaxbd)
 	MDRV_MACHINE_RESET(xboard)
 	MDRV_NVRAM_HANDLER(xboard)
 	MDRV_INTERLEAVE(100)

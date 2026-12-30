@@ -260,6 +260,14 @@ static struct YM2203interface ym2203_interface =
 	input_port_1_r
 };
 
+static MACHINE_START(mayumi)
+{
+	state_save_register_global(int_enable);
+	state_save_register_global(input_sel);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mayumi)
 
 	/* basic machine hardware */
@@ -270,6 +278,7 @@ static MACHINE_DRIVER_START(mayumi)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(mayumi)
 	MDRV_MACHINE_RESET(mayumi)
 
 	/* video hardware */

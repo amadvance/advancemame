@@ -363,6 +363,14 @@ static INTERRUPT_GEN(mirax_vblank_irq)
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
+static MACHINE_START(mirax)
+{
+	state_save_register_global(nAyCtrl);
+	state_save_register_global(nmi_mask);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mirax)
 	MDRV_CPU_ADD(Z80, 12000000 / 4) /* ceramic potted module, encrypted z80 */
 	MDRV_CPU_PROGRAM_MAP(mirax_main_map, 0)
@@ -371,6 +379,8 @@ static MACHINE_DRIVER_START(mirax)
 	MDRV_CPU_ADD(Z80, 12000000 / 4) /* audio cpu ? */
 	MDRV_CPU_PROGRAM_MAP(mirax_sound_map, 0)
 	MDRV_CPU_PERIODIC_INT(irq0_line_hold, TIME_IN_HZ(4 * 60))
+
+	MDRV_MACHINE_START(mirax)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

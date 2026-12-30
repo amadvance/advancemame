@@ -62,6 +62,12 @@ static void get_homerun_tile_info(int tile_index)
 VIDEO_START(homerun)
 {
 	homerun_tilemap = tilemap_create(get_homerun_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 64, 64);
+
+	state_save_register_global(homerun_gfx_ctrl);
+	state_save_register_global(homerun_xpa);
+	state_save_register_global(homerun_xpb);
+	state_save_register_global(homerun_xpc);
+
 	return 0;
 }
 

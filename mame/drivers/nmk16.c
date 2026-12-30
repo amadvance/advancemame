@@ -169,6 +169,15 @@ VIDEO_EOF(strahl);
 /* nmk16 protection */
 UINT16* nmk16_mainram;
 
+/* state of the functions */
+static int prot_count;
+static UINT8 input_pressed;
+static UINT16 coin_input;
+static UINT8 start_helper = 0;
+static UINT8 hachamf_coin_count[2];
+static UINT8 coin_count_frac[2];
+static UINT8 hachamf_mcu_run_i;
+
 static WRITE16_HANDLER(nmk16_mainram_strange_w)
 {
 	UINT16* dstram;
@@ -195,7 +204,6 @@ static READ16_HANDLER(tharrier_mcu_r)
 		{
 			0x82, 0xc7, 0x00, 0x2c, 0x6c, 0x00, 0x9f, 0xc7, 0x00, 0x29, 0x69, 0x00, 0x8b, 0xc7, 0x00
 		};
-		static int prot_count;
 
 		int res;
 
@@ -250,7 +258,7 @@ WRITE8_HANDLER(ssmissin_soundbank_w)
 
 	bank = data & 0x3;
 
-	memcpy(rom + 0x20000, rom + 0x80000 + bank * 0x20000, 0x20000);
+	memory_region_copy(rom + 0x20000, rom + 0x80000 + bank * 0x20000, 0x20000);
 }
 
 static WRITE16_HANDLER(macross2_sound_reset_w)
@@ -351,7 +359,7 @@ static WRITE8_HANDLER(tharrier_oki6295_bankswitch_0_w)
 
 	data &= 3;
 	if (data != 3)
-		memcpy(rom + 0x20000, rom + 0x40000 + data * 0x20000, 0x20000);
+		memory_region_copy(rom + 0x20000, rom + 0x40000 + data * 0x20000, 0x20000);
 }
 
 static WRITE8_HANDLER(tharrier_oki6295_bankswitch_1_w)
@@ -360,7 +368,7 @@ static WRITE8_HANDLER(tharrier_oki6295_bankswitch_1_w)
 
 	data &= 3;
 	if (data != 3)
-		memcpy(rom + 0x20000, rom + 0x40000 + data * 0x20000, 0x20000);
+		memory_region_copy(rom + 0x20000, rom + 0x40000 + data * 0x20000, 0x20000);
 }
 
 static ADDRESS_MAP_START(tharrier_sound_writemem, ADDRESS_SPACE_PROGRAM, 8)
@@ -548,12 +556,7 @@ static int hachamf_mcu_type; /* 0 - hachamf, 1 = tdragon */
 static void hachamf_mcu_run(void)
 {
 	UINT8 dsw_setting = hachamf_mcu_type;
-	static UINT8 input_pressed;
-	static UINT16 coin_input;
 	UINT8 dsw[2];
-	static UINT8 start_helper = 0;
-	static UINT8 coin_count[2], coin_count_frac[2];
-	static UINT8 i;
 
 	/* Accept the start button but needs some m68k processing first,otherwise you can't start a play with 1 credit inserted */
 	if (start_helper & 1 && nmk16_mainram[0x9000 / 2] & 0x0200) { /*start 1 */
@@ -569,31 +572,31 @@ static void hachamf_mcu_run(void)
 	if (dsw_setting) { /* Thunder Dragon */
 		dsw[0] = (input_port_3_word_r(0, 0) & 0x7);
 		dsw[1] = (input_port_3_word_r(0, 0) & 0x38) >> 3;
-		for (i = 0; i < 2; i++) {
-			switch (dsw[i] & 7) {
+		for (hachamf_mcu_run_i = 0; hachamf_mcu_run_i < 2; hachamf_mcu_run_i++) {
+			switch (dsw[hachamf_mcu_run_i] & 7) {
 			case 0 : nmk16_mainram[0x9000 / 2] |= 0x4000; break; /* free play */
-			case 1 : coin_count_frac[i] = 1; coin_count[i] = 4; break;
-			case 2 : coin_count_frac[i] = 1; coin_count[i] = 3; break;
-			case 3 : coin_count_frac[i] = 1; coin_count[i] = 2; break;
-			case 4 : coin_count_frac[i] = 4; coin_count[i] = 1; break;
-			case 5 : coin_count_frac[i] = 3; coin_count[i] = 1; break;
-			case 6 : coin_count_frac[i] = 2; coin_count[i] = 1; break;
-			case 7 : coin_count_frac[i] = 1; coin_count[i] = 1; break;
+			case 1 : coin_count_frac[hachamf_mcu_run_i] = 1; hachamf_coin_count[hachamf_mcu_run_i] = 4; break;
+			case 2 : coin_count_frac[hachamf_mcu_run_i] = 1; hachamf_coin_count[hachamf_mcu_run_i] = 3; break;
+			case 3 : coin_count_frac[hachamf_mcu_run_i] = 1; hachamf_coin_count[hachamf_mcu_run_i] = 2; break;
+			case 4 : coin_count_frac[hachamf_mcu_run_i] = 4; hachamf_coin_count[hachamf_mcu_run_i] = 1; break;
+			case 5 : coin_count_frac[hachamf_mcu_run_i] = 3; hachamf_coin_count[hachamf_mcu_run_i] = 1; break;
+			case 6 : coin_count_frac[hachamf_mcu_run_i] = 2; hachamf_coin_count[hachamf_mcu_run_i] = 1; break;
+			case 7 : coin_count_frac[hachamf_mcu_run_i] = 1; hachamf_coin_count[hachamf_mcu_run_i] = 1; break;
 			}
 		}
 	} else { /* Hacha Mecha Fighter */
 		dsw[0] = (input_port_2_word_r(0, 0) & 0x0700) >> 8;
 		dsw[1] = (input_port_2_word_r(0, 0) & 0x3800) >> 11;
-		for (i = 0; i < 2; i++) {
-			switch (dsw[i] & 7) {
+		for (hachamf_mcu_run_i = 0; hachamf_mcu_run_i < 2; hachamf_mcu_run_i++) {
+			switch (dsw[hachamf_mcu_run_i] & 7) {
 			case 0 : nmk16_mainram[0x9000 / 2] |= 0x4000; break; /* free play */
-			case 1 : coin_count_frac[i] = 4; coin_count[i] = 1; break;
-			case 2 : coin_count_frac[i] = 3; coin_count[i] = 1; break;
-			case 3 : coin_count_frac[i] = 2; coin_count[i] = 1; break;
-			case 4 : coin_count_frac[i] = 1; coin_count[i] = 4; break;
-			case 5 : coin_count_frac[i] = 1; coin_count[i] = 3; break;
-			case 6 : coin_count_frac[i] = 1; coin_count[i] = 2; break;
-			case 7 : coin_count_frac[i] = 1; coin_count[i] = 1; break;
+			case 1 : coin_count_frac[hachamf_mcu_run_i] = 4; hachamf_coin_count[hachamf_mcu_run_i] = 1; break;
+			case 2 : coin_count_frac[hachamf_mcu_run_i] = 3; hachamf_coin_count[hachamf_mcu_run_i] = 1; break;
+			case 3 : coin_count_frac[hachamf_mcu_run_i] = 2; hachamf_coin_count[hachamf_mcu_run_i] = 1; break;
+			case 4 : coin_count_frac[hachamf_mcu_run_i] = 1; hachamf_coin_count[hachamf_mcu_run_i] = 4; break;
+			case 5 : coin_count_frac[hachamf_mcu_run_i] = 1; hachamf_coin_count[hachamf_mcu_run_i] = 3; break;
+			case 6 : coin_count_frac[hachamf_mcu_run_i] = 1; hachamf_coin_count[hachamf_mcu_run_i] = 2; break;
+			case 7 : coin_count_frac[hachamf_mcu_run_i] = 1; hachamf_coin_count[hachamf_mcu_run_i] = 1; break;
 			}
 		}
 	}
@@ -604,13 +607,13 @@ static void hachamf_mcu_run(void)
 	if (coin_input & 0x01) { /* coin 1 */
 		if ((input_pressed & 0x01) == 0) {
 			if (coin_count_frac[0] != 1) {
-				nmk16_mainram[0xef02 / 2] += coin_count[0];
+				nmk16_mainram[0xef02 / 2] += hachamf_coin_count[0];
 				if (coin_count_frac[0] == nmk16_mainram[0xef02 / 2]) {
-					nmk16_mainram[0xef00 / 2] += coin_count[0];
+					nmk16_mainram[0xef00 / 2] += hachamf_coin_count[0];
 					nmk16_mainram[0xef02 / 2] = 0;
 				}
 			} else
-				nmk16_mainram[0xef00 / 2] += coin_count[0];
+				nmk16_mainram[0xef00 / 2] += hachamf_coin_count[0];
 		}
 		input_pressed = (input_pressed & 0xfe) | 1;
 	} else
@@ -619,13 +622,13 @@ static void hachamf_mcu_run(void)
 	if (coin_input & 0x02) { /* coin 2 */
 		if ((input_pressed & 0x02) == 0) {
 			if (coin_count_frac[1] != 1) {
-				nmk16_mainram[0xef02 / 2] += coin_count[1];
+				nmk16_mainram[0xef02 / 2] += hachamf_coin_count[1];
 				if (coin_count_frac[1] == nmk16_mainram[0xef02 / 2]) {
-					nmk16_mainram[0xef00 / 2] += coin_count[1];
+					nmk16_mainram[0xef00 / 2] += hachamf_coin_count[1];
 					nmk16_mainram[0xef02 / 2] = 0;
 				}
 			} else
-				nmk16_mainram[0xef00 / 2] += coin_count[1];
+				nmk16_mainram[0xef00 / 2] += hachamf_coin_count[1];
 		}
 		input_pressed = (input_pressed & 0xfd) | 2;
 	} else
@@ -2927,6 +2930,21 @@ static INTERRUPT_GEN(nmk_interrupt)
 /* Parameters: YM3812 frequency, Oki frequency, Oki memory region */
 SEIBU_SOUND_SYSTEM_YM3812_HARDWARE
 
+static MACHINE_START(nmk16)
+{
+	state_save_register_global(prot_count);
+	state_save_register_global(input_pressed);
+	state_save_register_global(coin_input);
+	state_save_register_global(start_helper);
+	state_save_register_global_array(hachamf_coin_count);
+	state_save_register_global_array(coin_count_frac);
+	state_save_register_global(hachamf_mcu_run_i);
+	seibu_sound_state_save_register();
+	NMK112_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(tharrier)
 
 	/* basic machine hardware */
@@ -2942,6 +2960,7 @@ static MACHINE_DRIVER_START(tharrier)
 
 	MDRV_FRAMES_PER_SECOND(56)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(mustang_sound)
 
 	/* video hardware */
@@ -2990,6 +3009,8 @@ static MACHINE_DRIVER_START(manybloc)
 	MDRV_FRAMES_PER_SECOND(56)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
 
+	MDRV_MACHINE_START(nmk16)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)
@@ -3029,6 +3050,7 @@ static MACHINE_DRIVER_START(mustang)
 
 	MDRV_FRAMES_PER_SECOND(56)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(NMK004)
 
 	/* video hardware */
@@ -3073,6 +3095,7 @@ static MACHINE_DRIVER_START(mustangb)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(mustang_sound)
 
 	/* video hardware */
@@ -3101,6 +3124,7 @@ static MACHINE_DRIVER_START(bioship)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(NMK004)
 
 	/* video hardware */
@@ -3143,6 +3167,7 @@ static MACHINE_DRIVER_START(vandyke)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(NMK004)
 
 	/* video hardware */
@@ -3185,6 +3210,7 @@ static MACHINE_DRIVER_START(acrobatm)
 
 	MDRV_FRAMES_PER_SECOND(56)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(NMK004)
 
 	/* video hardware */
@@ -3230,6 +3256,7 @@ static MACHINE_DRIVER_START(tdragonb)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(mustang_sound)
 
 	/* video hardware */
@@ -3261,6 +3288,7 @@ static MACHINE_DRIVER_START(ssmissin)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(nmk16)
 
 	/* video hardware */
@@ -3292,6 +3320,7 @@ static MACHINE_DRIVER_START(strahl)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(NMK004)
 
 	/* video hardware */
@@ -3345,6 +3374,7 @@ static MACHINE_DRIVER_START(hachamf)
 
 	MDRV_FRAMES_PER_SECOND(56)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(NMK004)
 
 	/* video hardware */
@@ -3387,6 +3417,7 @@ static MACHINE_DRIVER_START(hachamfb)
 
 	MDRV_FRAMES_PER_SECOND(56)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(NMK004)
 
 	/* video hardware */
@@ -3429,6 +3460,7 @@ static MACHINE_DRIVER_START(tdragon)
 
 	MDRV_FRAMES_PER_SECOND(56)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(NMK004)
 
 	/* video hardware */
@@ -3471,6 +3503,7 @@ static MACHINE_DRIVER_START(macross)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(NMK004)
 
 	/* video hardware */
@@ -3513,6 +3546,7 @@ static MACHINE_DRIVER_START(gunnail)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(NMK004)
 
 	/* video hardware */
@@ -3560,6 +3594,7 @@ static MACHINE_DRIVER_START(macross2)
 
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(nmk16)
 
 	/* video hardware */
@@ -3604,6 +3639,7 @@ static MACHINE_DRIVER_START(tdragon2)
 
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(nmk16)
 
 	/* video hardware */
@@ -3647,6 +3683,7 @@ static MACHINE_DRIVER_START(raphero)
 
 	MDRV_FRAMES_PER_SECOND(56) /* measured */
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(nmk16)
 
 	/* video hardware */
@@ -3689,6 +3726,7 @@ static MACHINE_DRIVER_START(bjtwin)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(TIME_IN_USEC(2500))
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(nmk16)
 
 	/* video hardware */
@@ -5152,7 +5190,7 @@ static READ8_HANDLER(dolmen_sound_r)
 
 static WRITE8_HANDLER(dolmen_bank_w)
 {
-	memcpy(memory_region(REGION_SOUND1) + 0x20000,
+	memory_region_copy(memory_region(REGION_SOUND1) + 0x20000,
 		dolmen_samples + (data & 3) * 0x20000, 0x20000);
 }
 
@@ -5270,6 +5308,7 @@ static MACHINE_DRIVER_START(dolmen)
 	MDRV_CPU_PROGRAM_MAP(dolmen_sound_map, 0)
 	MDRV_FRAMES_PER_SECOND(6000000.0 / (384 * 278))
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(dolmen)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)
@@ -5294,6 +5333,7 @@ static MACHINE_DRIVER_START(tomagic)
 	MDRV_CPU_IO_MAP(tomagic_sound_io, 0)
 	MDRV_FRAMES_PER_SECOND(6000000.0 / (384 * 278))
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(nmk16)
 	MDRV_MACHINE_RESET(tomagic)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(512, 256)
@@ -5314,7 +5354,9 @@ MACHINE_DRIVER_END
 
 static DRIVER_INIT(dolmen)
 {
-	dolmen_samples = auto_malloc(0x80000);
+	/* in a region, as required by memory_region_copy() */
+	new_memory_region(REGION_USER8, 0x80000, 0);
+	dolmen_samples = memory_region(REGION_USER8);
 	memcpy(dolmen_samples, memory_region(REGION_SOUND1), 0x80000);
 }
 

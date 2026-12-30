@@ -196,6 +196,8 @@ MACHINE_RESET(balsente)
 
 	state_save_register_global_array(analog_input_data);
 	state_save_register_global(adc_value);
+	state_save_register_global(balsente_shooter_x);
+	state_save_register_global(balsente_shooter_y);
 
 	state_save_register_global(dac_value);
 	state_save_register_global(dac_register);

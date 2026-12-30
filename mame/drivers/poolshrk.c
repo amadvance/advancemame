@@ -194,6 +194,13 @@ static PALETTE_INIT(poolshrk)
 	palette_set_color(3, 0x00, 0x00, 0x00);
 }
 
+static MACHINE_START(poolshrk)
+{
+	state_save_register_global(poolshrk_da_latch);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(poolshrk)
 
 	/* basic machine hardware */
@@ -202,6 +209,8 @@ static MACHINE_DRIVER_START(poolshrk)
 	MDRV_CPU_VBLANK_INT(irq0_line_assert, 1)
 
 	MDRV_FRAMES_PER_SECOND(60)
+
+	MDRV_MACHINE_START(poolshrk)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

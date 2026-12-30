@@ -130,7 +130,7 @@ static WRITE8_HANDLER(pic_a_w)
 	if (bank != music_bank) {
 		/* Preserve the first 192 KB and flush audio before changing the upper window. */
 		OKIM6295_set_bank_base(0, 0);
-		memcpy(memory_region(REGION_SOUND1) + 0x30000,
+		memory_region_copy(memory_region(REGION_SOUND1) + 0x30000,
 			memory_region(REGION_USER1) + bank * 0x10000, 0x10000);
 		music_bank = bank;
 	}
@@ -315,6 +315,19 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(blackt96)
+{
+	state_save_register_global(sound_command);
+	state_save_register_global(sound_ready);
+	state_save_register_global(pic_port_c);
+	state_save_register_global(pic_port_b);
+	state_save_register_global(oki_selected);
+	state_save_register_global(text_bank);
+	state_save_register_global(music_bank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(blackt96)
 	MDRV_CPU_ADD(M68000, 18000000 / 2)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -322,6 +335,7 @@ static MACHINE_DRIVER_START(blackt96)
 	MDRV_CPU_ADD(PIC16C57, 4000000 / PIC16C5x_CLOCK_DIVIDER)
 	MDRV_CPU_IO_MAP(pic_map, 0)
 	MDRV_INTERLEAVE(100)
+	MDRV_MACHINE_START(blackt96)
 	MDRV_MACHINE_RESET(blackt96)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)

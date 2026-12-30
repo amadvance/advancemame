@@ -22,3 +22,5 @@ WRITE8_HANDLER(gridlee_cocktail_flip_w);
 WRITE8_HANDLER(gridlee_videoram_w);
 WRITE8_HANDLER(gridlee_palette_select_w);
 
+void gridlee_sound_state_save_register(void);
+

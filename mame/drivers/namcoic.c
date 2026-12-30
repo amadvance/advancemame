@@ -57,6 +57,7 @@ namco_tilemap_init(int gfxbank, void* maskBaseAddr,
 	mTilemapInfo.maskBaseAddr = maskBaseAddr;
 	mTilemapInfo.cb = cb;
 	mTilemapInfo.videoram = auto_malloc(0x10000 * 2);
+	memset(mTilemapInfo.videoram, 0, 0x10000 * 2);
 
 	/* four scrolling tilemaps */
 	mTilemapInfo.tmap[0] = tilemap_create(get_tile_info0, tilemap_scan_rows, TILEMAP_BITMASK, 8, 8, 64, 64);
@@ -80,6 +81,9 @@ namco_tilemap_init(int gfxbank, void* maskBaseAddr,
 		tilemap_set_scrolldx(mTilemapInfo.tmap[i], -dx, -(-288 - dx));
 		tilemap_set_scrolldy(mTilemapInfo.tmap[i], -24, -(-224 - 24));
 	}
+
+	state_save_register_item_array("namcoic_tilemap", 0, mTilemapInfo.control);
+	state_save_register_item_pointer("namcoic_tilemap", 0, mTilemapInfo.videoram, 0x10000);
 	return 0;
 } /* namco_tilemap_init */
 
@@ -802,6 +806,9 @@ namco_obj_init(int gfxbank, int palXOR, int (*codeToTile)(int code))
 	spriteram16 = auto_malloc(0x20000);
 	memset(spriteram16, 0, 0x20000); /* needed for Nebulas Ray */
 	memset(mSpritePos, 0x00, sizeof(mSpritePos));
+
+	state_save_register_item_pointer("namcoic_obj", 0, spriteram16, 0x20000 / 2);
+	state_save_register_item_array("namcoic_obj", 0, mSpritePos);
 } /* namcosC355_init */
 
 static void
@@ -1000,6 +1007,9 @@ namco_roz_init(int gfxbank, int maskregion)
 	rozbank16 = auto_malloc(0x10);
 	rozvideoram16 = auto_malloc(0x20000);
 	rozcontrol16 = auto_malloc(0x20);
+	memset(rozbank16, 0, 0x10);
+	memset(rozvideoram16, 0, 0x20000);
+	memset(rozcontrol16, 0, 0x20);
 
 	for ( i = 0; i < ROZ_TILEMAP_COUNT; i++ ) {
 		mRozTilemap[i] = tilemap_create(
@@ -1013,6 +1023,10 @@ namco_roz_init(int gfxbank, int maskregion)
 			return -1;
 		}
 	}
+
+	state_save_register_item_pointer("namcoic_roz", 0, rozbank16, 0x10 / 2);
+	state_save_register_item_pointer("namcoic_roz", 0, rozvideoram16, 0x20000 / 2);
+	state_save_register_item_pointer("namcoic_roz", 0, rozcontrol16, 0x20 / 2);
 	return 0;
 } /* namco_roz_init */
 

@@ -56,6 +56,10 @@ VIDEO_START(kangaroo)
 		return 1;
 
 	videoram = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height);
+	state_save_register_global_pointer(videoram, Machine->drv->screen_width * Machine->drv->screen_height);
+
+	state_save_register_global(screen_flipped);
+	state_save_register_global_bitmap(tmpbitmap2);
 
 	return 0;
 }

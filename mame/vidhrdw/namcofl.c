@@ -120,9 +120,12 @@ VIDEO_START(namcofl)
 	if (namco_tilemap_init(NAMCONB1_TILEGFX, memory_region(NAMCONB1_TILEMASKREGION), TilemapCB) == 0) {
 		namco_obj_init(NAMCONB1_SPRITEGFX, 0x0, FLobjcode2tile);
 		if (namco_roz_init(NAMCONB1_ROTGFX, NAMCONB1_ROTMASKREGION) == 0) {
+			state_save_register_global(namcofl_sprbank);
+
 			return 0;
 		}
 	}
+
 	return -1;
 } /* namcofl_vh_start */
 

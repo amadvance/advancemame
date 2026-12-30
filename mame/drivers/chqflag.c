@@ -21,12 +21,18 @@
 #include "sound/k007232.h"
 
 static int K051316_readroms;
+static int chqflag_palette_bank;
 
 static WRITE8_HANDLER(k007232_extvolume_w);
 
 /* from vidhrdw/chqflag.c */
 VIDEO_START(chqflag);
 VIDEO_UPDATE(chqflag);
+
+/* state of the functions */
+static int chqflag_vreg_last;
+static int analog_read_accel;
+static int analog_read_wheel;
 
 static INTERRUPT_GEN(chqflag_interrupt)
 {
@@ -39,17 +45,12 @@ static INTERRUPT_GEN(chqflag_interrupt)
 	}
 }
 
-static WRITE8_HANDLER(chqflag_bankswitch_w)
+/**
+ * Install the handlers of the bank selected
+ */
+static void chqflag_install_bank(void)
 {
-	int bankaddress;
-	unsigned char* RAM = memory_region(REGION_CPU1);
-
-	/* bits 0-4 = ROM bank # (0x00-0x11) */
-	bankaddress = 0x10000 + (data & 0x1f) * 0x4000;
-	memory_set_bankptr(4, &RAM[bankaddress]);
-
-	/* bit 5 = memory bank select */
-	if (data & 0x20) {
+	if (chqflag_palette_bank) {
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x1800, 0x1fff, 0, 0, paletteram_r); /* palette */
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x1800, 0x1fff, 0, 0, paletteram_xBBBBBGGGGGRRRRR_be_w); /* palette */
 		if (K051316_readroms) {
@@ -65,24 +66,42 @@ static WRITE8_HANDLER(chqflag_bankswitch_w)
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x1800, 0x1fff, 0, 0, MRA8_BANK2); /* RAM */
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x1800, 0x1fff, 0, 0, MWA8_BANK2); /* RAM */
 	}
+}
+
+static WRITE8_HANDLER(chqflag_bankswitch_w)
+{
+	int bankaddress;
+	unsigned char* RAM = memory_region(REGION_CPU1);
+
+	/* bits 0-4 = ROM bank # (0x00-0x11) */
+	bankaddress = 0x10000 + (data & 0x1f) * 0x4000;
+	memory_set_bankptr(4, &RAM[bankaddress]);
+
+	/* bit 5 = memory bank select */
+	chqflag_palette_bank = data & 0x20;
+	chqflag_install_bank();
 
 	/* other bits unknown/unused */
 }
 
+static void chqflag_install_readroms(void)
+{
+	if (K051316_readroms) {
+		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x2800, 0x2fff, 0, 0, K051316_rom_1_r); /* 051316 (ROM test) */
+	} else {
+		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x2800, 0x2fff, 0, 0, K051316_1_r); /* 051316 */
+	}
+}
+
 static WRITE8_HANDLER(chqflag_vreg_w)
 {
-	static int last;
-
 	/* bits 0 & 1 = coin counters */
 	coin_counter_w(1, data & 0x01);
 	coin_counter_w(0, data & 0x02);
 
 	/* bit 4 = enable rom reading thru K051316 #1 & #2 */
-	if ((K051316_readroms = (data & 0x10))) {
-		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x2800, 0x2fff, 0, 0, K051316_rom_1_r); /* 051316 (ROM test) */
-	} else {
-		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x2800, 0x2fff, 0, 0, K051316_1_r); /* 051316 */
-	}
+	K051316_readroms = data & 0x10;
+	chqflag_install_readroms();
 
 	/* Bits 3-7 probably control palette dimming in a similar way to TMNT2/Sunset Riders, */
 	/* however I don't have enough evidence to determine the exact behaviour. */
@@ -94,11 +113,11 @@ static WRITE8_HANDLER(chqflag_vreg_w)
 	else
 		palette_set_shadow_factor(PALETTE_DEFAULT_SHADOW_FACTOR);
 
-	if ((data & 0x80) != last) {
+	if ((data & 0x80) != chqflag_vreg_last) {
 		double brt = (data & 0x80) ? PALETTE_DEFAULT_SHADOW_FACTOR : 1.0;
 		int i;
 
-		last = data & 0x80;
+		chqflag_vreg_last = data & 0x80;
 
 		/* only affect the background */
 		for (i = 512; i < 1024; i++)
@@ -117,13 +136,11 @@ static WRITE8_HANDLER(select_analog_ctrl_w)
 
 static READ8_HANDLER(analog_read_r)
 {
-	static int accel, wheel;
-
 	switch (analog_ctrl & 0x03) {
-	case 0x00 : return accel = readinputport(5); /* accelerator */
-	case 0x01 : return wheel = readinputport(6); /* steering */
-	case 0x02 : return accel; /* accelerator (previous?) */
-	case 0x03 : return wheel; /* steering (previous?) */
+	case 0x00 : return analog_read_accel = readinputport(5); /* accelerator */
+	case 0x01 : return analog_read_wheel = readinputport(6); /* steering */
+	case 0x02 : return analog_read_accel; /* accelerator (previous?) */
+	case 0x03 : return analog_read_wheel; /* steering (previous?) */
 	}
 
 	return 0xff;
@@ -346,6 +363,30 @@ static struct K007232_interface k007232_interface_2 =
 	volume_callback1
 };
 
+/**
+ * Install again the handlers of the selected banks after loading a state
+ */
+static void chqflag_bank_postload(void)
+{
+	chqflag_install_bank();
+	chqflag_install_readroms();
+}
+
+static MACHINE_START(chqflag)
+{
+	state_save_register_memory("banked", 0, "ram", memory_region(REGION_CPU1) + 0x58000, 1, 0x800);
+	state_save_register_global(K051316_readroms);
+	state_save_register_global(chqflag_palette_bank);
+	state_save_register_func_postload(chqflag_bank_postload);
+	state_save_register_global(chqflag_vreg_last);
+	state_save_register_global(analog_ctrl);
+	state_save_register_global(analog_read_accel);
+	state_save_register_global(analog_read_wheel);
+	K051733_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(chqflag)
 
 	/* basic machine hardware */
@@ -360,6 +401,8 @@ static MACHINE_DRIVER_START(chqflag)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(chqflag)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)

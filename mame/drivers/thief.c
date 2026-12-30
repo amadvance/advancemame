@@ -443,6 +443,13 @@ static struct Samplesinterface natodef_samples_interface =
 	natodef_sample_names
 };
 
+static MACHINE_START(thief)
+{
+	state_save_register_global(thief_input_select);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sharkatt)
 
 	/* basic machine hardware */
@@ -453,6 +460,8 @@ static MACHINE_DRIVER_START(sharkatt)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(thief)
 
 	/* video hardware */
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -488,6 +497,8 @@ static MACHINE_DRIVER_START(thief)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(thief)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(32 * 8, 32 * 8)
@@ -521,6 +532,8 @@ static MACHINE_DRIVER_START(natodef)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(thief)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -589,6 +589,15 @@ static INTERRUPT_GEN(statriv2_interrupt)
 	cpunum_set_input_line(0, I8085_RST75_LINE, HOLD_LINE);
 }
 
+static MACHINE_START(statriv2)
+{
+	state_save_register_global(question_offset_low);
+	state_save_register_global(question_offset_med);
+	state_save_register_global(question_offset_high);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(statriv2)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", 8085A, 12400000) /* 12.4MHz / 4? */
@@ -599,6 +608,7 @@ static MACHINE_DRIVER_START(statriv2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(statriv2)
 	MDRV_NVRAM_HANDLER(statriv2)
 
 	/* video hardware */

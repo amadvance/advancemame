@@ -374,6 +374,23 @@ static DRIVER_INIT(istreb)
 	}
 }
 
+static MACHINE_START(istrebiteli)
+{
+	state_save_register_global(coins);
+	state_save_register_global(coin_prev);
+	state_save_register_global_array(spr_ctrl);
+	state_save_register_global_array(spr_collision);
+	state_save_register_global_array(spr_xy);
+	state_save_register_global_array(tileram);
+	state_save_register_global(snd_rom_cnt);
+	state_save_register_global(snd_rom_incr);
+	state_save_register_global(snd_sample_num);
+	state_save_register_global(snd_rom_out_en);
+	state_save_register_global(snd_prev_data);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(istreb)
 	MDRV_CPU_ADD(8080, 8000000 / 4 / 2) /* KR580VM80A */
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
@@ -382,6 +399,7 @@ static MACHINE_DRIVER_START(istreb)
 
 	MDRV_FRAMES_PER_SECOND(8000000.0 / 2 / (256 * 312))
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(istrebiteli)
 	MDRV_MACHINE_RESET(istrebiteli)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

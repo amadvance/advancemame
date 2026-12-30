@@ -57,3 +57,5 @@ WRITE16_HANDLER(midtunit_dma_w);
 
 VIDEO_UPDATE(midtunit);
 
+void midtunit_machine_state_save_register(void);
+

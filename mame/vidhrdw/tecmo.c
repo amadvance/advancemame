@@ -16,6 +16,10 @@ int tecmo_video_type = 0;
 
 static tilemap* tx_tilemap, * fg_tilemap, * bg_tilemap;
 
+/* state of the functions */
+static UINT8 tecmo_fgscroll_scroll[3];
+static UINT8 tecmo_bgscroll_scroll[3];
+
 static void get_bg_tile_info(int tile_index)
 {
 	unsigned char attr = tecmo_bgvideoram[tile_index + 0x200];
@@ -90,6 +94,9 @@ VIDEO_START(tecmo)
 	tilemap_set_scrolldx(bg_tilemap, -48, 256 + 48);
 	tilemap_set_scrolldx(fg_tilemap, -48, 256 + 48);
 
+	state_save_register_global_array(tecmo_fgscroll_scroll);
+	state_save_register_global_array(tecmo_bgscroll_scroll);
+
 	return 0;
 }
 
@@ -119,22 +126,18 @@ WRITE8_HANDLER(tecmo_bgvideoram_w)
 
 WRITE8_HANDLER(tecmo_fgscroll_w)
 {
-	static UINT8 scroll[3];
+	tecmo_fgscroll_scroll[offset] = data;
 
-	scroll[offset] = data;
-
-	tilemap_set_scrollx(fg_tilemap, 0, scroll[0] + 256 * scroll[1]);
-	tilemap_set_scrolly(fg_tilemap, 0, scroll[2]);
+	tilemap_set_scrollx(fg_tilemap, 0, tecmo_fgscroll_scroll[0] + 256 * tecmo_fgscroll_scroll[1]);
+	tilemap_set_scrolly(fg_tilemap, 0, tecmo_fgscroll_scroll[2]);
 }
 
 WRITE8_HANDLER(tecmo_bgscroll_w)
 {
-	static UINT8 scroll[3];
+	tecmo_bgscroll_scroll[offset] = data;
 
-	scroll[offset] = data;
-
-	tilemap_set_scrollx(bg_tilemap, 0, scroll[0] + 256 * scroll[1]);
-	tilemap_set_scrolly(bg_tilemap, 0, scroll[2]);
+	tilemap_set_scrollx(bg_tilemap, 0, tecmo_bgscroll_scroll[0] + 256 * tecmo_bgscroll_scroll[1]);
+	tilemap_set_scrolly(bg_tilemap, 0, tecmo_bgscroll_scroll[2]);
 }
 
 WRITE8_HANDLER(tecmo_flipscreen_w)

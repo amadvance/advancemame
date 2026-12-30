@@ -520,3 +520,14 @@ WRITE16_HANDLER(midwunit_sound_w)
 	}
 }
 
+/**
+ * Register the state of the machine
+ */
+void midwunit_machine_state_save_register(void)
+{
+	state_save_register_global(midxunit_analog_port);
+	state_save_register_global_array(uart);
+	state_save_register_global(security_bits);
+	timer_register_callback(0);
+}
+

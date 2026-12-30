@@ -127,3 +127,15 @@ WRITE8_HANDLER(redalert_AY8910_B_w)
 	/* D6 = Explosion #3? */
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void redalert_sound_state_save_register(void)
+{
+	state_save_register_global(AY8910_A_input_data);
+	state_save_register_global(c030_data);
+	state_save_register_global(sound_register_IC1);
+	state_save_register_global(sound_register_IC2);
+	state_save_register_global(sound_status);
+}
+

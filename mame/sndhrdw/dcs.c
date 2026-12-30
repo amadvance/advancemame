@@ -256,6 +256,7 @@ typedef struct _sdrc_state sdrc_state;
 struct _dsio_denver_state {
 	UINT16 reg[4];
 	UINT8 start_on_next_write;
+	UINT16 channel_bits;
 };
 typedef struct _dsio_denver_state dsio_state;
 
@@ -302,6 +303,7 @@ struct _dcs_state {
 	UINT64 timer_start_cycles;
 	UINT32 timer_start_count;
 	UINT32 timer_scale;
+	UINT16 progflags;
 	UINT32 timer_period;
 	UINT32 timers_fired;
 };
@@ -341,6 +343,7 @@ static WRITE16_HANDLER(dcs_dataram_w);
 static WRITE16_HANDLER(dcs_data_bank_select_w);
 
 static void sdrc_reset(void);
+static void sdrc_remap_memory(void);
 static READ16_HANDLER(sdrc_r);
 static WRITE16_HANDLER(sdrc_w);
 
@@ -694,14 +697,25 @@ static void dcs_reset(int param)
 
 static void dcs_postload(void)
 {
-	memory_set_bankptr(20, &dcs.sounddata[(dcs.sounddata_bank * 0x1000) % dcs.sounddata_words]);
+	switch (dcs.rev) {
+	case 1 :
+		memory_set_bankptr(20, &dcs.sounddata[(dcs.sounddata_bank * 0x1000) % dcs.sounddata_words]);
+		break;
+
+	/* the map of the SDRC ASIC depends on its registers */
+	case 2 :
+		sdrc_remap_memory();
+		break;
+
+	default :
+		dmovlay_remap_memory();
+		break;
+	}
 }
 
-/**
- * Only the boards of the first revision have the save states
- */
 static void dcs_register_state(void)
 {
+	state_save_register_global(dcs.channels);
 	state_save_register_global(dcs.size);
 	state_save_register_global(dcs.incs);
 	state_save_register_global(dcs.ireg);
@@ -720,9 +734,31 @@ static void dcs_register_state(void)
 	state_save_register_global(dcs.timer_start_cycles);
 	state_save_register_global(dcs.timer_start_count);
 	state_save_register_global(dcs.timer_scale);
+	state_save_register_global(dcs.progflags);
 	state_save_register_global(dcs.timer_period);
 	state_save_register_global(dcs.timers_fired);
 	state_save_register_global_array(dcs.control_regs);
+	if (dcs.rev >= 2) {
+		state_save_register_item_array("dcs2", 0, sdrc.reg);
+		state_save_register_item("dcs2", 0, sdrc.seed);
+		state_save_register_item_array("dcs2", 0, dsio.reg);
+		state_save_register_item("dcs2", 0, dsio.start_on_next_write);
+		state_save_register_item("dcs2", 0, dsio.channel_bits);
+		state_save_register_item("dcs2", 0, transfer.dcs_state);
+		state_save_register_item("dcs2", 0, transfer.state);
+		state_save_register_item("dcs2", 0, transfer.start);
+		state_save_register_item("dcs2", 0, transfer.stop);
+		state_save_register_item("dcs2", 0, transfer.type);
+		state_save_register_item("dcs2", 0, transfer.temp);
+		state_save_register_item("dcs2", 0, transfer.writes_left);
+		state_save_register_item("dcs2", 0, transfer.sum);
+		state_save_register_item("dcs2", 0, transfer.fifo_entries);
+		state_save_register_global_pointer(dcs_sram, 0x8000 * 4 / 2);
+		if (dcs_int_dram)
+			state_save_register_global_pointer(dcs_int_dram, 0x2000);
+		if (dcs.sounddata != dcs.bootrom)
+			state_save_register_item_pointer("dcs2", 0, dcs.sounddata, dcs.sounddata_words);
+	}
 	state_save_register_func_postload(dcs_postload);
 }
 
@@ -778,6 +814,7 @@ void dcs2_init(int dram_in_mb, offs_t polling_offset)
 	/* supports both RAM and ROM variants */
 	if (dram_in_mb != 0) {
 		dcs.sounddata = auto_malloc(dram_in_mb << 20);
+		memset(dcs.sounddata, 0, dram_in_mb << 20);
 		dcs.sounddata_words = (dram_in_mb << 20) / 2;
 	} else {
 		dcs.sounddata = dcs.bootrom;
@@ -786,8 +823,12 @@ void dcs2_init(int dram_in_mb, offs_t polling_offset)
 
 	/* allocate memory for the SRAM */
 	dcs_sram = auto_malloc(0x8000 * 4);
-	if (dcs.rev >= 3)
+	memset(dcs_sram, 0, 0x8000 * 4);
+	dcs_int_dram = 0;
+	if (dcs.rev >= 3) {
 		dcs_int_dram = auto_malloc(0x2000 * 2);
+		memset(dcs_int_dram, 0, 0x2000 * 2);
+	}
 
 	/* create the timers */
 	dcs.internal_timer = timer_alloc(internal_timer_callback);
@@ -829,6 +870,8 @@ void dcs2_init(int dram_in_mb, offs_t polling_offset)
 	/* allocate a watchdog timer for HLE transfers */
 	if (HLE_TRANSFERS && dram_in_mb != 0 && dcs.rev < 3)
 		transfer.watchdog = timer_alloc(transfer_watchdog_callback);
+
+	dcs_register_state();
 
 	/* reset the system */
 	dcs_reset(0);
@@ -1090,11 +1133,9 @@ static READ16_HANDLER(dsio_r)
 	UINT16 result = dsio.reg[offset];
 
 	if (offset == 1) {
-		static UINT16 bits;
-
 		/* bit 4 specifies which channel is being output */
-		bits ^= 0x0010;
-		result = (result & ~0x0010) | bits;
+		dsio.channel_bits ^= 0x0010;
+		result = (result & ~0x0010) | dsio.channel_bits;
 	}
 	return result;
 }
@@ -1524,15 +1565,14 @@ static void timer_enable_callback(int enable)
  */
 static READ16_HANDLER(adsp_control_r)
 {
-	static UINT16 progflags = 0;
 	UINT16 result = 0xffff;
 
 	switch (offset) {
 	case PROG_FLAG_DATA_REG :
 		/* Denver waits for this & 0x000e == 0x0000 */
 		/* Denver waits for this & 0x000e == 0x0006 */
-		result = (dcs.control_regs[PROG_FLAG_CONTROL_REG] & dcs.control_regs[PROG_FLAG_DATA_REG]) | (progflags & ~dcs.control_regs[PROG_FLAG_CONTROL_REG]);
-		progflags ^= 0x0006;
+		result = (dcs.control_regs[PROG_FLAG_CONTROL_REG] & dcs.control_regs[PROG_FLAG_DATA_REG]) | (dcs.progflags & ~dcs.control_regs[PROG_FLAG_CONTROL_REG]);
+		dcs.progflags ^= 0x0006;
 		break;
 
 	case IDMA_CONTROL_REG :

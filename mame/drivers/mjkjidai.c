@@ -327,6 +327,21 @@ static struct CustomSound_interface adpcm_interface =
 	mjkjidai_adpcm_start
 };
 
+static MACHINE_START(mjkjidai)
+{
+	state_save_register_item("mjkjidai_adpcm", 0, mjkjidai_adpcm.adpcm.signal);
+	state_save_register_item("mjkjidai_adpcm", 0, mjkjidai_adpcm.adpcm.step);
+	state_save_register_item("mjkjidai_adpcm", 0, mjkjidai_adpcm.current);
+	state_save_register_item("mjkjidai_adpcm", 0, mjkjidai_adpcm.end);
+	state_save_register_item("mjkjidai_adpcm", 0, mjkjidai_adpcm.nibble);
+	state_save_register_item("mjkjidai_adpcm", 0, mjkjidai_adpcm.playing);
+	state_save_register_item_ptr("mjkjidai_adpcm", 0, mjkjidai_adpcm.base);
+	state_save_register_global(keyb);
+	state_save_register_global(nvram_init_count);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mjkjidai)
 
 	/* basic machine hardware */
@@ -338,6 +353,7 @@ static MACHINE_DRIVER_START(mjkjidai)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(mjkjidai)
 	MDRV_NVRAM_HANDLER(mjkjidai)
 
 	/* video hardware */

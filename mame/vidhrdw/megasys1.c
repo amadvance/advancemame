@@ -217,6 +217,17 @@ static void create_tilemaps(void);
 
 #endif
 
+/**
+ * Select the tilemaps of the size saved in the scroll flags
+ */
+static void megasys1_restore_tilemaps(void)
+{
+	int i;
+
+	for (i = 0; i < 3; ++i)
+		megasys1_tmap[i] = megasys1_tilemap[i][(megasys1_scroll_flag[i] >> 4) & 1][megasys1_scroll_flag[i] & 3];
+}
+
 VIDEO_START(megasys1)
 {
 	int i;
@@ -269,6 +280,23 @@ VIDEO_START(megasys1)
 	if (strcmp(Machine->gamedrv->name, "lomakai") == 0 ||
 		strcmp(Machine->gamedrv->name, "makaiden") == 0)
 		hardware_type_z = 1;
+
+	state_save_register_global_pointer(megasys1_buffer_objectram, (0x2000) / 2);
+
+	state_save_register_global_pointer(megasys1_buffer2_objectram, (0x2000) / 2);
+
+	state_save_register_global_pointer(megasys1_buffer_spriteram16, (0x2000) / 2);
+
+	state_save_register_global_pointer(megasys1_buffer2_spriteram16, (0x2000) / 2);
+
+	state_save_register_global_array(megasys1_scrollx);
+	state_save_register_global_array(megasys1_scrolly);
+	state_save_register_global(megasys1_active_layers);
+	state_save_register_global_array(megasys1_scroll_flag);
+	state_save_register_func_postload(megasys1_restore_tilemaps);
+	state_save_register_global(megasys1_sprite_bank);
+	state_save_register_global(megasys1_screen_flag);
+	state_save_register_global(megasys1_sprite_flag);
 
 	return 0;
 }

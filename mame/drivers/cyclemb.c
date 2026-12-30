@@ -716,6 +716,27 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(cyclemb)
+{
+	int i;
+
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("dial_status", i, dial_status[i].current_value);
+		state_save_register_item("dial_status", i, dial_status[i].reverse);
+	}
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("mcu", i, mcu[i].rxd);
+		state_save_register_item("mcu", i, mcu[i].txd);
+		state_save_register_item("mcu", i, mcu[i].rst);
+		state_save_register_item("mcu", i, mcu[i].state);
+		state_save_register_item("mcu", i, mcu[i].packet_type);
+	}
+	state_save_register_global(screen_display);
+	state_save_register_global(sprite_page);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cyclemb)
 
 	/* basic machine hardware */
@@ -732,6 +753,7 @@ static MACHINE_DRIVER_START(cyclemb)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(cyclemb)
 	MDRV_MACHINE_RESET(cyclemb)
 
 	/* video hardware */

@@ -8,12 +8,16 @@
 
 /* Use the Zero Hour star generator board */
 extern void redclash_set_stars_enable(UINT8 on);
+extern void redclash_stars_state_save_register(void);
 extern void redclash_update_stars_state(void);
 extern void redclash_set_stars_speed(UINT8 speed);
 extern void redclash_draw_stars(mame_bitmap* bitmap, UINT8 palette_offset, UINT8 sraider, UINT8 firstx, UINT8 lastx);
 
 static tilemap* bg_tilemap;
 static tilemap* grid_tilemap;
+
+/* state of the functions */
+static int sraider_grid_data_x = 0;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -300,11 +304,9 @@ static UINT8 gridline[256];
 
 WRITE8_HANDLER(sraider_grid_data_w)
 {
-	static int x = 0;
-
-	if (x == 0) {
+	if (sraider_grid_data_x == 0) {
 		tilemap_mark_all_tiles_dirty(grid_tilemap);
-		x = 1;
+		sraider_grid_data_x = 1;
 	}
 	gridline[offset] = data;
 
@@ -382,6 +384,21 @@ static void get_grid_tile_info(int tile_index)
 	}
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void ladybug_video_state_save_register(void)
+{
+	state_save_register_global(sraider_sound_low);
+	state_save_register_global(sraider_sound_high);
+	state_save_register_global_array(sraider_wierd_value);
+	state_save_register_global(sraider_0x30);
+	state_save_register_global(sraider_0x38);
+	state_save_register_global_array(gridline);
+	state_save_register_global(sraider_grid_data_x);
+	redclash_stars_state_save_register();
+}
+
 VIDEO_START(ladybug)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
@@ -391,6 +408,8 @@ VIDEO_START(ladybug)
 		return 1;
 
 	tilemap_set_scroll_rows(bg_tilemap, 32);
+
+	ladybug_video_state_save_register();
 
 	return 0;
 }
@@ -415,6 +434,8 @@ VIDEO_START(sraider)
 
 	tilemap_set_transparent_pen(grid_tilemap, 0);
 	tilemap_set_transparent_pen(bg_tilemap, 0);
+
+	ladybug_video_state_save_register();
 
 	return 0;
 }

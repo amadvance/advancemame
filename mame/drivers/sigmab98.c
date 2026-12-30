@@ -53,7 +53,10 @@ static VIDEO_START(sigmab98)
 {
 	sprite_bitmap = auto_bitmap_alloc(512, 512);
 	buffered_spriteram = auto_malloc(spriteram_size);
+	state_save_register_global_pointer(buffered_spriteram, spriteram_size);
 	memset(buffered_spriteram, 0, spriteram_size);
+	state_save_register_global_bitmap(sprite_bitmap);
+
 	return 0;
 }
 
@@ -664,6 +667,19 @@ static struct YMZ280Binterface ymz280b_intf =
 	0
 };
 
+static MACHINE_START(sigmab98)
+{
+	state_save_register_global_array(vregs);
+	state_save_register_global(reg);
+	state_save_register_global(reg2);
+	state_save_register_global(rombank);
+	state_save_register_global(rambank);
+	state_save_register_global(c0);
+	state_save_register_global(c6);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sigmab98)
 
 	/* basic machine hardware */
@@ -674,6 +690,7 @@ static MACHINE_DRIVER_START(sigmab98)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(2500)
+	MDRV_MACHINE_START(sigmab98)
 	MDRV_MACHINE_RESET(sigmab98)
 	MDRV_NVRAM_HANDLER(sigmab98)
 
@@ -763,6 +780,7 @@ static void init_banks(int rom_entries, int rom_stride, int ram_entries)
 	UINT8* bankedram = auto_malloc(0x800 * ram_entries);
 
 	memset(bankedram, 0, 0x800 * ram_entries);
+	state_save_register_global_pointer(bankedram, 0x800 * ram_entries);
 
 	memory_configure_bank(1, 0, rom_entries, rom + 0x8000, rom_stride);
 	memory_configure_bank(2, 0, ram_entries, bankedram, 0x800);

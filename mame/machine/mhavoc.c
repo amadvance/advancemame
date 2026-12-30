@@ -263,3 +263,25 @@ WRITE8_HANDLER(mhavoc_out_1_w)
 	coin_counter_w(1, data & 0x01);
 }
 
+/**
+ * Register the state of the machine
+ */
+void mhavoc_machine_state_save_register(void)
+{
+	state_save_register_global(alpha_data);
+	state_save_register_global(alpha_rcvd);
+	state_save_register_global(alpha_xmtd);
+	state_save_register_global(gamma_data);
+	state_save_register_global(gamma_rcvd);
+	state_save_register_global(gamma_xmtd);
+	state_save_register_global(player_1);
+	state_save_register_global(alpha_irq_clock);
+	state_save_register_global(alpha_irq_clock_enable);
+	state_save_register_global(gamma_irq_clock);
+	state_save_register_global_ptr(ram_base);
+	state_save_register_global(has_gamma_cpu);
+	timer_register_callback(0);
+	timer_register_callback(delayed_gamma_w);
+	state_save_register_item_pointer("region_ram", 0, (memory_region(REGION_CPU1) + 0x20200), 0xc00);
+}
+

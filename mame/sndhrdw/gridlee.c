@@ -19,6 +19,9 @@ static UINT8 tone_volume;
 static sound_stream* gridlee_stream;
 static double freq_to_step;
 
+/* state of the functions */
+static UINT8 sound_data[24];
+
 static void gridlee_stream_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int length)
 {
 	stream_sample_t* buffer = outputs[0];
@@ -43,8 +46,6 @@ void* gridlee_sh_start(int clock, const struct CustomSound_interface* config)
 
 WRITE8_HANDLER(gridlee_sound_w)
 {
-	static UINT8 sound_data[24];
-
 	stream_update(gridlee_stream, 0);
 
 	switch (offset) {
@@ -87,5 +88,17 @@ WRITE8_HANDLER(gridlee_sound_w)
 	}
 	sound_data[offset] = data;
 
+}
+
+/**
+ * Register the state of the sound hardware
+ */
+void gridlee_sound_state_save_register(void)
+{
+	state_save_register_global(tone_step);
+	state_save_register_global(tone_fraction);
+	state_save_register_global(tone_volume);
+	state_save_register_global(freq_to_step);
+	state_save_register_global_array(sound_data);
 }
 

@@ -653,6 +653,22 @@ static struct K007232_interface k007232_interface =
 	volume_callback /* external port callback */
 };
 
+static MACHINE_START(thunderx)
+{
+	state_save_register_global(thunderx_1f98_data);
+	state_save_register_global(palette_selected);
+	state_save_register_global(rambank);
+	state_save_register_global(pmcbank);
+	state_save_register_global_ptr(pmcram);
+	if (memory_region_length(REGION_CPU1) == 0x29000)
+		state_save_register_memory("banked", 0, "ram", memory_region(REGION_CPU1) + 0x28000, 1, 0x1000);
+	else
+		state_save_register_memory("banked", 0, "ram", memory_region(REGION_CPU1) + 0x30000, 1, 0x800);
+	timer_register_callback(thunderx_firq_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(scontra)
 
 	/* basic machine hardware */
@@ -667,6 +683,7 @@ static MACHINE_DRIVER_START(scontra)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(thunderx)
 	MDRV_MACHINE_RESET(scontra)
 
 	/* video hardware */
@@ -705,6 +722,7 @@ static MACHINE_DRIVER_START(thunderx)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(thunderx)
 	MDRV_MACHINE_RESET(thunderx)
 
 	/* video hardware */

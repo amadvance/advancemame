@@ -205,6 +205,9 @@ VIDEO_START(stlforce)
 	tilemap_set_scroll_rows(stlforce_mlow_tilemap, 256);
 	tilemap_set_scroll_rows(stlforce_mhigh_tilemap, 256);
 
+	state_save_register_global_array(mortalr_sprites);
+	state_save_register_global(mortalr_sprite_phase);
+
 	return 0;
 }
 

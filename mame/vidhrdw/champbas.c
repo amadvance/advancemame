@@ -117,6 +117,8 @@ VIDEO_START(champbas)
 	if (!bg_tilemap)
 		return 1;
 
+	state_save_register_global(gfxbank);
+
 	return 0;
 }
 

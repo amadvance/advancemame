@@ -88,6 +88,13 @@ static struct CustomSound_interface custom_interface =
 	exidy440_sh_stop
 };
 
+static MACHINE_START(vertigo)
+{
+	exidy440_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(vertigo)
 
 	/* basic machine hardware */
@@ -102,6 +109,7 @@ static MACHINE_DRIVER_START(vertigo)
 	/* motor controller */
 
 	MDRV_FRAMES_PER_SECOND(60)
+	MDRV_MACHINE_START(vertigo)
 	MDRV_MACHINE_RESET(vertigo)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

@@ -90,6 +90,7 @@ typedef struct {
 	UINT8 pending_tcsr; /* pending IRQ flag for clear IRQflag process */
 	UINT8 irq2; /* IRQ2 flags */
 	UINT8 ram_ctrl;
+	UINT8 latch09; /* high byte of the counter, written with the low one, 6301 only */
 	PAIR counter; /* free running counter */
 	PAIR output_compare; /* output compare       */
 	UINT16 input_capture; /* input capture        */
@@ -566,6 +567,7 @@ static void state_register(const char* type, int index)
 	state_save_register_item(type, index, m6800.pending_tcsr);
 	state_save_register_item(type, index, m6800.irq2);
 	state_save_register_item(type, index, m6800.ram_ctrl);
+	state_save_register_item(type, index, m6800.latch09);
 
 	state_save_register_item(type, index, m6800.counter.d);
 	state_save_register_item(type, index, m6800.output_compare.d);
@@ -2082,8 +2084,6 @@ static READ8_HANDLER(m6803_internal_registers_r)
 
 static WRITE8_HANDLER(m6803_internal_registers_w)
 {
-	static int latch09;
-
 	switch (offset) {
 	case 0x00 :
 		if (m6800.port1_ddr != data) {
@@ -2138,13 +2138,13 @@ static WRITE8_HANDLER(m6803_internal_registers_w)
 			CHECK_IRQ2;
 		break;
 	case 0x09 :
-		latch09 = data & 0xff; /* 6301 only */
+		m6800.latch09 = data & 0xff; /* 6301 only */
 		CT = 0xfff8;
 		TOH = CTH;
 		MODIFIED_counters;
 		break;
 	case 0x0a : /* 6301 only */
-		CT = (latch09 << 8) | (data & 0xff);
+		CT = (m6800.latch09 << 8) | (data & 0xff);
 		TOH = CTH;
 		MODIFIED_counters;
 		break;

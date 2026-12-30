@@ -168,6 +168,11 @@ VIDEO_START(gunsmoke)
 
 	tilemap_set_transparent_pen(fg_tilemap, 0x4f);
 
+	state_save_register_global(chon);
+	state_save_register_global(objon);
+	state_save_register_global(bgon);
+	state_save_register_global(sprite3bank);
+
 	return 0;
 }
 

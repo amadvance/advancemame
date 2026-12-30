@@ -9,6 +9,10 @@ UINT8* dynduke_back_data, * dynduke_fore_data, * dynduke_scroll_ram;
 static int back_bankbase, fore_bankbase;
 static int back_enable, fore_enable, sprite_enable, txt_enable;;
 
+/* state of the functions */
+static int old_back;
+static int old_fore;
+
 WRITE8_HANDLER(dynduke_paletteram_w)
 {
 	int r, g, b;
@@ -96,13 +100,20 @@ VIDEO_START(dynduke)
 	tilemap_set_transparent_pen(fg_layer, 15);
 	tilemap_set_transparent_pen(tx_layer, 15);
 
+	state_save_register_global(back_bankbase);
+	state_save_register_global(fore_bankbase);
+	state_save_register_global(back_enable);
+	state_save_register_global(fore_enable);
+	state_save_register_global(sprite_enable);
+	state_save_register_global(txt_enable);
+	state_save_register_global(old_back);
+	state_save_register_global(old_fore);
+
 	return 0;
 }
 
 WRITE8_HANDLER(dynduke_gfxbank_w)
 {
-	static int old_back, old_fore;
-
 	if (data & 0x01) back_bankbase = 0x1000; else back_bankbase = 0;
 	if (data & 0x10) fore_bankbase = 0x1000; else fore_bankbase = 0;
 

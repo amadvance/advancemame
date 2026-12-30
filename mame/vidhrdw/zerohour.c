@@ -12,6 +12,9 @@ static int background;
 
 static tilemap* fg_tilemap;
 
+/* state of the functions */
+static UINT8 redclash_update_stars_state_count = 0;
+
 /**
  * Convert the color PROMs into a more useable format.
  *
@@ -150,6 +153,8 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
+static void zerohour_video_state_save_register(void);
+
 VIDEO_START(redclash)
 {
 	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows,
@@ -159,6 +164,8 @@ VIDEO_START(redclash)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
+
+	zerohour_video_state_save_register();
 
 	return 0;
 }
@@ -290,15 +297,13 @@ void redclash_set_stars_enable(UINT8 on)
  */
 void redclash_update_stars_state(void)
 {
-	static UINT8 count = 0;
-
 	if (stars_enable == 0)
 		return;
 
-	count++;
-	count %= 2;
+	redclash_update_stars_state_count++;
+	redclash_update_stars_state_count %= 2;
 
-	if (count == 0) {
+	if (redclash_update_stars_state_count == 0) {
 		stars_offset += ((stars_speed * 2) - 0x09);
 		stars_offset %= 256 * 256;
 		stars_state = 0;
@@ -405,5 +410,28 @@ VIDEO_UPDATE(redclash)
 	redclash_draw_bullets(bitmap);
 	redclash_draw_sprites(bitmap);
 	tilemap_draw(bitmap, &Machine->visible_area, fg_tilemap, 0, 0);
+}
+
+/**
+ * Register the state of the stars
+ */
+void redclash_stars_state_save_register(void)
+{
+	state_save_register_global(stars_enable);
+	state_save_register_global(stars_speed);
+	state_save_register_global(stars_state);
+	state_save_register_global(stars_offset);
+	state_save_register_global(redclash_update_stars_state_count);
+}
+
+/**
+ * Register the state of the video hardware
+ */
+static void zerohour_video_state_save_register(void)
+{
+	state_save_register_global(star_speed);
+	state_save_register_global(gfxbank);
+	state_save_register_global(background);
+	redclash_stars_state_save_register();
 }
 

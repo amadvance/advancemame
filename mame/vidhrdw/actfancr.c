@@ -81,6 +81,14 @@ static void register_savestate(void)
 	state_save_register_global_array(actfancr_control_2);
 }
 
+/**
+ * Register the state of the video hardware
+ */
+static void actfancr_video_state_save_register(void)
+{
+	state_save_register_global(flipscreen);
+}
+
 VIDEO_START(actfancr)
 {
 	pf1_tilemap = tilemap_create(get_tile_info, actfancr_scan, TILEMAP_OPAQUE, 16, 16, 256, 16);
@@ -93,6 +101,8 @@ VIDEO_START(actfancr)
 	tilemap_set_transparent_pen(pf2_tilemap, 0);
 
 	register_savestate();
+
+	actfancr_video_state_save_register();
 
 	return 0;
 }
@@ -110,6 +120,8 @@ VIDEO_START(triothep)
 	pf1_alt_tilemap = NULL;
 
 	register_savestate();
+
+	actfancr_video_state_save_register();
 
 	return 0;
 }

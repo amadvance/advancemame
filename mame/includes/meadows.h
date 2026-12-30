@@ -17,3 +17,5 @@ VIDEO_UPDATE(meadows);
 WRITE8_HANDLER(meadows_videoram_w);
 WRITE8_HANDLER(meadows_spriteram_w);
 
+void meadows_sound_state_save_register(void);
+

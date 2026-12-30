@@ -229,3 +229,15 @@ WRITE16_HANDLER(tmp68301_timer_w)
 	tmp68301_timer[offset] = data;
 }
 
+/**
+ * Register the state of the internal registers
+ */
+void tmp68301_state_save_register(void)
+{
+	state_save_register_global_array(tmp68301_address_decoder);
+	state_save_register_global_array(tmp68301_interrupt_controller);
+	state_save_register_global_array(tmp68301_parallel_interface);
+	state_save_register_global_array(tmp68301_serial_interface);
+	state_save_register_global_array(tmp68301_timer);
+}
+

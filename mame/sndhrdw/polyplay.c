@@ -69,3 +69,15 @@ void polyplay_play_channel2(int data)
 	}
 }
 
+/**
+ * Register the state of the sound hardware
+ */
+void polyplay_sound_state_save_register(void)
+{
+	state_save_register_global(freq1);
+	state_save_register_global(freq2);
+	state_save_register_global(channel_playing1);
+	state_save_register_global(channel_playing2);
+	state_save_register_global_array(backgroundwave);
+}
+

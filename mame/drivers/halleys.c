@@ -205,6 +205,10 @@ static int game_id, init_success, blitter_busy, collision_count, stars_enabled, 
 static int mVectorType, sndnmi_mask, firq_level;
 static void* blitter_reset_timer;
 
+/* state of the functions */
+static int halleys_interrupt_latch_delay = 0;
+static int benberob_interrupt_latch_delay = 0;
+
 static void blit(int offset)
 {
 /*
@@ -1378,7 +1382,6 @@ static READ8_HANDLER(debug_r)
 
 static INTERRUPT_GEN(halleys_interrupt)
 {
-	static int latch_delay = 0;
 	BYTE latch_data;
 
 	switch (cpu_getiloops()) {
@@ -1396,11 +1399,11 @@ static INTERRUPT_GEN(halleys_interrupt)
 		 *
 		 * * Current implementation is quite safe although not 100% foul-proof.
 		 */
-		if (latch_delay) latch_delay--; else if (ffcount) {
+		if (halleys_interrupt_latch_delay) halleys_interrupt_latch_delay--; else if (ffcount) {
 			ffcount--;
 			latch_data = sound_fifo[fftail];
 			fftail = (fftail + 1) & (MAX_SOUNDS - 1);
-			latch_delay = (latch_data) ? 0 : 4;
+			halleys_interrupt_latch_delay = (latch_data) ? 0 : 4;
 			soundlatch_w(0, latch_data);
 			cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 		}
@@ -1427,16 +1430,15 @@ static INTERRUPT_GEN(halleys_interrupt)
 
 static INTERRUPT_GEN(benberob_interrupt)
 {
-	static int latch_delay = 0;
 	BYTE latch_data;
 
 	switch (cpu_getiloops()) {
 	case 0 :
-		if (latch_delay) latch_delay--; else if (ffcount) {
+		if (benberob_interrupt_latch_delay) benberob_interrupt_latch_delay--; else if (ffcount) {
 			ffcount--;
 			latch_data = sound_fifo[fftail];
 			fftail = (fftail + 1) & (MAX_SOUNDS - 1);
-			latch_delay = (latch_data) ? 0 : 4;
+			benberob_interrupt_latch_delay = (latch_data) ? 0 : 4;
 			soundlatch_w(0, latch_data);
 			cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 		}
@@ -1825,6 +1827,25 @@ static struct AY8910interface ay8910_interface =
 	sndnmi_msk_w /* port Bwrite */
 };
 
+static MACHINE_START(halleys)
+{
+	state_save_register_global_array(sound_fifo);
+	state_save_register_global(blitter_busy);
+	state_save_register_global(collision_count);
+	state_save_register_global(stars_enabled);
+	state_save_register_global(bgcolor);
+	state_save_register_global(ffcount);
+	state_save_register_global(ffhead);
+	state_save_register_global(fftail);
+	state_save_register_global(mVectorType);
+	state_save_register_global(sndnmi_mask);
+	state_save_register_global(firq_level);
+	state_save_register_global(halleys_interrupt_latch_delay);
+	state_save_register_global(benberob_interrupt_latch_delay);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(halleys)
 	MDRV_CPU_ADD_TAG("main", M6809, 19968000 / 4) /* 5Mhz?(19.968MHz XTAL) */
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
@@ -1837,6 +1858,7 @@ static MACHINE_DRIVER_START(halleys)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(halleys)
 	MDRV_MACHINE_RESET(halleys)
 
 	/* video hardware */
@@ -1993,6 +2015,7 @@ static int init_common(void)
 
 	/* allocate memory for render layers */
 	buf = auto_malloc(SCREEN_BYTESIZE * MAX_LAYERS);
+	state_save_register_item_pointer("render_layer", 0, buf, SCREEN_BYTESIZE * MAX_LAYERS);
 	for (i = 0; i < MAX_LAYERS; buf += SCREEN_BYTESIZE, i++) render_layer[i] = (WORD*)buf;
 
 	/* allocate memory for pre-processed ROMs */
@@ -2003,6 +2026,7 @@ static int init_common(void)
 
 	/* allocate memory for internal palette */
 	internal_palette = auto_malloc(sizeof(DWORD) * PALETTE_SIZE);
+	state_save_register_global_pointer(internal_palette, PALETTE_SIZE);
 
 	/* allocate memory for hardware collision list */
 	collision_list = auto_malloc(MAX_SPRITES);
@@ -2047,6 +2071,9 @@ static int init_common(void)
 
 		buf += 8;
 	}
+
+	state_save_register_global_pointer(collision_list, MAX_SPRITES);
+	state_save_register_item_pointer("region_ram", 0, (memory_region(REGION_CPU1) + 0x1f00), 0x100);
 
 	return 1;
 }

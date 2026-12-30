@@ -524,6 +524,14 @@ static VIDEO_UPDATE(airraid)
 		draw_tx(bitmap, cliprect);
 }
 
+static MACHINE_START(airraid)
+{
+	state_save_register_global(hw);
+	seibu_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(airraid)
 	MDRV_CPU_ADD(Z80, MAIN_CLOCK / 2)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
@@ -537,6 +545,7 @@ static MACHINE_DRIVER_START(airraid)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(20)
 
+	MDRV_MACHINE_START(airraid)
 	MDRV_MACHINE_RESET(seibu_sound_1)
 
 	/* video hardware */

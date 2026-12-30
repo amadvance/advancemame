@@ -652,6 +652,14 @@ static const gfx_decode butasan_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(argus)
+{
+	state_save_register_global(argus_bank_latch);
+	state_save_register_global(butasan_page_latch);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(argus)
 
 	/* basic machine hardware */
@@ -667,6 +675,8 @@ static MACHINE_DRIVER_START(argus)
 	MDRV_FRAMES_PER_SECOND(54)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION) /* This value is refered to psychic5 driver */
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(argus)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
@@ -704,6 +714,8 @@ static MACHINE_DRIVER_START(valtric)
 	MDRV_FRAMES_PER_SECOND(54)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION) /* This value is refered to psychic5 driver */
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(argus)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
@@ -747,6 +759,8 @@ static MACHINE_DRIVER_START(butasan)
 	MDRV_FRAMES_PER_SECOND(54)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION) /* This value is taken from psychic5 driver */
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(argus)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)

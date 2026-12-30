@@ -82,6 +82,47 @@ struct calcune_vdp {
 static struct calcune_vdp chips[2];
 static struct calcune_vdp* vdp;
 static int selected_vdp;
+
+/**
+ * Register the state of the two VDPs
+ */
+static void calcune_vdp_state_save_register(void)
+{
+	int i;
+
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item_array("vdp", i, chips[i].regs);
+		state_save_register_item_pointer("vdp", i, chips[i].vdp_vram, VRAM_SIZE);
+		state_save_register_item_pointer("vdp", i, chips[i].vdp_vsram, VSRAM_SIZE);
+		state_save_register_item_array("vdp", i, chips[i].genesis_bg_pal_lookup);
+		state_save_register_item_array("vdp", i, chips[i].genesis_sp_pal_lookup);
+		state_save_register_item_array("vdp", i, chips[i].cram);
+		state_save_register_item("vdp", i, chips[i].scanbase);
+		state_save_register_item("vdp", i, chips[i].display_enable);
+		state_save_register_item("vdp", i, chips[i].genesis_palette_base);
+		state_save_register_item("vdp", i, chips[i].vdp_scrollabase);
+		state_save_register_item("vdp", i, chips[i].vdp_scrollbbase);
+		state_save_register_item("vdp", i, chips[i].vdp_windowbase);
+		state_save_register_item("vdp", i, chips[i].vdp_spritebase);
+		state_save_register_item("vdp", i, chips[i].vdp_hscrollbase);
+		state_save_register_item("vdp", i, chips[i].vdp_hscrollmask);
+		state_save_register_item("vdp", i, chips[i].vdp_hscrollsize);
+		state_save_register_item("vdp", i, chips[i].vdp_vscrollmode);
+		state_save_register_item("vdp", i, chips[i].vdp_cmdpart);
+		state_save_register_item("vdp", i, chips[i].vdp_code);
+		state_save_register_item("vdp", i, chips[i].vdp_address);
+		state_save_register_item("vdp", i, chips[i].vdp_dmafill);
+		state_save_register_item("vdp", i, chips[i].scrollheight);
+		state_save_register_item("vdp", i, chips[i].scrollwidth);
+		state_save_register_item("vdp", i, chips[i].bgcol);
+		state_save_register_item("vdp", i, chips[i].window_down);
+		state_save_register_item("vdp", i, chips[i].window_vpos);
+		state_save_register_item("vdp", i, chips[i].window_right);
+		state_save_register_item("vdp", i, chips[i].window_hpos);
+		state_save_register_item("vdp", i, chips[i].window_width);
+	}
+}
+
 #define genesis_bg_pal_lookup (vdp->genesis_bg_pal_lookup)
 #define genesis_sp_pal_lookup (vdp->genesis_sp_pal_lookup)
 #define genesis_vdp_regs (vdp->regs)
@@ -111,6 +152,9 @@ static int selected_vdp;
 #define window_right (vdp->window_right)
 #define window_hpos (vdp->window_hpos)
 #define window_width (vdp->window_width)
+
+/* state of the functions */
+static int hint_count;
 
 static int start_vdp(void)
 {
@@ -908,6 +952,11 @@ VIDEO_START(calcune)
 		if (start_vdp())
 			return 1;
 	}
+
+	calcune_vdp_state_save_register();
+	state_save_register_global(selected_vdp);
+	state_save_register_global(hint_count);
+
 	return 0;
 }
 
@@ -938,7 +987,6 @@ void calcune_vdp_select(int chip)
 
 void calcune_vdp_interrupt(int line)
 {
-	static int hint_count;
 	if (line == 0)
 		hint_count = chips[0].regs[10];
 	if (line == 224 && (chips[0].regs[1] & 0x20))

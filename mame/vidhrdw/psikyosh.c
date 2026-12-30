@@ -955,6 +955,8 @@ VIDEO_START(psikyosh)
 		}
 	}
 
+	state_save_register_global_bitmap(z_bitmap);
+
 	return 0;
 }
 

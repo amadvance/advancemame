@@ -1175,34 +1175,6 @@ static ADDRESS_MAP_START(dsbz80_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x00, 0xff) AM_WRITE(segadsb_z80_port_w)
 ADDRESS_MAP_END
 
-/*
- * the save state keeps neither the ROM bank pointer nor the timers: their
- * time left is saved here and they are set again on load
- */
-static double timer_left[ 3 ];
-
-static double time_left(void* t)
-{
-	double left = timer_timeleft(t);
-	return (left > 0 && left < TIME_NEVER) ? left : -1;
-}
-
-static void model1_presave(void)
-{
-	timer_left[ 0 ] = time_left(irq0_timer[ 0 ]);
-	timer_left[ 1 ] = time_left(irq0_timer[ 1 ]);
-	timer_left[ 2 ] = time_left(tx_timer);
-}
-
-static void model1_postload(void)
-{
-	int i;
-	set_rom_bank();
-	for ( i = 0; i < 2; i++ )
-		timer_adjust(irq0_timer[ i ], timer_left[ i ] >= 0 ? timer_left[ i ] : TIME_NEVER, i, 0);
-	timer_adjust(tx_timer, timer_left[ 2 ] >= 0 ? timer_left[ 2 ] : TIME_NEVER, 0, 0);
-}
-
 static MACHINE_RESET(model1)
 {
 	rom_bank = 0;
@@ -1306,9 +1278,6 @@ static void model1_common_init(int table, int dsb)
 
 	state_save_register_memory("model1", 0, "irq_status", &irq_status, sizeof(UINT8), 1);
 	state_save_register_memory("model1", 0, "rom_bank", &rom_bank, sizeof(UINT8), 1);
-	state_save_register_memory("model1", 0, "timer_left", timer_left, sizeof(double), 3);
-	state_save_register_func_presave(model1_presave);
-	state_save_register_func_postload(model1_postload);
 	state_save_register_memory("model1", 0, "last_irq", &last_irq, sizeof(UINT8), 1);
 	state_save_register_memory("model1", 0, "irq_mask", &irq_mask, sizeof(UINT8), 1);
 	state_save_register_memory("model1", 0, "timer_mode", &timer_mode, sizeof(UINT16), 1);
@@ -1389,6 +1358,13 @@ static DRIVER_INIT(netmerc)
 	nvram_fill = 0x00;
 }
 
+static MACHINE_START(model1)
+{
+	segaic24_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(model1)
 	MDRV_CPU_ADD_TAG("main", V60, V60_CLOCK)
 	MDRV_CPU_PROGRAM_MAP(model1_map, 0)
@@ -1407,6 +1383,7 @@ static MACHINE_DRIVER_START(model1)
 	MDRV_VBLANK_DURATION(1000000.0 * 40 / (16000000.0 / 656))
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(model1)
 	MDRV_MACHINE_RESET(model1)
 	MDRV_NVRAM_HANDLER(model1)
 

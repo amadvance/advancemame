@@ -710,6 +710,16 @@ static struct NESinterface nes_interface =
 	REGION_CPU2
 };
 
+void playch10_machine_state_save_register(void);
+
+static MACHINE_START(playch10)
+{
+	state_save_register_global(up_8w);
+	playch10_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(playch10)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 8000000 / 2) /* 4 MHz */
@@ -723,6 +733,7 @@ static MACHINE_DRIVER_START(playch10)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((((1.0 / 60.0) * 1000000.0) / 262) * (262 - 239))
 
+	MDRV_MACHINE_START(playch10)
 	MDRV_MACHINE_RESET(pc10)
 
 	/* video hardware */

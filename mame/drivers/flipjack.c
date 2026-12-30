@@ -207,6 +207,16 @@ INPUT_PORTS_END
 
 static const struct AY8910interface flipjack_ay = { soundlatch_r, 0, 0, 0 };
 
+static MACHINE_START(flipjack)
+{
+	state_save_register_global(flipjack_bank);
+	state_save_register_global(flipjack_layer);
+	state_save_register_global(flipjack_coin);
+	crtc6845_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(flipjack)
 	MDRV_CPU_ADD(Z80, 16000000 / 4)
 	MDRV_CPU_PROGRAM_MAP(flipjack_map, 0)
@@ -217,6 +227,7 @@ static MACHINE_DRIVER_START(flipjack)
 	MDRV_CPU_IO_MAP(flipjack_sound_io, 0)
 	MDRV_FRAMES_PER_SECOND(6000000.0 / (392 * 256))
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+	MDRV_MACHINE_START(flipjack)
 	MDRV_MACHINE_RESET(flipjack)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 256)

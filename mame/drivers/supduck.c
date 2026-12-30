@@ -149,7 +149,7 @@ static WRITE8_HANDLER(oki_bank_w)
 	if (bank != oki_bank) {
 		/* Finish queued samples against the old bank before replacing its window. */
 		OKIM6295_set_bank_base(0, 0);
-		memcpy(memory_region(REGION_SOUND1) + 0x20000,
+		memory_region_copy(memory_region(REGION_SOUND1) + 0x20000,
 			memory_region(REGION_USER1) + bank * 0x20000, 0x20000);
 		oki_bank = bank;
 	}
@@ -309,12 +309,21 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(supduck)
+{
+	state_save_register_global_array(scroll_regs);
+	state_save_register_global(oki_bank);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(supduck)
 	MDRV_CPU_ADD(M68000, 8000000)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
 	MDRV_CPU_VBLANK_INT(irq2_line_hold, 1)
 	MDRV_CPU_ADD(Z80, 8000000 / 4)
 	MDRV_CPU_PROGRAM_MAP(sound_map, 0)
+	MDRV_MACHINE_START(supduck)
 	MDRV_MACHINE_RESET(supduck)
 	MDRV_INTERLEAVE(10)
 	MDRV_FRAMES_PER_SECOND(6000000.0 / (384 * 262))

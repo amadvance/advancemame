@@ -29,6 +29,8 @@ VIDEO_START(twocrude)
 	deco16_pf4_colour_bank = 0x40;
 	deco16_pf3_colour_bank = 0x30;
 
+	state_save_register_global(twocrude_pri);
+
 	return 0;
 }
 

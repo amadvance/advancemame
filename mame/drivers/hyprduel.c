@@ -683,6 +683,17 @@ static struct YM2151interface ym2151_interface =
 	sound_irq
 };
 
+static MACHINE_START(hyprduel)
+{
+	state_save_register_global(requested_int);
+	state_save_register_global(subcpu_resetline);
+	state_save_register_global(rastersplit);
+	timer_register_callback(vblank_end_callback);
+	timer_register_callback(hyprduel_blit_done);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(hyprduel)
 
 	/* basic machine hardware */
@@ -696,6 +707,7 @@ static MACHINE_DRIVER_START(hyprduel)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(hyprduel)
 	MDRV_MACHINE_RESET(hyprduel)
 
 	/* video hardware */
@@ -736,6 +748,7 @@ static MACHINE_DRIVER_START(magerror)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(hyprduel)
 	MDRV_MACHINE_RESET(hyprduel)
 
 	/* video hardware */

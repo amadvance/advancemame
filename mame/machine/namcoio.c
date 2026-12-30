@@ -309,47 +309,47 @@ static INT32 FirstBonus[MAX_50XX], IntervalBonus[MAX_50XX];
 static INT32 Player[MAX_50XX];
 
 static INT32 in_count_50XX[MAX_50XX];
+static int fetch_50XX[MAX_50XX];
+static int fetchmode_50XX[MAX_50XX];
 
 void namcoio_50XX_write(int chipnum, int data)
 {
 	int chip = (chipnum < 4) ? 0 : 1;
-	static int fetch[MAX_50XX];
-	static int fetchmode[MAX_50XX];
 
 #if VERBOSE
 	logerror("%04x: custom 50XX #%d write %02x\n", activecpu_get_pc(), chip, data);
 #endif
 
-	if (fetch[chip]) {
-		switch (fetch[chip]--) {
+	if (fetch_50XX[chip]) {
+		switch (fetch_50XX[chip]--) {
 		case 3 :
-			if (fetchmode[chip] == 0x20)
+			if (fetchmode_50XX[chip] == 0x20)
 				FirstBonus[chip] = ((data / 16) * 100000) + ((data % 16) * 10000);
-			else if (fetchmode[chip] == 0x30)
+			else if (fetchmode_50XX[chip] == 0x30)
 				IntervalBonus[chip] = ((data / 16) * 100000) + ((data % 16) * 10000);
-			else if (fetchmode[chip] == 0x50)
+			else if (fetchmode_50XX[chip] == 0x50)
 				HiScore[chip] = ((data / 16) * 100000) + ((data % 16) * 10000);
 
 			NextBonus[0][chip] = FirstBonus[chip];
 			NextBonus[1][chip] = FirstBonus[chip];
 			break;
 		case 2 :
-			if (fetchmode[chip] == 0x20)
+			if (fetchmode_50XX[chip] == 0x20)
 				FirstBonus[chip] = FirstBonus[chip] + ((data / 16) * 1000) + ((data % 16) * 100);
-			else if (fetchmode[chip] == 0x30)
+			else if (fetchmode_50XX[chip] == 0x30)
 				IntervalBonus[chip] = IntervalBonus[chip] + ((data / 16) * 1000) + ((data % 16) * 100);
-			else if (fetchmode[chip] == 0x50)
+			else if (fetchmode_50XX[chip] == 0x50)
 				HiScore[chip] = HiScore[chip] + ((data / 16) * 1000) + ((data % 16) * 100);
 
 			NextBonus[0][chip] = FirstBonus[chip];
 			NextBonus[1][chip] = FirstBonus[chip];
 			break;
 		case 1 :
-			if (fetchmode[chip] == 0x20)
+			if (fetchmode_50XX[chip] == 0x20)
 				FirstBonus[chip] = FirstBonus[chip] + ((data / 16) * 10) + ((data % 16) * 1);
-			else if (fetchmode[chip] == 0x30)
+			else if (fetchmode_50XX[chip] == 0x30)
 				IntervalBonus[chip] = IntervalBonus[chip] + ((data / 16) * 10) + ((data % 16) * 1);
-			else if (fetchmode[chip] == 0x50)
+			else if (fetchmode_50XX[chip] == 0x50)
 				HiScore[chip] = HiScore[chip] + ((data / 16) * 10) + ((data % 16) * 1);
 
 			NextBonus[0][chip] = FirstBonus[chip];
@@ -367,8 +367,8 @@ void namcoio_50XX_write(int chipnum, int data)
 		case 0x20 :
 		case 0x30 :
 		case 0x50 :
-			fetch[chip] = 3;
-			fetchmode[chip] = data;
+			fetch_50XX[chip] = 3;
+			fetchmode_50XX[chip] = data;
 			break;
 
 		case 0x60 : /* 1P Score */
@@ -1113,7 +1113,7 @@ void namcoio_set_irq_line(int chipnum, int state)
 static void namcoio_state_save(int chipnum)
 {
 
-	state_save_register_item_pointer("namcoio", chipnum, ((UINT8*)(&namcoio_ram[chipnum * 16])), 16);
+	state_save_register_memory("namcoio", chipnum, "namcoio_ram", &namcoio_ram[chipnum * 16], 1, 16);
 	state_save_register_item("namcoio", chipnum, io[chipnum].reset);
 	state_save_register_item("namcoio", chipnum, io[chipnum].lastcoins);
 	state_save_register_item("namcoio", chipnum, io[chipnum].lastbuttons);
@@ -1167,6 +1167,9 @@ static void namco_06xx_state_save(int chipnum)
 	state_save_register_item("namcoio06xx", chipnum, FirstBonus[chipnum]);
 	state_save_register_item("namcoio06xx", chipnum, IntervalBonus[chipnum]);
 	state_save_register_item("namcoio06xx", chipnum, Player[chipnum]);
+	state_save_register_item("namcoio06xx", chipnum, in_count_50XX[chipnum]);
+	state_save_register_item("namcoio06xx", chipnum, fetch_50XX[chipnum]);
+	state_save_register_item("namcoio06xx", chipnum, fetchmode_50XX[chipnum]);
 
 }
 

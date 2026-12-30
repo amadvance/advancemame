@@ -266,6 +266,14 @@ static struct K007232_interface k007232_interface =
 	volume_callback /* external port callback */
 };
 
+static MACHINE_START(gbusters)
+{
+	state_save_register_memory("banked", 0, "ram", memory_region(REGION_CPU1) + 0x30000, 1, 0x800);
+	state_save_register_global(palette_selected);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(gbusters)
 
 	/* basic machine hardware */
@@ -280,6 +288,7 @@ static MACHINE_DRIVER_START(gbusters)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(gbusters)
 	MDRV_MACHINE_RESET(gbusters)
 
 	/* video hardware */
@@ -374,7 +383,7 @@ static MACHINE_RESET(gbusters)
 	cpunum_set_info_fct(0, CPUINFO_PTR_KONAMI_SETLINES_CALLBACK, (genf*)gbusters_banking);
 
 	/* mirror address for banked ROM */
-	memcpy(&RAM[0x18000], &RAM[0x10000], 0x08000);
+	memory_region_copy(&RAM[0x18000], &RAM[0x10000], 0x08000);
 
 	paletteram = &RAM[0x30000];
 }

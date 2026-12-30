@@ -196,6 +196,18 @@ DRIVER_INIT(armwrest)
 	memset(memory_region(REGION_GFX2) + 0x08000, 0xff, 0x2000);
 }
 
+static void punchout_video_postload(void);
+
+/**
+ * Register the state of the video hardware
+ */
+static void punchout_video_state_save_register(void)
+{
+	state_save_register_global(top_palette_bank);
+	state_save_register_global(bottom_palette_bank);
+	state_save_register_func_postload(punchout_video_postload);
+}
+
 /**
  * Start the video hardware emulation.
  */
@@ -222,6 +234,10 @@ VIDEO_START(punchout)
 	if ((bs2tmpbitmap = auto_bitmap_alloc(BIGSPRITE_WIDTH, BIGSPRITE_HEIGHT)) == 0)
 		return 1;
 
+	punchout_video_state_save_register();
+	state_save_register_global_bitmap(bs1tmpbitmap);
+	state_save_register_global_bitmap(bs2tmpbitmap);
+
 	return 0;
 }
 
@@ -247,6 +263,10 @@ VIDEO_START(armwrest)
 
 	if ((bs2tmpbitmap = auto_bitmap_alloc(BIGSPRITE_WIDTH, BIGSPRITE_HEIGHT)) == 0)
 		return 1;
+
+	punchout_video_state_save_register();
+	state_save_register_global_bitmap(bs1tmpbitmap);
+	state_save_register_global_bitmap(bs2tmpbitmap);
 
 	return 0;
 }
@@ -619,5 +639,19 @@ VIDEO_UPDATE(armwrest)
 			8 * sx, 8 * sy + 8 * TOP_MONITOR_ROWS - 16,
 			&backgroundvisiblearea, TRANSPARENCY_PEN, 7);
 	}
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void punchout_video_postload(void)
+{
+	memset(dirtybuffer, 1, videoram_size);
+	if (dirtybuffer2)
+		memset(dirtybuffer2, 1, punchout_videoram2_size);
+	if (bs1dirtybuffer)
+		memset(bs1dirtybuffer, 1, punchout_bigsprite1ram_size);
+	if (bs2dirtybuffer)
+		memset(bs2dirtybuffer, 1, punchout_bigsprite2ram_size);
 }
 

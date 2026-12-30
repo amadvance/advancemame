@@ -356,6 +356,8 @@ VIDEO_START(neogeo_mvs)
 	neogeo_set_lower_resolution();
 	register_savestate();
 
+	state_save_register_global_ptr(neogeo_paletteram16);
+
 	return 0;
 }
 

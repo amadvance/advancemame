@@ -221,6 +221,9 @@ VIDEO_START(macrossp);
 VIDEO_UPDATE(macrossp);
 VIDEO_EOF(macrossp);
 
+/* state of the functions */
+static int macrossp_soundstatus_toggle;
+
 static READ32_HANDLER(macrossp_ports1_r)
 {
 	return (readinputport(0) << 16) | (readinputport(1) << 0);
@@ -247,14 +250,12 @@ static int sndpending;
 
 static READ32_HANDLER(macrossp_soundstatus_r)
 {
-	static int toggle;
-
 	/* bit 1 is sound status */
-	/* bit 0 unknown - it is expected to toggle, vblank? */
+	/* bit 0 unknown - it is expected to macrossp_soundstatus_toggle, vblank? */
 
-	toggle ^= 1;
+	macrossp_soundstatus_toggle ^= 1;
 
-	return (sndpending << 1) | toggle;
+	return (sndpending << 1) | macrossp_soundstatus_toggle;
 }
 
 static WRITE32_HANDLER(macrossp_soundcmd_w)
@@ -727,6 +728,14 @@ static struct ES5506interface es5506_interface =
 	irqhandler
 };
 
+static MACHINE_START(macrossp)
+{
+	state_save_register_global(sndpending);
+	state_save_register_global(macrossp_soundstatus_toggle);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(macrossp)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68EC020, 50000000 / 2) /* 25 MHz */
@@ -739,6 +748,8 @@ static MACHINE_DRIVER_START(macrossp)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(macrossp)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN) /* only needs 6 bits because of alpha blending */

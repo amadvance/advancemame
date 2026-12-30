@@ -92,6 +92,9 @@ VIDEO_START(pipeline)
 	tilemap1 = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 64, 32);
 	tilemap2 = tilemap_create(get_tile_info2, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 	tilemap_set_transparent_pen(tilemap2, 0);
+
+	state_save_register_global_pointer(palram, 0x1000);
+
 	return 0;
 }
 
@@ -368,6 +371,20 @@ MACHINE_RESET(pipeline)
 	ppi8255_init(&ppi8255_intf);
 }
 
+static MACHINE_START(pipeline)
+{
+	state_save_register_global(vidctrl);
+	state_save_register_global(sound_data);
+	state_save_register_global(toMCU);
+	state_save_register_global(fromMCU);
+	state_save_register_global(ddrA);
+	state_save_register_item("ctc_intf", 0, ctc_intf.baseclock);
+	state_save_register_item("ctc_intf", 0, ctc_intf.notimer);
+	timer_register_callback(vidctrl_deferred_w);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(pipeline)
 	/* basic machine hardware */
 
@@ -386,6 +403,8 @@ static MACHINE_DRIVER_START(pipeline)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(pipeline)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

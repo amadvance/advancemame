@@ -286,6 +286,13 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+static MACHINE_START(ace)
+{
+	state_save_register_global_array(objpos);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ace)
 
 	/* basic machine hardware */
@@ -294,6 +301,8 @@ static MACHINE_DRIVER_START(ace)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(ace)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

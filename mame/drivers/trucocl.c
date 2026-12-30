@@ -134,6 +134,15 @@ static INTERRUPT_GEN(trucocl_interrupt)
 	irq0_line_hold();
 }
 
+static MACHINE_START(trucocl)
+{
+	state_save_register_global(cur_dac_address);
+	state_save_register_global(cur_dac_address_index);
+	timer_register_callback(dac_irq);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(trucocl)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 18432000 / 6)
@@ -142,6 +151,8 @@ static MACHINE_DRIVER_START(trucocl)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(trucocl)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

@@ -495,11 +495,29 @@ static const pia6821_interface trailblz_pia_2_intf =
 	/*irqs   : A/B             */ 0, 0
 };
 
+/**
+ * Register the state of the driver
+ */
+static void coinmstr_state_save_register(void)
+{
+	crtc6845_state_save_register();
+}
+
+static MACHINE_START(coinmstr)
+{
+	coinmstr_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_START(quizmstr)
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &quizmstr_pia_0_intf);
 	pia_config(1, PIA_STANDARD_ORDERING, &quizmstr_pia_1_intf);
 	pia_config(2, PIA_STANDARD_ORDERING, &quizmstr_pia_2_intf);
+
+	coinmstr_state_save_register();
+
 	return 0;
 }
 
@@ -513,6 +531,9 @@ static MACHINE_START(trailblz)
 	pia_config(0, PIA_STANDARD_ORDERING, &trailblz_pia_0_intf);
 	pia_config(1, PIA_STANDARD_ORDERING, &trailblz_pia_1_intf);
 	pia_config(2, PIA_STANDARD_ORDERING, &trailblz_pia_2_intf);
+
+	coinmstr_state_save_register();
+
 	return 0;
 }
 
@@ -533,6 +554,8 @@ static MACHINE_DRIVER_START(coinmstr)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(coinmstr)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

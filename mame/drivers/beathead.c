@@ -323,6 +323,19 @@ INPUT_PORTS_START(beathead)
 	JSA_III_PORT /* audio board port */
 INPUT_PORTS_END
 
+static MACHINE_START(beathead)
+{
+	state_save_register_global(hblank_offset);
+	state_save_register_global(irq_line_state);
+	state_save_register_global_array(irq_enable);
+	state_save_register_global_array(irq_state);
+	state_save_register_global(eeprom_enabled);
+	timer_register_callback(scanline_callback);
+	atarigen_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(beathead)
 
 	/* basic machine hardware */
@@ -332,6 +345,7 @@ static MACHINE_DRIVER_START(beathead)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((int)(((262. - 240.) / 262.) * 1000000. / 60.))
 
+	MDRV_MACHINE_START(beathead)
 	MDRV_MACHINE_RESET(beathead)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 	MDRV_NVRAM_TAG("eeprom")

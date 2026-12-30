@@ -18,15 +18,29 @@
 #include "machine/6526cia.h"
 #include "machine/i2cmem.h"
 
+/* state of the functions */
+static int handle_cd32_joystick_cia_oldstate[2];
+
+static int rom_overlay;
+
+/**
+ * Install the handlers of the ROM overlay, also after loading a state
+ */
+static void install_rom_overlay(void)
+{
+	if (rom_overlay)
+		memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0, 0x1fffff, 0, 0, MWA32_NOP);
+	else
+		memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0, 0x1fffff, 0, 0, MWA32_BANK1);
+}
+
 static WRITE32_HANDLER(aga_overlay_w)
 {
 	if (!(mem_mask & 0x00ff0000)) {
 		/* ROM overlay must also inhibit writes into the chip RAM underneath. */
 		memory_set_bank(1, (data >> 16) & 1);
-		if (data & 0x10000)
-			memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0, 0x1fffff, 0, 0, MWA32_NOP);
-		else
-			memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0, 0x1fffff, 0, 0, MWA32_BANK1);
+		rom_overlay = (data >> 16) & 1;
+		install_rom_overlay();
 	}
 }
 static void handle_cd32_joystick_cia(UINT8 pra, UINT8 dra);
@@ -104,7 +118,6 @@ static void cubocd32_potgo_w(UINT16 data)
 
 static void handle_cd32_joystick_cia(UINT8 pra, UINT8 dra)
 {
-	static int oldstate[2];
 	int i;
 
 	for (i = 0; i < 2; i++) {
@@ -113,7 +126,7 @@ static void handle_cd32_joystick_cia(UINT8 pra, UINT8 dra)
 		UINT16 p5dat = 0x0100 << (i * 4);
 
 		if (!(potgo_value & p5dir) || !(potgo_value & p5dat)) {
-			if ((dra & but) && (pra & but) != oldstate[i]) {
+			if ((dra & but) && (pra & but) != handle_cd32_joystick_cia_oldstate[i]) {
 				if (!(pra & but)) {
 					cd32_shifter[i]--;
 					if (cd32_shifter[i] < 0)
@@ -121,7 +134,7 @@ static void handle_cd32_joystick_cia(UINT8 pra, UINT8 dra)
 				}
 			}
 		}
-		oldstate[i] = pra & but;
+		handle_cd32_joystick_cia_oldstate[i] = pra & but;
 	}
 }
 
@@ -506,6 +519,21 @@ static struct CustomSound_interface amiga_custom_interface =
 	amiga_sh_start
 };
 
+void amiga_machine_state_save_register(void);
+
+static MACHINE_START(cubo)
+{
+	state_save_register_global(rom_overlay);
+	state_save_register_func_postload(install_rom_overlay);
+	state_save_register_global(potgo_value);
+	state_save_register_global_array(cd32_shifter);
+	state_save_register_global_array(handle_cd32_joystick_cia_oldstate);
+
+	amiga_machine_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cd32)
 
 	MDRV_CPU_ADD(M68EC020, 14187580)
@@ -515,6 +543,7 @@ static MACHINE_DRIVER_START(cd32)
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(0)
 
+	MDRV_MACHINE_START(cubo)
 	MDRV_MACHINE_RESET(amiga)
 	MDRV_NVRAM_HANDLER(cd32)
 

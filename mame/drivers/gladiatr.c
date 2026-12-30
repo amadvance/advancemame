@@ -881,6 +881,22 @@ static struct MSM5205interface msm5205_interface =
 	MSM5205_SEX_4B /* vclk input mode    */
 };
 
+static MACHINE_START(gladiatr)
+{
+	int i;
+
+	for (i = 0; i < 2; ++i) {
+		state_save_register_item("ppking_mcu", i, ppking_mcu[i].rxd);
+		state_save_register_item("ppking_mcu", i, ppking_mcu[i].txd);
+		state_save_register_item("ppking_mcu", i, ppking_mcu[i].rst);
+		state_save_register_item("ppking_mcu", i, ppking_mcu[i].state);
+		state_save_register_item("ppking_mcu", i, ppking_mcu[i].packet_type);
+	}
+	tait8741_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(ppking)
 
 	/* basic machine hardware */
@@ -903,6 +919,7 @@ static MACHINE_DRIVER_START(ppking)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
 
+	MDRV_MACHINE_START(gladiatr)
 	MDRV_MACHINE_RESET(ppking)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
@@ -951,6 +968,7 @@ static MACHINE_DRIVER_START(gladiatr)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
 
+	MDRV_MACHINE_START(gladiatr)
 	MDRV_MACHINE_RESET(gladiator)
 	MDRV_NVRAM_HANDLER(generic_0fill)
 

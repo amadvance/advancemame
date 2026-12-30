@@ -500,6 +500,9 @@ static void* laserbat_tms_start(int clock, const struct CustomSound_interface* c
 	synth->clock = clock;
 	synth->stream = stream_create(0, 1, clock / 8, synth, laserbat_tms_update);
 	*(struct laserbat_tms3615**)config->extra_data = synth;
+	state_save_register_item_array("laserbat_tms3615", synth == laserbat_synth[1], synth->counter);
+	state_save_register_item("laserbat_tms3615", synth == laserbat_synth[1], synth->output);
+	state_save_register_item("laserbat_tms3615", synth == laserbat_synth[1], synth->enable);
 	return synth;
 }
 
@@ -644,9 +647,41 @@ static struct AY8910interface ay8910_interface =
 	0
 };
 
+/**
+ * Register the state of the driver
+ */
+static void laserbat_state_save_register(void)
+{
+	state_save_register_global_array(bg_ram);
+	state_save_register_global_array(eff_ram);
+	state_save_register_global(cnt_eff);
+	state_save_register_global(cnt_nav);
+	state_save_register_global(wcoh);
+	state_save_register_global(wcov);
+	state_save_register_global(csound1);
+	state_save_register_global(csound2);
+	state_save_register_global(input_mux);
+	state_save_register_global_2d_array(pvi_count);
+	state_save_register_global_2d_array(pvi_display);
+	state_save_register_global_2d_array(pvi_duplicate);
+	state_save_register_global(laserbat_keys);
+	state_save_register_global(cb1_toggle);
+	timer_register_callback(laserbat_video_line);
+}
+
+static MACHINE_START(laserbat)
+{
+	laserbat_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_START(catnmous)
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &pia_0_intf);
+
+	laserbat_state_save_register();
+
 	return 0;
 }
 
@@ -687,6 +722,7 @@ static INTERRUPT_GEN(zaccaria_cb1_toggle)
 }
 
 static MACHINE_DRIVER_START(laserbat)
+	MDRV_MACHINE_START(laserbat)
 	MDRV_MACHINE_RESET(laserbat)
 
 	MDRV_CPU_ADD(S2650, 14318181 / 4)

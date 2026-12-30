@@ -51,6 +51,9 @@
 #include "sound/ay8910.h"
 #include "includes/cclimber.h"
 
+/* state of the functions */
+static int yamato_gradient_latch;
+
 PALETTE_INIT(yamato)
 {
 	int i;
@@ -198,12 +201,10 @@ static READ8_HANDLER(yamato_p2_r)
  */
 static WRITE8_HANDLER(yamato_gradient_w)
 {
-	static int latch;
-
-	/* offset 0 is the latch bit 3 */
-	latch &= ~(1 << (offset + 3));
-	latch |= (data & 1) << (offset + 3);
-	yamato_gradient_bank = ((latch >> 3) & 1) << 2 | ((latch >> 5) & 1) << 1 | ((latch >> 6) & 1);
+	/* offset 0 is the yamato_gradient_latch bit 3 */
+	yamato_gradient_latch &= ~(1 << (offset + 3));
+	yamato_gradient_latch |= (data & 1) << (offset + 3);
+	yamato_gradient_bank = ((yamato_gradient_latch >> 3) & 1) << 2 | ((yamato_gradient_latch >> 5) & 1) << 1 | ((yamato_gradient_latch >> 6) & 1);
 }
 
 static WRITE8_HANDLER(flip_screen_x_w)
@@ -549,6 +550,21 @@ static gfx_decode tr_gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void cclimber_sound_state_save_register(void);
+
+static MACHINE_START(yamato)
+{
+	state_save_register_global(p0);
+	state_save_register_global(p1);
+	state_save_register_global(yamato_gradient_latch);
+	state_save_register_global(yamato_gradient_bank);
+	state_save_register_global(jaleco_rombank);
+
+	cclimber_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(yamato)
 
 	/* basic machine hardware */
@@ -564,6 +580,8 @@ static MACHINE_DRIVER_START(yamato)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(yamato)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -597,6 +615,8 @@ static MACHINE_DRIVER_START(toprollr)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(yamato)
 
 	/* video hardware */
 

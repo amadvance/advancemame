@@ -22,6 +22,9 @@ static VIDEO_START(laserbas)
 {
 	vram = auto_malloc(0x10000);
 	memset(vram, 0, 0x10000);
+
+	state_save_register_global_pointer(vram, 0x10000);
+
 	return 0;
 }
 static VIDEO_UPDATE(laserbas)
@@ -144,6 +147,19 @@ static void scanline_callback(int scanline)
 static MACHINE_START(laserbas)
 {
 	scan_timer = timer_alloc(scanline_callback);
+
+	state_save_register_global(vrambank);
+	state_save_register_global_array(m_counter);
+	state_save_register_global_array(m_cnt_out);
+	state_save_register_global(m_nmi);
+	state_save_register_global_array(m_track_prv);
+	state_save_register_global(m_vset);
+	state_save_register_global(m_bset);
+	state_save_register_global(m_flipscreen);
+	state_save_register_global_array(m_track_cnt);
+	state_save_register_global(m_z1data);
+	crtc6845_state_save_register();
+
 	return pit8253_init(2, pit_config);
 }
 static MACHINE_RESET(laserbas)

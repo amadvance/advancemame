@@ -17,3 +17,5 @@ WRITE16_HANDLER(tmp68301_serial_interface_w);
 READ16_HANDLER(tmp68301_timer_r);
 WRITE16_HANDLER(tmp68301_timer_w);
 
+void tmp68301_state_save_register(void);
+

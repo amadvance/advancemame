@@ -112,6 +112,13 @@ static int cbj_snd_irqlatch, cbj_nvram_bank;
 static UINT16 cbj_nvram[0x400 * 0x20]; /* 32k paged in a 1k window */
 static INT16* sampledata;
 
+/* state of the functions */
+static int detatwin_coin_toggle;
+static int ssriders_eeprom_toggle;
+static int ssridersbl_eeprom_toggle;
+static int thndrx2_eeprom_toggle;
+static int thndrx2_eeprom_last;
+
 static READ16_HANDLER(K052109_word_noA12_r)
 {
 	/* some games have the A12 line not connected, so the chip spans */
@@ -311,6 +318,7 @@ static void tmnt_decode_sample(void)
 	unsigned char* source = memory_region(REGION_SOUND3);
 
 	sampledata = auto_malloc(0x40000 * sizeof(sampledata[0]));
+	state_save_register_constant(sampledata, 0x40000 * sizeof(sampledata[0]));
 
 	/*
 	 * Sound sample for TMNT.D05 is stored in the following mode (ym3012 format):
@@ -449,7 +457,6 @@ static NVRAM_HANDLER(eeprom)
 static READ16_HANDLER(detatwin_coin_r)
 {
 	int res;
-	static int toggle;
 
 	/* bit 3 is service button */
 	/* bit 6 is ??? VBLANK? OBJMPX? */
@@ -458,8 +465,8 @@ static READ16_HANDLER(detatwin_coin_r)
 		init_eeprom_count--;
 		res &= 0xf7;
 	}
-	toggle ^= 0x40;
-	return res ^ toggle;
+	detatwin_coin_toggle ^= 0x40;
+	return res ^ detatwin_coin_toggle;
 }
 
 static READ16_HANDLER(detatwin_eeprom_r)
@@ -475,7 +482,6 @@ static READ16_HANDLER(detatwin_eeprom_r)
 static READ16_HANDLER(ssriders_eeprom_r)
 {
 	int res;
-	static int toggle;
 
 	/* bit 0 is EEPROM data */
 	/* bit 1 is EEPROM ready */
@@ -486,14 +492,13 @@ static READ16_HANDLER(ssriders_eeprom_r)
 		init_eeprom_count--;
 		res &= 0x7f;
 	}
-	toggle ^= 0x04;
-	return res ^ toggle;
+	ssriders_eeprom_toggle ^= 0x04;
+	return res ^ ssriders_eeprom_toggle;
 }
 
 static READ16_HANDLER(ssridersbl_eeprom_r)
 {
 	int res;
-	static int toggle;
 
 	/* bit 0 is EEPROM data */
 	/* bit 1 is EEPROM ready */
@@ -504,8 +509,8 @@ static READ16_HANDLER(ssridersbl_eeprom_r)
 		init_eeprom_count--;
 		res &= 0xf7;
 	}
-	toggle ^= 0x04;
-	return res ^ toggle;
+	ssridersbl_eeprom_toggle ^= 0x04;
+	return res ^ ssridersbl_eeprom_toggle;
 }
 
 static WRITE16_HANDLER(detatwin_eeprom_w)
@@ -562,21 +567,18 @@ static READ16_HANDLER(thndrx2_in0_r)
 static READ16_HANDLER(thndrx2_eeprom_r)
 {
 	int res;
-	static int toggle;
 
 	/* bit 0 is EEPROM data */
 	/* bit 1 is EEPROM ready */
 	/* bit 3 is VBLANK (???) */
 	/* bit 7 is service button */
 	res = (EEPROM_read_bit() << 8) | input_port_1_word_r(0, 0);
-	toggle ^= 0x0800;
-	return res ^ toggle;
+	thndrx2_eeprom_toggle ^= 0x0800;
+	return res ^ thndrx2_eeprom_toggle;
 }
 
 static WRITE16_HANDLER(thndrx2_eeprom_w)
 {
-	static int last;
-
 	if (ACCESSING_LSB) {
 		/* bit 0 is data */
 		/* bit 1 is cs (active low) */
@@ -586,9 +588,9 @@ static WRITE16_HANDLER(thndrx2_eeprom_w)
 		EEPROM_set_clock_line((data & 0x04) ? ASSERT_LINE : CLEAR_LINE);
 
 		/* bit 5 triggers IRQ on sound cpu */
-		if (last == 0 && (data & 0x20) != 0)
+		if (thndrx2_eeprom_last == 0 && (data & 0x20) != 0)
 			cpunum_set_input_line_and_vector(1, 0, HOLD_LINE, 0xff);
-		last = data & 0x20;
+		thndrx2_eeprom_last = data & 0x20;
 
 		/* bit 6 = enable char ROM reading through the video RAM */
 		K052109_set_RMRD_line((data & 0x40) ? ASSERT_LINE : CLEAR_LINE);
@@ -2285,6 +2287,24 @@ static struct K053260_interface k053260_interface =
 	REGION_SOUND1 /* memory region */
 };
 
+static MACHINE_START(tmnt)
+{
+	state_save_register_global(tmnt_soundlatch);
+	state_save_register_global(cbj_snd_irqlatch);
+	state_save_register_global(cbj_nvram_bank);
+	state_save_register_global_array(cbj_nvram);
+	state_save_register_global(init_eeprom_count);
+	state_save_register_global(detatwin_coin_toggle);
+	state_save_register_global(ssriders_eeprom_toggle);
+	state_save_register_global(ssridersbl_eeprom_toggle);
+	state_save_register_global(thndrx2_eeprom_toggle);
+	state_save_register_global(thndrx2_eeprom_last);
+	timer_register_callback(nmi_callback);
+	K054000_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(cuebrckj)
 
 	/* basic machine hardware */
@@ -2294,6 +2314,8 @@ static MACHINE_DRIVER_START(cuebrckj)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(tmnt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS | VIDEO_UPDATE_AFTER_VBLANK)
@@ -2327,6 +2349,8 @@ static MACHINE_DRIVER_START(mia)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(tmnt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS | VIDEO_UPDATE_AFTER_VBLANK)
@@ -2363,6 +2387,8 @@ static MACHINE_DRIVER_START(tmnt)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(tmnt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS)
@@ -2409,6 +2435,8 @@ static MACHINE_DRIVER_START(punkshot)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(tmnt)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS | VIDEO_UPDATE_AFTER_VBLANK)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -2443,6 +2471,8 @@ static MACHINE_DRIVER_START(lgtnfght)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(tmnt)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS | VIDEO_UPDATE_AFTER_VBLANK)
@@ -2480,6 +2510,7 @@ static MACHINE_DRIVER_START(detatwin)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(tmnt)
 	MDRV_NVRAM_HANDLER(eeprom)
 
 	/* video hardware */
@@ -2537,6 +2568,8 @@ static MACHINE_DRIVER_START(glfgreat)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(tmnt)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS | VIDEO_UPDATE_AFTER_VBLANK)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
@@ -2582,6 +2615,7 @@ static MACHINE_DRIVER_START(prmrsocr)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(tmnt)
 	MDRV_NVRAM_HANDLER(thndrx2)
 
 	/* video hardware */
@@ -2621,6 +2655,7 @@ static MACHINE_DRIVER_START(tmnt2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(tmnt)
 	MDRV_NVRAM_HANDLER(eeprom)
 
 	/* video hardware */
@@ -2659,6 +2694,7 @@ static MACHINE_DRIVER_START(ssriders)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(tmnt)
 	MDRV_NVRAM_HANDLER(eeprom)
 
 	/* video hardware */
@@ -2693,6 +2729,7 @@ static MACHINE_DRIVER_START(ssridersbl)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(tmnt)
 	MDRV_NVRAM_HANDLER(eeprom)
 
 	/* video hardware */
@@ -2727,6 +2764,7 @@ static MACHINE_DRIVER_START(thndrx2)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(tmnt)
 	MDRV_NVRAM_HANDLER(thndrx2)
 
 	/* video hardware */

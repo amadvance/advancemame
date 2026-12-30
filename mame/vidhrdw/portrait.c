@@ -69,6 +69,8 @@ VIDEO_START(portrait)
 
 	if (background && foreground) {
 		tilemap_set_transparent_pen(foreground, 0);
+		state_save_register_global(portrait_scroll);
+
 		return 0;
 	}
 

@@ -1528,6 +1528,25 @@ struct YM2610interface sngkace_ym2610_interface =
 	REGION_SOUND1 /* adpcm */
 };
 
+static MACHINE_START(psikyo)
+{
+	state_save_register_global(psikyo_soundlatch);
+	state_save_register_global(z80_nmi);
+	state_save_register_global(mcu_status);
+	state_save_register_global(s1945_mcu_latch1);
+	state_save_register_global(s1945_mcu_latch2);
+	state_save_register_global(s1945_mcu_inlatch);
+	state_save_register_global(s1945_mcu_index);
+	state_save_register_global(s1945_mcu_latching);
+	state_save_register_global(s1945_mcu_mode);
+	state_save_register_global(s1945_mcu_direction);
+	state_save_register_global(s1945_mcu_control);
+	state_save_register_global(s1945_mcu_bctrl);
+	timer_register_callback(psikyo_soundlatch_callback);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(sngkace)
 
 	/* basic machine hardware */
@@ -1543,6 +1562,7 @@ static MACHINE_DRIVER_START(sngkace)
 	MDRV_FRAMES_PER_SECOND(59.3)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* we're using IPT_VBLANK */
 
+	MDRV_MACHINE_START(psikyo)
 	MDRV_MACHINE_RESET(psikyo)
 
 	/* video hardware */
@@ -1591,6 +1611,7 @@ static MACHINE_DRIVER_START(gunbird)
 	MDRV_FRAMES_PER_SECOND(59.3)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* we're using IPT_VBLANK */
 
+	MDRV_MACHINE_START(psikyo)
 	MDRV_MACHINE_RESET(psikyo)
 
 	/* video hardware */
@@ -1646,6 +1667,7 @@ static MACHINE_DRIVER_START(s1945)
 	MDRV_FRAMES_PER_SECOND(59.3)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) /* we're using IPT_VBLANK */
 
+	MDRV_MACHINE_START(psikyo)
 	MDRV_MACHINE_RESET(psikyo)
 
 	/* video hardware */

@@ -77,6 +77,18 @@ void xavix_video_reset(void)
 
 VIDEO_START(xavix)
 {
+	state_save_register_global(xavix_spritereg);
+	state_save_register_global_array(xavix_tmap1_regs);
+	state_save_register_global_array(xavix_tmap2_regs);
+	state_save_register_global(xavix_sprite_xhigh_ignore_hack);
+	state_save_register_global_array(spritefragment_dmaparam1);
+	state_save_register_global_array(spritefragment_dmaparam2);
+	state_save_register_global_array(txarray);
+	state_save_register_global_2d_array(zbuffer);
+	state_save_register_global(tmp_dataaddress);
+	state_save_register_global(tmp_databit);
+	state_save_register_global(cur_bit);
+
 	return 0;
 }
 

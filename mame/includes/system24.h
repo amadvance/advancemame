@@ -27,3 +27,5 @@ READ32_HANDLER(system24temp_sys16_io_dword_r);
 
 /* End New Code */
 
+void system24_machine_state_save_register(void);
+

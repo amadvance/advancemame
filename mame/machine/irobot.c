@@ -985,3 +985,40 @@ void disassemble_instruction(irmb_ops* op)
 }
 #endif
 
+/**
+ * Register the state of the machine
+ */
+void irobot_machine_state_save_register(void)
+{
+	int i;
+
+	state_save_register_global(irvg_clear);
+	state_save_register_global(irvg_vblank);
+	state_save_register_global(irvg_running);
+	state_save_register_global(irmb_running);
+	state_save_register_global_ptr(mbRAM);
+	state_save_register_global_ptr(mbROM);
+	state_save_register_global(irobot_control_num);
+	state_save_register_global(irobot_statwr);
+	state_save_register_global(irobot_out0);
+	state_save_register_global(irobot_outx);
+	state_save_register_global(irobot_mpage);
+	state_save_register_global_ptr(irobot_combase_mb);
+	state_save_register_global_ptr(irobot_combase);
+	state_save_register_global(irobot_bufsel);
+	state_save_register_global(irobot_alphamap);
+	state_save_register_global_array(irmb_regs);
+	state_save_register_global(irmb_latch);
+	timer_register_callback(scanline_callback);
+
+	for (i = 0; i < sizeof(comRAM) / sizeof(comRAM[0]); ++i) {
+		state_save_register_item_ptr("comRAM", i, comRAM[i]);
+	}
+
+	for (i = 0; i < sizeof(irmb_stack) / sizeof(irmb_stack[0]); ++i) {
+		state_save_register_item_ptr("irmb_stack", i, irmb_stack[i]);
+	}
+	state_save_register_item_pointer("region_ram", 0, (memory_region(REGION_CPU1) + 0x1c000), 0x1800);
+	state_save_register_item_pointer("region_ram", 1, (memory_region(REGION_CPU2) + 0xc000), 0x4000);
+}
+

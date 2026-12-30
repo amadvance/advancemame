@@ -139,6 +139,15 @@ INPUT_PORTS_START(attckufo)
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
 INPUT_PORTS_END
 
+void attckufo_sound_state_save_register(void);
+
+static MACHINE_START(attckufo)
+{
+	attckufo_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(attckufo)
 	MDRV_CPU_ADD_TAG("main", M6502, 14318181 / 14)
 	MDRV_CPU_PROGRAM_MAP(cpu_map, 0)
@@ -146,6 +155,8 @@ static MACHINE_DRIVER_START(attckufo)
 	MDRV_FRAMES_PER_SECOND(60)
 
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(attckufo)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

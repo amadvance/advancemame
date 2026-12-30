@@ -21,6 +21,13 @@ extern UINT16* nmk16_mainram;
 static tilemap* bg_tilemap, * fg_tilemap, * tx_tilemap;
 static mame_bitmap* background_bitmap;
 
+/* state of the functions */
+static UINT8 mustang_scroll[4];
+static UINT8 nmk_scroll[4];
+static UINT8 nmk_scroll_2[4];
+static UINT16 vandyke_scroll[4];
+static UINT16 dolmen_scroll_scrollx;
+
 /**
  * Not 100% right yet (check attract mode in raphero)
  */
@@ -91,6 +98,24 @@ static void get_tile_info_0_8bit(int tile_index)
 }
 
 /**
+ * Register the state of the video hardware
+ */
+static void nmk16_video_state_save_register(void)
+{
+	state_save_register_global(gunnail_scrolly);
+	state_save_register_global(tharrier_scroll);
+	state_save_register_global(redraw_bitmap);
+	state_save_register_global(bgbank);
+	state_save_register_global(bioship_background_bank);
+	state_save_register_global_array(bioship_scroll);
+	state_save_register_global_array(mustang_scroll);
+	state_save_register_global_array(nmk_scroll);
+	state_save_register_global_array(nmk_scroll_2);
+	state_save_register_global_array(vandyke_scroll);
+	state_save_register_global(dolmen_scroll_scrollx);
+}
+
+/**
  * Start the video hardware emulation.
  */
 VIDEO_START(bioship)
@@ -98,6 +123,7 @@ VIDEO_START(bioship)
 	bg_tilemap = tilemap_create(macross_get_bg_tile_info, bg_scan, TILEMAP_TRANSPARENT, 16, 16, 256, 32);
 	tx_tilemap = tilemap_create(macross_get_tx_tile_info, tilemap_scan_cols, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 	spriteram_old = auto_malloc(0x1000);
+	state_save_register_global_pointer(spriteram_old, 0x1000 / 2);
 	spriteram_old2 = auto_malloc(0x1000);
 	background_bitmap = auto_bitmap_alloc(8192, 512);
 
@@ -114,6 +140,12 @@ VIDEO_START(bioship)
 
 	videoshift = 0; /* 256x224 screen, no shift */
 
+	state_save_register_global_pointer(spriteram_old2, (0x1000) / 2);
+
+	nmk16_video_state_save_register();
+
+	state_save_register_global_bitmap(background_bitmap);
+
 	return 0;
 }
 
@@ -123,6 +155,7 @@ VIDEO_START(strahl)
 	fg_tilemap = tilemap_create(strahl_get_fg_tile_info, bg_scan, TILEMAP_TRANSPARENT, 16, 16, 256, 32);
 	tx_tilemap = tilemap_create(macross_get_tx_tile_info, tilemap_scan_cols, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 	spriteram_old = auto_malloc(0x1000);
+	state_save_register_global_pointer(spriteram_old, 0x1000 / 2);
 	spriteram_old2 = auto_malloc(0x1000);
 
 	if (!bg_tilemap || !fg_tilemap || !spriteram_old || !spriteram_old2)
@@ -136,6 +169,11 @@ VIDEO_START(strahl)
 
 	videoshift = 0; /* 256x224 screen, no shift */
 	background_bitmap = NULL;
+
+	state_save_register_global_pointer(spriteram_old2, (0x1000) / 2);
+
+	nmk16_video_state_save_register();
+
 	return 0;
 }
 
@@ -144,6 +182,7 @@ VIDEO_START(macross)
 	bg_tilemap = tilemap_create(macross_get_bg_tile_info, bg_scan, TILEMAP_OPAQUE, 16, 16, 256, 32);
 	tx_tilemap = tilemap_create(macross_get_tx_tile_info, tilemap_scan_cols, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 	spriteram_old = auto_malloc(0x1000);
+	state_save_register_global_pointer(spriteram_old, 0x1000 / 2);
 	spriteram_old2 = auto_malloc(0x1000);
 
 	if (!bg_tilemap || !spriteram_old || !spriteram_old2)
@@ -157,6 +196,10 @@ VIDEO_START(macross)
 	videoshift = 0; /* 256x224 screen, no shift */
 	background_bitmap = NULL;
 
+	state_save_register_global_pointer(spriteram_old2, (0x1000) / 2);
+
+	nmk16_video_state_save_register();
+
 	return 0;
 }
 
@@ -165,6 +208,7 @@ VIDEO_START(gunnail)
 	bg_tilemap = tilemap_create(macross_get_bg_tile_info, bg_scan, TILEMAP_OPAQUE, 16, 16, 256, 32);
 	tx_tilemap = tilemap_create(macross_get_tx_tile_info, tilemap_scan_cols, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 	spriteram_old = auto_malloc(0x1000);
+	state_save_register_global_pointer(spriteram_old, 0x1000 / 2);
 	spriteram_old2 = auto_malloc(0x1000);
 
 	if (!bg_tilemap || !spriteram_old || !spriteram_old2)
@@ -180,6 +224,10 @@ VIDEO_START(gunnail)
 	/* from the other side of the tilemap (!) */
 	background_bitmap = NULL;
 
+	state_save_register_global_pointer(spriteram_old2, (0x1000) / 2);
+
+	nmk16_video_state_save_register();
+
 	return 0;
 }
 
@@ -188,6 +236,7 @@ VIDEO_START(macross2)
 	bg_tilemap = tilemap_create(macross_get_bg_tile_info, bg_scan, TILEMAP_OPAQUE, 16, 16, 1024, 128);
 	tx_tilemap = tilemap_create(macross_get_tx_tile_info, tilemap_scan_cols, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 	spriteram_old = auto_malloc(0x1000);
+	state_save_register_global_pointer(spriteram_old, 0x1000 / 2);
 	spriteram_old2 = auto_malloc(0x1000);
 
 	if (!bg_tilemap || !spriteram_old || !spriteram_old2)
@@ -201,6 +250,11 @@ VIDEO_START(macross2)
 	videoshift = 64; /* 384x224 screen, leftmost 64 pixels have to be retrieved */
 	/* from the other side of the tilemap (!) */
 	background_bitmap = NULL;
+
+	state_save_register_global_pointer(spriteram_old2, (0x1000) / 2);
+
+	nmk16_video_state_save_register();
+
 	return 0;
 }
 
@@ -209,6 +263,7 @@ VIDEO_START(tdragon2)
 	bg_tilemap = tilemap_create(macross_get_bg_tile_info, bg_scan_td2, TILEMAP_OPAQUE, 16, 16, 1024, 32);
 	tx_tilemap = tilemap_create(macross_get_tx_tile_info, tilemap_scan_cols, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 	spriteram_old = auto_malloc(0x1000);
+	state_save_register_global_pointer(spriteram_old, 0x1000 / 2);
 	spriteram_old2 = auto_malloc(0x1000);
 
 	if (!bg_tilemap || !spriteram_old || !spriteram_old2)
@@ -222,6 +277,11 @@ VIDEO_START(tdragon2)
 	videoshift = 64; /* 384x224 screen, leftmost 64 pixels have to be retrieved */
 	/* from the other side of the tilemap (!) */
 	background_bitmap = NULL;
+
+	state_save_register_global_pointer(spriteram_old2, (0x1000) / 2);
+
+	nmk16_video_state_save_register();
+
 	return 0;
 }
 
@@ -229,6 +289,7 @@ VIDEO_START(bjtwin)
 {
 	bg_tilemap = tilemap_create(bjtwin_get_bg_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 8, 8, 64, 32);
 	spriteram_old = auto_malloc(0x1000);
+	state_save_register_global_pointer(spriteram_old, 0x1000 / 2);
 	spriteram_old2 = auto_malloc(0x1000);
 
 	if (!bg_tilemap || !spriteram_old || !spriteram_old2)
@@ -240,6 +301,11 @@ VIDEO_START(bjtwin)
 	videoshift = 64; /* 384x224 screen, leftmost 64 pixels have to be retrieved */
 	/* from the other side of the tilemap (!) */
 	background_bitmap = NULL;
+
+	state_save_register_global_pointer(spriteram_old2, (0x1000) / 2);
+
+	nmk16_video_state_save_register();
+
 	return 0;
 }
 
@@ -296,43 +362,39 @@ WRITE16_HANDLER(nmk_txvideoram_w)
 
 WRITE16_HANDLER(mustang_scroll_w)
 {
-	static UINT8 scroll[4];
-
 	if (ACCESSING_MSB) {
-		scroll[offset] = (data >> 8) & 0xff;
+		mustang_scroll[offset] = (data >> 8) & 0xff;
 
 		if (offset & 2)
-			tilemap_set_scrolly(bg_tilemap, 0, scroll[2] * 256 + scroll[3]);
+			tilemap_set_scrolly(bg_tilemap, 0, mustang_scroll[2] * 256 + mustang_scroll[3]);
 		else
-			tilemap_set_scrollx(bg_tilemap, 0, scroll[0] * 256 + scroll[1] - videoshift);
+			tilemap_set_scrollx(bg_tilemap, 0, mustang_scroll[0] * 256 + mustang_scroll[1] - videoshift);
 	}
 }
 
 WRITE16_HANDLER(nmk_scroll_w)
 {
 	if (ACCESSING_LSB) {
-		static UINT8 scroll[4];
 
-		scroll[offset] = data & 0xff;
+		nmk_scroll[offset] = data & 0xff;
 
 		if (offset & 2)
-			tilemap_set_scrolly(bg_tilemap, 0, scroll[2] * 256 + scroll[3]);
+			tilemap_set_scrolly(bg_tilemap, 0, nmk_scroll[2] * 256 + nmk_scroll[3]);
 		else
-			tilemap_set_scrollx(bg_tilemap, 0, scroll[0] * 256 + scroll[1] - videoshift);
+			tilemap_set_scrollx(bg_tilemap, 0, nmk_scroll[0] * 256 + nmk_scroll[1] - videoshift);
 	}
 }
 
 WRITE16_HANDLER(nmk_scroll_2_w)
 {
 	if (ACCESSING_LSB) {
-		static UINT8 scroll[4];
 
-		scroll[offset] = data & 0xff;
+		nmk_scroll_2[offset] = data & 0xff;
 
 		if (offset & 2)
-			tilemap_set_scrolly(fg_tilemap, 0, scroll[2] * 256 + scroll[3]);
+			tilemap_set_scrolly(fg_tilemap, 0, nmk_scroll_2[2] * 256 + nmk_scroll_2[3]);
 		else
-			tilemap_set_scrollx(fg_tilemap, 0, scroll[0] * 256 + scroll[1] - videoshift);
+			tilemap_set_scrollx(fg_tilemap, 0, nmk_scroll_2[0] * 256 + nmk_scroll_2[1] - videoshift);
 	}
 }
 
@@ -346,12 +408,10 @@ WRITE16_HANDLER(nmk_scroll_3_w)
 
 WRITE16_HANDLER(vandyke_scroll_w)
 {
-	static UINT16 scroll[4];
+	vandyke_scroll[offset] = data;
 
-	scroll[offset] = data;
-
-	tilemap_set_scrollx(bg_tilemap, 0, scroll[0] * 256 + (scroll[1] >> 8));
-	tilemap_set_scrolly(bg_tilemap, 0, scroll[2] * 256 + (scroll[3] >> 8));
+	tilemap_set_scrollx(bg_tilemap, 0, vandyke_scroll[0] * 256 + (vandyke_scroll[1] >> 8));
+	tilemap_set_scrolly(bg_tilemap, 0, vandyke_scroll[2] * 256 + (vandyke_scroll[3] >> 8));
 }
 
 WRITE16_HANDLER(manybloc_scroll_w)
@@ -694,11 +754,10 @@ VIDEO_UPDATE(tomagic)
 
 WRITE16_HANDLER(dolmen_scroll_w)
 {
-	static UINT16 scrollx;
 	switch (data & 0xff00) {
-	case 0x0000 : scrollx = (scrollx & 0x00ff) | ((data & 0xff) << 8); break;
-	case 0x0100 : scrollx = (scrollx & 0xff00) | (data & 0xff); break;
+	case 0x0000 : dolmen_scroll_scrollx = (dolmen_scroll_scrollx & 0x00ff) | ((data & 0xff) << 8); break;
+	case 0x0100 : dolmen_scroll_scrollx = (dolmen_scroll_scrollx & 0xff00) | (data & 0xff); break;
 	}
-	tilemap_set_scrollx(bg_tilemap, 0, scrollx);
+	tilemap_set_scrollx(bg_tilemap, 0, dolmen_scroll_scrollx);
 }
 

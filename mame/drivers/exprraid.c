@@ -79,6 +79,9 @@ extern VIDEO_UPDATE(exprraid);
 
 static UINT8* main_ram;
 
+/* state of the functions */
+static int exprraid_interrupt_coin = 0;
+
 static READ8_HANDLER(exprraid_protection_r)
 {
 	switch (offset) {
@@ -283,15 +286,20 @@ static struct YM3526interface ym3526_interface =
 
 static INTERRUPT_GEN(exprraid_interrupt)
 {
-	static int coin = 0;
-
 	if ((~readinputport(3)) & 0xc0) {
-		if (coin == 0) {
-			coin = 1;
+		if (exprraid_interrupt_coin == 0) {
+			exprraid_interrupt_coin = 1;
 			cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 		}
 	} else
-		coin = 0;
+		exprraid_interrupt_coin = 0;
+}
+
+static MACHINE_START(exprraid)
+{
+	state_save_register_global(exprraid_interrupt_coin);
+
+	return 0;
 }
 
 static MACHINE_DRIVER_START(exprraid)
@@ -306,6 +314,8 @@ static MACHINE_DRIVER_START(exprraid)
 	/* IRQs are caused by the YM3526 */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(exprraid)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

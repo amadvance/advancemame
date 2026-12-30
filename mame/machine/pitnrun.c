@@ -143,3 +143,21 @@ READ8_HANDLER(pitnrun_68705_portC_r)
 	return (zready << 0) | (zaccept << 1);
 }
 
+/**
+ * Register the state of the machine
+ */
+void pitnrun_machine_state_save_register(void)
+{
+	state_save_register_global(fromz80);
+	state_save_register_global(toz80);
+	state_save_register_global(zaccept);
+	state_save_register_global(zready);
+	state_save_register_global(portA_in);
+	state_save_register_global(portA_out);
+	state_save_register_global(address);
+	timer_register_callback(pitnrun_mcu_real_data_r);
+	timer_register_callback(pitnrun_mcu_real_data_w);
+	timer_register_callback(pitnrun_mcu_data_real_r);
+	timer_register_callback(pitnrun_mcu_status_real_w);
+}
+

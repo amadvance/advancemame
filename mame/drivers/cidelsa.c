@@ -354,12 +354,17 @@ static INTERRUPT_GEN(draco_interrupt)
 	}
 }
 
+static void cidelsa_state_save_register(void);
+
 static MACHINE_START(destryer)
 {
 	state_save_register_global(cdp1802_mode);
 	state_save_register_global_array(cidelsa_pcb);
 	state_save_register_global(cdp1869_prd);
 	state_save_register_global(cdp1869_pcb);
+
+	cidelsa_state_save_register();
+
 	return 0;
 }
 
@@ -371,6 +376,9 @@ static MACHINE_START(draco)
 	state_save_register_global(cdp1869_pcb);
 	state_save_register_global(draco_sound);
 	state_save_register_global(draco_ay_latch);
+
+	cidelsa_state_save_register();
+
 	return 0;
 }
 
@@ -387,6 +395,14 @@ static MACHINE_RESET(destryer)
 	draco_sound = 0;
 	draco_ay_latch = 0;
 	timer_set(TIME_IN_MSEC(200), 0, set_cpu_mode);
+}
+
+/**
+ * Register the state of the driver
+ */
+static void cidelsa_state_save_register(void)
+{
+	timer_register_callback(set_cpu_mode);
 }
 
 static MACHINE_DRIVER_START(destryer)

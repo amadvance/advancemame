@@ -35,6 +35,9 @@ VIDEO_START(sprint2)
 		return 1;
 	}
 
+	state_save_register_global_array(collision);
+	state_save_register_global_bitmap(helper);
+
 	return 0;
 }
 

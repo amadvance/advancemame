@@ -310,6 +310,10 @@ VIDEO_START(pgm)
 	/* easier this way because of the funky sprite format */
 	sprite_temp_render = auto_malloc(0x400 * 0x200 * 2);
 
+	state_save_register_global_pointer(sprite_temp_render, (0x400 * 0x200 * 2) / 2);
+
+	state_save_register_global_ptr(pgm_sprite_source);
+
 	return 0;
 }
 

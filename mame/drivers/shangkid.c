@@ -277,6 +277,15 @@ static ADDRESS_MAP_START(sound_portmap, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x00, 0x00) AM_READWRITE(shangkid_soundlatch_r, DAC_0_data_w)
 ADDRESS_MAP_END
 
+static MACHINE_START(shangkid)
+{
+	state_save_register_global(bbx_sound_enable);
+	state_save_register_global(bbx_AY8910_control);
+	state_save_register_global(sound_latch);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(chinhero)
 
 	/* basic machine hardware */
@@ -294,6 +303,7 @@ static MACHINE_DRIVER_START(chinhero)
 	MDRV_CPU_PROGRAM_MAP(sound_map, 0)
 	MDRV_CPU_IO_MAP(sound_portmap, 0)
 
+	MDRV_MACHINE_START(shangkid)
 	MDRV_MACHINE_RESET(chinhero)
 
 	MDRV_FRAMES_PER_SECOND(60)
@@ -362,6 +372,8 @@ static MACHINE_DRIVER_START(dynamski)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(shangkid)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

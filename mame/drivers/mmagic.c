@@ -223,6 +223,16 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
+static MACHINE_START(mmagic)
+{
+	state_save_register_global(ball_x);
+	state_save_register_global(ball_y);
+	state_save_register_global(tile_color_base);
+	state_save_register_global(audio_state);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(mmagic)
 	MDRV_CPU_ADD(8085A, 6144000 / 2)
 	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
@@ -230,6 +240,8 @@ static MACHINE_DRIVER_START(mmagic)
 
 	MDRV_FRAMES_PER_SECOND(6144000.0 / (384 * 264))
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(mmagic)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 192)

@@ -236,6 +236,20 @@ static struct BSMT2000interface bsmt2000_interface =
 	REGION_SOUND1
 };
 
+static MACHINE_START(btoads)
+{
+	state_save_register_global(main_to_sound_data);
+	state_save_register_global(main_to_sound_ready);
+	state_save_register_global(sound_to_main_data);
+	state_save_register_global(sound_to_main_ready);
+	state_save_register_global(sound_int_state);
+	timer_register_callback(0);
+	timer_register_callback(delayed_sound_w);
+	tlc34076_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(btoads)
 
 	MDRV_CPU_ADD(TMS34020, 40000000 / TMS34020_CLOCK_DIVIDER)
@@ -247,6 +261,7 @@ static MACHINE_DRIVER_START(btoads)
 	MDRV_CPU_IO_MAP(sound_io_map, 0)
 	MDRV_CPU_PERIODIC_INT(sound_interrupt, TIME_IN_HZ(183))
 
+	MDRV_MACHINE_START(btoads)
 	MDRV_MACHINE_RESET(btoads)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((1000000 * (256 - 224)) / (60 * 256))

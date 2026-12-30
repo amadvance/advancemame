@@ -115,6 +115,14 @@ WRITE8_HANDLER(thief_videoram_w)
 	if (thief_write_mask & 0x8) dest[0x2000 * 3] = data;
 }
 
+/**
+ * Draw again the pages after loading a state
+ */
+static void thief_video_postload(void)
+{
+	memset(dirtybuffer, 1, 0x2000 * 2);
+}
+
 VIDEO_START(thief)
 {
 	memset(&thief_coprocessor, 0x00, sizeof(thief_coprocessor));
@@ -125,6 +133,7 @@ VIDEO_START(thief)
 		return 1;
 
 	videoram = auto_malloc(0x2000 * 4 * 2);
+	state_save_register_global_pointer(videoram, 0x2000 * 4 * 2);
 	memset(videoram, 0, 0x2000 * 4 * 2);
 
 	dirtybuffer = auto_malloc(0x2000 * 2);
@@ -132,6 +141,17 @@ VIDEO_START(thief)
 
 	thief_coprocessor.image_ram = auto_malloc(0x2000);
 	thief_coprocessor.context_ram = auto_malloc(0x400);
+	memset(thief_coprocessor.image_ram, 0, 0x2000);
+	memset(thief_coprocessor.context_ram, 0, 0x400);
+
+	state_save_register_func_postload(thief_video_postload);
+	state_save_register_global(thief_read_mask);
+	state_save_register_global(thief_write_mask);
+	state_save_register_global(thief_video_control);
+	state_save_register_item_pointer("thief_coprocessor", 0, thief_coprocessor.context_ram, 0x400);
+	state_save_register_item("thief_coprocessor", 0, thief_coprocessor.bank);
+	state_save_register_item_pointer("thief_coprocessor", 0, thief_coprocessor.image_ram, 0x2000);
+	state_save_register_item_array("thief_coprocessor", 0, thief_coprocessor.param);
 
 	return 0;
 }

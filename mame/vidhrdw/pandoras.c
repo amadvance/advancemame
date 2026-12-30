@@ -85,6 +85,8 @@ VIDEO_START(pandoras)
 	if (!layer0)
 		return 1;
 
+	state_save_register_global(flipscreen);
+
 	return 0;
 }
 

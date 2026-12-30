@@ -724,6 +724,20 @@ static esrip_config rip_config =
 	REGION_PROMS
 };
 
+static MACHINE_START(esripsys)
+{
+	state_save_register_item_array("sound_ptm", 0, sound_ptm.latch);
+	state_save_register_item_array("sound_ptm", 0, sound_ptm.counter);
+	state_save_register_item_array("sound_ptm", 0, sound_ptm.control);
+	state_save_register_item("sound_ptm", 0, sound_ptm.status);
+	state_save_register_item("sound_ptm", 0, sound_ptm.status_read);
+	state_save_register_item("sound_ptm", 0, sound_ptm.write_msb);
+	state_save_register_item("sound_ptm", 0, sound_ptm.read_lsb);
+	timer_register_callback(delayed_bank_swap);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(esripsys)
 	MDRV_CPU_ADD(M6809, ESRIPSYS_E_CLOCK)
 	MDRV_CPU_PROGRAM_MAP(game_cpu_map, 0)
@@ -741,6 +755,7 @@ static MACHINE_DRIVER_START(esripsys)
 	MDRV_INTERLEAVE(100)
 	MDRV_FRAMES_PER_SECOND((double)ESRIPSYS_PIXEL_CLOCK / (ESRIPSYS_HTOTAL * ESRIPSYS_VTOTAL))
 	MDRV_VBLANK_DURATION(0)
+	MDRV_MACHINE_START(esripsys)
 	MDRV_NVRAM_HANDLER(esripsys)
 	MDRV_MACHINE_RESET(esripsys)
 

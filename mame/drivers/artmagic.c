@@ -599,6 +599,22 @@ INPUT_PORTS_END
  *     derived frame rate = 15685/312 = 50.27Hz
  */
 
+static MACHINE_START(artmagic)
+{
+	state_save_register_global(tms_irq);
+	state_save_register_global(hack_irq);
+	state_save_register_global_array(prot_input);
+	state_save_register_global(prot_input_index);
+	state_save_register_global_array(prot_output);
+	state_save_register_global(prot_output_index);
+	state_save_register_global(prot_output_bit);
+	state_save_register_global(prot_bit_index);
+	state_save_register_global(prot_save);
+	tlc34076_state_save_register();
+
+	return 0;
+}
+
 MACHINE_DRIVER_START(artmagic)
 
 	/* basic machine hardware */
@@ -609,6 +625,7 @@ MACHINE_DRIVER_START(artmagic)
 	MDRV_CPU_CONFIG(tms_config)
 	MDRV_CPU_PROGRAM_MAP(tms_map, 0)
 
+	MDRV_MACHINE_START(artmagic)
 	MDRV_MACHINE_RESET(artmagic)
 	MDRV_FRAMES_PER_SECOND(50.27)
 	MDRV_VBLANK_DURATION((1000000 * (312 - 256)) / (50.27 * 312))

@@ -200,6 +200,8 @@ WRITE16_HANDLER(nemesis_characterram_word_w)
 	}
 }
 
+static void nemesis_video_postload(void);
+
 /**
  * Claim a palette dirty array
  */
@@ -254,6 +256,10 @@ VIDEO_START(nemesis)
 
 	flipscreen = 0;
 	tilemap_flip = 0;
+
+	state_save_register_global(tilemap_flip);
+	state_save_register_global(flipscreen);
+	state_save_register_func_postload(nemesis_video_postload);
 
 	return 0;
 }
@@ -565,5 +571,28 @@ VIDEO_UPDATE(salamand)
 	}
 
 	draw_sprites(bitmap, cliprect);
+}
+
+/**
+ * Draw again everything after loading a state
+ */
+static void nemesis_video_postload(void)
+{
+	if (char_dirty)
+		memset(char_dirty, 1, 2048);
+	if (sprite_dirty)
+		memset(sprite_dirty, 1, 512);
+	if (sprite3216_dirty)
+		memset(sprite3216_dirty, 1, 256);
+	if (sprite816_dirty)
+		memset(sprite816_dirty, 1, 1024);
+	if (sprite1632_dirty)
+		memset(sprite1632_dirty, 1, 256);
+	if (sprite3232_dirty)
+		memset(sprite3232_dirty, 1, 128);
+	if (sprite168_dirty)
+		memset(sprite168_dirty, 1, 1024);
+	if (sprite6464_dirty)
+		memset(sprite6464_dirty, 1, 32);
 }
 

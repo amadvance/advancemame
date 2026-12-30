@@ -115,6 +115,7 @@ static void* ym2612_start(int sndindex, int clock, const void* config)
 	/* initialize YM2612 */
 	info->chip = YM2612Init(info, sndindex, clock, rate, TimerHandler, IRQHandler);
 
+	state_save_register_item_array("ym2612", sndindex, info->lastfired);
 	state_save_register_func_postload_ptr(ym2612_postload, info);
 
 	if (info->chip)

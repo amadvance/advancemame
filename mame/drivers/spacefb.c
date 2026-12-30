@@ -128,6 +128,12 @@ PALETTE_INIT(spacefb);
 WRITE8_HANDLER(spacefb_video_control_w);
 WRITE8_HANDLER(spacefb_port_2_w);
 
+/* state of the functions */
+static int spacefb_port_1_bit0 = 0;
+static int spacefb_port_1_bit6 = 0;
+static int spacefb_port_1_bit7 = 0;
+static int explosion_playing = 0;
+
 static INTERRUPT_GEN(spacefb_interrupt)
 {
 	if (cpu_getiloops() != 0) cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xcf); /* RST 08h */
@@ -153,10 +159,6 @@ static READ8_HANDLER(spacefb_sh_t1_r)
 
 static WRITE8_HANDLER(spacefb_port_1_w)
 {
-	static int bit0 = 0;
-	static int bit6 = 0;
-	static int bit7 = 0;
-	static int explosion_playing = 0;
 	int bit;
 
 	spacefb_sound_latch = data;
@@ -164,17 +166,17 @@ static WRITE8_HANDLER(spacefb_port_1_w)
 
 /* Enemy killed */
 	bit = 1 - (data & 1);
-	if ((bit) & (!bit0)) {
+	if ((bit) & (!spacefb_port_1_bit0)) {
 		sample_start(0, 0, 0);
 	}
-	bit0 = bit;
+	spacefb_port_1_bit0 = bit;
 
 /* Ship fire */
 	bit = 1 - ((data >> 6) & 1);
-	if ((bit) && (!bit6)) {
+	if ((bit) && (!spacefb_port_1_bit6)) {
 		sample_start(1, 1, 0);
 	}
-	bit6 = bit;
+	spacefb_port_1_bit6 = bit;
 
 /*
  * Explosion Noise
@@ -185,7 +187,7 @@ static WRITE8_HANDLER(spacefb_port_1_w)
  * We loop it just in case it runs out
  */
 	bit = 1 - ((data >> 7) & 1);
-	if (bit ^ bit7) {
+	if (bit ^ spacefb_port_1_bit7) {
 		if (bit) {
 			/* Start looping noise */
 			sample_start(2, 2, 1);
@@ -196,7 +198,7 @@ static WRITE8_HANDLER(spacefb_port_1_w)
 			explosion_playing = 0;
 		}
 	}
-	bit7 = bit;
+	spacefb_port_1_bit7 = bit;
 
 }
 
@@ -398,6 +400,20 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 } /* end of array */
 };
 
+void spacefb_video_state_save_register(void);
+
+static MACHINE_START(spacefb)
+{
+	state_save_register_global(spacefb_sound_latch);
+	state_save_register_global(spacefb_port_1_bit0);
+	state_save_register_global(spacefb_port_1_bit6);
+	state_save_register_global(spacefb_port_1_bit7);
+	state_save_register_global(explosion_playing);
+	spacefb_video_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(spacefb)
 
 	/* basic machine hardware */
@@ -414,6 +430,8 @@ static MACHINE_DRIVER_START(spacefb)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(3)
+
+	MDRV_MACHINE_START(spacefb)
 
 	/* video hardware */
 	/* there is no real character graphics, only 8*8 and 4*4 sprites */

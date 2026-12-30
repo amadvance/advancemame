@@ -469,6 +469,18 @@ static struct Samplesinterface custom_interface =
 	meadows_sh_start
 };
 
+static MACHINE_START(meadows)
+{
+	state_save_register_global(cycles_at_vsync);
+	state_save_register_global(main_sense_state);
+	state_save_register_global(sound_sense_state);
+	state_save_register_global(coin1_state);
+	state_save_register_global(minferno_sense);
+	meadows_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(meadows)
 
 	/* basic machine hardware */
@@ -484,6 +496,8 @@ static MACHINE_DRIVER_START(meadows)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(10)
+
+	MDRV_MACHINE_START(meadows)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -517,6 +531,8 @@ static MACHINE_DRIVER_START(minferno)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0) /* VBLANK is defined by visible area */
+
+	MDRV_MACHINE_START(meadows)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)

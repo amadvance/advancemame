@@ -716,6 +716,15 @@ static INTERRUPT_GEN(roundup5_interrupt)
 	cpunum_set_input_line_and_vector(0, 0, HOLD_LINE, 0xc8 / 4); /* VBL */
 }
 
+static MACHINE_START(tatsumi)
+{
+	state_save_register_global_array(bigfight_a20000);
+	state_save_register_global_array(bigfight_a40000);
+	state_save_register_global_array(bigfight_a60000);
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(roundup5)
 
 	/* basic machine hardware */
@@ -732,6 +741,8 @@ static MACHINE_DRIVER_START(roundup5)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(100)
+
+	MDRV_MACHINE_START(tatsumi)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
@@ -775,6 +786,8 @@ static MACHINE_DRIVER_START(bigfight)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(200)
 
+	MDRV_MACHINE_START(tatsumi)
+
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
 	MDRV_SCREEN_SIZE(40 * 8, 32 * 8)
@@ -816,6 +829,8 @@ static MACHINE_DRIVER_START(cyclwarr)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(200)
+
+	MDRV_MACHINE_START(tatsumi)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)

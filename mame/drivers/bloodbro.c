@@ -526,6 +526,13 @@ SEIBU_SOUND_SYSTEM_YM3812_HARDWARE
 
 /* Machine Drivers */
 
+static MACHINE_START(bloodbro)
+{
+	seibu_sound_state_save_register();
+
+	return 0;
+}
+
 static MACHINE_DRIVER_START(bloodbro)
 	/* basic machine hardware */
 	MDRV_CPU_ADD_TAG("main", M68000, 10000000) /* 10 MHz */
@@ -537,6 +544,7 @@ static MACHINE_DRIVER_START(bloodbro)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
+	MDRV_MACHINE_START(bloodbro)
 	MDRV_MACHINE_RESET(seibu_sound_1)
 
 	/* video hardware */
