@@ -4950,11 +4950,11 @@ GAME(1986, gardiab, gardia, gardiab, brain, gardiab, ROT270, "bootleg", "Gardia 
 GAME(1986, wboysys2, wboy, wbml, wboy, wboy, ROT0, "Escape (Sega license)", "Wonder Boy (system 2, set 1, 315-5177)", GAME_SUPPORTS_SAVE)
 GAME(1987, tokisens, 0, wbml, tokisens, wbml, ROT90, "Sega", "Toki no Senshi - Chrono Soldier (MC-8123, 317-0040)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 GAME(1987, tokisensa, tokisens, wbml, tokisens, 0, ROT90, "Sega", "Toki no Senshi - Chrono Soldier (prototype?)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
-GAME(1987, wbml, 0, wbml, wbml, wbml, ROT0, "Sega / Westone", "Wonder Boy: Monster Land (Japan New Ver., MC-8123, 317-0043)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
-GAME(1987, wbmljo, wbml, wbml, wbml, wbml, ROT0, "Sega / Westone", "Wonder Boy: Monster Land (Japan Old Ver., MC-8123, 317-0043)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
-GAME(1987, wbmljb, wbml, wbml, wbml, bootlegb, ROT0, "bootleg", "Wonder Boy: Monster Land (Japan bootleg)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
-GAME(1987, wbmlb, wbml, wbml, wbml, bootlegb, ROT0, "bootleg", "Wonder Boy: Monster Land (English bootleg set 1)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
-GAME(2009, wbmlvc, wbml, wbml, wbml, bootlegb, ROT0, "Sega", "Wonder Boy: Monster Land (English, Virtual Console)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAMEO(1987, wbml, wbmlvc, 0, wbml, wbml, wbml, ROT0, "Sega / Westone", "Wonder Boy: Monster Land (Japan New Ver., MC-8123, 317-0043)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE) /* grouped with the official English version of the same game */
+GAMEO(1987, wbmljo, wbmlvc, wbml, wbml, wbml, wbml, ROT0, "Sega / Westone", "Wonder Boy: Monster Land (Japan Old Ver., MC-8123, 317-0043)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE) /* grouped with the official English version of the same game */
+GAMEO(1987, wbmljb, wbmlvc, wbml, wbml, wbml, bootlegb, ROT0, "bootleg", "Wonder Boy: Monster Land (Japan bootleg)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE) /* grouped with the official English version of the same game */
+GAMEO(1987, wbmlb, wbmlvc, wbml, wbml, wbml, bootlegb, ROT0, "bootleg", "Wonder Boy: Monster Land (English bootleg set 1)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE) /* grouped with the official English version of the same game */
+GAMEO(2009, wbmlvc, 0, wbml, wbml, wbml, bootlegb, ROT0, "Sega", "Wonder Boy: Monster Land (English, Virtual Console)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE) /* the official English version is the parent, with the ROMs shared with the MAME parent wbml */
 GAME(1987, dakkochn, 0, dakkochn, dakkochn, wbml, ROT0, "White Board", "DakkoChan House (MC-8123B, 317-5014)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 GAME(1987, blockgalb, blockgal, blockgalb, blockgal, bootleg, ROT90, "bootleg", "Block Gal (bootleg)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 GAME(1988, ufosensi, 0, ufosensi, ufosensi, ufosensi, ROT0, "Sega", "Ufo Senshi Yohko Chan (MC-8123, 317-0064)", GAME_SUPPORTS_SAVE)
