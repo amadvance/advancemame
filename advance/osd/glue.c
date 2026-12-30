@@ -2711,9 +2711,12 @@ static void glue_analog_axe(struct mame_analog_map_entry* e, const input_port_an
 		e->y = -s->value;
 		return;
 	case IPT_DIAL :
-	case IPT_DIAL_V :
 		e->x = s->value;
 		return;
+	case IPT_DIAL_V :
+		/* show the movement, as the position has no limits, 8 steps move the slider at the extreme */
+		v = s->delta * 16;
+		break;
 	case IPT_TRACKBALL_X :
 	case IPT_TRACKBALL_Y :
 	case IPT_MOUSE_X :
@@ -2808,7 +2811,6 @@ static unsigned glue_analog_kind(unsigned type)
 	case IPT_PEDAL3 :
 		return MAME_ANALOG_PEDAL;
 	case IPT_DIAL :
-	case IPT_DIAL_V :
 		return MAME_ANALOG_DIAL;
 	case IPT_TRACKBALL_X :
 	case IPT_TRACKBALL_Y :

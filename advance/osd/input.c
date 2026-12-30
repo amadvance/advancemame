@@ -2042,6 +2042,8 @@ static unsigned search_analog_control(unsigned player, const char* stick_name, c
 /**
  * Check if an axe is reserved to another control when the second stick is in use.
  * The analog stick keeps only the first stick, and the paddle only the second one.
+ * The vertical dial gets nothing, because its axes are the ones of the trackball used with
+ * the first stick, like in Shootout Pool, and one movement would move both.
  */
 static adv_bool analog_axe_is_reserved(unsigned control, const char* axe_name)
 {
@@ -2054,6 +2056,8 @@ static adv_bool analog_axe_is_reserved(unsigned control, const char* axe_name)
 	case INPUT_ANALOG_PADDLE_X :
 	case INPUT_ANALOG_PADDLE_Y :
 		return !is_second;
+	case INPUT_ANALOG_DIAL_Y :
+		return 1;
 	}
 
 	return 0;

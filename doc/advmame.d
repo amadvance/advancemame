@@ -1644,6 +1644,8 @@ Configuration
 	The same happens if the game has a second stick.
 	The `stickz` control uses the `ry` axe, if the joystick has not a real
 	`z` axe, because a trigger is not centered when released.
+	The `dialy` control gets no axe, because it would move with the
+	trackball, like in Shootout Pool.
 	In these cases the default keys of the first player are J, L for the
 	horizontal direction and I, K for the vertical one, instead of
 	the arrows.
