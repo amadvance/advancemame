@@ -140,6 +140,8 @@ VIDEO_UPDATE(wcvol95)
 
 	deco16_pf12_update(deco16_pf1_rowscroll, deco16_pf2_rowscroll);
 
+	/* the background can be disabled */
+	fillbitmap(bitmap, Machine->pens[256], cliprect);
 	deco16_tilemap_2_draw(bitmap, cliprect, TILEMAP_IGNORE_TRANSPARENCY, 0);
 	simpl156_drawsprites(bitmap, cliprect);
 	deco16_tilemap_1_draw(bitmap, cliprect, 0, 0);
