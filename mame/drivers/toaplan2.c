@@ -4870,7 +4870,8 @@ ROM_END
 
 ROM_START(truxton2)
 	ROM_REGION(0x080000, REGION_CPU1, 0) /* Main 68K code */
-	ROM_LOAD16_WORD_SWAP("tp024_1.bin", 0x000000, 0x080000, CRC(f5cfe6ee) SHA1(30979888a4cd6500244117748f28386a7e20a169))
+	/* program ROM is byte swapped ! */
+	ROM_LOAD16_WORD("tp024_1.bin", 0x000000, 0x080000, CRC(f5cfe6ee) SHA1(30979888a4cd6500244117748f28386a7e20a169))
 
 	ROM_REGION(0x200000, REGION_GFX1, ROMREGION_DISPOSE)
 	ROM_LOAD("tp024_4.bin", 0x000000, 0x100000, CRC(805c449e) SHA1(fdf985344145bd320b88b9b0c25e73066c9b2ada))
@@ -5619,7 +5620,7 @@ GAME(1992, dogyuun, 0, dogyuun, dogyuun, dogyuun, ROT270, "Toaplan", "Dogyuun", 
 GAME(1992, dogyuunto, dogyuun, dogyuunto, dogyuun, T2_Z80, ROT270, "Toaplan", "Dogyuun (8/25/1992 location test)", GAME_SUPPORTS_SAVE)
 GAME(1993, kbash, 0, kbash, kbash, kbash, ROT0, "Toaplan / Atari", "Knuckle Bash", GAME_SUPPORTS_SAVE)
 GAME(1999, kbash2, 0, kbash2, kbash2, T2_noZ80, ROT0, "bootleg", "Knuckle Bash 2 (bootleg of Knuckle Bash)", GAME_SUPPORTS_SAVE)
-GAME(1992, truxton2, 0, truxton2, truxton2, T2_noZ80, ROT270, "Toaplan", "Truxton II / Tatsujin Oh", 0)
+GAME(1992, truxton2, 0, truxton2, truxton2, T2_noZ80, ROT270, "Toaplan", "Truxton II / Tatsujin Oh", GAME_SUPPORTS_SAVE)
 GAME(1991, pipibibs, 0, pipibibs, pipibibs, T2_Z80, ROT0, "Toaplan", "Pipi & Bibis / Whoopee!! (Z80 sound cpu, set 1)", GAME_SUPPORTS_SAVE)
 GAME(1991, whoopee, pipibibs, tekipaki, whoopee, T2_Z180, ROT0, "Toaplan", "Pipi & Bibis / Whoopee!! (Teki Paki hardware)", GAME_SUPPORTS_SAVE)
 GAME(1991, pipibibsbl, pipibibs, pipibibi, pipibibi, pipibibi, ROT0, "bootleg", "Pipi & Bibis / Whoopee!! (bootleg, encrypted)", GAME_SUPPORTS_SAVE)
