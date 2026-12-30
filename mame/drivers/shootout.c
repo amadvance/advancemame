@@ -463,7 +463,19 @@ static DRIVER_INIT(shootout)
 	memory_configure_bank_decrypted(1, 0, 16, decrypt + 0x8000, 0x4000);
 }
 
+/**
+ * The Japanese set has a standard 6502, its opcodes are not encrypted.
+ */
+static DRIVER_INIT(shootouj)
+{
+	int i;
+
+	/* the unused bits of the YM2203 port are high after the reset, ignore them */
+	for (i = 0; i < 16; ++i)
+		memory_configure_bank(1, i, 1, memory_region(REGION_CPU1) + 0x10000 + (i & 3) * 0x4000, 0x4000);
+}
+
 GAME(1985, shootout, 0, shootout, shootout, shootout, ROT0, "Data East USA", "Shoot Out (US)", GAME_SUPPORTS_SAVE)
-GAME(1985, shootoutj, shootout, shootouj, shootouj, shootout, ROT0, "Data East Corporation", "Shoot Out (Japan)", 0)
+GAME(1985, shootoutj, shootout, shootouj, shootouj, shootouj, ROT0, "Data East Corporation", "Shoot Out (Japan)", GAME_SUPPORTS_SAVE)
 GAME(1985, shootoutb, shootout, shootouj, shootout, shootout, ROT0, "bootleg", "Shoot Out (Korean Bootleg)", GAME_SUPPORTS_SAVE)
 
