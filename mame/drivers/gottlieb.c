@@ -144,6 +144,8 @@
  *
  * - The vertical axis of the joystick of Cobra Command is inverted, because
  *   with the MAME definition the movement is upside down.
+ * - The start buttons of Cobra Command also work as the fire ones, because the
+ *   game ignores them and starts with the fire buttons.
  */
 
 #include "driver.h"
@@ -2499,6 +2501,26 @@ static DRIVER_INIT(laserdsc)
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x05806, 0x05806, 0, 0, gottlieb_laserdisc_mpx_w);
 }
 
+/**
+ * Joystick and buttons of Cobra Command.
+ *
+ * The game never checks the start buttons in the bits 6 and 7 of IN1. It starts
+ * a game for one player with the second button, bit 6, and for two players with
+ * the first one, bit 5, so the start buttons are also reported there.
+ */
+static READ8_HANDLER(cobram3_IN4_r)
+{
+	int start = readinputportbytag("IN1");
+
+	return readinputportbytag("IN4") | (start & 0x40) | ((start & 0x80) >> 2);
+}
+
+static DRIVER_INIT(cobram3)
+{
+	init_laserdsc();
+	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x05804, 0x05804, 0, 0, cobram3_IN4_r);
+}
+
 static DRIVER_INIT(qbert)
 {
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x05803, 0x05803, 0, 0, qbert_output_w);
@@ -2522,8 +2544,8 @@ GAME(1983, qbertqub, 0, qbert, qbertqub, 0, ROT270, "Mylstar", "Q*bert's Qubes",
 GAME(1984, curvebal, 0, gottlieb, curvebal, 0, ROT270, "Mylstar", "Curve Ball", GAME_SUPPORTS_SAVE)
 GAME(1983, screwloo, 0, gottlieb2, screwloo, gottlieb, ROT0, "Mylstar", "Screw Loose (prototype)", GAME_SUPPORTS_SAVE)
 GAME(1983, mach3, 0, gottlieb_laserdisc, mach3, laserdsc, ROT0, "Mylstar", "M.A.C.H. 3 (set 1)", GAME_SUPPORTS_SAVE)
-GAME(1984, cobram3, cobra, cobram3, cobram3, laserdsc, ROT0, "Data East", "Cobra Command (M.A.C.H. 3 hardware, set 1)", GAME_SUPPORTS_SAVE)
-GAME(1984, cobram3a, cobra, cobram3, cobram3, laserdsc, ROT0, "Data East", "Cobra Command (M.A.C.H. 3 hardware, set 2)", GAME_SUPPORTS_SAVE)
+GAME(1984, cobram3, cobra, cobram3, cobram3, cobram3, ROT0, "Data East", "Cobra Command (M.A.C.H. 3 hardware, set 1)", GAME_SUPPORTS_SAVE)
+GAME(1984, cobram3a, cobra, cobram3, cobram3, cobram3, ROT0, "Data East", "Cobra Command (M.A.C.H. 3 hardware, set 2)", GAME_SUPPORTS_SAVE)
 GAME(1984, usvsthem, 0, gottlieb_laserdisc, usvsthem, laserdsc, ROT0, "Mylstar", "Us vs. Them", GAME_SUPPORTS_SAVE)
 GAME(1984, 3stooges, 0, stooges, 3stooges, stooges, ROT0, "Mylstar", "The Three Stooges In Brides Is Brides (set 1)", GAME_SUPPORTS_SAVE)
 GAME(1984, vidvince, 0, vidvince, vidvince, gottlieb, ROT0, "Mylstar", "Video Vince and the Game Factory (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE) /* sprite wrapping issues */
