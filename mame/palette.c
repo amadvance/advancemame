@@ -227,7 +227,7 @@ static void internal_set_shadow_preset(int mode, double factor, int dr, int dg, 
 
 	static double oldfactor[MAX_SHADOW_PRESETS] = { -1, -1, -1, -1 };
 	static int oldRGB[MAX_SHADOW_PRESETS][3] = { { -1, -1, -1 }, { -1, -1, -1 }, { -1, -1, -1 }, { -1, -1, -1 } };
-	static int oldclip;
+	static int oldclip[MAX_SHADOW_PRESETS];
 
 	UINT32* table_ptr32;
 	int i, fl, ov, r, g, b, d32;
@@ -357,9 +357,9 @@ static void internal_set_shadow_preset(int mode, double factor, int dr, int dg, 
 		if (db < -0xff) db = -0xff; else if (db > 0xff) db = 0xff;
 		dr >>= 3; dg >>= 3; db >>= 3;
 
-		if (!init && oldclip == noclip && oldRGB[mode][0] == dr && oldRGB[mode][1] == dg && oldRGB[mode][2] == db) return;
+		if (!init && oldclip[mode] == noclip && oldRGB[mode][0] == dr && oldRGB[mode][1] == dg && oldRGB[mode][2] == db) return;
 
-		oldclip = noclip;
+		oldclip[mode] = noclip;
 		oldRGB[mode][0] = dr; oldRGB[mode][1] = dg; oldRGB[mode][2] = db;
 		oldfactor[mode] = -1;
 
