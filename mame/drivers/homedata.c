@@ -1489,8 +1489,9 @@ ROM_START(mrokumei)
 ROM_END
 
 ROM_START(lastapos)
-	ROM_REGION(0x020000, REGION_CPU1, 0) /* 6809 Code */
-	ROM_LOAD("e82a01.j14", 0x000000, 0x020000, CRC(236475ae) SHA1(e14176682fda9195b2919868134ee8491f59badd))
+	ROM_REGION(0x02c000, REGION_CPU1, 0) /* 6809 Code */
+	ROM_LOAD("e82a01.j14", 0x010000, 0x01c000, CRC(236475ae) SHA1(e14176682fda9195b2919868134ee8491f59badd))
+	ROM_CONTINUE(0x00c000, 0x004000)
 
 	ROM_REGION(0x40000, REGION_CPU2, 0) /* uPD7807 code */
 	ROM_LOAD("x82a04.bin", 0x000000, 0x040000, CRC(52c9028a) SHA1(9d5e37b2f741d5c0e64ba3d674a72330058b96f2))
@@ -1824,7 +1825,7 @@ GAME(1988, mjhokite, 0, hourouki, mjhokite, 0, ROT0, "Home Data", "Mahjong Houro
 GAME(1988, mjclinic, 0, mjclinic, mjhokite, 0, ROT0, "Home Data", "Mahjong Clinic (Japan, set 1)", GAME_SUPPORTS_SAVE)
 GAME(1988, mrokumei, 0, mrokumei, mjhokite, 0, ROT0, "Home Data", "Mahjong Rokumeikan (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 
-GAME(1988, lastapos, 0, reikaids, reikaids, reikaids, ROT0, "Home Data", "The Last Apostle Puppetshow", 0)
+GAME(1988, lastapos, 0, reikaids, reikaids, reikaids, ROT0, "Home Data", "The Last Apostle Puppetshow", GAME_SUPPORTS_SAVE)
 GAME(1988, reikaids, lastapos, reikaids, reikaids, reikaids, ROT0, "Home Data", "Reikai Doushi - Chinese Exorcist (Japan)", GAME_SUPPORTS_SAVE)
 GAME(1991, battlcry, 0, reikaids, battlcry, battlcry, ROT0, "Home Data", "Battlecry (Version E)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1989, mjkojink, 0, pteacher, pteacher, 0, ROT0, "Home Data", "Mahjong Kojinkyouju (Private Teacher) (Japan)", GAME_SUPPORTS_SAVE)
