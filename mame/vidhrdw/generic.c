@@ -146,14 +146,6 @@ INLINE void set_color_888(pen_t color, int rshift, int gshift, int bshift, UINT3
 }
 
 /**
- * Post-load callback that marks the global attributes as changed
- */
-static void video_flip_postload(void)
-{
-	global_attribute_changed = 1;
-}
-
-/**
  * Initialize globals and register for save states
  */
 void generic_video_init(void)
@@ -192,15 +184,18 @@ void generic_video_init(void)
 	/* the flip of the tilemaps and the visible area have their own state */
 	state_save_register_item("video", 0, flip_screen_x);
 	state_save_register_item("video", 0, flip_screen_y);
-	state_save_register_func_postload(video_flip_postload);
+	state_save_register_item("video", 0, global_attribute_changed);
 }
 
 /**
- * Post-load callback that marks all videoram as dirty
+ * Register the bitmap drawn incrementally by the driver, if any
+ *
+ * Called after the start of the driver, as many drivers allocate it by themselves.
  */
-static void video_generic_postload(void)
+void generic_video_state_save_register(void)
 {
-	memset(dirtybuffer, 1, videoram_size);
+	if (tmpbitmap)
+		state_save_register_bitmap("video", 0, "tmpbitmap", tmpbitmap);
 }
 
 /**
@@ -220,8 +215,8 @@ VIDEO_START(generic)
 	if (tmpbitmap == NULL)
 		return 1;
 
-	/* on a restore, we automatically zap the dirty buffer */
-	state_save_register_func_postload(video_generic_postload);
+	/* the elements changed and not yet drawn in the temporary bitmap */
+	state_save_register_item_pointer("video", 0, dirtybuffer, videoram_size);
 	return 0;
 }
 
@@ -236,8 +231,6 @@ VIDEO_START(generic_bitmapped)
 	if (tmpbitmap == NULL)
 		return 1;
 
-	/* ensure the contents of the bitmap are saved */
-	state_save_register_bitmap("video", 0, "tmpbitmap", tmpbitmap);
 	return 0;
 }
 

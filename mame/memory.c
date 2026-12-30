@@ -84,6 +84,14 @@
  *     with the size, in bytes, of the current bucket.
  */
 
+/*
+ * Differences from MAME:
+ * - The save states contain also the banks set with memory_set_bankptr(), as an
+ *   offset in the memory region, or in the saved memory, that contains the pointer.
+ *   In MAME each driver has to set them again after a load.
+ * - The RAM mapped inside a memory region is also saved.
+ */
+
 #include "driver.h"
 #include "profiler.h"
 #include "debugger.h"
@@ -177,10 +185,16 @@ struct _memory_block {
 	UINT8 cpunum; /* which CPU are we associated with? */
 	UINT8 spacenum; /* which address space are we associated with? */
 	UINT8 isallocated; /* did we allocate this ourselves? */
+	UINT8 issaved; /* is it registered for the save states? */
 	offs_t start, end; /* start/end or match/mask for verifying a match */
 	UINT8* data; /* pointer to the data for this block */
 };
 typedef struct _memory_block memory_block;
+
+/* values of ptrtype */
+#define BANK_PTR_UNKNOWN 0 /* not saved, or the one of the current entry */
+#define BANK_PTR_REGION 1 /* in a memory region */
+#define BANK_PTR_RECORD 2 /* in a record of the save state */
 
 struct _bank_data {
 	UINT8 used; /* is this bank used? */
@@ -192,6 +206,9 @@ struct _bank_data {
 	offs_t base; /* the base offset */
 	offs_t end; /* the end offset */
 	UINT8 curentry; /* current entry */
+	UINT8 ptrtype; /* where the pointer is in the save state */
+	UINT32 ptrindex; /* index of the region, or of the record */
+	UINT32 ptroffset; /* offset of the pointer */
 	void* entry[MAX_BANK_ENTRIES]; /* array of entries for this bank */
 	void* entryd[MAX_BANK_ENTRIES]; /* array of decrypted entries for this bank */
 };
@@ -372,9 +389,11 @@ static void release_subtable(table_data* tabledata, UINT8 subentry);
 static UINT8* open_subtable(table_data* tabledata, offs_t l1index);
 static void close_subtable(table_data* tabledata, offs_t l1index);
 static int allocate_memory(void);
-static void* allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_t end, void* memory);
+static void* allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_t end, void* memory, int writable);
 static void register_for_save(int cpunum, int spacenum, offs_t start, void* base, size_t numbytes);
+static void register_unsaved_memory(void);
 static address_map* assign_intersecting_blocks(addrspace_data* space, offs_t start, offs_t end, UINT8* base);
+static void bank_register_for_save(int bank, bank_data* bdata);
 static int find_memory(void);
 static void* memory_find_base(int cpunum, int spacenum, int readwrite, offs_t offset);
 static genf* get_static_handler(int databits, int readorwrite, int spacenum, int which);
@@ -1264,7 +1283,7 @@ static int preflight_memory(void)
 
 							/* wire up state saving for the entry the first time we see it */
 							if (!bdata->used)
-								state_save_register_item("memory", bank, bdata->curentry);
+								bank_register_for_save(bank, bdata);
 
 							bdata->used = TRUE;
 							bdata->dynamic = FALSE;
@@ -1360,7 +1379,7 @@ static void install_mem_handler(addrspace_data* space, int iswrite, int databits
 
 			/* if we're allowed to, wire up state saving for the entry */
 			if (state_save_registration_allowed())
-				state_save_register_item("memory", HANDLER_TO_BANK(handler), bdata->curentry);
+				bank_register_for_save(HANDLER_TO_BANK(handler), bdata);
 
 			VPRINTF(("Allocated new bank %d\n", HANDLER_TO_BANK(handler)));
 		}
@@ -1844,9 +1863,9 @@ static int allocate_memory(void)
 				for (map = space->adjmap; map && !IS_AMENTRY_END(map); map++)
 					if (!IS_AMENTRY_EXTENDED(map) && map->memory) {
 						if (!IS_AMENTRY_MATCH_MASK(map))
-							allocate_memory_block(cpunum, spacenum, map->start, map->end, map->memory);
+							allocate_memory_block(cpunum, spacenum, map->start, map->end, map->memory, HANDLER_IS_RAM(map->write.handler));
 						else
-							allocate_memory_block(cpunum, spacenum, map->start, map->start + map->mask, map->memory);
+							allocate_memory_block(cpunum, spacenum, map->start, map->start + map->mask, map->memory, HANDLER_IS_RAM(map->write.handler));
 					}
 
 				/* loop over all blocks just allocated and assign pointers from them */
@@ -1899,12 +1918,14 @@ static int allocate_memory(void)
 					/* we now have a block to allocate; do it */
 					curstart = curstart * MEMORY_BLOCK_SIZE;
 					curend = curend * MEMORY_BLOCK_SIZE + (MEMORY_BLOCK_SIZE - 1);
-					block = allocate_memory_block(cpunum, spacenum, curstart, curend, NULL);
+					block = allocate_memory_block(cpunum, spacenum, curstart, curend, NULL, TRUE);
 
 					/* assign memory that intersected the new block */
 					unassigned = assign_intersecting_blocks(space, curstart, curend, block);
 				}
 			}
+
+	register_unsaved_memory();
 
 	return 1;
 }
@@ -1912,7 +1933,7 @@ static int allocate_memory(void)
 /**
  * Allocate a single memory block of data
  */
-static void* allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_t end, void* memory)
+static void* allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_t end, void* memory, int writable)
 {
 	memory_block* block = &memory_block_list[memory_block_count];
 	int allocatemem = (memory == NULL);
@@ -1926,7 +1947,7 @@ static void* allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_
 		memset(memory, 0, end - start + 1);
 	}
 
-	/* register for saving, but only if we're not part of a memory region */
+	/* register for saving, but not the ROM, that is part of a memory region */
 	for (region = 0; region < MAX_MEMORY_REGIONS; region++) {
 		UINT8* region_base = memory_region(region);
 		UINT32 region_length = memory_region_length(region);
@@ -1935,7 +1956,8 @@ static void* allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_
 			break;
 		}
 	}
-	if (region == MAX_MEMORY_REGIONS)
+	block->issaved = region == MAX_MEMORY_REGIONS || writable;
+	if (block->issaved)
 		register_for_save(cpunum, spacenum, start, memory, end - start + 1);
 
 	/* fill in the tracking block */
@@ -1947,6 +1969,51 @@ static void* allocate_memory_block(int cpunum, int spacenum, offs_t start, offs_
 	block->data = memory;
 	memory_block_count++;
 	return memory;
+}
+
+/**
+ * Return whether a given memory map entry writes in its memory
+ */
+static int amentry_is_writable(const address_map* map)
+{
+	if (IS_AMENTRY_EXTENDED(map) || !map->memory)
+		return 0;
+	if (HANDLER_IS_STATIC(map->write.handler))
+		return HANDLER_IS_RAM(map->write.handler);
+	return map->base != 0;
+}
+
+/**
+ * Register for the save states the RAM that is not yet saved
+ *
+ * It happens when a ROM entry of the map covers also the RAM. The memory of the RAM
+ * is then taken from the block of the ROM, that is not saved.
+ */
+static void register_unsaved_memory(void)
+{
+	int cpunum, spacenum;
+
+	for (cpunum = 0; cpunum < MAX_CPU && Machine->drv->cpu[cpunum].cpu_type != CPU_DUMMY; cpunum++)
+		for (spacenum = 0; spacenum < ADDRESS_SPACES; spacenum++)
+			if (cpudata[cpunum].spacemask & (1 << spacenum)) {
+				address_map* map;
+
+				for (map = cpudata[cpunum].space[spacenum].adjmap; map && !IS_AMENTRY_END(map); map++)
+					if (amentry_is_writable(map)) {
+						offs_t size = IS_AMENTRY_MATCH_MASK(map) ? map->mask : map->end - map->start;
+						UINT8* data = map->memory;
+						int i;
+
+						for (i = 0; i < memory_block_count; i++) {
+							const memory_block* block = &memory_block_list[i];
+							if (block->issaved && data >= block->data && data + size <= block->data + (block->end - block->start))
+								break;
+						}
+
+						if (i == memory_block_count)
+							allocate_memory_block(cpunum, spacenum, map->start, map->start + size, data, TRUE);
+					}
+			}
 }
 
 /**
@@ -2007,6 +2074,59 @@ static address_map* assign_intersecting_blocks(addrspace_data* space, offs_t sta
 }
 
 /**
+ * Register the state of a bank
+ */
+static void bank_register_for_save(int bank, bank_data* bdata)
+{
+	state_save_register_item("memory", bank, bdata->curentry);
+	state_save_register_item("memory", bank, bdata->ptrtype);
+	state_save_register_item("memory", bank, bdata->ptrindex);
+	state_save_register_item("memory", bank, bdata->ptroffset);
+}
+
+/**
+ * Compute the position of the pointers of the banks before a save
+ */
+static void detach_banks(void)
+{
+	int banknum;
+
+	for (banknum = 1; banknum <= MAX_BANKS; banknum++) {
+		bank_data* bdata = &bankdata[banknum];
+		const UINT8* ptr = bank_ptr[banknum];
+		int region;
+
+		bdata->ptrtype = BANK_PTR_UNKNOWN;
+		bdata->ptrindex = 0;
+		bdata->ptroffset = 0;
+
+		if (!bdata->used || bdata->dynamic || !ptr)
+			continue;
+
+		/* the pointer could be changed after setting the entry */
+		if (bdata->curentry != MAX_BANK_ENTRIES && ptr == bdata->entry[bdata->curentry])
+			continue;
+
+		for (region = 0; region < MAX_MEMORY_REGIONS; region++) {
+			const UINT8* base = memory_region(region);
+			if (base && ptr >= base && ptr < base + memory_region_length(region)) {
+				bdata->ptrtype = BANK_PTR_REGION;
+				bdata->ptrindex = region;
+				bdata->ptroffset = ptr - base;
+				break;
+			}
+		}
+
+		if (region == MAX_MEMORY_REGIONS) {
+			if (state_save_find_pointer(ptr, &bdata->ptrindex, &bdata->ptroffset))
+				bdata->ptrtype = BANK_PTR_RECORD;
+			else
+				logerror("The pointer of the bank %d is not in the save state\n", banknum);
+		}
+	}
+}
+
+/**
  * Reconnect banks after a load
  */
 static void reattach_banks(void)
@@ -2016,9 +2136,22 @@ static void reattach_banks(void)
 	/* once this is done, find the starting bases for the banks */
 	for (banknum = 1; banknum <= MAX_BANKS; banknum++)
 		if (bankdata[banknum].used && !bankdata[banknum].dynamic) {
+			bank_data* bdata = &bankdata[banknum];
+
 			/* if this entry has a changed entry, set the appropriate pointer */
-			if (bankdata[banknum].curentry != MAX_BANK_ENTRIES)
-				bank_ptr[banknum] = bankdata[banknum].entry[bankdata[banknum].curentry];
+			if (bdata->curentry != MAX_BANK_ENTRIES) {
+				bank_ptr[banknum] = bdata->entry[bdata->curentry];
+				bankd_ptr[banknum] = bdata->entryd[bdata->curentry];
+			}
+
+			if (bdata->ptrtype == BANK_PTR_REGION) {
+				if (memory_region(bdata->ptrindex) && bdata->ptroffset < memory_region_length(bdata->ptrindex))
+					bank_ptr[banknum] = memory_region(bdata->ptrindex) + bdata->ptroffset;
+			} else if (bdata->ptrtype == BANK_PTR_RECORD) {
+				UINT8* ptr = state_save_get_pointer(bdata->ptrindex, bdata->ptroffset);
+				if (ptr)
+					bank_ptr[banknum] = ptr;
+			}
 		}
 }
 
@@ -2069,6 +2202,7 @@ static int find_memory(void)
 		}
 
 	/* request a callback to fix up the banks when done */
+	state_save_register_func_presave(detach_banks);
 	state_save_register_func_postload(reattach_banks);
 
 	return 1;

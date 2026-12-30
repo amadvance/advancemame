@@ -10,11 +10,15 @@
  * - The save states contain also the order of the timers with the same
  *   expiration time. Without it such timers are called in a different order after
  *   a load, and the emulation doesn't continue as it did after the save.
+ * - The temporary timers of timer_set() are also saved, if their callback is
+ *   registered with timer_register_callback(). MAME cannot save a state until no
+ *   temporary timer is active, and the games that always have one never save.
  */
 
 #include "driver.h"
 #include "profiler.h"
 #include <math.h>
+#include <zlib.h>
 
 #define VERBOSE 0
 
@@ -25,6 +29,7 @@
 #endif
 
 #define MAX_TIMERS 256
+#define MAX_CALLBACKS 128
 
 struct _mame_timer {
 	mame_timer* next;
@@ -46,6 +51,16 @@ struct _mame_timer {
 	UINT32 order; /* position in the list of the timers, updated only when saving */
 };
 
+/* callback of the temporary timers that can be saved */
+struct timer_callback {
+	void (*callback)(int);
+	void (*callback_ptr)(void*);
+	void* ptr_param;
+	const char* file;
+	const char* func;
+	UINT32 id; /* identifier in the save state, never zero */
+};
+
 /* conversion constants */
 subseconds_t subseconds_per_cycle[MAX_CPU];
 UINT32 cycles_per_second[MAX_CPU];
@@ -58,6 +73,19 @@ static mame_timer* timer_head;
 static mame_timer* timer_free_head;
 static mame_timer* timer_free_tail;
 
+/* registered callbacks */
+static struct timer_callback callbacks[MAX_CALLBACKS];
+static int callback_count;
+
+/* temporary timers in the save state, the unused entries have a zero identifier */
+static UINT32 temp_id[MAX_TIMERS];
+static INT32 temp_param[MAX_TIMERS];
+static INT32 temp_start_seconds[MAX_TIMERS];
+static INT64 temp_start_subseconds[MAX_TIMERS];
+static INT32 temp_expire_seconds[MAX_TIMERS];
+static INT64 temp_expire_subseconds[MAX_TIMERS];
+static UINT32 temp_order[MAX_TIMERS];
+
 /* other internal states */
 static mame_time global_basetime;
 static mame_timer* callback_timer;
@@ -68,6 +96,7 @@ static mame_time callback_timer_expire_time;
 mame_time time_zero;
 mame_time time_never;
 
+INLINE mame_timer* _mame_timer_alloc_common(void (*callback)(int), void (*callback_ptr)(void*), void* param, const char* file, int line, const char* func, int temp);
 static void timer_presave(void);
 static void timer_postload(void);
 static void timer_logtimers(void);
@@ -210,9 +239,18 @@ void timer_init(void)
 	state_save_push_tag(0);
 	state_save_register_item("timer", 0, global_basetime.seconds);
 	state_save_register_item("timer", 0, global_basetime.subseconds);
+	state_save_register_item_array("timer", 0, temp_id);
+	state_save_register_item_array("timer", 0, temp_param);
+	state_save_register_item_array("timer", 0, temp_start_seconds);
+	state_save_register_item_array("timer", 0, temp_start_subseconds);
+	state_save_register_item_array("timer", 0, temp_expire_seconds);
+	state_save_register_item_array("timer", 0, temp_expire_subseconds);
+	state_save_register_item_array("timer", 0, temp_order);
 	state_save_register_func_presave(timer_presave);
 	state_save_register_func_postload(timer_postload);
 	state_save_pop_tag();
+
+	callback_count = 0;
 
 	/* reset the timers */
 	memset(timers, 0, sizeof(timers));
@@ -350,15 +388,123 @@ static void timer_register_save(mame_timer* timer)
 }
 
 /**
- * Before saving a state, note the order of the timers
+ * Find the registration of the callback of a timer
+ */
+static struct timer_callback* timer_find_callback(mame_timer* timer)
+{
+	int i;
+
+	for (i = 0; i < callback_count; ++i) {
+		struct timer_callback* c = &callbacks[i];
+		if (timer->ptr) {
+			if (c->callback_ptr == timer->callback_ptr && c->ptr_param == timer->callback_ptr_param)
+				return c;
+		} else {
+			if (c->callback == timer->callback)
+				return c;
+		}
+	}
+
+	return 0;
+}
+
+/**
+ * Register a callback, to save the temporary timers that use it
+ *
+ * The address of the callback is different in each process, then it's identified by the
+ * source file and by the name, and by the order for the ones with a different pointer.
+ * The same callback can be registered more times.
+ */
+static void timer_register_callback_common(void (*callback)(int), void (*callback_ptr)(void*), void* param, const char* file, const char* func)
+{
+	struct timer_callback* c;
+	const char* name;
+	int instance = 0;
+	int i;
+
+	for (i = 0; i < callback_count; ++i) {
+		c = &callbacks[i];
+		if (c->callback == callback && c->callback_ptr == callback_ptr) {
+			if (c->ptr_param == param)
+				return;
+			++instance;
+		}
+	}
+
+	if (callback_count == MAX_CALLBACKS)
+		fatalerror("Too many timer callbacks registered");
+
+	/* the directory depends on how the emulator is compiled */
+	name = strrchr(file, '/');
+	name = name ? name + 1 : file;
+
+	c = &callbacks[callback_count++];
+	c->callback = callback;
+	c->callback_ptr = callback_ptr;
+	c->ptr_param = param;
+	c->file = name;
+	c->func = func;
+	c->id = crc32(crc32(instance, (const unsigned char*)name, strlen(name)), (const unsigned char*)func, strlen(func)) | 1;
+}
+
+void _timer_register_callback(void (*callback)(int), const char* file, const char* func)
+{
+	timer_register_callback_common(callback, 0, 0, file, func);
+}
+
+void _timer_register_callback_ptr(void (*callback)(void*), void* param, const char* file, const char* func)
+{
+	timer_register_callback_common(0, callback, param, file, func);
+}
+
+/**
+ * Before saving a state, note the order of the timers, and the temporary ones
  */
 static void timer_presave(void)
 {
 	mame_timer* t;
 	UINT32 order = 0;
+	int count = 0;
 
-	for (t = timer_head; t; t = t->next)
+	memset(temp_id, 0, sizeof(temp_id));
+	memset(temp_param, 0, sizeof(temp_param));
+	memset(temp_start_seconds, 0, sizeof(temp_start_seconds));
+	memset(temp_start_subseconds, 0, sizeof(temp_start_subseconds));
+	memset(temp_expire_seconds, 0, sizeof(temp_expire_seconds));
+	memset(temp_expire_subseconds, 0, sizeof(temp_expire_subseconds));
+	memset(temp_order, 0, sizeof(temp_order));
+
+	for (t = timer_head; t; t = t->next) {
 		t->order = order++;
+
+		if (t->temporary) {
+			struct timer_callback* c = timer_find_callback(t);
+
+			/* the state is not saved if there is any other temporary timer */
+			if (!c)
+				continue;
+
+			temp_id[count] = c->id;
+			temp_param[count] = t->callback_param;
+			temp_start_seconds[count] = t->start.seconds;
+			temp_start_subseconds[count] = t->start.subseconds;
+			temp_expire_seconds[count] = t->expire.seconds;
+			temp_expire_subseconds[count] = t->expire.subseconds;
+			temp_order[count] = t->order;
+			++count;
+		}
+	}
+}
+
+/**
+ * Insert a timer in a list sorted by the saved order
+ */
+static void timer_order_insert(mame_timer** list, mame_timer* t)
+{
+	while (*list && (*list)->order <= t->order)
+		list = &(*list)->next;
+	t->next = *list;
+	*list = t;
 }
 
 /**
@@ -368,7 +514,7 @@ static void timer_postload(void)
 {
 	mame_timer* privlist = NULL;
 	mame_timer* t;
-	mame_timer** prev;
+	int i, j;
 
 	/* remove all timers and make a private list */
 	while (timer_head) {
@@ -381,12 +527,30 @@ static void timer_postload(void)
 		/* permanent ones get added to our private list */
 		else {
 			timer_list_remove(t);
-
-			/* keep the list sorted by the saved order */
-			for (prev = &privlist; *prev && (*prev)->order <= t->order; prev = &(*prev)->next) ;
-			t->next = *prev;
-			*prev = t;
+			timer_order_insert(&privlist, t);
 		}
+	}
+
+	/* create again the temporary timers of the state */
+	for (i = 0; i < MAX_TIMERS && temp_id[i] != 0; ++i) {
+		struct timer_callback* c = 0;
+
+		for (j = 0; j < callback_count; ++j)
+			if (callbacks[j].id == temp_id[i])
+				c = &callbacks[j];
+		if (!c) {
+			logerror("Unknown callback %08x of a temporary timer\n", temp_id[i]);
+			continue;
+		}
+
+		t = _mame_timer_alloc_common(c->callback, c->callback_ptr, c->ptr_param, c->file, 0, c->func, TRUE);
+		timer_list_remove(t);
+		t->enabled = TRUE;
+		t->callback_param = temp_param[i];
+		t->start = make_mame_time(temp_start_seconds[i], temp_start_subseconds[i]);
+		t->expire = make_mame_time(temp_expire_seconds[i], temp_expire_subseconds[i]);
+		t->order = temp_order[i];
+		timer_order_insert(&privlist, t);
 	}
 
 	/* now add them all back in; this effectively re-sorts them by time, */
@@ -399,7 +563,8 @@ static void timer_postload(void)
 }
 
 /**
- * Count the number of anonymous (non-saveable) timers
+ * Count the number of anonymous (non-saveable) timers.
+ * The temporary timers with a registered callback are saved.
  */
 int timer_count_anonymous(void)
 {
@@ -408,7 +573,7 @@ int timer_count_anonymous(void)
 
 	logerror("timer_count_anonymous:\n");
 	for (t = timer_head; t; t = t->next)
-		if (t->temporary && t != callback_timer) {
+		if (t->temporary && t != callback_timer && !timer_find_callback(t)) {
 			count++;
 			logerror("  Temp. timer %p, file %s:%d[%s]\n", (void*)t, t->file, t->line, t->func);
 		}

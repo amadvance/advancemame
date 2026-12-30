@@ -154,6 +154,10 @@ int palette_start(void)
 	/* set up save/restore of the palette */
 	state_save_register_global_pointer(game_palette, total_colors);
 	state_save_register_global_pointer(pen_brightness, Machine->drv->total_colors);
+	if (Machine->drv->color_table_len) {
+		/* some drivers change it at run time */
+		state_save_register_memory("palette", 0, "remapped_colortable", Machine->remapped_colortable, sizeof(Machine->remapped_colortable[0]), Machine->drv->color_table_len);
+	}
 	state_save_register_global(shadow_factor);
 	state_save_register_global(highlight_factor);
 	state_save_register_func_postload(palette_reset);

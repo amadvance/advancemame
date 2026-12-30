@@ -297,6 +297,9 @@ UINT32 memory_region_type(int num);
 /* return the flags (defined in romload.h) for a specified memory region */
 UINT32 memory_region_flags(int num);
 
+/* copy a bank of a region to a fixed position of a region, and copy it again after loading a state */
+void memory_region_copy(UINT8* dst, const UINT8* src, UINT32 length);
+
 /* begin tracking resources */
 void begin_resource_tracking(void);
 

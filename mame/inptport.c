@@ -2751,6 +2751,10 @@ void input_port_set_changed_callback(int port, UINT32 mask, void (*callback)(voi
 	assert_always(mame_get_phase() == MAME_PHASE_INIT, "Can only call input_port_set_changed_callback() at init time!");
 	assert_always((port >= 0) && (port < MAX_INPUT_PORTS), "Invalid port number passed to input_port_set_changed_callback()!");
 
+	/* without it the load of a state looks like a change of the inputs */
+	if (!portinfo->change_notify)
+		state_save_register_item("input_port_changed", port, portinfo->changed_last_value);
+
 	cbinfo = auto_malloc(sizeof(*cbinfo));
 	cbinfo->next = portinfo->change_notify;
 	cbinfo->mask = mask;

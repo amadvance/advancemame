@@ -239,7 +239,8 @@ static char* h8_get_ccr_str(void)
 	return res;
 }
 
-static void h8_set_ccr(UINT8 data)
+/* set the flags without checking the interrupts */
+static void h8_restore_ccr(UINT8 data)
 {
 	h8.ccr = data;
 
@@ -260,7 +261,11 @@ static void h8_set_ccr(UINT8 data)
 	if (h8.ccr & UFLAG) h8.h8uflag = 1;
 	if (h8.ccr & UIFLAG) h8.h8uiflag = 1;
 	if (h8.ccr & IFLAG) h8.h8iflag = 1;
+}
 
+static void h8_set_ccr(UINT8 data)
+{
+	h8_restore_ccr(data);
 	h8_check_irqs();
 }
 
@@ -319,9 +324,19 @@ static int h8_default_irq_callback(int irqline)
 	return 0;
 }
 
+static void h8_onstatesave(void)
+{
+	/* the flags are kept in separate variables */
+	h8_get_ccr();
+}
+
 static void h8_onstateload(void)
 {
-	h8_set_ccr(h8.ccr);
+	/*
+	 * Don't check the interrupts, because serving a pending one here loses its
+	 * cycles, and the emulation doesn't continue as it did after the save.
+	 */
+	h8_restore_ccr(h8.ccr);
 }
 
 static void h8_init(int index, int clock, const void* config, int (*irqcallback)(int))
@@ -338,6 +353,7 @@ static void h8_init(int index, int clock, const void* config, int (*irqcallback)
 	state_save_register_item("H8/3002", index, h8.h8_IRQrequestH);
 	state_save_register_item("H8/3002", index, h8.h8_IRQrequestL);
 	state_save_register_item("H8/3002", index, h8.ccr);
+	state_save_register_item("H8/3002", index, address24);
 
 	state_save_register_item_array("H8/3002", index, h8.per_regs);
 	state_save_register_item("H8/3002", index, h8.h8TSTR);
@@ -347,6 +363,7 @@ static void h8_init(int index, int clock, const void* config, int (*irqcallback)
 	state_save_register_item("H8/3002", index, h8.h8TCNT3);
 	state_save_register_item("H8/3002", index, h8.h8TCNT4);
 
+	state_save_register_func_presave(h8_onstatesave);
 	state_save_register_func_postload(h8_onstateload);
 
 	h8_itu_init();

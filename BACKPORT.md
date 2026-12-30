@@ -101,6 +101,7 @@ Examples:
 # The configuration is copied for each run, and the nvram is always new
 ./support/state_check.py --cfg ~/.advance/advmame.rc --jobs 8 timeplt psurge
 ```
+- Disable the script with `--coin 0` when the difference can come from the inputs, or for a `--start` before the end of the script.
 - Few different images mean that the game is still in the boot or in a static screen: use `--start` and `--script` to reach the game.
 - The inputs of the script must end before `--start`. An input inside the checked frames is played only once, and shows up as a false difference. The default script ends 5.2 seconds after `--coin`, so for the games with a long boot increase both `--coin` and `--start`.
 - A game that reads the real time clock keeps the time in its memory, and that record is then always different, like the `ps2_ram` of `tekken51`.
@@ -109,8 +110,15 @@ Examples:
 - Repeat the check with another `--start` and `--length`: some values change only in a part of the game, and a value left over from the end of the first pass is noticed only if it is different from the one at the save.
 - For the games that install themselves at the first boot, like the CPS3 and Seibu SPI ones, run the installation once with a private `-dir_nvram`, and pass that directory with `--nvram`.
 - If `repeat` fails and `restart` gives the same result of the second pass, some state is not saved. If only `restart` fails, something is initialized only once, or is computed from data that is not in the state.
-- The usual missing data are the static variables inside the handlers, the latches and the counters of the sound drivers, the timers, the bank pointers to set again in a postload callback, and the cached data to invalidate, like the dirty tiles and the JIT code.
+- The usual missing data are the static variables inside the handlers, the latches and the counters of the sound drivers, the callbacks of the temporary timers, the pointers to other data to set again in a postload callback, and the cached data to invalidate, like the dirty tiles and the JIT code.
 - The timers allocated with `timer_alloc()` are already saved: do not adjust them in a postload callback, or their order and start time change.
+- A state is saved only when no temporary timer is active: register the callbacks used with `timer_set()` with `timer_register_callback()`, or `timer_register_callback_ptr()`, near the variables of the driver, and their timers are saved too.
+- The banks set with `memory_set_bankptr()` are already saved if the pointer is inside a memory region or a registered memory, and the RAM mapped inside a memory region is saved as the other one.
+- A memory region written by the driver, like the RAM reached through a ROM bank or the memory of a cartridge loader, is not saved: register the written part with `state_save_register_memory()`. To copy a bank to a fixed position of a region use `memory_region_copy()`, that does the copy again after loading a state.
+- The handlers installed at run time with `memory_install_*` are not saved: save the selection, and install them again in a postload callback (see `mame/vidhrdw/simpsons.c`). The restart loads the state in the first frame of a new process, to notice them.
+- Save the pointers changed at run time, like a `videoram` selecting a page, with `state_save_register_global_ptr()`. The pointed memory must be registered, or be a memory region. For the constant tables use `state_save_register_constant()`.
+- Use `state_save_register_func_preload()` for what must be done before the memory changes, like waiting for the other threads.
+- Tables created at the first use, like the ones of `reset_adpcm()`, are missing in a new process: create them at the start.
 - A postload callback has no active CPU, and must not write the ports or run the handlers.
 - Register the variables with the same scope they have in the code: `state_save_register_global()` of a name hidden by a local variable saves the local one.
 

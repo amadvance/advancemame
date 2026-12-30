@@ -105,6 +105,19 @@ int cdrom_audio_active(cdrom_file* file);
 int cdrom_audio_paused(cdrom_file* file);
 int cdrom_audio_ended(cdrom_file* file);
 
+/* state of the audio playback, for the save states */
+struct cdrom_audio_state {
+	INT32 playing;
+	INT32 pause;
+	INT32 ended_normally;
+	UINT32 lba;
+	UINT32 length;
+	UINT32 samples; /* samples still to play in the cache */
+	INT16 cache[CD_MAX_SECTOR_DATA * 4 / 2]; /* the ones still to play, from the first */
+};
+
+void cdrom_get_audio_state(cdrom_file* file, struct cdrom_audio_state* state);
+void cdrom_set_audio_state(cdrom_file* file, const struct cdrom_audio_state* state);
 void cdrom_get_audio_data(cdrom_file* file, stream_sample_t* bufL, stream_sample_t* bufR, UINT32 samples_wanted);
 
 /* TOC utilities */

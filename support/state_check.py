@@ -14,6 +14,7 @@ Usage: state_check.py [options] <game>...
 import argparse
 import concurrent.futures
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -59,16 +60,24 @@ def frames(path):
                 # the last line is truncated if the process was stopped at the timeout
                 if not line.endswith('\n'):
                     break
-                step, frame, video, audio = line.split()
+                values = line.split()
+                # a stopped process leaves a truncated line, continued by the next one
+                if len(values) != 4:
+                    continue
+                step, frame, video, audio = values
                 data.setdefault(int(step), {})[int(frame)] = (video, audio)
     except OSError:
         pass
     return data
 
+# the order of the timers matters only if it changes the frames, and the hiscore
+# are read only once even if a state is loaded
+IGNORE = re.compile(r'/timer\.order$|/timer\.hiscore_periodic/')
+
 def records(path):
     try:
         with zipfile.ZipFile(path) as z:
-            return {i.filename: i.CRC for i in z.infolist()}
+            return {i.filename: i.CRC for i in z.infolist() if not IGNORE.search(i.filename)}
     except (OSError, zipfile.BadZipFile):
         return None
 

@@ -162,6 +162,14 @@ static void watchdog_setup(int alloc_new);
 #define WATCHDOG_IS_BEING_STARTED -5
 
 /**
+ * Compute again the cycle times from the clock of the loaded state, as a game can change it
+ */
+static void cpuexec_clock_postload(int cpunum)
+{
+	cpunum_set_clock(cpunum, cpu[cpunum].clock);
+}
+
+/**
  * Initialize all the CPUs
  */
 int cpuexec_init(void)
@@ -207,6 +215,7 @@ int cpuexec_init(void)
 		state_save_register_item("cpu", cpunum, cpu[cpunum].localtime.subseconds);
 		state_save_register_item("cpu", cpunum, cpu[cpunum].clock);
 		state_save_register_item("cpu", cpunum, cpu[cpunum].clockscale);
+		state_save_register_func_postload_int(cpuexec_clock_postload, cpunum);
 
 		state_save_register_item("cpu", cpunum, cpu[cpunum].vblankint_countdown);
 

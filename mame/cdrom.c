@@ -752,3 +752,38 @@ cdrom_toc* cdrom_get_toc(cdrom_file* file)
 	return &file->cdtoc;
 }
 
+/**
+ * Get the state of the Red Book audio playback, also without a disc
+ */
+void cdrom_get_audio_state(cdrom_file* file, struct cdrom_audio_state* state)
+{
+	memset(state, 0, sizeof(*state));
+
+	if (!file)
+		return;
+
+	state->playing = file->audio_playing;
+	state->pause = file->audio_pause;
+	state->ended_normally = file->audio_ended_normally;
+	state->lba = file->audio_lba;
+	state->length = file->audio_length;
+	state->samples = file->audio_samples;
+	if (file->audio_samples)
+		memcpy(state->cache, file->audio_bptr, file->audio_samples * 2 * sizeof(INT16));
+}
+
+void cdrom_set_audio_state(cdrom_file* file, const struct cdrom_audio_state* state)
+{
+	if (!file)
+		return;
+
+	file->audio_playing = state->playing;
+	file->audio_pause = state->pause;
+	file->audio_ended_normally = state->ended_normally;
+	file->audio_lba = state->lba;
+	file->audio_length = state->length;
+	file->audio_samples = state->samples;
+	file->audio_bptr = (INT16*)file->audio_cache;
+	memcpy(file->audio_cache, state->cache, sizeof(state->cache));
+}
+

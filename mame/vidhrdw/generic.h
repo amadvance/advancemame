@@ -58,6 +58,7 @@ extern int flip_screen_x, flip_screen_y;
 
 /* set up all the common systems */
 void generic_video_init(void);
+void generic_video_state_save_register(void);
 
 /* generic video start with dirty buffers */
 VIDEO_START(generic);

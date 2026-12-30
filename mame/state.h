@@ -78,6 +78,8 @@ void state_save_register_func_presave_int(void (*func)(int), int param);
 void state_save_register_func_postload_int(void (*func)(int), int param);
 
 void state_save_register_func_presave_ptr(void (*func)(void*), void* param);
+void state_save_register_func_preload(void (*func)(void));
+void state_save_register_func_preload_ptr(void (*func)(void*), void* param);
 void state_save_register_func_postload_ptr(void (*func)(void*), void* param);
 
 /* Save and load functions */
@@ -97,6 +99,20 @@ void state_save_load_finish(void);
 
 /* Display function */
 void state_save_dump_registry(void);
+
+/* Conversion between a pointer inside the registered memory and its position */
+int state_save_find_pointer(const void* ptr, UINT32* index, UINT32* offset);
+void* state_save_get_pointer(UINT32 index, UINT32 offset);
+
+/* Registration of the pointers inside the memory regions or the registered memory */
+void state_save_register_constant(const void* base, UINT32 size);
+void state_save_register_data_pointer(const char* module, UINT32 instance, const char* name, void* var);
+
+#define state_save_register_item_ptr(_mod, _inst, _val) \
+	state_save_register_data_pointer(_mod, _inst, #_val "_ptr", &_val)
+
+#define state_save_register_global_ptr(_val) \
+	state_save_register_item_ptr("globals", 0, _val)
 
 const char* state_save_get_indexed_item(int index, void** base, UINT32* valsize, UINT32* valcount);
 

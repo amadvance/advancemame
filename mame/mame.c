@@ -146,6 +146,24 @@ int resource_tracking_tag = 0;
 /* array of memory regions */
 static region_info mem_region[MAX_MEMORY_REGIONS];
 
+/* banks copied in the memory regions while running, in the order of the copies */
+#define MAX_REGION_COPIES 64
+
+static UINT32 region_copy_count;
+static UINT32 region_copy_dst_type[MAX_REGION_COPIES];
+static UINT32 region_copy_dst_offset[MAX_REGION_COPIES];
+static UINT32 region_copy_src_type[MAX_REGION_COPIES];
+static UINT32 region_copy_src_offset[MAX_REGION_COPIES];
+static UINT32 region_copy_length[MAX_REGION_COPIES];
+
+/* original content of the destinations, not saved */
+static struct {
+	UINT8* ptr;
+	UINT8* data;
+	UINT32 length;
+} region_copy_backup[MAX_REGION_COPIES];
+static int region_copy_backup_count;
+
 /* random number seed */
 static UINT32 rand_seed;
 
@@ -610,6 +628,127 @@ UINT32 memory_region_flags(int num)
 }
 
 /**
+ * Find the region that contains a pointer
+ */
+static int region_copy_find(const UINT8* ptr, UINT32 length)
+{
+	int num;
+
+	for (num = 0; num < MAX_MEMORY_REGIONS; ++num)
+		if (mem_region[num].base != 0 && ptr >= mem_region[num].base && ptr + length <= mem_region[num].base + mem_region[num].length)
+			return num;
+
+	fatalerror("memory_region_copy() called with a pointer out of the memory regions");
+}
+
+/**
+ * Copy a bank, keeping the original content the first time
+ */
+static void region_copy_execute(UINT8* dst, const UINT8* src, UINT32 length)
+{
+	int i;
+
+	for (i = 0; i < region_copy_backup_count; ++i)
+		if (region_copy_backup[i].ptr == dst && region_copy_backup[i].length == length)
+			break;
+
+	if (i == region_copy_backup_count) {
+		if (i == MAX_REGION_COPIES)
+			fatalerror("Out of entries in memory_region_copy()");
+		region_copy_backup[i].ptr = dst;
+		region_copy_backup[i].length = length;
+		region_copy_backup[i].data = malloc_or_die(length);
+		memcpy(region_copy_backup[i].data, dst, length);
+		++region_copy_backup_count;
+	}
+
+	memmove(dst, src, length);
+}
+
+/**
+ * Copy a bank of a region to a fixed position of a region
+ *
+ * The regions are not saved in the states. This function records the copy, to do it
+ * again after loading a state.
+ */
+void memory_region_copy(UINT8* dst, const UINT8* src, UINT32 length)
+{
+	int d = region_copy_find(dst, length);
+	int s = region_copy_find(src, length);
+	UINT32 dst_type = mem_region[d].type;
+	UINT32 dst_offset = dst - mem_region[d].base;
+	int i, j;
+
+	/* a new copy in the same position replaces the previous one */
+	for (i = 0, j = 0; i < region_copy_count; ++i) {
+		if (region_copy_dst_type[i] == dst_type && region_copy_dst_offset[i] == dst_offset && region_copy_length[i] == length)
+			continue;
+		if (i != j) {
+			region_copy_dst_type[j] = region_copy_dst_type[i];
+			region_copy_dst_offset[j] = region_copy_dst_offset[i];
+			region_copy_src_type[j] = region_copy_src_type[i];
+			region_copy_src_offset[j] = region_copy_src_offset[i];
+			region_copy_length[j] = region_copy_length[i];
+		}
+		++j;
+	}
+
+	if (j == MAX_REGION_COPIES)
+		fatalerror("Out of entries in memory_region_copy()");
+	region_copy_dst_type[j] = dst_type;
+	region_copy_dst_offset[j] = dst_offset;
+	region_copy_src_type[j] = mem_region[s].type;
+	region_copy_src_offset[j] = src - mem_region[s].base;
+	region_copy_length[j] = length;
+	region_copy_count = j + 1;
+
+	region_copy_execute(dst, src, length);
+}
+
+/**
+ * Do again the copies after loading a state
+ */
+static void region_copy_postload(void)
+{
+	int i;
+
+	/*
+	 * Restore first the original content, in the inverse order of the first copies,
+	 * because the loaded state may be older than some of the copies done until now.
+	 */
+	for (i = region_copy_backup_count - 1; i >= 0; --i)
+		memcpy(region_copy_backup[i].ptr, region_copy_backup[i].data, region_copy_backup[i].length);
+
+	for (i = 0; i < region_copy_count; ++i)
+		region_copy_execute(memory_region(region_copy_dst_type[i]) + region_copy_dst_offset[i],
+			memory_region(region_copy_src_type[i]) + region_copy_src_offset[i], region_copy_length[i]);
+}
+
+/**
+ * Reset the list of the copies and register it in the states
+ */
+static void region_copy_init(void)
+{
+	while (region_copy_backup_count > 0)
+		free(region_copy_backup[--region_copy_backup_count].data);
+
+	region_copy_count = 0;
+	memset(region_copy_dst_type, 0, sizeof(region_copy_dst_type));
+	memset(region_copy_dst_offset, 0, sizeof(region_copy_dst_offset));
+	memset(region_copy_src_type, 0, sizeof(region_copy_src_type));
+	memset(region_copy_src_offset, 0, sizeof(region_copy_src_offset));
+	memset(region_copy_length, 0, sizeof(region_copy_length));
+
+	state_save_register_global(region_copy_count);
+	state_save_register_global_array(region_copy_dst_type);
+	state_save_register_global_array(region_copy_dst_offset);
+	state_save_register_global_array(region_copy_src_type);
+	state_save_register_global_array(region_copy_src_offset);
+	state_save_register_global_array(region_copy_length);
+	state_save_register_func_postload(region_copy_postload);
+}
+
+/**
  * Add pointer to malloc list
  */
 INLINE void auto_malloc_add(void* result)
@@ -984,6 +1123,7 @@ static void init_machine(void)
 	generic_sound_init();
 	rand_seed = 0x9d14abd7;
 	state_save_register_global(rand_seed);
+	region_copy_init();
 
 	/* init the osd layer */
 	if (osd_init() != 0)
@@ -1058,6 +1198,7 @@ static void init_machine(void)
 		fatalerror("Unable to start sound emulation");
 	if (Machine->drv->video_start != NULL && (*Machine->drv->video_start)() != 0)
 		fatalerror("Unable to start video emulation");
+	generic_video_state_save_register();
 
 	/* free memory regions allocated with REGIONFLAG_DISPOSE (typically gfx roms) */
 	for (num = 0; num < MAX_MEMORY_REGIONS; num++)

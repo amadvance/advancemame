@@ -48,6 +48,8 @@
 #define mame_timer_pulse_ptr(e, p, c) _mame_timer_pulse_ptr(e, p, c, __FILE__, __LINE__, #c)
 #define mame_timer_set(d, p, c) _mame_timer_set(d, p, c, __FILE__, __LINE__, #c)
 #define mame_timer_set_ptr(d, p, c) _mame_timer_set_ptr(d, p, c, __FILE__, __LINE__, #c)
+#define timer_register_callback(c) _timer_register_callback(c, __FILE__, #c)
+#define timer_register_callback_ptr(c, p) _timer_register_callback_ptr(c, p, __FILE__, #c)
 
 /* macros that map double time functions to mame_time functions */
 #define timer_alloc(c) mame_timer_alloc(c)
@@ -92,6 +94,8 @@ extern double sec_to_cycles[];
 void timer_init(void);
 void timer_free(void);
 int timer_count_anonymous(void);
+void _timer_register_callback(void (*callback)(int), const char* file, const char* func);
+void _timer_register_callback_ptr(void (*callback)(void*), void* param, const char* file, const char* func);
 
 mame_time mame_timer_next_fire_time(void);
 void mame_timer_set_global_time(mame_time newbase);

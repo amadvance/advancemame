@@ -96,6 +96,7 @@ static int ss_illegal_regs;
 static ss_entry* ss_registry;
 static ss_func* ss_prefunc_reg;
 static ss_func* ss_postfunc_reg;
+static ss_func* ss_preloadfunc_reg;
 
 static int ss_tag_stack[TAG_STACK_SIZE];
 static int ss_tag_stack_index;
@@ -414,6 +415,19 @@ void state_save_register_func_presave_ptr(void (*func)(void*), void* param)
 	register_func_ptr(&ss_prefunc_reg, func, param);
 }
 
+/**
+ * Register a function called before loading a state, to stop what writes in the memory
+ */
+void state_save_register_func_preload(void (*func)(void))
+{
+	register_func_void(&ss_preloadfunc_reg, func);
+}
+
+void state_save_register_func_preload_ptr(void (*func)(void*), void* param)
+{
+	register_func_ptr(&ss_preloadfunc_reg, func, param);
+}
+
 void state_save_register_func_postload_ptr(void (*func)(void*), void* param)
 {
 	register_func_ptr(&ss_postfunc_reg, func, param);
@@ -443,6 +457,13 @@ static void func_free(ss_func** root)
 	}
 }
 
+/* memories registered with state_save_register_constant() */
+#define MAX_CONSTANTS 64
+
+static const UINT8* constant_base[MAX_CONSTANTS];
+static UINT32 constant_size[MAX_CONSTANTS];
+static int constant_count;
+
 /**
  * Free all registrations that have been tagged with the current resource tag
  */
@@ -469,11 +490,15 @@ void state_save_free(void)
 
 	/* now do the same with the function lists */
 	func_free(&ss_prefunc_reg);
+	func_free(&ss_preloadfunc_reg);
 	func_free(&ss_postfunc_reg);
 
 	/* if we're clear of all registrations, reset the invalid counter */
 	if (ss_registry == NULL && ss_prefunc_reg == NULL && ss_postfunc_reg == NULL)
 		ss_illegal_regs = 0;
+
+	if (!ss_registry)
+		constant_count = 0;
 }
 
 #ifndef LSB_FIRST
@@ -888,6 +913,9 @@ void state_save_load_continue(void)
 	int count;
 
 	TRACE(logerror("Loading tag %d\n", ss_current_tag));
+	/* call the pre-load functions */
+	call_hook_functions(ss_preloadfunc_reg);
+
 	TRACE(logerror("  copying data\n"));
 
 	/* iterate over entries with matching tags */
@@ -914,6 +942,162 @@ void state_save_load_finish(void)
 	/* free memory and reset the global states */
 	free(ss_load_array);
 	ss_load_array = NULL;
+}
+
+/**
+ * Find the record that contains the specified address.
+ *
+ * The position is valid also in the states, because the records are always
+ * registered in the same way, and they are sorted by name.
+ */
+int state_save_find_pointer(const void* ptr, UINT32* index, UINT32* offset)
+{
+	ss_entry* entry;
+	UINT32 i = 0;
+
+	for (entry = ss_registry; entry; entry = entry->next) {
+		const UINT8* begin = entry->data;
+		if ((const UINT8*)ptr >= begin && (const UINT8*)ptr < begin + entry_size(entry)) {
+			*index = i;
+			*offset = (const UINT8*)ptr - begin;
+			return 1;
+		}
+		++i;
+	}
+
+	return 0;
+}
+
+/**
+ * Get the address from a position of state_save_find_pointer()
+ */
+void* state_save_get_pointer(UINT32 index, UINT32 offset)
+{
+	ss_entry* entry;
+
+	for (entry = ss_registry; entry; entry = entry->next)
+		if (index-- == 0)
+			return offset < entry_size(entry) ? (UINT8*)entry->data + offset : 0;
+
+	return 0;
+}
+
+/* where a saved pointer points to */
+#define POINTER_UNKNOWN 0 /* not in the save state, it is not changed by a load */
+#define POINTER_NULL 1
+#define POINTER_REGION 2 /* in a memory region */
+#define POINTER_RECORD 3 /* in a record of the save state */
+#define POINTER_CONSTANT 4 /* in a memory of state_save_register_constant() */
+
+/**
+ * Register a memory filled at the start and never changed, like decoded samples.
+ *
+ * It is not saved, but the saved pointers can point to it.
+ */
+void state_save_register_constant(const void* base, UINT32 size)
+{
+	if (constant_count == MAX_CONSTANTS)
+		fatalerror("Out of entries in state_save_register_constant()");
+	constant_base[constant_count] = base;
+	constant_size[constant_count] = size;
+	++constant_count;
+}
+
+struct ss_pointer {
+	void* var; /* address of the pointer */
+	const char* name;
+	UINT32 position[3]; /* type, index of the region or of the record, and offset */
+};
+
+static void pointer_presave(void* param)
+{
+	struct ss_pointer* p = param;
+	const UINT8* ptr;
+	int region;
+	int i;
+
+	/* the pointer can have any type */
+	memcpy(&ptr, p->var, sizeof(ptr));
+
+	p->position[0] = ptr ? POINTER_UNKNOWN : POINTER_NULL;
+	p->position[1] = 0;
+	p->position[2] = 0;
+	if (!ptr)
+		return;
+
+	for (region = 0; region < MAX_MEMORY_REGIONS; ++region) {
+		const UINT8* base = memory_region(region);
+		if (base && ptr >= base && ptr < base + memory_region_length(region)) {
+			p->position[0] = POINTER_REGION;
+			p->position[1] = region;
+			p->position[2] = ptr - base;
+			return;
+		}
+	}
+
+	for (i = 0; i < constant_count; ++i) {
+		if (ptr >= constant_base[i] && ptr < constant_base[i] + constant_size[i]) {
+			p->position[0] = POINTER_CONSTANT;
+			p->position[1] = i;
+			p->position[2] = ptr - constant_base[i];
+			return;
+		}
+	}
+
+	if (state_save_find_pointer(ptr, &p->position[1], &p->position[2]))
+		p->position[0] = POINTER_RECORD;
+	else
+		logerror("Save state pointer not in the saved memory: %s\n", p->name);
+}
+
+static void pointer_postload(void* param)
+{
+	struct ss_pointer* p = param;
+	UINT8* ptr;
+
+	switch (p->position[0]) {
+	case POINTER_NULL :
+		ptr = 0;
+		break;
+	case POINTER_REGION :
+		ptr = memory_region(p->position[1]);
+		if (!ptr || p->position[2] >= memory_region_length(p->position[1]))
+			return;
+		ptr += p->position[2];
+		break;
+	case POINTER_CONSTANT :
+		if (p->position[1] >= constant_count || p->position[2] >= constant_size[p->position[1]])
+			return;
+		ptr = (UINT8*)constant_base[p->position[1]] + p->position[2];
+		break;
+	case POINTER_RECORD :
+		ptr = state_save_get_pointer(p->position[1], p->position[2]);
+		if (!ptr)
+			return;
+		break;
+	default :
+		return;
+	}
+
+	memcpy(p->var, &ptr, sizeof(ptr));
+}
+
+/**
+ * Register a pointer inside a memory region, or inside the registered memory.
+ *
+ * It is saved as a position, because the addresses change at every run.
+ */
+void state_save_register_data_pointer(const char* module, UINT32 instance, const char* name, void* var)
+{
+	struct ss_pointer* p = auto_malloc(sizeof(struct ss_pointer));
+
+	memset(p, 0, sizeof(struct ss_pointer));
+	p->var = var;
+	p->name = name;
+
+	state_save_register_memory(module, instance, name, p->position, sizeof(p->position[0]), 3);
+	state_save_register_func_presave_ptr(pointer_presave, p);
+	state_save_register_func_postload_ptr(pointer_postload, p);
 }
 
 /**
