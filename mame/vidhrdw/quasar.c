@@ -121,10 +121,6 @@ PALETTE_INIT(quasar)
 
 	s2636_x_offset = -26;
 	s2636_y_offset = 3;
-
-	memset(s2636_1_dirty, 0, sizeof(s2636_1_dirty));
-	memset(s2636_2_dirty, 0, sizeof(s2636_2_dirty));
-	memset(s2636_3_dirty, 0, sizeof(s2636_3_dirty));
 }
 
 static void quasar_video_postload(void);

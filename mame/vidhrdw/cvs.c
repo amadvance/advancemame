@@ -377,6 +377,9 @@ VIDEO_START(cvs)
 	if ((s2636_3_bitmap = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, 8)) == 0)
 		return 1;
 
+	/* the sprites are in RAM, never show the ones decoded from the ROM at the start */
+	s2636_postload();
+
 	/* 3 bitmaps for collision detection */
 
 	if ((collision_bitmap = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, 8)) == 0)

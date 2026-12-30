@@ -92,7 +92,7 @@ int s2636_x_offset = 0;
 int s2636_y_offset = 0;
 
 /**
- * Decode again the sprites after loading a state
+ * Decode again the sprites, at the start and after loading a state
  */
 void s2636_postload(void)
 {
