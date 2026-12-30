@@ -182,6 +182,8 @@
  * The buttons of the driving games start from the first one, instead of
  * skipping the ones that in MAME have the same default keys of the
  * pedals, because here the pedals are on the triggers of the gamepad.
+ * The force feedback of the Vapor TRX prototype moves the control in the opposite direction, to
+ * pass the startup test, instead of stopping with CONTROL NOT RESPONDING.
  */
 
 #include "driver.h"
@@ -408,6 +410,9 @@ static UINT8 wheel_calibrated;
 static UINT16 wheel_output_last;
 static UINT8 wheel_output_mode;
 static UINT8 wheel_channel;
+
+/* if the motor moves the control in the opposite direction */
+static UINT8 wheel_reversed;
 static UINT8 status_leds;
 
 static UINT32 cmos_write_enabled;
@@ -863,9 +868,14 @@ static void galileo_perform_dma(int which)
 		galileo.reg[GREG_DMA0_COUNT + which] = (galileo.reg[GREG_DMA0_COUNT + which] & ~0xffff) | bytesleft;
 		galileo.dma_active = -1;
 
-		/* if we did not hit zero, punt and return later */
-		if (bytesleft != 0)
+		/*
+		 * If we did not hit zero, punt and return later. The flag is set also here
+		 * because the voodoo may be already stalled when the transfer starts.
+		 */
+		if (bytesleft != 0) {
+			galileo.dma_stalled_on_voodoo[which] = TRUE;
 			return;
+		}
 
 		/* interrupt? */
 		if (!(galileo.reg[GREG_DMA0_CONTROL + which] & 0x400)) {
@@ -875,6 +885,13 @@ static void galileo_perform_dma(int which)
 	} while (galileo_dma_fetch_next(which));
 
 	galileo.reg[GREG_DMA0_CONTROL + which] &= ~0x5000;
+
+	/*
+	 * If the voodoo stalls on the last word, the transfer is already complete.
+	 * Without clearing the flag, it is resumed with 0 bytes when the stall ends, with
+	 * a second interrupt that crashes the Vapor TRX prototype in the attract mode.
+	 */
+	galileo.dma_stalled_on_voodoo[which] = FALSE;
 }
 
 static void galileo_reset(void)
@@ -1210,7 +1227,7 @@ static void widget_output_w(UINT32 data)
 
 	/* mode 4 is the wheel motor delta, inverted with respect to the sfrush wheel board */
 	if (!(data & 0x400) && wheel_output_mode == 0x04)
-		wheel_force = (INT8)(~data & 0xff);
+		wheel_force = (INT8)((wheel_reversed ? data : ~data) & 0xff);
 }
 
 INLINE void get_crosshair_xy(int player, int* x, int* y)
@@ -2625,6 +2642,18 @@ static DRIVER_INIT(vaportrx)
 	mips3_add_hotspot(0x8005922C, 0x8E020014, 250);
 }
 
+static DRIVER_INIT(vaportrxp)
+{
+	init_vaportrx();
+
+	/*
+	 * The startup test wants the control to go up with a positive force and down with
+	 * a negative one, the opposite of the final version, otherwise it stops with
+	 * CONTROL NOT RESPONDING.
+	 */
+	wheel_reversed = 1;
+}
+
 static DRIVER_INIT(biofreak)
 {
 	dcs2_init(2, 0x3835);
@@ -2713,5 +2742,5 @@ GAME(1998, hyprdriv, 0, seattle200, hyprdriv, hyprdriv, ROT0, "Midway Games", "H
  */
 
 GAME(1998, calspeedb, calspeed, seattle150, calspeed, calspeed, ROT0, "Atari Games", "California Speed (Version 1.0r7a Mar 4 1998, GUTS Mar 3 1998 / MAIN Jan 19 1998)", GAME_SUPPORTS_SAVE)
-GAME(1998, vaportrxp, vaportrx, vaportrx, vaportrx, vaportrx, ROT0, "Atari Games", "Vapor TRX (GUTS Apr 10 1998 / MAIN Apr 10 1998)", 0)
+GAME(1998, vaportrxp, vaportrx, vaportrx, vaportrx, vaportrxp, ROT0, "Atari Games", "Vapor TRX (GUTS Apr 10 1998 / MAIN Apr 10 1998)", GAME_SUPPORTS_SAVE)
 
