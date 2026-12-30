@@ -102,6 +102,9 @@
  *
  * The frame is drawn once at the VBLANK and not one line at time. The values of
  * the raster registers are collected for each line in mlc_raster_table[].
+ *
+ * The raster interrupt repeats at every frame until it's reprogrammed, because
+ * Skull Fang hangs if one is lost.
  */
 
 #include "driver.h"
@@ -120,6 +123,7 @@ extern UINT32* mlc_vram, * mlc_clip_ram;
 static UINT32* mlc_ram, * irq_ram;
 static void* raster_irq_timer;
 static int mainCpuIsArm = 1;
+static UINT32 mlc_vbl_i;
 int mlc_raster_table[9][256];
 
 static READ32_HANDLER(avengrs_control_r)
@@ -190,10 +194,9 @@ static WRITE32_HANDLER(avengrs_sound_w)
 
 static READ32_HANDLER(decomlc_vbl_r)
 {
-	static int i = 0xffffffff;
-
-	/* Todo: Vblank probably in $10 */
-	return i;
+	/* Skull Fang waits for a change of this bit. Todo: Vblank probably in $10 */
+	mlc_vbl_i ^= 0xffffffff;
+	return mlc_vbl_i;
 }
 
 static READ32_HANDLER(mlc_scanline_r)
@@ -204,7 +207,6 @@ static READ32_HANDLER(mlc_scanline_r)
 static void interrupt_gen(int scanline)
 {
 	cpunum_set_input_line(0, mainCpuIsArm ? ARM_IRQ_LINE : 1, HOLD_LINE);
-	timer_adjust(raster_irq_timer, TIME_NEVER, 0, 0);
 }
 
 static WRITE32_HANDLER(mlc_irq_w)
@@ -221,7 +223,12 @@ static WRITE32_HANDLER(mlc_irq_w)
 		if (irq_ram[0x14 / 4] == 0xffff) /* disabled */
 			timer_adjust(raster_irq_timer, TIME_NEVER, 0, 0);
 		else
-			timer_adjust(raster_irq_timer, cpu_getscanlinetime(irq_ram[0x14 / 4]), irq_ram[0x14 / 4], TIME_NEVER);
+			/*
+			 * The interrupt repeats at every frame. Skull Fang initializes the EEPROM
+			 * in the interrupt handler, that lasts more than one frame. The next
+			 * interrupt arrives before the acknowledge, and it's lost.
+			 */
+			timer_adjust(raster_irq_timer, cpu_getscanlinetime(irq_ram[0x14 / 4]), irq_ram[0x14 / 4], TIME_IN_HZ(Machine->drv->frames_per_second));
 		return;
 	case 0x18 :
 	case 0x1c :
@@ -399,6 +406,7 @@ static const gfx_decode gfxdecodeinfo_6bpp[] =
 static MACHINE_RESET(mlc)
 {
 	raster_irq_timer = timer_alloc(interrupt_gen);
+	mlc_vbl_i = 0xffffffff;
 }
 
 static NVRAM_HANDLER(stadhr96)
@@ -421,6 +429,7 @@ static struct YMZ280Binterface ymz280b_intf =
 
 static MACHINE_START(deco_mlc)
 {
+	state_save_register_global(mlc_vbl_i);
 	state_save_register_global_2d_array(mlc_raster_table);
 
 	return 0;
@@ -767,8 +776,8 @@ GAME(1995, avengrgs, 0, avengrgs, mlc, avengrgs, ROT0, "Data East Corporation", 
 GAME(1995, avengrgsj, avengrgs, avengrgs, mlc, avengrgs, ROT0, "Data East Corporation", "Avengers In Galactic Storm (Japan 1.2)", GAME_SUPPORTS_SAVE)
 GAME(1996, stadhr96, 0, stadhr96, mlc, mlc, ROT0, "Data East Corporation", "Stadium Hero '96 (Europe, EAJ, Tuning license)", GAME_SUPPORTS_SAVE)
 GAME(1996, stadhr96j, stadhr96, stadhr96, mlc, mlc, ROT0, "Data East Corporation", "Stadium Hero '96 (Japan, EAD)", GAME_SUPPORTS_SAVE)
-GAME(1996, skullfng, 0, mlc_6bpp, mlc, mlc, ROT270, "Data East Corporation", "Skull Fang (Europe 1.13)", 0)
-GAME(1996, skullfngj, skullfng, mlc_6bpp, mlc, mlc, ROT270, "Data East Corporation", "Skull Fang - Kuhga Gaiden (Japan 1.09)", 0)
+GAME(1996, skullfng, 0, mlc_6bpp, mlc, mlc, ROT270, "Data East Corporation", "Skull Fang (Europe 1.13)", GAME_SUPPORTS_SAVE)
+GAME(1996, skullfngj, skullfng, mlc_6bpp, mlc, mlc, ROT270, "Data East Corporation", "Skull Fang - Kuhga Gaiden (Japan 1.09)", GAME_SUPPORTS_SAVE)
 GAME(1996, hoops96, 0, mlc_5bpp, mlc, mlc, ROT0, "Data East Corporation", "Hoops '96 (Europe/Asia 2.0)", GAME_SUPPORTS_SAVE)
 GAME(1995, ddream95, hoops96, mlc_5bpp, mlc, mlc, ROT0, "Data East Corporation", "Dunk Dream '95 (Japan 1.4, EAM)", GAME_SUPPORTS_SAVE)
 GAME(1995, hoops95, hoops96, mlc_5bpp, mlc, mlc, ROT0, "Data East Corporation", "Hoops (Europe/Asia 1.7)", GAME_SUPPORTS_SAVE)
