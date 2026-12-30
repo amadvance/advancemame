@@ -93,7 +93,7 @@ UINT32* stv_vdp2_regs;
 UINT32* stv_vdp2_vram;
 /* this won't be used in the end .. */
 UINT8* stv_vdp2_vram_dirty_8x8x4;
-UINT8* stv_vdp2_vram_dirty_8x8x8;
+UINT8* stv_vdp2_vram_dirty_8x8x8; /* 1 = dirty, 0 = decoded, 2 = decoded at half of the character */
 
 static UINT8* stv_vdp2_gfx_decode;
 extern UINT8* stv_vdp1_gfx_decode;
@@ -3428,6 +3428,20 @@ static void stv_vdp2_get_map_page(int x, int y, int* _map, int* _page)
 	*_map = map;
 }
 
+/**
+ * Decode an 8x8x8 tile if it is dirty
+ * The odd character numbers start at half of the previous even one, and they share its entry
+ */
+static void stv_vdp2_decode_8x8x8(int tilecode, int gfx_mem_offset)
+{
+	UINT8 decoded = gfx_mem_offset ? 2 : 0;
+
+	if (stv_vdp2_vram_dirty_8x8x8[tilecode] != decoded) {
+		stv_vdp2_vram_dirty_8x8x8[tilecode] = decoded;
+		decodechar(Machine->gfx[2], tilecode, stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout);
+	}
+}
+
 static void stv_vdp2_draw_basic_tilemap(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	/* hopefully this is easier to follow than it is efficient .. */
@@ -3751,27 +3765,12 @@ static void stv_vdp2_draw_basic_tilemap(mame_bitmap* bitmap, const rectangle* cl
 				/* do a bit of tile decoding */
 				tilecode &= 0x3fff;
 				if (stv2_current_tilemap.tile_size == 1) { /* we're treating 16x16 tiles as 4 8x8's atm */
-					if (stv_vdp2_vram_dirty_8x8x8[tilecode] == 1) {
-						stv_vdp2_vram_dirty_8x8x8[tilecode] = 0; decodechar(Machine->gfx[2], tilecode, stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout);
-					}
-					;
-					if (stv_vdp2_vram_dirty_8x8x8[tilecode + 1] == 1) {
-						stv_vdp2_vram_dirty_8x8x8[tilecode + 1] = 0; decodechar(Machine->gfx[2], tilecode + 1, stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout);
-					}
-					;
-					if (stv_vdp2_vram_dirty_8x8x8[tilecode + 2] == 1) {
-						stv_vdp2_vram_dirty_8x8x8[tilecode + 2] = 0; decodechar(Machine->gfx[2], tilecode + 2, stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout);
-					}
-					;
-					if (stv_vdp2_vram_dirty_8x8x8[tilecode + 3] == 1) {
-						stv_vdp2_vram_dirty_8x8x8[tilecode + 3] = 0; decodechar(Machine->gfx[2], tilecode + 3, stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout);
-					}
-					;
+					stv_vdp2_decode_8x8x8(tilecode, gfx_mem_offset);
+					stv_vdp2_decode_8x8x8(tilecode + 1, gfx_mem_offset);
+					stv_vdp2_decode_8x8x8(tilecode + 2, gfx_mem_offset);
+					stv_vdp2_decode_8x8x8(tilecode + 3, gfx_mem_offset);
 				} else {
-					if (stv_vdp2_vram_dirty_8x8x8[tilecode] == 1) {
-						stv_vdp2_vram_dirty_8x8x8[tilecode] = 0; decodechar(Machine->gfx[2], tilecode, stv_vdp2_gfx_decode + gfx_mem_offset, Machine->drv->gfxdecodeinfo[2].gfxlayout);
-					}
-					;
+					stv_vdp2_decode_8x8x8(tilecode, gfx_mem_offset);
 				}
 
 			} else if (stv2_current_tilemap.colour_depth == 0) {
@@ -4968,6 +4967,9 @@ WRITE32_HANDLER(stv_vdp2_vram_w)
 
 	stv_vdp2_vram_dirty_8x8x4[offset / 8] = 1;
 	stv_vdp2_vram_dirty_8x8x8[offset / 16] = 1;
+	/* the tiles decoded at half of the character also use the first half of the next one */
+	if (offset >= 16 && stv_vdp2_vram_dirty_8x8x8[offset / 16 - 1] == 2)
+		stv_vdp2_vram_dirty_8x8x8[offset / 16 - 1] = 1;
 
 	if (stv_rbg_cache_data.watch_vdp2_vram_writes) {
 		if (stv_rbg_cache_data.watch_vdp2_vram_writes & STV_VDP2_RBG_ROTATION_PARAMETER_A) {
