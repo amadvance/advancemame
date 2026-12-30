@@ -656,6 +656,21 @@ static WRITE8_HANDLER(megaplay_game_w)
 	mp_bios_bank_addr = ((mp_bios_bank_addr >> 1) | (data << 23)) & 0xff8000;
 }
 
+static INTERRUPT_GEN(megaplay_bios_irq)
+{
+	/*
+	 * The BIOS polls the link once per frame, from its vblank interrupt.
+	 * Drop the values written before it, otherwise it starts receiving from
+	 * the ones left by a transfer attempted in the previous frames, or by the
+	 * vblank handler of the game, and it stays one bit pair behind the 68k.
+	 */
+	if (cpu_getiloops() == 261 - 193) { /* first line with the vblank interrupt, see megatech_irq() */
+		ioc_count = 0;
+		ioc_seen = ioc_last;
+	}
+	megatech_irq();
+}
+
 static ADDRESS_MAP_START(megaplay_genesis_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x3fffff) AM_READ(MRA16_ROM) /* Cartridge Program Rom */
 	AM_RANGE(0xa10000, 0xa1001f) AM_READ(megaplay_genesis_io_r) /* Genesis Input */
@@ -806,7 +821,7 @@ static MACHINE_DRIVER_START(megaplay)
 	MDRV_SOUND_ADD(SN76496, MASTER_CLOCK / 15)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
 
-	MDRV_CPU_VBLANK_INT(megatech_irq, 262)
+	MDRV_CPU_VBLANK_INT(megaplay_bios_irq, 262)
 MACHINE_DRIVER_END
 
 /* MegaPlay Games - Modified Genesis games */
@@ -1038,7 +1053,7 @@ static DRIVER_INIT(megaplay)
 /* 02 */ GAMEB(1993, mp_gaxe2a, mp_gaxe2, megaplay, megaplay, mp_gaxe2, megaplay, ROT0, "Sega", "Golden Axe II (Mega Play)", GAME_SUPPORTS_SAVE)
 /* 03 */ GAMEB(1993, mp_gslam, megaplay, megaplay, megaplay, mp_gslam, megaplay, ROT0, "Sega", "Grand Slam (Mega Play)", GAME_SUPPORTS_SAVE)
 /* 04 */ GAMEOB(1993, mp_twcup, twcup90, megaplay, megaplay, megaplay, mp_twc, megaplay, ROT0, "Sega", "Tecmo World Cup (Mega Play)", GAME_SUPPORTS_SAVE) /* Mega Drive adaptation of Tecmo World Cup '90 released for Mega Play */
-/* 05 */ GAMEB(1993, mp_sor2, megaplay, megaplay, megaplay, mp_sor2, megaplay, ROT0, "Sega", "Streets of Rage II (Mega Play)", 0)
+/* 05 */ GAMEB(1993, mp_sor2, megaplay, megaplay, megaplay, mp_sor2, megaplay, ROT0, "Sega", "Streets of Rage II (Mega Play)", GAME_SUPPORTS_SAVE)
 /* 06 */ GAMEB(1993, mp_bio, megaplay, megaplay, megaplay, mp_bio, megaplay, ROT0, "Sega", "Bio-hazard Battle (Mega Play)", GAME_SUPPORTS_SAVE)
 /* 07 */ GAMEB(1993, mp_soni2, megaplay, megaplay, megaplay, mp_soni2, megaplay, ROT0, "Sega", "Sonic The Hedgehog 2 (Mega Play)", GAME_SUPPORTS_SAVE)
 /* 08 */
