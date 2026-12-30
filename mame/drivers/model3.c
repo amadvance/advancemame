@@ -728,6 +728,9 @@
  * - Le Mans 24, Star Wars Trilogy, the prototype of Emergency Call Ambulance
  *   and all the versions of Sega Rally 2 have the patches to start without the
  *   network and the feedback boards, and to pass the test of the JTAG port.
+ *   The prototype of Star Wars Trilogy skips only the wait of the feedback
+ *   board, because the patch of MAME also skips the setup of the heap, and the
+ *   first mission overwrites the code of the game.
  * - The buttons of Virtual-On 2 have the types of the buttons on the levers,
  *   that are on the triggers and shoulders of the gamepad.
  * - The deluxe versions of Scud Race have slow writes in the tile memory.
@@ -2629,8 +2632,7 @@ static DRIVER_INIT(swtrilgyp)
 	patch_jtag_test(0x886e0);
 
 	/* skip the force feedback setup */
-	patch_rom(0x0292c, PPC_NOP);
-	patch_rom(0x02998, PPC_NOP);
+	patch_rom(0x87db8, PPC_NOP);
 }
 
 static DRIVER_INIT(eca)
