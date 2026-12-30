@@ -2566,7 +2566,8 @@ INLINE UINT32 Lm_E(UINT32 n_z)
 #define F(a) BOUNDS((a), 0x7fffffff, (1U << 31) | (1 << 16), -(INT64)0x80000000, (1U << 31) | (1 << 15))
 #define Lm_G1(a) LIM((a), 0x3ff, -0x400, (1 << 31) | (1 << 14))
 #define Lm_G2(a) LIM((a), 0x3ff, -0x400, (1 << 31) | (1 << 13))
-#define Lm_H(a) LIM((a), 0xfff, 0x000, (1 << 12))
+/* the maximum of IR0 is 0x1000 (1.0), and reaching it does not set the flag, or nightrai discards all the 3D objects */
+#define Lm_H(a) LIM((a), 0x1000, 0x0000, (1 << 12))
 
 static void docop2(int gteop)
 {
