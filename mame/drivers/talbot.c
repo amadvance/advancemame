@@ -14,6 +14,9 @@
 
 static tilemap* bg_tilemap;
 
+/* video frames from the last reset of the watchdog */
+static UINT8 watchdog_count;
+
 static WRITE8_HANDLER(talbot_videoram_w)
 {
 	if (videoram[offset] != data) {
@@ -40,6 +43,36 @@ static WRITE8_HANDLER(talbot_mcu_switch_w)
 {
 }
 
+/**
+ * The watchdog is a counter of the video frames.
+ *
+ * Its bit 2 can be read in the dip switch port. The game resets it every
+ * 8 frames, and the MCU corrupts the shared RAM if this bit doesn't match the
+ * frame counter of the game.
+ */
+static WRITE8_HANDLER(talbot_watchdog_reset_w)
+{
+	watchdog_count = 0;
+}
+
+static UINT32 talbot_watchdog_bit2_r(void* param)
+{
+	return (watchdog_count >> 2) & 1;
+}
+
+static INTERRUPT_GEN(talbot_interrupt)
+{
+	++watchdog_count;
+	irq0_line_pulse();
+}
+
+static MACHINE_START(talbot)
+{
+	watchdog_count = 0;
+	state_save_register_global(watchdog_count);
+	return 0;
+}
+
 static ADDRESS_MAP_START(cpu_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x5fff) AM_ROM
 	AM_RANGE(0x6000, 0x63ff) AM_RAM AM_SHARE(1) /* MCU shared RAM */
@@ -59,7 +92,7 @@ static ADDRESS_MAP_START(cpu_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xa040, 0xa040) AM_READ(input_port_1_r)
 	AM_RANGE(0xa060, 0xa06f) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram_2)
 	AM_RANGE(0xa080, 0xa080) AM_READ(input_port_2_r)
-	AM_RANGE(0xa0c0, 0xa0c0) AM_READWRITE(input_port_3_r, MWA8_NOP /*watchdog_reset_w*/)
+	AM_RANGE(0xa0c0, 0xa0c0) AM_READWRITE(input_port_3_r, talbot_watchdog_reset_w)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(mcu_map, ADDRESS_SPACE_PROGRAM, 8)
@@ -93,22 +126,20 @@ INPUT_PORTS_START(talbot)
 	PORT_DIPSETTING(0x02, DEF_STR(1C_2C))
 	PORT_DIPSETTING(0x01, DEF_STR(1C_3C))
 	PORT_DIPSETTING(0x00, DEF_STR(Free_Play))
-	PORT_DIPNAME(0x04, 0x04, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x04, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x08, 0x08, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x08, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x10, 0x10, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x10, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x20, 0x20, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x20, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_DIPNAME(0x40, 0x40, DEF_STR(Unknown))
-	PORT_DIPSETTING(0x40, DEF_STR(Off))
-	PORT_DIPSETTING(0x00, DEF_STR(On))
-	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN) /* Has to be 0 */
+	PORT_DIPNAME(0x0c, 0x00, DEF_STR(Lives))
+	PORT_DIPSETTING(0x00, "3")
+	PORT_DIPSETTING(0x04, "4")
+	PORT_DIPSETTING(0x08, "5")
+	PORT_DIPSETTING(0x0c, "6")
+	PORT_DIPNAME(0x30, 0x30, "Rabbits to Capture")
+	PORT_DIPSETTING(0x00, "4")
+	PORT_DIPSETTING(0x10, "5")
+	PORT_DIPSETTING(0x20, "6")
+	PORT_DIPSETTING(0x30, "8")
+	PORT_DIPNAME(0x40, 0x00, DEF_STR(Cabinet))
+	PORT_DIPSETTING(0x00, DEF_STR(Upright))
+	PORT_DIPSETTING(0x40, DEF_STR(Cocktail))
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_SPECIAL) PORT_CUSTOM(talbot_watchdog_bit2_r, 0) /* bit 2 of the watchdog counter */
 
 	PORT_START /* IN2 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_START1)
@@ -236,7 +267,7 @@ static MACHINE_DRIVER_START(talbot)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 18432000 / 6) /* (?) */
 	MDRV_CPU_PROGRAM_MAP(cpu_map, 0)
-	MDRV_CPU_VBLANK_INT(irq0_line_pulse, 1)
+	MDRV_CPU_VBLANK_INT(talbot_interrupt, 1)
 
 	/* MCU */
 	MDRV_CPU_ADD(ALPHA8201, 18432000 / 6 / 8)
@@ -244,6 +275,8 @@ static MACHINE_DRIVER_START(talbot)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
+
+	MDRV_MACHINE_START(talbot)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
@@ -283,5 +316,5 @@ ROM_START(talbot)
 	ROM_LOAD("mb7052.5e", 0x0020, 0x0100, CRC(a3189986) SHA1(f113c1253ba2f8f213c600e93a39c0957a933306))
 ROM_END
 
-GAME(1982, talbot, 0, talbot, talbot, 0, ROT90, "Alpha Denshi Co. (Volt Electronics license)", "Talbot", 0)
+GAME(1982, talbot, 0, talbot, talbot, 0, ROT90, "Alpha Denshi Co. (Volt Electronics license)", "Talbot", GAME_SUPPORTS_SAVE)
 
