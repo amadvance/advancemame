@@ -492,9 +492,20 @@ ROM_END
 
 static DRIVER_INIT(omegrace)
 {
+	int i, len = memory_region_length(REGION_PROMS);
+	UINT8* prom = memory_region(REGION_PROMS);
+
+	/*
+	 * Omega Race has two pairs of the state PROM output lines swapped before
+	 * going into the decoder. All the other games with a DVG or AVG connect the
+	 * PROM in a consistent way to the decoder, so the bits are swapped here.
+	 */
+	for (i = 0; i < len; ++i)
+		prom[i] = BITSWAP8(prom[i], 7, 6, 5, 4, 1, 0, 3, 2);
+
 	artwork_set_overlay(omegrace_overlay);
 }
 
-GAME(1981, omegrace, 0, omegrace, omegrace, omegrace, ROT0, "Midway", "Omega Race (set 1)", GAME_NO_COCKTAIL)
-GAME(1981, deltrace, omegrace, omegrace, omegrace, omegrace, ROT0, "bootleg (Allied Leisure)", "Delta Race", GAME_NO_COCKTAIL)
+GAME(1981, omegrace, 0, omegrace, omegrace, omegrace, ROT0, "Midway", "Omega Race (set 1)", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
+GAME(1981, deltrace, omegrace, omegrace, omegrace, omegrace, ROT0, "bootleg (Allied Leisure)", "Delta Race", GAME_NO_COCKTAIL | GAME_SUPPORTS_SAVE)
 
