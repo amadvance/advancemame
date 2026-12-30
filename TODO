@@ -115,3 +115,37 @@ First measure the cost of the codemap in the mips3 and ppc602 profiles: if the
 check in the stores costs little, it is not worth the risk. Then check every
 game of the drivers, as done for SH-4 (md5 of the snapshots against a binary
 with the codemap).
+
+- Speed up the OpenGL drawing of Ridge Racer V (mame/vidhrdw/ps2gsgl.c)
+On an i5 650 with a GeForce GT 730 the race of rrvac runs at about 45-50%. The
+emulation takes about 18 ms for each frame, and the OpenGL thread about 29 ms,
+most of them inside the NVIDIA driver. There are no reads from the GPU. A frame
+of the race has about 1800 draws, 1200 changes of program and 520 changes of
+framebuffer, as the game changes texture, palette and blending every few
+triangles. Scud Race has about 110 draws for frame, and Crazy Taxi about 50.
+In order of gain:
+  1. Test the destination alpha (DATE) without changing framebuffer. The
+     reflections and the shadows of the cars use it about 250 times for frame,
+     and each time draw_run() leaves the framebuffer, clears the stencil and
+     copies there the alpha. Without the copy (and a wrong picture) the OpenGL
+     thread goes from 29 to 20 ms, this is the maximum gain. Try first to read
+     the alpha from the current framebuffer with a texture barrier, likely
+     missing on the Raspberry Pi, or keep the stencil updated by the draws that
+     write the alpha, with one more draw where the alpha isn't constant.
+  2. Don't draw the frames never displayed. With the frameskip the commands of
+     the skipped frames are not dropped, they accumulate in the job and the next
+     displayed frame draws all of them. In the information panel "blit" goes to
+     576%, the automatic frameskip goes to 1 frame drawn every 4, and the speed
+     doesn't change. Keep the writes of the memory and drop the draws, but not
+     the ones of the last two frames, as the game seems to use two buffers. A
+     game can use again an old picture: enable it only for rrvac, or drop only
+     the draws completely covered before being read.
+  3. Skip the OpenGL calls that set again the same state and uniforms. Measured
+     with a prototype, it gains 5-7%.
+  4. Group the opaque draws with the same texture, as in powervr2gl.c. First
+     count how many textures are repeated in a frame.
+The points 1, 3 and 4 are for all the System 246/256 games. The races of the
+other driving games (wanganmd, acedriv3, motogp) were not measured. Compare the
+snapshots with the current ones, also in the other games. Measure the frameskip
+at normal speed, because -debug_exit, -debug_snap_step and -debug_state disable
+it.
