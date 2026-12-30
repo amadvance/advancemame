@@ -392,7 +392,7 @@ VIDEO_EOF(redclash)
 VIDEO_UPDATE(zerohour)
 {
 	fillbitmap(bitmap, get_black_pen(), &Machine->visible_area);
-	redclash_draw_stars(bitmap, 4 * 24, 0, 0x00, 0xff);
+	redclash_draw_stars(bitmap, 32, 0, 0x00, 0xff);
 	redclash_draw_bullets(bitmap);
 	redclash_draw_sprites(bitmap);
 	tilemap_draw(bitmap, &Machine->visible_area, fg_tilemap, 0, 0);
@@ -401,7 +401,7 @@ VIDEO_UPDATE(zerohour)
 VIDEO_UPDATE(redclash)
 {
 	fillbitmap(bitmap, get_black_pen(), &Machine->visible_area);
-	redclash_draw_stars(bitmap, 4 * 24, 1, 0x00, 0xff);
+	redclash_draw_stars(bitmap, 32, 1, 0x00, 0xff);
 
 	/* background effect, preliminary */
 	if (background & 0x0f)
