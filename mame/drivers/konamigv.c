@@ -501,6 +501,10 @@ INPUT_PORTS_END
 
 /**
  * Simpsons Bowling
+ *
+ * With empty flash ROMs the game stops with "SEE MANUAL". To install them from
+ * the CD, hold the test switch at the power on until "NOW WRITING" is shown.
+ * It takes about two minutes, then the game restarts.
  */
 static NVRAM_HANDLER(simpbowl)
 {
@@ -1183,5 +1187,5 @@ GAME(1996, btchamp, konamigv, btchamp, btchamp, btchamp, ROT0, "Konami", "Beat t
 GAME(1996, kdeadeye, konamigv, kdeadeye, kdeadeye, kdeadeye, ROT0, "Konami", "Dead Eye (GV054 UAA01)", GAME_NOT_WORKING | GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS)
 GAME(1997, weddingr, konamigv, weddingr_crop, weddingr, weddingr_crop, ROT0, "Konami", "Wedding Rhapsody (GX624 JAA)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1998, nagano98, konamigv, nagano98_crop, konamigv, nagano98_crop, ROT0, "Konami", "Nagano Winter Olympics '98 (GX720 EAA)", GAME_IMPERFECT_SOUND | GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAME(2000, simpbowl, konamigv, simpbowl, simpbowl, simpbowl, ROT0, "Konami", "The Simpsons Bowling (GQ829 UAA)", GAME_IMPERFECT_SOUND)
+GAME(2000, simpbowl, konamigv, simpbowl, simpbowl, simpbowl, ROT0, "Konami", "The Simpsons Bowling (GQ829 UAA)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
