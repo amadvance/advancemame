@@ -4,6 +4,13 @@
  * Functions to emulate the video hardware of the machine.
  */
 
+/*
+ * Differences from MAME:
+ *
+ * - The background is drawn again when the palette bank changes. MAME marks
+ *   only the tiles written later, and the others keep the old colors.
+ */
+
 #include "driver.h"
 
 static int palettebank;
@@ -107,7 +114,10 @@ WRITE8_HANDLER(tagteam_control_w)
 	logerror("%04x: control = %02x\n", activecpu_get_pc(), data);
 
 	/* bit 7 is the palette bank */
-	palettebank = (data & 0x80) >> 7;
+	if (palettebank != (data & 0x80) >> 7) {
+		palettebank = (data & 0x80) >> 7;
+		tilemap_mark_all_tiles_dirty(bg_tilemap);
+	}
 }
 
 WRITE8_HANDLER(tagteam_flipscreen_w)
