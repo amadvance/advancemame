@@ -198,6 +198,9 @@ static const char* mame_default_text[] =
 	"Audio",
 	"Autosave Config",
 
+	/* AdvanceMAME: Extra game information */
+	"Short name",
+
 	NULL
 };
 

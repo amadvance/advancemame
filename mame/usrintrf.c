@@ -14,6 +14,9 @@
  * The text and the menus are drawn by the OSD. With the OpenGL rendering
  * (osdgl.h) the graphics viewer declares the rows it writes, and redraws
  * them at every frame, because the OSD clears the bitmap after each one.
+ * The game information shows the short name of the game instead of the source
+ * file of the driver, as it is the name used in the command line and for the
+ * ROM set.
  */
 
 #include "osdepend.h"
@@ -1708,8 +1711,8 @@ static int sprintf_game_info(char* buf)
 	int cpunum, sndnum;
 	int count;
 
-	/* print description, manufacturer, and CPU: */
-	bufptr += sprintf(bufptr, "%s\n%s %s\n\n%s:\n", Machine->gamedrv->description, Machine->gamedrv->year, Machine->gamedrv->manufacturer, ui_getstring(UI_cpu));
+	/* print description, manufacturer, short name, and CPU: */
+	bufptr += sprintf(bufptr, "%s\n%s %s\n%s: %s\n\n%s:\n", Machine->gamedrv->description, Machine->gamedrv->year, Machine->gamedrv->manufacturer, ui_getstring(UI_shortname), Machine->gamedrv->name, ui_getstring(UI_cpu));
 
 	/* loop over all CPUs */
 	for (cpunum = 0; cpunum < MAX_CPU && Machine->drv->cpu[cpunum].cpu_type; cpunum += count) {

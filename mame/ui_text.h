@@ -192,6 +192,9 @@ enum {
 	UI_osd_2, /* Audio */
 	UI_osd_3, /* Autosave Config */
 
+	/* AdvanceMAME: Extra game information */
+	UI_shortname,
+
 	UI_last_mame_entry
 };
 
