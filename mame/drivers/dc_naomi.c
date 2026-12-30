@@ -1193,7 +1193,8 @@
  * the attendant.
  * Kick '4' Cash has its own buttons and trackball, rotated by 45 degrees, that
  * MAME doesn't map, and the test and service buttons also on the JVS board,
- * because its test menus read only them.
+ * because its test menus read only them. The same for the Shootout Pool games,
+ * that have a trackball to aim, a roller to push the cue and a stick to move its tip.
  * The wheel of the first Club Kart, clubkrt and its clones, is reversed,
  * because otherwise the kart steers in the opposite direction.
  * The medal of the hopper boards is on the first coin, instead of the JVS
@@ -3217,17 +3218,6 @@ static INPUT_PORTS_START(naomi_4p)
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_COIN4)
 INPUT_PORTS_END
 
-/* the credits come only from the medal input of the hopper board, the games ignore the JVS coins */
-static INPUT_PORTS_START(naomi_hopper)
-	PORT_INCLUDE(naomi)
-
-	PORT_MODIFY("COINS")
-	PORT_BIT(0x03, IP_ACTIVE_HIGH, IPT_UNUSED)
-
-	PORT_START_TAG("HOPPER")
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_COIN1) PORT_NAME("Medal")
-INPUT_PORTS_END
-
 /**
  * The two sensors of the trackball of Kick '4' Cash are rotated by 45 degrees.
  * The game itself combines them, and with the direct axes a horizontal movement
@@ -3280,6 +3270,69 @@ static INPUT_PORTS_START(kick4csh)
 
 	PORT_START_TAG("HOPPER")
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_COIN1) PORT_NAME("Coin")
+INPUT_PORTS_END
+
+/**
+ * Shootout Pool, from its input test. As in Kick '4' Cash the test and service
+ * buttons are on the JVS board.
+ */
+static INPUT_PORTS_START(shootopl)
+	PORT_INCLUDE(naomi_mie)
+
+	PORT_START_TAG("TILT")
+	PORT_SERVICE_NO_TOGGLE(0x80, IP_ACTIVE_HIGH)
+	PORT_BIT(0x7f, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("P1")
+	PORT_BIT(0x4000, IP_ACTIVE_HIGH, IPT_SERVICE1)
+	/* fixed codes for the first two buttons, otherwise they also get the triggers used by the cue */
+	PORT_BIT(0x2000, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_CODE(KEYCODE_LALT) PORT_CODE(JOYCODE_1_BUTTON2) PORT_CODE(MOUSECODE_1_BUTTON3) PORT_NAME("Zoom In")
+	PORT_BIT(0x1000, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("Zoom Out")
+	PORT_BIT(0x0200, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_CODE(KEYCODE_LCONTROL) PORT_CODE(JOYCODE_1_BUTTON1) PORT_CODE(MOUSECODE_1_BUTTON1) PORT_NAME("Top View")
+	PORT_BIT(0x0080, IP_ACTIVE_HIGH, IPT_START1) PORT_NAME("Start / Mode")
+	PORT_BIT(0x8d7f, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("P2")
+	PORT_BIT(0xffff, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	/* the game reads 0x100 minus the value, a zero overflows to the opposite side */
+	PORT_START_TAG("A0")
+	PORT_BIT(0xff00, 0x80, IPT_AD_STICK2_Y) PORT_MINMAX(0x01, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_REVERSE PORT_NAME("Cue Tip Y")
+	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("A1")
+	PORT_BIT(0xff00, 0x80, IPT_AD_STICK2_X) PORT_MINMAX(0x01, 0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_REVERSE PORT_NAME("Cue Tip X")
+	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("R0")
+	PORT_BIT(0xffff, 0x00, IPT_TRACKBALL_X) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_NAME("Trackball X")
+
+	PORT_START_TAG("R1")
+	PORT_BIT(0xffff, 0x00, IPT_TRACKBALL_Y) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_REVERSE PORT_NAME("Trackball Y")
+
+	PORT_START_TAG("R2")
+	/* only digital codes, the mouse and the stick are used by the trackball */
+	PORT_BIT(0xffff, 0x00, IPT_DIAL_V) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_REVERSE PORT_CODE_DEC(KEYCODE_R) PORT_CODE_DEC(JOYCODE_1_TRIGGER_LEFT) PORT_CODE_INC(KEYCODE_F) PORT_CODE_INC(JOYCODE_1_TRIGGER_RIGHT) PORT_NAME("Cue Roller")
+INPUT_PORTS_END
+
+/**
+ * The medal versions have other buttons, and the credits come only from the
+ * medal input of the hopper board, because the games ignore the JVS coins.
+ */
+static INPUT_PORTS_START(shootpl)
+	PORT_INCLUDE(shootopl)
+
+	PORT_MODIFY("P1")
+	PORT_BIT(0x4000, IP_ACTIVE_HIGH, IPT_SERVICE1)
+	PORT_BIT(0x0080, IP_ACTIVE_HIGH, IPT_START1) PORT_NAME("Start / View")
+	PORT_BIT(0x0008, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_CODE(KEYCODE_LCONTROL) PORT_CODE(JOYCODE_1_BUTTON1) PORT_CODE(MOUSECODE_1_BUTTON1) PORT_NAME("Bet")
+	PORT_BIT(0xbf77, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_MODIFY("COINS")
+	PORT_BIT(0x03, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_START_TAG("HOPPER")
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_COIN1) PORT_NAME("Medal")
 INPUT_PORTS_END
 
 /* Namco guns in screen pixels */
@@ -9553,11 +9606,11 @@ GAMEB(2001, drbyocwb, derbyocw, naomi, naomi, naomi, drbyocwb, ROT0, "Sega", "De
 GAMEB(2001, drbyocwc, derbyocw, naomi, naomi, naomi, drbyocwc, ROT0, "Sega", "Derby Owners Club World Edition (Rev C)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2001, drbyocwt, derbyocw, naomi, naomi, naomi, drbyocwt, ROT0, "Sega", "Derby Owners Club World Edition (Rev T)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2005, derbyocw, naomi, naomi, naomi, naomi, derbyocw, ROT0, "Sega", "Derby Owners Club World Edition EX (Rev D)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2002, shootopl, naomi, naomi, naomi, naomi, shootopl, ROT0, "Sega", "Shootout Pool", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2003, shootpl, naomi, naomi, naomi, naomi_hopper, shootpl, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2002, shootopl, naomi, naomi, naomi, shootopl, shootopl, ROT0, "Sega", "Shootout Pool", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2003, shootpl, naomi, naomi, naomi, shootpl, shootpl, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan, Rev A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2003, mushi2k3, naomi, naomi, naomi, naomi, mushi2k3, ROT0, "Sega", "Mushiking The King Of Beetles 2003 Second (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2004, shootplm, naomi, naomi, naomi, naomi_hopper, shootplm, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Build: 23 Jan 2004 */
-GAMEB(2004, shootplmp, shootplm, naomi, naomi, naomi_hopper, shootplmp, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Build: 15 Dec 2003 */
+GAMEB(2004, shootplm, naomi, naomi, naomi, shootpl, shootplm, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Build: 23 Jan 2004 */
+GAMEB(2004, shootplmp, shootplm, naomi, naomi, shootpl, shootplmp, ROT0, "Sega", "Shootout Pool Prize (Export) / Shootout Pool The Medal (Japan) Version B (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Build: 15 Dec 2003 */
 GAMEB(2004, kick4csh, naomi, naomi, naomi, kick4csh, kick4csh, ROT0, "Sega", "Kick '4' Cash (Export)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2004, mushike, naomi, naomi, naomi, naomi, mushike, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.003-, World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* not for Japan */
 GAMEB(2004, mushikeo, mushike, naomi, naomi, naomi, mushikeo, ROT0, "Sega", "Mushiking The King Of Beetle (2K3 2ND Ver. 1.002-, World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* not for Japan */
