@@ -1390,6 +1390,22 @@ static int pvr_job_is_replaced(unsigned index)
 	return 0;
 }
 
+/**
+ * Check if a job is the last one, and it draws a screen not displayed now.
+ *
+ * The games draw in a screen while they display another one, so with the frames skipped
+ * the queue has the two of them, and drawing both the frameskip saves nothing. Leaving the
+ * last one in the queue, the next time it's displayed, or it's replaced. Only the last one
+ * can wait, because the other jobs need the texture RAM of their position in the queue.
+ */
+static int pvr_job_is_early(unsigned index)
+{
+	const struct pvr_job* job = &jobs[index % JOB_MAX];
+
+	return index + 1 == job_published && job->data && !job->target.texture
+		&& display.view.base - job->target.base >= job->target.pitch * PVR_HEIGHT;
+}
+
 static void pvr_gl_frame(struct osd_gl_image* image)
 {
 	const struct pvr_gl_view* view = &display.view;
@@ -1406,6 +1422,8 @@ static void pvr_gl_frame(struct osd_gl_image* image)
 	pvr_size_set();
 	for (; head != job_published; ++head) {
 		struct pvr_job* job = &jobs[head % JOB_MAX];
+		if (pvr_job_is_early(head))
+			break;
 		++gpu.render;
 		pvr_job_apply(job);
 		if (job->data) {
