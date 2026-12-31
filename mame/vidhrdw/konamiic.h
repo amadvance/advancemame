@@ -207,6 +207,7 @@ READ8_HANDLER(K051316_rom_2_r);
 WRITE8_HANDLER(K051316_ctrl_0_w);
 WRITE8_HANDLER(K051316_ctrl_1_w);
 WRITE8_HANDLER(K051316_ctrl_2_w);
+void K051316_zoom_draw_primask(int chip, mame_bitmap* bitmap, const rectangle* cliprect, int flags, UINT32 priority, UINT32 priority_mask);
 void K051316_zoom_draw_0(mame_bitmap* bitmap, const rectangle* cliprect, int flags, UINT32 priority);
 void K051316_zoom_draw_1(mame_bitmap* bitmap, const rectangle* cliprect, int flags, UINT32 priority);
 void K051316_zoom_draw_2(mame_bitmap* bitmap, const rectangle* cliprect, int flags, UINT32 priority);
@@ -415,10 +416,15 @@ READ16_HANDLER(K053250_1_rom_r);
 
 /* K053250_draw() control flags */
 #define K053250_WRAP500 0x01
+/*
+ * Draw in a 16-bit bitmap the last DMA transfer, comparing the priority of each
+ * line, stored in the priority bitmap from 1 to 64, where the lower one wins.
+ */
 #define K053250_OVERDRIVE 0x02
 
 void K053250_draw(mame_bitmap* bitmap, const rectangle* cliprect, int chip, int colorbase, int flags, int pri);
 void K053250_set_LayerOffset(int chip, int offsx, int offsy);
+void K053250_set_ram(int chip, UINT16* ram);
 void K053250_unpack_pixels(int region);
 void K053250_dma(int chip, int limiter);
 

@@ -4270,7 +4270,7 @@ void K051316_set_offset(int chip, int xoffs, int yoffs)
 	K051316_offset[chip][1] = yoffs;
 }
 
-void K051316_zoom_draw(int chip, mame_bitmap* bitmap, const rectangle* cliprect, int flags, UINT32 priority)
+void K051316_zoom_draw_primask(int chip, mame_bitmap* bitmap, const rectangle* cliprect, int flags, UINT32 priority, UINT32 priority_mask)
 {
 	UINT32 startx, starty;
 	int incxx, incxy, incyx, incyy;
@@ -4288,11 +4288,16 @@ void K051316_zoom_draw(int chip, mame_bitmap* bitmap, const rectangle* cliprect,
 	startx -= (89 + K051316_offset[chip][0]) * incxx;
 	starty -= (89 + K051316_offset[chip][0]) * incxy;
 
-	tilemap_draw_roz(bitmap, cliprect, K051316_tilemap[chip], startx << 5, starty << 5,
+	tilemap_draw_roz_primask(bitmap, cliprect, K051316_tilemap[chip], startx << 5, starty << 5,
 		incxx << 5, incxy << 5, incyx << 5, incyy << 5,
 		K051316_wraparound[chip],
-		flags, priority);
+		flags, priority, priority_mask);
 
+}
+
+void K051316_zoom_draw(int chip, mame_bitmap* bitmap, const rectangle* cliprect, int flags, UINT32 priority)
+{
+	K051316_zoom_draw_primask(chip, bitmap, cliprect, flags, priority, 0xff);
 }
 
 void K051316_zoom_draw_0(mame_bitmap* bitmap, const rectangle* cliprect, int flags, UINT32 priority)
@@ -6676,6 +6681,7 @@ static struct {
 		UINT8 regs[8];
 		UINT8* base;
 		UINT16* ram, * rammax;
+		UINT16* dma_ram;
 		UINT16* buffer[2];
 		UINT32 rommask;
 		int page[2];
@@ -6687,6 +6693,14 @@ void K053250_set_LayerOffset(int chip, int offsx, int offsy)
 {
 	K053250_info.chip[chip].offsx = offsx;
 	K053250_info.chip[chip].offsy = offsy;
+}
+
+/**
+ * Use an external memory as source of the DMA, for the boards where it's shared by more chips
+ */
+void K053250_set_ram(int chip, UINT16* ram)
+{
+	K053250_info.chip[chip].dma_ram = ram;
 }
 
 /**
@@ -6706,7 +6720,7 @@ void K053250_dma(int chip, int limiter)
 	if (limiter && current_frame == last_frame) return; /* make sure we only do DMA transfer once per frame */
 
 	chip_ptr->frame = current_frame;
-	memcpy(chip_ptr->buffer[chip_ptr->page[chip]], chip_ptr->ram, 0x1000);
+	memcpy(chip_ptr->buffer[chip_ptr->page[chip]], chip_ptr->dma_ram, 0x1000);
 	chip_ptr->page[chip] ^= 1;
 }
 
@@ -6741,6 +6755,7 @@ int K053250_vh_start(int chips, int* region)
 		K053250_info.chip[chip].base = memory_region(region[chip]);
 		ram = auto_malloc(0x6000);
 		K053250_info.chip[chip].ram = ram;
+		K053250_info.chip[chip].dma_ram = ram;
 		K053250_info.chip[chip].rammax = ram + 0x800;
 		K053250_info.chip[chip].buffer[0] = ram + 0x2000;
 		K053250_info.chip[chip].buffer[1] = ram + 0x2800;
@@ -6826,7 +6841,7 @@ READ16_HANDLER(K053250_1_rom_r)
  */
 INLINE void K053250_pdraw_scanline32(mame_bitmap* bitmap, pen_t* palette, UINT8* source,
 	const rectangle* cliprect, int linepos, int scroll, int zoom,
-	UINT32 clipmask, UINT32 wrapmask, UINT32 orientation, int priority)
+	UINT32 clipmask, UINT32 wrapmask, UINT32 orientation, int flags, int priority)
 {
 /* a sixteen-bit fixed point resolution should be adequate to our application */
 #define FIXPOINT_PRECISION 16
@@ -6842,6 +6857,7 @@ INLINE void K053250_pdraw_scanline32(mame_bitmap* bitmap, pen_t* palette, UINT8*
 	pen_t* pal_base;
 	UINT8* pri_base;
 	UINT32* dst_base;
+	UINT16* dst_base16;
 	int dst_adv;
 	UINT8 pri;
 
@@ -6921,18 +6937,37 @@ INLINE void K053250_pdraw_scanline32(mame_bitmap* bitmap, pen_t* palette, UINT8*
 		dst_offset = dst_length;
 		pri_base = (UINT8*)priority_bitmap->line[linepos] + dst_start + dst_offset;
 		dst_base = (UINT32*)bitmap->line[linepos] + dst_start + dst_length;
+		dst_base16 = (UINT16*)bitmap->line[linepos] + dst_start + dst_length;
 	} else {
 		/* calculate target increment for vertical scanlines which is the bitmap's pitch value */
 		dst_adv = bitmap->rowpixels;
 		dst_offset = dst_length * dst_adv;
 		pri_base = (UINT8*)priority_bitmap->line[dst_start] + linepos + dst_offset;
 		dst_base = (UINT32*)bitmap->line[dst_start] + linepos + dst_offset;
+		dst_base16 = (UINT16*)bitmap->line[dst_start] + linepos + dst_offset;
 	}
 
 	/* register efficient */
 	pal_base = palette;
 	pri = (UINT8)priority;
 	dst_offset = -dst_offset; /* negate target offset in order to terminated draw loop at zero condition */
+
+	if (flags & K053250_OVERDRIVE) {
+		/* there is no need to wrap the source when it's clipped */
+		src_wrapmask = clipmask ? ~0 : wrapmask;
+
+		do {
+			pix_data = source[(src_fx >> FIXPOINT_PRECISION) & src_wrapmask];
+			src_fx += src_fdx;
+
+			if (pix_data && pri <= pri_base[dst_offset]) {
+				pri_base[dst_offset] = pri;
+				dst_base16[dst_offset] = pal_base[pix_data];
+			}
+		} while (dst_offset += dst_adv);
+
+		return;
+	}
 
 /* advance and convert source offset from fixed point to integer */
 #define ADVANCE_SOURCE_OFFSET { src_x = src_fx; src_fx += src_fdx; src_x >>= FIXPOINT_PRECISION; }
@@ -7012,6 +7047,8 @@ void K053250_draw(mame_bitmap* bitmap, const rectangle* cliprect, int chip, int 
 
 	chip_ptr = &K053250_info.chip[chip]; /* pointer to chip parameters */
 	line_ram = chip_ptr->buffer[chip_ptr->page[chip]]; /* pointer to physical line RAM */
+	if (flags & K053250_OVERDRIVE) /* the last transfer, without the delay of another one */
+		line_ram = chip_ptr->buffer[chip_ptr->page[chip] ^ 1];
 	pix_base = chip_ptr->base; /* pointer to source pixel ROM */
 	rommask = chip_ptr->rommask; /* source ROM limit */
 	regs = chip_ptr->regs; /* pointer to registers group */
@@ -7062,6 +7099,11 @@ void K053250_draw(mame_bitmap* bitmap, const rectangle* cliprect, int chip, int 
 			/* the source offset is cropped to zero and five hundred and eleven inclusive */
 			src_wrapmask = src_clipmask = 0x1ff;
 			break;
+		case 3 :
+			/* Over Drive: lines of 1024 pixels, with a destination scroll of 11 bits */
+			src_wrapmask = src_clipmask = 0x3ff;
+			dst_height = 0x800;
+			break;
 		case 4 :
 			/*
 			 * * Xexex: L1 sky and boss, L3 planet, L5 poly-face, L7 battle ship patches
@@ -7104,7 +7146,10 @@ void K053250_draw(mame_bitmap* bitmap, const rectangle* cliprect, int chip, int 
 
 			if (orientation & ORIENTATION_FLIP_Y) {
 				linedata_adv = -linedata_adv; /* traverse line RAM backward in Y flipped scenarioes */
-				linedata_offs += bitmap->height - 1; /* and get info for the first line from the bottom */
+				if (flags & K053250_OVERDRIVE)
+					linedata_offs += Machine->visible_area.max_y; /* and get info for the first line from the bottom */
+				else
+					linedata_offs += bitmap->height - 1;
 			}
 
 			dst_wrapmask = ~0; /* scanlines don't seem to wrap horizontally in normal orientation */
@@ -7187,6 +7232,9 @@ void K053250_draw(mame_bitmap* bitmap, const rectangle* cliprect, int chip, int 
 		scroll += scroll_corr; /* apply final scroll correction */
 		scroll &= dst_wrapmask; /* wraparound scroll value if necessary */
 
+		if (flags & K053250_OVERDRIVE)
+			priority = ((color >> 8) & 0x3f) + 1; /* each line has its priority */
+
 		/*
 		 * draw scanlines wrapped at virtual bitmap boundary in two passes
 		 * this should not impose too much overhead due to clipping performed by the render code
@@ -7211,7 +7259,7 @@ void K053250_draw(mame_bitmap* bitmap, const rectangle* cliprect, int chip, int 
 			 * priority     : value to be written to the priority bitmap, no effect when equals zero
 			 */
 			K053250_pdraw_scanline32(bitmap, pal_ptr, pix_ptr, cliprect,
-				line_pos, scroll, zoom, src_clipmask, src_wrapmask, orientation, priority);
+				line_pos, scroll, zoom, src_clipmask, src_wrapmask, orientation, flags, priority);
 
 			/* shift scanline position one virtual screen upward to render the wrapped end if necessary */
 			scroll -= dst_height;

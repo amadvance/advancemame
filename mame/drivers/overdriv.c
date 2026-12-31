@@ -6,27 +6,34 @@
  * driver by Nicola Salmoria
  *
  * Notes:
- * - Missing road (two unemulated K053250)
+ * - CCU frame-counter and VBLANK edge timing need cycle-level verification.
+ * - K053250 DMA timing, clipping and descriptor flags need hardware verification.
+ * - K053249 commands are approximated without its internal program.
+ * - K053246 DMA duration and sprite coordinate wrapping need hardware verification.
  * - Visible area and relative placement of sprites and tiles is most likely wrong.
- * - Test mode doesn't work well with 3 IRQ5 per frame, the ROM check doens't work
- *   and the coin A setting isn't shown. It's OK with 1 IRQ5 per frame.
- * - Some flickering sprites, this might be an interrupt/timing issue
- * - The screen is cluttered with sprites which aren't supposed to be visible,
- *   increasing the coordinate mask in K053247_sprites_draw() from 0x3ff to 0xfff
- *   fixes this but breaks other games (e.g. Vendetta).
  * - The "Continue?" sprites are not visible until you press start
  * - priorities
+ */
+
+/*
+ * Differences from MAME:
+ * - The interrupts waiting for each 68000 are kept in a mask, because this CPU core
+ *   discards a pending interrupt when another level is asserted.
+ * - The visible area is 304 pixels wide and not 305, to have an even size.
  */
 
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
 #include "machine/eeprom.h"
+#include "cpu/m68000/m68000.h"
 #include "cpu/m6809/m6809.h"
 #include "sound/2151intf.h"
 #include "sound/k053260.h"
 
 VIDEO_START(overdriv);
 VIDEO_UPDATE(overdriv);
+
+extern UINT16* overdriv_roadram;
 
 static READ16_HANDLER(K051316_0_msb_r)
 {
@@ -129,19 +136,105 @@ static WRITE16_HANDLER(eeprom_w)
 	}
 }
 
-static INTERRUPT_GEN(cpuA_interrupt)
+/* timing of the video, from the 24 MHz clock divided by 4 */
+#define OVERDRIV_HTOTAL 384
+#define OVERDRIV_VTOTAL 264
+#define OVERDRIV_VBLANK_START 240
+#define OVERDRIV_LINE_TIME TIME_IN_HZ(6000000.0 / OVERDRIV_HTOTAL)
+
+static UINT8 irq_pending[2];
+static UINT8 ccu_regs[16];
+static UINT8 ccu_frame;
+static mame_timer* vsync_timer;
+
+/**
+ * Assert only the highest level, the 68000 core doesn't keep the other ones
+ */
+static void overdriv_update_irq(int cpu)
 {
-	if (cpu_getiloops()) cpunum_set_input_line(0, 5, HOLD_LINE);
-	else cpunum_set_input_line(0, 4, HOLD_LINE);
+	int level;
+
+	for (level = 6; level > 0; --level) {
+		if (irq_pending[cpu] & (1 << level)) {
+			cpunum_set_input_line(cpu, level, ASSERT_LINE);
+			return;
+		}
+	}
+
+	cpunum_set_input_line(cpu, 1, CLEAR_LINE);
 }
 
-static INTERRUPT_GEN(cpuB_interrupt)
+static void overdriv_set_irq(int cpu, int level)
 {
-	if (K053246_is_IRQ_enabled()) cpunum_set_input_line(1, 4, HOLD_LINE);
+	irq_pending[cpu] |= 1 << level;
+	overdriv_update_irq(cpu);
 }
+
+static int cpuA_irq_callback(int level)
+{
+	irq_pending[0] &= ~(1 << level);
+	overdriv_update_irq(0);
+
+	return MC68000_INT_ACK_AUTOVECTOR;
+}
+
+static int cpuB_irq_callback(int level)
+{
+	irq_pending[1] &= ~(1 << level);
+	overdriv_update_irq(1);
+
+	return MC68000_INT_ACK_AUTOVECTOR;
+}
+
+/**
+ * The VSYNC interrupts the CPU B, that starts the DMA of the sprites and of the road
+ * prepared in the last frame, and also the CPU A at the rate of the CCU frame counter
+ */
+static void overdriv_vsync(int param)
+{
+	int control = ccu_regs[7];
+
+	overdriv_set_irq(1, 4);
+
+	/* bit 1 enables the counter, bit 0 selects its output */
+	if (control & 0x02) {
+		int bit = 1 << (control & 0x01);
+		int previous = ccu_frame & bit;
+
+		ccu_frame = (ccu_frame + 1) & 3;
+		if (!previous && (ccu_frame & bit))
+			overdriv_set_irq(0, 4);
+	}
+}
+
+static INTERRUPT_GEN(cpuA_interrupt)
+{
+	int vsync_start = OVERDRIV_VTOTAL - ((ccu_regs[0x0c] >> 4) + 1);
+
+	overdriv_set_irq(0, 5);
+
+	timer_adjust(vsync_timer, OVERDRIV_LINE_TIME * (vsync_start - OVERDRIV_VBLANK_START), 0, 0);
+}
+
+static WRITE16_HANDLER(ccu_w)
+{
+	if (ACCESSING_LSB)
+		ccu_regs[offset] = data & 0xff;
+}
+
+static UINT16 cpuB_ctrl;
 
 static MACHINE_RESET(overdriv)
 {
+	cpunum_set_irq_callback(0, cpuA_irq_callback);
+	cpunum_set_irq_callback(1, cpuB_irq_callback);
+
+	irq_pending[0] = 0;
+	irq_pending[1] = 0;
+	memset(ccu_regs, 0, sizeof(ccu_regs));
+	ccu_frame = 0;
+	cpuB_ctrl = 0;
+
 	/* start with cpu B halted */
 	cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
 }
@@ -160,8 +253,6 @@ static WRITE16_HANDLER(cpuA_ctrl_w)
 
 	}
 }
-
-static UINT16 cpuB_ctrl;
 
 static READ16_HANDLER(cpuB_ctrl_r)
 {
@@ -211,12 +302,161 @@ static WRITE16_HANDLER(overdriv_soundirq_w)
 
 static WRITE16_HANDLER(overdriv_cpuB_irq5_w)
 {
-	cpunum_set_input_line(1, 5, HOLD_LINE);
+	/* used only in test mode, to request the checksums of the gfx ROMs */
+	overdriv_set_irq(1, 5);
 }
 
 static WRITE16_HANDLER(overdriv_cpuB_irq6_w)
 {
-	cpunum_set_input_line(1, 6, HOLD_LINE);
+	/* the CPU A has prepared the shared data of the next frame */
+	overdriv_set_irq(1, 6);
+}
+
+static WRITE16_HANDLER(overdriv_K053246_w)
+{
+	/* the DMA of the sprites starts when bit 4 of the register 5 is set */
+	if (offset == 2 && ACCESSING_LSB && (data & 0x10) && !(K053246_read_register(5) & 0x10)) {
+		UINT16* dst;
+
+		K053247_export_config(&dst, 0, 0, 0, 0);
+		memcpy(dst, spriteram16, 0x1000);
+	}
+
+	K053246_word_w(offset, data, mem_mask);
+}
+
+/**
+ * Read the graphics of the road, that is unpacked in memory
+ */
+static int road_rom_r(int region, int bank, int page, int offset)
+{
+	int addr = (0x80000 * bank + 0x800 * page + offset / 2) * 2 % memory_region_length(region);
+	const UINT8* rom = memory_region(region) + addr;
+
+	return (rom[0] << 4) | rom[1];
+}
+
+static READ16_HANDLER(road_rom_0_r)
+{
+	return road_rom_r(REGION_GFX4, K053250_0_r(6, 0), K053250_0_r(7, 0), offset);
+}
+
+static READ16_HANDLER(road_rom_1_r)
+{
+	return road_rom_r(REGION_GFX5, K053250_1_r(6, 0), K053250_1_r(7, 0), offset);
+}
+
+static UINT16* alu_ram;
+
+static UINT16 alu_read_word(unsigned address)
+{
+	return alu_ram[(address & 0x3fff) >> 1];
+}
+
+static void alu_write_word(unsigned address, UINT16 value)
+{
+	alu_ram[(address & 0x3fff) >> 1] = value;
+}
+
+static INT32 alu_read_long(unsigned address)
+{
+	return ((UINT32)alu_read_word(address) << 16) | alu_read_word(address + 2);
+}
+
+static void alu_write_long(unsigned address, UINT32 value)
+{
+	alu_write_word(address, value >> 16);
+	alu_write_word(address + 2, value);
+}
+
+/**
+ * The result of a division by zero is unknown, zero is a placeholder
+ */
+static UINT32 alu_divide(INT64 numerator, INT16 denominator)
+{
+	return denominator ? numerator / denominator : 0;
+}
+
+/**
+ * Read the cosine from the table prepared by the game, with 256 steps for a full turn
+ */
+static INT16 alu_cosine(unsigned angle)
+{
+	angle &= 0xff;
+	if (angle > 0x80)
+		angle = 0x100 - angle;
+
+	return alu_read_word(0xbe80 + 2 * angle);
+}
+
+/**
+ * Rotate the X and Z coordinates of a list of points
+ */
+static void alu_rotate(unsigned address, unsigned stride, unsigned count, unsigned angle)
+{
+	INT32 cos = alu_cosine(angle);
+	INT32 sin = alu_cosine(angle - 0x40);
+
+	for (; count; --count, address += stride) {
+		INT16 x = alu_read_word(address + 2);
+		INT16 z = alu_read_word(address + 6);
+
+		/* the Q14 normalization is inferred, the rounding needs hardware tests */
+		alu_write_word(address + 0x0a, ((INT64)x * cos + (INT64)z * sin) >> 14);
+		alu_write_word(address + 0x0c, ((INT64)z * cos - (INT64)x * sin) >> 14);
+	}
+}
+
+/**
+ * Project a list of points on the screen
+ */
+static void alu_project(unsigned address, unsigned stride, unsigned count)
+{
+	INT32 focal_length = alu_read_long(0xbf94);
+
+	for (; count; --count, address += stride) {
+		INT16 x = alu_read_word(address + 0x0a);
+		INT16 y = alu_read_word(address + 0x04);
+		INT16 z = alu_read_word(address + 0x0c);
+
+		alu_write_long(address + 0x0e, alu_divide((INT64)x * focal_length, z));
+		alu_write_long(address + 0x12, alu_divide((INT64)y * focal_length, z));
+	}
+}
+
+/**
+ * The K053249 has the pinout of the Konami CPU, but its internal program is unavailable.
+ * These operations are inferred from the callers and from the geometry routines of the game.
+ */
+static WRITE16_HANDLER(alu_w)
+{
+	UINT16 control;
+	unsigned address, stride;
+
+	if (!ACCESSING_LSB)
+		return;
+
+	control = alu_read_word(0xbf98);
+	stride = alu_read_word(0xbffc) & 0xff;
+	address = alu_read_word(0xbffe);
+
+	switch (data & 0xff) {
+	case 0x18 :
+		alu_write_long(0xbfcc, alu_divide((INT64)(INT16)alu_read_word(0xbfc8) * 0x10000, alu_read_word(0xbfca)));
+		break;
+	case 0x1b :
+		alu_write_long(0xbfea, alu_divide(alu_read_long(0xbfe4), alu_read_word(0xbfe8)));
+		break;
+	case 0x1d :
+		alu_rotate(address, stride, control & 0xff, control >> 8);
+		break;
+	case 0x1e :
+		alu_project(address, stride, control & 0xff);
+		break;
+	default :
+		logerror("%06x: unknown K053249 command %02x\n", activecpu_get_pc(), data & 0xff);
+		break;
+	}
 }
 
 static ADDRESS_MAP_START(overdriv_readmem, ADDRESS_SPACE_PROGRAM, 16)
@@ -240,7 +480,7 @@ static ADDRESS_MAP_START(overdriv_writemem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x040000, 0x043fff) AM_WRITE(MWA16_RAM) /* work RAM */
 	AM_RANGE(0x080000, 0x080fff) AM_WRITE(paletteram16_xBBBBBGGGGGRRRRR_word_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x0e0000, 0x0e0001) AM_WRITE(MWA16_NOP) /* unknown (always 0x30) */
-	AM_RANGE(0x100000, 0x10001f) AM_WRITE(MWA16_NOP) /* 053252? (LSB) */
+	AM_RANGE(0x100000, 0x10001f) AM_WRITE(ccu_w) /* K053252 (LSB) */
 	AM_RANGE(0x140000, 0x140001) AM_WRITE(watchdog_reset16_w)
 	AM_RANGE(0x1c0000, 0x1c001f) AM_WRITE(K051316_ctrl_0_msb_w)
 	AM_RANGE(0x1c8000, 0x1c801f) AM_WRITE(K051316_ctrl_1_msb_w)
@@ -260,30 +500,31 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START(overdriv_readmem2, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x03ffff) AM_READ(MRA16_ROM)
 	AM_RANGE(0x080000, 0x083fff) AM_READ(MRA16_RAM)
-	AM_RANGE(0x0c0000, 0x0c1fff) AM_READ(MRA16_RAM)
-	AM_RANGE(0x100000, 0x10000f) AM_READ(MRA16_NOP) /* K053250 #0 */
-	AM_RANGE(0x108000, 0x10800f) AM_READ(MRA16_NOP) /* K053250 #1 */
-	AM_RANGE(0x118000, 0x118fff) AM_READ(K053247_word_r)
+	AM_RANGE(0x0c0000, 0x0c3fff) AM_READ(MRA16_RAM)
+	AM_RANGE(0x100000, 0x10000f) AM_READ(K053250_0_r)
+	AM_RANGE(0x108000, 0x10800f) AM_READ(K053250_1_r)
+	AM_RANGE(0x118000, 0x118fff) AM_READ(MRA16_RAM)
 	AM_RANGE(0x120000, 0x120001) AM_READ(K053246_word_r)
 	AM_RANGE(0x128000, 0x128001) AM_READ(cpuB_ctrl_r)
 	AM_RANGE(0x200000, 0x203fff) AM_READ(sharedram_r)
 	AM_RANGE(0x208000, 0x20bfff) AM_READ(MRA16_RAM)
 
-	AM_RANGE(0x218000, 0x219fff) AM_READ(MRA16_NOP) /* K053250 #0 gfx ROM read (LSB) */
-	AM_RANGE(0x220000, 0x221fff) AM_READ(MRA16_NOP) /* K053250 #1 gfx ROM read (LSB) */
+	AM_RANGE(0x218000, 0x219fff) AM_READ(road_rom_0_r) /* K053250 #0 gfx ROM read (LSB) */
+	AM_RANGE(0x220000, 0x221fff) AM_READ(road_rom_1_r) /* K053250 #1 gfx ROM read (LSB) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(overdriv_writemem2, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x080000, 0x083fff) AM_WRITE(MWA16_RAM) /* work RAM */
-	AM_RANGE(0x0c0000, 0x0c1fff) AM_WRITE(MWA16_RAM)
-	AM_RANGE(0x100000, 0x10000f) AM_WRITE(MWA16_NOP) /* K053250 #0 */
-	AM_RANGE(0x108000, 0x10800f) AM_WRITE(MWA16_NOP) /* K053250 #1 */
-	AM_RANGE(0x118000, 0x118fff) AM_WRITE(K053247_word_w)
+	AM_RANGE(0x0c0000, 0x0c3fff) AM_WRITE(MWA16_RAM) AM_BASE(&overdriv_roadram) /* tables of the two K053250 */
+	AM_RANGE(0x100000, 0x10000f) AM_WRITE(K053250_0_w)
+	AM_RANGE(0x108000, 0x10800f) AM_WRITE(K053250_1_w)
+	AM_RANGE(0x118000, 0x118fff) AM_WRITE(MWA16_RAM) AM_BASE(&spriteram16) /* copied by the DMA of the K053246 */
 	AM_RANGE(0x128000, 0x128001) AM_WRITE(cpuB_ctrl_w) /* enable K053247 ROM reading, plus something else */
-	AM_RANGE(0x130000, 0x130007) AM_WRITE(K053246_word_w)
+	AM_RANGE(0x130000, 0x130007) AM_WRITE(overdriv_K053246_w)
+	AM_RANGE(0x140000, 0x140001) AM_WRITE(alu_w) /* K053249 */
 	AM_RANGE(0x200000, 0x203fff) AM_WRITE(sharedram_w)
-	AM_RANGE(0x208000, 0x20bfff) AM_WRITE(MWA16_RAM)
+	AM_RANGE(0x208000, 0x20bfff) AM_WRITE(MWA16_RAM) AM_BASE(&alu_ram)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(overdriv_s_readmem, ADDRESS_SPACE_PROGRAM, 8)
@@ -328,24 +569,6 @@ INPUT_PORTS_START(overdriv)
 	PORT_BIT(0xff, 0x80, IPT_DIAL) PORT_SENSITIVITY(100) PORT_KEYDELTA(50) PORT_RESET
 INPUT_PORTS_END
 
-static const gfx_layout charlayout =
-{
-	8, 8,
-	RGN_FRAC(1, 1),
-	4,
-	{ 0, 1, 2, 3 },
-	{ STEP8(0, 4) },
-	{ STEP8(7 * 8 * 4, -8 * 4) },
-	8 * 8 * 4
-};
-
-static const gfx_decode gfxdecodeinfo[] =
-{
-	{ REGION_GFX4, 0, &charlayout, 0, 0x80 },
-	{ REGION_GFX5, 0, &charlayout, 0, 0x80 },
-	{ -1 }
-};
-
 static struct K053260_interface k053260_interface =
 {
 	REGION_SOUND1
@@ -353,7 +576,12 @@ static struct K053260_interface k053260_interface =
 
 static MACHINE_START(overdriv)
 {
+	vsync_timer = timer_alloc(overdriv_vsync);
+
 	state_save_register_global(cpuB_ctrl);
+	state_save_register_global_array(irq_pending);
+	state_save_register_global_array(ccu_regs);
+	state_save_register_global(ccu_frame);
 
 	return 0;
 }
@@ -363,19 +591,19 @@ static MACHINE_DRIVER_START(overdriv)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68000, 24000000 / 2) /* 12 MHz */
 	MDRV_CPU_PROGRAM_MAP(overdriv_readmem, overdriv_writemem)
-	MDRV_CPU_VBLANK_INT(cpuA_interrupt, 4) /* ??? IRQ 4 is vblank, IRQ 5 of unknown origin */
+	MDRV_CPU_VBLANK_INT(cpuA_interrupt, 1) /* IRQ 5 is the VBLANK, IRQ 4 the CCU frame counter */
 
 	MDRV_CPU_ADD(M68000, 24000000 / 2) /* 12 MHz */
 	MDRV_CPU_PROGRAM_MAP(overdriv_readmem2, overdriv_writemem2)
-	MDRV_CPU_VBLANK_INT(cpuB_interrupt, 1) /* IRQ 5 and 6 are generated by the main CPU. */
-	/* IRQ 5 is used only in test mode, to request the checksums of the gfx ROMs. */
+	/* IRQ 4 is the VSYNC, IRQ 5 and 6 are generated by the main CPU */
+
 	MDRV_CPU_ADD(M6809, 3579545 / 2) /* 1.789 MHz?? This might be the right speed, but ROM testing */
 	/* takes a little too much (the counter wraps from 0000 to 9999). */
 	/* This might just mean that the video refresh rate is less than */
 	/* 60 fps, that's how I fixed it for now. */
 	MDRV_CPU_PROGRAM_MAP(overdriv_s_readmem, overdriv_s_writemem)
 
-	MDRV_FRAMES_PER_SECOND(59)
+	MDRV_FRAMES_PER_SECOND(6000000.0 / (OVERDRIV_HTOTAL * OVERDRIV_VTOTAL))
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(200)
 
@@ -386,8 +614,7 @@ static MACHINE_DRIVER_START(overdriv)
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
 	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
-	MDRV_VISIBLE_AREA(13 * 8, (64 - 13) * 8 - 1, 0 * 8, 32 * 8 - 1)
-	MDRV_GFXDECODE(gfxdecodeinfo)
+	MDRV_VISIBLE_AREA(13 * 8, (64 - 13) * 8 - 1, 2 * 8, OVERDRIV_VBLANK_START - 1)
 	MDRV_PALETTE_LENGTH(2048)
 
 	MDRV_VIDEO_START(overdriv)
@@ -435,14 +662,14 @@ ROM_START(overdriv)
 	ROM_REGION(0x020000, REGION_GFX3, 0) /* graphics (addressable by the CPU) */
 	ROM_LOAD("789e07.c23", 0x000000, 0x020000, CRC(8a6ceab9) SHA1(1a52b7361f71a6126cd648a76af00223d5b25c7a)) /* zoom/rotate */
 
-	ROM_REGION(0x0c0000, REGION_GFX4, 0) /* graphics (addressable by the CPU) */
+	ROM_REGION(0x180000, REGION_GFX4, 0) /* NOTE: region must be 2xROM size for unpacking */
 	ROM_LOAD("789e18.p22", 0x000000, 0x040000, CRC(985a4a75) SHA1(b726166c295be6fbec38a9d11098cc4a4a5de456)) /* 053250 #0 */
 	ROM_LOAD("789e19.r22", 0x040000, 0x040000, CRC(15c54ea2) SHA1(5b10bd28e48e51613359820ba8c75d4a91c2d322))
 	ROM_LOAD("789e20.s22", 0x080000, 0x040000, CRC(ea204acd) SHA1(52b8c30234eaefcba1074496028a4ac2bca48e95))
 
-	ROM_REGION(0x080000, REGION_GFX5, 0) /* unknown (053250?) */
-	ROM_LOAD("789e16.p12", 0x000000, 0x040000, CRC(9348dee1) SHA1(367193373e28962b5b0e54cc15d68ed88ab83f12)) /* 053250 #1 */
-	ROM_LOAD("789e17.p17", 0x040000, 0x040000, CRC(04c07248) SHA1(873445002cbf90c9fc5a35bf4a8f6c43193ee342))
+	ROM_REGION(0x100000, REGION_GFX5, 0) /* NOTE: region must be 2xROM size for unpacking */
+	ROM_LOAD("789e17.p17", 0x000000, 0x040000, CRC(04c07248) SHA1(873445002cbf90c9fc5a35bf4a8f6c43193ee342)) /* 053250 #1 */
+	ROM_LOAD("789e16.p12", 0x040000, 0x040000, CRC(9348dee1) SHA1(367193373e28962b5b0e54cc15d68ed88ab83f12))
 
 	ROM_REGION(0x200000, REGION_SOUND1, 0) /* 053260 samples */
 	ROM_LOAD("789e03.j1", 0x000000, 0x100000, CRC(51ebfebe) SHA1(17f0c23189258e801f48d5833fe934e7a48d071b))
@@ -473,14 +700,14 @@ ROM_START(overdriva)
 	ROM_REGION(0x020000, REGION_GFX3, 0) /* graphics (addressable by the CPU) */
 	ROM_LOAD("789e07.c23", 0x000000, 0x020000, CRC(8a6ceab9) SHA1(1a52b7361f71a6126cd648a76af00223d5b25c7a)) /* zoom/rotate */
 
-	ROM_REGION(0x0c0000, REGION_GFX4, 0) /* graphics (addressable by the CPU) */
+	ROM_REGION(0x180000, REGION_GFX4, 0) /* NOTE: region must be 2xROM size for unpacking */
 	ROM_LOAD("789e18.p22", 0x000000, 0x040000, CRC(985a4a75) SHA1(b726166c295be6fbec38a9d11098cc4a4a5de456)) /* 053250 #0 */
 	ROM_LOAD("789e19.r22", 0x040000, 0x040000, CRC(15c54ea2) SHA1(5b10bd28e48e51613359820ba8c75d4a91c2d322))
 	ROM_LOAD("789e20.s22", 0x080000, 0x040000, CRC(ea204acd) SHA1(52b8c30234eaefcba1074496028a4ac2bca48e95))
 
-	ROM_REGION(0x080000, REGION_GFX5, 0) /* unknown (053250?) */
-	ROM_LOAD("789e16.p12", 0x000000, 0x040000, CRC(9348dee1) SHA1(367193373e28962b5b0e54cc15d68ed88ab83f12)) /* 053250 #1 */
-	ROM_LOAD("789e17.p17", 0x040000, 0x040000, CRC(04c07248) SHA1(873445002cbf90c9fc5a35bf4a8f6c43193ee342))
+	ROM_REGION(0x100000, REGION_GFX5, 0) /* NOTE: region must be 2xROM size for unpacking */
+	ROM_LOAD("789e17.p17", 0x000000, 0x040000, CRC(04c07248) SHA1(873445002cbf90c9fc5a35bf4a8f6c43193ee342)) /* 053250 #1 */
+	ROM_LOAD("789e16.p12", 0x040000, 0x040000, CRC(9348dee1) SHA1(367193373e28962b5b0e54cc15d68ed88ab83f12))
 
 	ROM_REGION(0x200000, REGION_SOUND1, 0) /* 053260 samples */
 	ROM_LOAD("789e03.j1", 0x000000, 0x100000, CRC(51ebfebe) SHA1(17f0c23189258e801f48d5833fe934e7a48d071b))
@@ -490,6 +717,8 @@ ROM_END
 static DRIVER_INIT(overdriv)
 {
 	konami_rom_deinterleave_4(REGION_GFX1);
+	K053250_unpack_pixels(REGION_GFX4);
+	K053250_unpack_pixels(REGION_GFX5);
 }
 
 GAME(1990, overdriv, 0, overdriv, overdriv, overdriv, ROT90, "Konami", "Over Drive (set 1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
