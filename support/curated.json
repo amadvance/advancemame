@@ -2919,23 +2919,6 @@
     },
     {
       "shortnames": [
-        "pakupaku"
-      ],
-      "title": "Paku Paku",
-      "year": 2025,
-      "developer": "Sokurah",
-      "category": "homebrew",
-      "genre": "Maze",
-      "version": "0.01",
-      "original_game": null,
-      "description": "Paku Paku is a compact arcade game by Sokurah in which a yellow character collects dots along a single horizontal lane while avoiding a ghost. Its minimalist playfield condenses a maze chase into one dimension.",
-      "confidence": "verified",
-      "research_notes": [
-        "The exact relationship between this set and the separately recorded Pacu Pacu is undocumented; Pacu Pacu's documentation is not assumed to establish every detail of this set."
-      ]
-    },
-    {
-      "shortnames": [
         "pandajump",
         "pandajump2"
       ],

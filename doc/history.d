@@ -18,16 +18,16 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		and music games, computers, consoles and handhelds, are intentionally
 		not included. Many quiz, mahjong and other tabletop games are
 		supported, but the missing ones are intentionally not added.
-		AdvanceMAME also runs 456 games, for 716 sets, that are not working or
+		AdvanceMAME also runs 455 games, for 715 sets, that are not working or
 		not present in MAME 0.290, listed at the end of this section.
 	) Added a selection of homebrew games, hacks, translations and ports not
 		present in MAME, like Double Dragon One, Fix-It Felix Jr., Pollen Angel,
 		the Donkey Kong and Galaga hacks, and the English translations of
 		Cotton 2 and Puyo Puyo. Only the relevant ones were added, skipping
 		demos, prototypes and conversions to other hardware, to avoid duplicates
-		and games that are not really playable. In total there are now 46
+		and games that are not really playable. In total there are now 45
 		homebrew games, 66 hacks and translations, and 11 ports not present in
-		MAME, for 179 sets.
+		MAME, for 178 sets.
 	) Added the native `drm` video driver for the Linux console, including
 		Raspberry Pi 3, 4 and 5. It uses DRM/KMS for hardware scaling in
 		overlay mode and supports custom modelines in fullscreen mode,
@@ -193,8 +193,8 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		i686-w64-mingw32.static and x86_64-w64-mingw32.static and optimization -O2.
 
 	AdvanceMAME supports the working arcade video games of MAME 0.290 and,
-	in addition, 456 working games, for 716 sets, that MAME doesn't have or
-	reports as not working. 126 of them, for 182 sets, are not present in
+	in addition, 455 working games, for 715 sets, that MAME doesn't have or
+	reports as not working. 125 of them, for 181 sets, are not present in
 	MAME at all, like homebrew games, hacks, translations and ports. The
 	other 328, for 530 sets, are present in MAME, but MAME reports them as
 	not working, while AdvanceMAME runs them, with an emulation optimized to
@@ -320,12 +320,11 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		galaga01 - Galaga Wave Mixer (2024-04-02) (2024, Paul Goes) - Shooter
 	Namco Galaxian hardware, not in MAME (1 game, 2 sets):
 		pandajump - Panda Jump (2 sets) (2022, Ben Larson) - Platform
-	Namco Pac-Man hardware, not in MAME (7 games, 7 sets):
+	Namco Pac-Man hardware, not in MAME (6 games, 6 sets):
 		chuckie - Chuckie Egg (2023, Arlasoft) - Platform
 		dilith - Dilithium Lift (2023, Arlasoft) - Maze
 		ghohunt - Ghost Hunt (2016, Hurray Banana) - Shooter
 		pacupacu - Pacu Pacu (v1.0) (2025, Sokurah) - Maze
-		pakupaku - Paku Paku (v0.01) (2025, Sokurah) - Maze
 		pollen - Pollen Angel (2023, Arlasoft) - Maze
 		pactetris - Tetris on Pacman hardware (incomplete) (2012, Ben Leperchey) - Puzzle
 	Namco System 10, not working in MAME (1 game, 2 sets):

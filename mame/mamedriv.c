@@ -108,7 +108,6 @@ const game_driver * const drivers[] =
 	DRIVER( dilith )
 	DRIVER( ghohunt )
 	DRIVER( pacupacu )
-	DRIVER( pakupaku )
 	DRIVER( chuckie )
 
 	/* S2650 Pacman Kits */
