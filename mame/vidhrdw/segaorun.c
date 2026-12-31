@@ -4,6 +4,13 @@
  * Sega Outrun hardware
  */
 
+/*
+ * Differences from MAME:
+ * - Out Run and Turbo Out Run draw their gear on the screen with
+ *   draw_gear_indicator_at(), because MAME shows it with layout artwork that is
+ *   not available here.
+ */
+
 #include "driver.h"
 #include "segaic16.h"
 #include "includes/system16.h"
@@ -27,10 +34,20 @@ VIDEO_START(shangon)
 	return 0;
 }
 
+/* The gear indicator uses two pens beyond the hardware palette. */
+#define OUTRUN_GEAR_RED 0x3000
+#define OUTRUN_GEAR_GREEN 0x3001
+
+/* above the map of the route, that uses the bottom right corner */
+#define OUTRUN_GEAR_X 308
+#define OUTRUN_GEAR_Y 186
+
 VIDEO_START(outrun)
 {
 	/* compute palette info */
 	segaic16_palette_init(0x1000);
+	palette_set_color(OUTRUN_GEAR_RED, 255, 0, 0);
+	palette_set_color(OUTRUN_GEAR_GREEN, 0, 255, 0);
 
 	/* initialize the tile/text layers */
 	if (segaic16_tilemap_init(0, SEGAIC16_TILEMAP_16B, 0x000, 0, 2))
@@ -107,5 +124,8 @@ VIDEO_UPDATE(outrun)
 
 	/* draw the sprites */
 	segaic16_sprites_draw(0, bitmap, cliprect);
+
+	/* the gear switch is active high, so a set bit selects high gear */
+	draw_gear_indicator_at(bitmap, cliprect, OUTRUN_GEAR_X, OUTRUN_GEAR_Y, readinputportbytag("SERVICE") & 0x10, Machine->pens[OUTRUN_GEAR_RED], Machine->pens[OUTRUN_GEAR_GREEN]);
 }
 

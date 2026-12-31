@@ -98,6 +98,7 @@ void buffer_spriteram(UINT8* ptr, int length);
 void buffer_spriteram_2(UINT8* ptr, int length);
 
 /* gear of the driving games with a two position shifter */
+void draw_gear_indicator_at(mame_bitmap* bitmap, const rectangle* cliprect, int x, int y, int high, pen_t pen_low, pen_t pen_high);
 void draw_gear_indicator(mame_bitmap* bitmap, const rectangle* cliprect, int high, pen_t pen_low, pen_t pen_high);
 
 /* set global attributes */
