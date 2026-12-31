@@ -1,5 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Bryan McPhail, David Graves
+/*
+ * Differences from MAME:
+ * - The gear of Chase Bombers is drawn on the screen,
+ *   because MAME shows it with layout artwork that is not available here.
+ */
+
 #include "driver.h"
 #include "vidhrdw/taitoic.h"
 
@@ -577,5 +583,8 @@ VIDEO_UPDATE(cbombers)
 	TC0480SCP_tilemap_draw(bitmap, cliprect, layer[4], 0, 0); /* TC0480SCP text layer */
 
 /* Enable this to see rotation (?) control words */
+
+	/* above the item in use, that is shown in the bottom right corner */
+	draw_gear_indicator_at(bitmap, cliprect, 3, 45, (readinputportbytag("IN0") & 0x0100) == 0, get_red_pen(), get_green_pen());
 }
 

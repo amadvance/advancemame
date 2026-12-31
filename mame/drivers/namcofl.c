@@ -127,6 +127,7 @@
 
 VIDEO_START(namcofl);
 VIDEO_UPDATE(namcofl);
+VIDEO_UPDATE(finalapr);
 
 extern UINT32* namcofl_spritebank32;
 extern UINT32* namcofl_mcuram;
@@ -529,6 +530,11 @@ static MACHINE_DRIVER_START(sysfl)
 	NAMCO_C7X_SOUND(16384000)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(finalapr)
+	MDRV_IMPORT_FROM(sysfl)
+	MDRV_VIDEO_UPDATE(finalapr)
+MACHINE_DRIVER_END
+
 ROM_START(speedrcr)
 	ROM_REGION(0x200000, REGION_CPU1, 0) /* i960 program */
 	ROM_LOAD32_WORD("se2_mp_ea4.19a", 0x000000, 0x080000, CRC(95ab3fd7) SHA1(273a536f8512f3c55260ac1b78533bc35b8390ed))
@@ -761,8 +767,8 @@ static DRIVER_INIT(finalapr)
 }
 
 GAME(1995, speedrcr, 0, sysfl, speedrcr, speedrcr, ROT0, "Namco", "Speed Racer", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAME(1994, finalapr, 0, sysfl, finalapr, finalapr, ROT0, "Namco", "Final Lap R (Rev. B)", GAME_SUPPORTS_SAVE)
-GAME(1994, finalapr1, finalapr, sysfl, finalapr, finalapr, ROT0, "Namco", "Final Lap R", GAME_SUPPORTS_SAVE)
-GAME(1994, finalaprj, finalapr, sysfl, finalapr, finalapr, ROT0, "Namco", "Final Lap R (Japan Rev. C)", GAME_SUPPORTS_SAVE)
-GAME(1994, finalaprj1, finalapr, sysfl, finalapr, finalapr, ROT0, "Namco", "Final Lap R (Japan Rev. B)", GAME_SUPPORTS_SAVE)
+GAME(1994, finalapr, 0, finalapr, finalapr, finalapr, ROT0, "Namco", "Final Lap R (Rev. B)", GAME_SUPPORTS_SAVE)
+GAME(1994, finalapr1, finalapr, finalapr, finalapr, finalapr, ROT0, "Namco", "Final Lap R", GAME_SUPPORTS_SAVE)
+GAME(1994, finalaprj, finalapr, finalapr, finalapr, finalapr, ROT0, "Namco", "Final Lap R (Japan Rev. C)", GAME_SUPPORTS_SAVE)
+GAME(1994, finalaprj1, finalapr, finalapr, finalapr, finalapr, ROT0, "Namco", "Final Lap R (Japan Rev. B)", GAME_SUPPORTS_SAVE)
 

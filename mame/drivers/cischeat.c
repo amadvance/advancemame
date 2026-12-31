@@ -185,6 +185,7 @@ VIDEO_START(f1gpstar);
 VIDEO_UPDATE(bigrun);
 VIDEO_UPDATE(cischeat);
 VIDEO_UPDATE(f1gpstar);
+VIDEO_UPDATE(wildplt);
 VIDEO_UPDATE(scudhamm);
 
 /* state of the functions */
@@ -1677,6 +1678,11 @@ static MACHINE_DRIVER_START(f1gpstr2)
 	MDRV_CPU_PROGRAM_MAP(f1gpstr2_io_readmem, f1gpstr2_io_writemem)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(wildplt)
+	MDRV_IMPORT_FROM(f1gpstr2)
+	MDRV_VIDEO_UPDATE(wildplt)
+MACHINE_DRIVER_END
+
 /*
  * 1, 5-7]     busy loop
  * 2]          clr.w   $fc810.l + rte
@@ -2964,6 +2970,6 @@ GAME(1992, f1gpstar, 0, f1gpstar, f1gpstar, f1gpstar, ROT0, "Jaleco", "Grand Pri
 GAME(1991, f1gpstar2, f1gpstar, f1gpstar, f1gpstar, f1gpstar, ROT0, "Jaleco", "Grand Prix Star (ver 2.0)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1992, armchmp2, 0, armchmp2, armchmp2, 0, ROT270, "Jaleco", "Arm Champs II (ver 2.7)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING) /* motor test failing at boot */
 GAME(1992, armchmp2o, armchmp2, armchmp2, armchmp2, 0, ROT270, "Jaleco", "Arm Champs II (ver 1.7)", GAME_IMPERFECT_GRAPHICS | GAME_NOT_WORKING) /* motor test failing at boot */
-GAME(1992, wildplt, 0, f1gpstr2, wildplt, wildplt, ROT0, "Jaleco", "Wild Pilot", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1992, wildplt, 0, wildplt, wildplt, wildplt, ROT0, "Jaleco", "Wild Pilot", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1993, f1gpstr2, 0, f1gpstr2, f1gpstar, f1gpstar, ROT0, "Jaleco", "F-1 Grand Prix Star II", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 

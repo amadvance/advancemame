@@ -52,6 +52,12 @@
  *     and can be zoomed in and out. See below for sprite RAM format.
  */
 
+/*
+ * Differences from MAME:
+ * - The gear of Big Run, Cisco Heat and Grand Prix Star is drawn on the screen,
+ *   because MAME shows it with layout artwork that is not available here.
+ */
+
 #include "driver.h"
 #include "megasys1.h"
 
@@ -1100,6 +1106,9 @@ VIDEO_UPDATE(bigrun)
 	cischeat_tmap_DRAW(2)
 
 	megasys1_active_layers = megasys1_active_layers1;
+
+	/* above the name of the course */
+	draw_gear_indicator_at(bitmap, cliprect, 3, 25, read_shift_ret == 0, get_red_pen(), get_green_pen());
 }
 
 VIDEO_UPDATE(cischeat)
@@ -1147,9 +1156,12 @@ VIDEO_UPDATE(cischeat)
 	if (megasys1_active_layers & 0x08) cischeat_draw_sprites(bitmap, cliprect, 0 + 16, 0 + 16);
 
 	megasys1_active_layers = megasys1_active_layers1;
+
+	/* above the speed */
+	draw_gear_indicator_at(bitmap, cliprect, 3, 55, read_shift_ret == 0, get_red_pen(), get_green_pen());
 }
 
-VIDEO_UPDATE(f1gpstar)
+VIDEO_UPDATE(wildplt)
 {
 	int megasys1_active_layers1, flag;
 
@@ -1198,6 +1210,14 @@ VIDEO_UPDATE(f1gpstar)
 	if (megasys1_active_layers & 0x08) cischeat_draw_sprites(bitmap, cliprect, 0, 0);
 
 	megasys1_active_layers = megasys1_active_layers1;
+}
+
+VIDEO_UPDATE(f1gpstar)
+{
+	video_update_wildplt(screen, bitmap, cliprect);
+
+	/* above the speed */
+	draw_gear_indicator_at(bitmap, cliprect, 3, 55, read_shift_ret == 0, get_red_pen(), get_green_pen());
 }
 
 extern UINT16 scudhamm_motor_command;

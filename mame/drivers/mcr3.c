@@ -994,6 +994,11 @@ static MACHINE_DRIVER_START(mcrsc_csd)
 	MDRV_IMPORT_FROM(chip_squeak_deluxe_stereo)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(spyhunt)
+	MDRV_IMPORT_FROM(mcrsc_csd)
+	MDRV_VIDEO_UPDATE(spyhunt_gear)
+MACHINE_DRIVER_END
+
 ROM_START(demoderm)
 	ROM_REGION(0x10000, REGION_CPU1, 0) /* 64k for code */
 	ROM_LOAD("pro0.3b", 0x00000, 0x8000, CRC(2e24527b) SHA1(df8d1129b52ca0f4326c7c7e4f10d81b4ced65b5))
@@ -1435,8 +1440,8 @@ GAME(1986, powerdrv, 0, mono_sg, powerdrv, powerdrv, ROT0, "Bally Midway", "Powe
 GAME(1987, stargrds, 0, mono_sg, stargrds, stargrds, ROT0, "Bally Midway", "Star Guards", GAME_SUPPORTS_SAVE)
 
 /* MCR scrolling games */
-GAME(1983, spyhunt, 0, mcrsc_csd, spyhunt, spyhunt, ROT90, "Bally Midway", "Spy Hunter", GAME_SUPPORTS_SAVE)
-GAME(1983, spyhuntp, spyhunt, mcrsc_csd, spyhunt, spyhunt, ROT90, "Bally Midway (Playtronic license)", "Spy Hunter (Playtronic license)", GAME_SUPPORTS_SAVE)
+GAME(1983, spyhunt, 0, spyhunt, spyhunt, spyhunt, ROT90, "Bally Midway", "Spy Hunter", GAME_SUPPORTS_SAVE)
+GAME(1983, spyhuntp, spyhunt, spyhunt, spyhunt, spyhunt, ROT90, "Bally Midway (Playtronic license)", "Spy Hunter (Playtronic license)", GAME_SUPPORTS_SAVE)
 GAME(1984, crater, 0, mcrscroll, crater, crater, ORIENTATION_FLIP_X, "Bally Midway", "Crater Raider", GAME_SUPPORTS_SAVE)
 GAME(1985, turbotag, 0, mcrsc_csd, turbotag, turbotag, ROT90, "Bally Midway", "Turbo Tag (prototype)", GAME_SUPPORTS_SAVE)
 

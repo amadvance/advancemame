@@ -91,6 +91,7 @@ PALETTE_INIT(spyhunt);
 
 VIDEO_UPDATE(mcr3);
 VIDEO_UPDATE(spyhunt);
+VIDEO_UPDATE(spyhunt_gear);
 
 extern UINT8 mcr68_sprite_clip;
 extern INT8 mcr68_sprite_xoffset;

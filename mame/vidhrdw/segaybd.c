@@ -4,6 +4,12 @@
  * Sega Y-board hardware
  */
 
+/*
+ * Differences from MAME:
+ * - The gear of Power Drift is drawn on the screen,
+ *   because MAME shows it with layout artwork that is not available here.
+ */
+
 #include "driver.h"
 #include "segaic16.h"
 #include "includes/system16.h"
@@ -54,5 +60,15 @@ VIDEO_UPDATE(yboard)
 
 	/* draw the 16B sprites */
 	segaic16_sprites_draw(0, bitmap, cliprect);
+}
+
+VIDEO_UPDATE(pdrift)
+{
+	video_update_yboard(screen, bitmap, cliprect);
+
+	if (segaic16_display_enable) {
+		/* at the right of the speed, the bottom right corner shows the position */
+		draw_gear_indicator_at(bitmap, cliprect, 240, 9, readinputportbytag("GENERAL") & 0x20, get_red_pen(), get_green_pen());
+	}
 }
 

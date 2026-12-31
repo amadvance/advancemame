@@ -8,6 +8,9 @@
  * Differences from MAME:
  * The color mode is determined again after the creation of the display, as the
  * games with 15 bits use 32 bits when they are rendered with OpenGL.
+ *
+ * Two more pens, red and green, are available like the black and the white ones
+ * for the indicators drawn over the game.
  */
 
 #include "driver.h"
@@ -46,7 +49,7 @@ static UINT8 colormode, highlight_method;
 static pen_t total_colors;
 static pen_t total_colors_with_ui;
 
-static pen_t black_pen, white_pen;
+static pen_t black_pen, white_pen, red_pen, green_pen;
 
 static UINT8 color_correct_table[(MAX_PEN_BRIGHTNESS * MAX_PEN_BRIGHTNESS) >> PEN_BRIGHTNESS_BITS];
 
@@ -436,7 +439,7 @@ void palette_set_highlight_method(int method)
  */
 static int palette_alloc(void)
 {
-	int max_total_colors = total_colors + 2;
+	int max_total_colors = total_colors + 4;
 	int i;
 
 	/* allocate memory for the raw game palette */
@@ -594,6 +597,15 @@ int palette_init(void)
 			black_pen = 0;
 			white_pen = 65535;
 		}
+		if (total_colors_with_ui <= 65534) {
+			game_palette[total_colors_with_ui + 0] = adjusted_palette[total_colors_with_ui + 0] = MAKE_RGB(0xff, 0x00, 0x00);
+			game_palette[total_colors_with_ui + 1] = adjusted_palette[total_colors_with_ui + 1] = MAKE_RGB(0x00, 0xff, 0x00);
+			red_pen = total_colors_with_ui++;
+			green_pen = total_colors_with_ui++;
+		} else {
+			red_pen = white_pen;
+			green_pen = white_pen;
+		}
 		break;
 	}
 
@@ -607,6 +619,8 @@ int palette_init(void)
 		/* map the UI pens */
 		black_pen = rgb_to_direct15(MAKE_RGB(0x00, 0x00, 0x00));
 		white_pen = rgb_to_direct15(MAKE_RGB(0xff, 0xff, 0xff));
+		red_pen = rgb_to_direct15(MAKE_RGB(0xff, 0x00, 0x00));
+		green_pen = rgb_to_direct15(MAKE_RGB(0x00, 0xff, 0x00));
 		break;
 	}
 
@@ -619,6 +633,8 @@ int palette_init(void)
 		/* map the UI pens */
 		black_pen = rgb_to_direct32(MAKE_RGB(0x00, 0x00, 0x00));
 		white_pen = rgb_to_direct32(MAKE_RGB(0xff, 0xff, 0xff));
+		red_pen = rgb_to_direct32(MAKE_RGB(0xff, 0x00, 0x00));
+		green_pen = rgb_to_direct32(MAKE_RGB(0x00, 0xff, 0x00));
 		break;
 	}
 	}
@@ -646,6 +662,9 @@ int palette_get_total_colors_with_ui(void)
 		result += Machine->drv->total_colors;
 	if (Machine->drv->video_attributes & VIDEO_HAS_HIGHLIGHTS && !(colormode & DIRECT_RGB))
 		result += Machine->drv->total_colors;
+	/* black and white, then red and green, as in palette_init() */
+	if (result <= 65534)
+		result += 2;
 	if (result <= 65534)
 		result += 2;
 	return result;
@@ -897,7 +916,12 @@ void palette_get_color(pen_t pen, UINT8* r, UINT8* g, UINT8* b)
 	/* special case the white pen (crosshairs) */
 	else if (pen == white_pen)
 		*r = *g = *b = 255;
-	else
+	/* and the pens of the indicators */
+	else if (pen == red_pen || pen == green_pen) {
+		*r = pen == red_pen ? 255 : 0;
+		*g = pen == green_pen ? 255 : 0;
+		*b = 0;
+	} else
 		ui_popup("palette_get_color() out of range");
 }
 
@@ -1015,5 +1039,19 @@ pen_t get_black_pen(void)
 pen_t get_white_pen(void)
 {
 	return white_pen;
+}
+
+/**
+ * Pens for the indicators drawn over the game. Like the black and the white
+ * ones, they are not part of the palette of the game and of the save states.
+ */
+pen_t get_red_pen(void)
+{
+	return red_pen;
+}
+
+pen_t get_green_pen(void)
+{
+	return green_pen;
 }
 

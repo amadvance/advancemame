@@ -157,6 +157,8 @@
  *       over the sprites of the same priority, so the frame of the radm rear
  *       view mirror covers the cars.
  *     These behaviors come from comparisons with the PCB.
+ *     - The gear of Rad Rally is drawn on the screen, because MAME shows it
+ *       with layout artwork that is not available here.
  */
 
 #include "driver.h"
@@ -2430,6 +2432,16 @@ VIDEO_UPDATE(system32)
 #endif
 
 	print_mixer_data(0);
+}
+
+VIDEO_UPDATE(radr)
+{
+	video_update_system32(screen, bitmap, cliprect);
+
+	if (system32_displayenable[0]) {
+		/* above the speed, that uses the bottom right corner */
+		draw_gear_indicator_at(bitmap, cliprect, 3, 40, (readinputportbytag("P1") & 0x01) == 0, get_red_pen(), get_green_pen());
+	}
 }
 
 VIDEO_UPDATE(multi32)

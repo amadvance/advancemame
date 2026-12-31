@@ -131,6 +131,8 @@ double palette_get_global_brightness(void);
 
 pen_t get_black_pen(void);
 pen_t get_white_pen(void);
+pen_t get_red_pen(void);
+pen_t get_green_pen(void);
 
 /**
  * Convert a 1-bit value to 8 bits

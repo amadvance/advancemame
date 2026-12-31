@@ -8,6 +8,12 @@
  * driver by       Luca Elia (l.elia@tin.it)
  */
 
+/*
+ * Differences from MAME:
+ * - The gear of WEC Le Mans 24 and Hot Chase is drawn on the screen,
+ *   because MAME shows it with layout artwork that is not available here.
+ */
+
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
 
@@ -1021,6 +1027,8 @@ VIDEO_UPDATE(wecleman)
 
 	/* Draw the text layer */
 	if (video_on) tilemap_draw(bitmap, cliprect, txt_tilemap, 0, 0);
+
+	if (video_on) draw_gear_indicator(bitmap, cliprect, readinputport(0) & 0x20, get_red_pen(), get_green_pen());
 }
 
 VIDEO_UPDATE(hotchase)
@@ -1046,5 +1054,7 @@ VIDEO_UPDATE(hotchase)
 
 	/* Draw the foreground (text) */
 	if (video_on) K051316_zoom_draw_1(bitmap, cliprect, 0, 0);
+
+	if (video_on) draw_gear_indicator(bitmap, cliprect, (readinputport(0) & 0x20) == 0, get_red_pen(), get_green_pen());
 }
 

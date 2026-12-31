@@ -13,6 +13,7 @@
 
 #include "driver.h"
 #include "generic.h"
+#include "osdgl.h"
 
 UINT8* videoram;
 UINT16* videoram16;
@@ -491,35 +492,75 @@ int get_vh_global_attribute_changed(void)
  * Draw the gear of a driving game with a two position shifter: a green "H" for
  * the high gear and a red "L" for the low one. The cabinets show the gear with
  * the shifter lever, that has no equivalent on a keyboard or a joystick.
- * The letter is 9 pixels wide and 15 pixels high.
- * @param x Left position of the letter.
- * @param y Top position of the letter.
+ * The letter is 9x15 pixels, doubled in the high resolution games, and it is
+ * upright on the screen also in the games with a rotated monitor.
+ * @param right Pixels at the right of the letter, as seen by the player.
+ * @param bottom Pixels below the letter, as seen by the player.
  * @param high Nonzero for the high gear.
  * @param pen_low Pen of the "L", already mapped for the bitmap.
  * @param pen_high Pen of the "H", already mapped for the bitmap.
  */
-void draw_gear_indicator_at(mame_bitmap* bitmap, const rectangle* cliprect, int x, int y, int high, pen_t pen_low, pen_t pen_high)
+void draw_gear_indicator_at(mame_bitmap* bitmap, const rectangle* cliprect, int right, int bottom, int high, pen_t pen_low, pen_t pen_high)
 {
-	int bar_y = y + (high ? 6 : 12);
-	rectangle strokes[] = {
-		{ x, x + 2, y, y + 14 },
-		{ x, x + 8, bar_y, bar_y + 2 },
-		{ x + 6, x + 8, y, y + 14 }
+	const rectangle* area = &Machine->visible_area;
+	int orientation = Machine->gamedrv->flags & ORIENTATION_MASK;
+	int width = area->max_x - area->min_x + 1;
+	int height = area->max_y - area->min_y + 1;
+	int seen_width = (orientation & ORIENTATION_SWAP_XY) ? height : width;
+	int seen_height = (orientation & ORIENTATION_SWAP_XY) ? width : height;
+	int scale = (seen_height + 112) / 224;
+	int x = seen_width - right - 9 * scale;
+	int y = seen_height - bottom - 15 * scale;
+	int bar_y = high ? 6 : 12;
+	/* in the units of the letter, with the limits excluded */
+	const rectangle strokes[] = {
+		{ 0, 3, 0, 15 },
+		{ 0, 9, bar_y, bar_y + 3 },
+		{ 6, 9, 0, 15 }
 	};
 	int i;
 
 	for (i = 0; i < (high ? 3 : 2); ++i) {
-		sect_rect(&strokes[i], cliprect);
-		fillbitmap(bitmap, high ? pen_high : pen_low, &strokes[i]);
+		rectangle rect;
+		int temp;
+
+		rect.min_x = x + strokes[i].min_x * scale;
+		rect.max_x = x + strokes[i].max_x * scale - 1;
+		rect.min_y = y + strokes[i].min_y * scale;
+		rect.max_y = y + strokes[i].max_y * scale - 1;
+
+		/* from the screen seen by the player to the bitmap, the reverse order of the display */
+		if (orientation & ORIENTATION_FLIP_X) {
+			temp = seen_width - 1 - rect.min_x;
+			rect.min_x = seen_width - 1 - rect.max_x;
+			rect.max_x = temp;
+		}
+		if (orientation & ORIENTATION_FLIP_Y) {
+			temp = seen_height - 1 - rect.min_y;
+			rect.min_y = seen_height - 1 - rect.max_y;
+			rect.max_y = temp;
+		}
+		if (orientation & ORIENTATION_SWAP_XY) {
+			temp = rect.min_x; rect.min_x = rect.min_y; rect.min_y = temp;
+			temp = rect.max_x; rect.max_x = rect.max_y; rect.max_y = temp;
+		}
+		rect.min_x += area->min_x;
+		rect.max_x += area->min_x;
+		rect.min_y += area->min_y;
+		rect.max_y += area->min_y;
+
+		sect_rect(&rect, cliprect);
+		osd_gl_layer_write(rect.min_y, rect.max_y);
+		fillbitmap(bitmap, high ? pen_high : pen_low, &rect);
 	}
 }
 
 /**
- * Like draw_gear_indicator_at(), in the bottom right corner of the visible area.
+ * Like draw_gear_indicator_at(), in the bottom right corner of the screen.
  */
 void draw_gear_indicator(mame_bitmap* bitmap, const rectangle* cliprect, int high, pen_t pen_low, pen_t pen_high)
 {
-	draw_gear_indicator_at(bitmap, cliprect, Machine->visible_area.max_x - 11, Machine->visible_area.max_y - 17, high, pen_low, pen_high);
+	draw_gear_indicator_at(bitmap, cliprect, 3, 3, high, pen_low, pen_high);
 }
 
 /**

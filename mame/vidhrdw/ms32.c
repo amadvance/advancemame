@@ -23,6 +23,9 @@
  * The priority RAM lookups of the mixer are precomputed for each sprite
  * priority at every frame, and the lines without sprites are mixed
  * without them.
+ *
+ * The gear of F-1 Super Battle is drawn on the screen, because MAME shows it
+ * with layout artwork that is not available here.
  */
 
 #include "driver.h"
@@ -998,6 +1001,8 @@ VIDEO_UPDATE(ms32)
 
 	if (ms32_is_f1superb) {
 		f1superb_mix_layers(bitmap, cliprect);
+		/* above the speed, that uses the bottom right corner */
+		draw_gear_indicator_at(bitmap, cliprect, 3, 40, (readinputport(0) & 0x01) == 0, get_red_pen(), get_green_pen());
 		return;
 	}
 

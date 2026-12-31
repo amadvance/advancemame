@@ -4,6 +4,12 @@
  * Functions to emulate the video hardware of the machine.
  */
 
+/*
+ * Differences from MAME:
+ * - The gear of Chequered Flag is drawn on the screen,
+ *   because MAME shows it with layout artwork that is not available here.
+ */
+
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
 #include "cpu/z80/z80.h"
@@ -66,5 +72,8 @@ VIDEO_UPDATE(chqflag)
 	K051316_zoom_draw_1(bitmap, cliprect, TILEMAP_FRONT, 0);
 	K051960_sprites_draw(bitmap, cliprect, 1, 1);
 	K051316_zoom_draw_0(bitmap, cliprect, 0, 0);
+
+	/* above the fuel and the credits */
+	draw_gear_indicator_at(bitmap, cliprect, 3, 65, (readinputport(4) & 0x01) == 0, get_red_pen(), get_green_pen());
 }
 

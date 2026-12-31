@@ -4,6 +4,12 @@
  * Midway MCR-III system
  */
 
+/*
+ * Differences from MAME:
+ * - The gear of Spy Hunter is drawn on the screen,
+ *   because MAME shows it with layout artwork that is not available here.
+ */
+
 #include "driver.h"
 #include "artwork.h"
 #include "mcr.h"
@@ -226,5 +232,11 @@ VIDEO_UPDATE(spyhunt)
 
 	/* render any characters on top */
 	tilemap_draw(bitmap, cliprect, alpha_tilemap, 0, 0);
+}
+
+VIDEO_UPDATE(spyhunt_gear)
+{
+	video_update_spyhunt(screen, bitmap, cliprect);
+	draw_gear_indicator(bitmap, cliprect, (readinputportbytag("SSIO.IP0") & 0x10) == 0, get_red_pen(), get_green_pen());
 }
 

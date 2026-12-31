@@ -4,6 +4,12 @@
  * Sega Z80-3D system
  */
 
+/*
+ * Differences from MAME:
+ * - The gear of Turbo is drawn on the screen,
+ *   because MAME shows it with layout artwork that is not available here.
+ */
+
 #include "driver.h"
 #include "turbo.h"
 
@@ -885,6 +891,8 @@ VIDEO_UPDATE(turbo)
 
 	/* indicate that we drew this frame, so that the eof callback doesn't bother doing anything */
 	drew_frame = 1;
+
+	draw_gear_indicator(bitmap, cliprect, readinputport(0) & 0x04, get_red_pen(), get_green_pen());
 }
 
 VIDEO_UPDATE(subroc3d)

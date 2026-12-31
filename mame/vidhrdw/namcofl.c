@@ -1,5 +1,10 @@
 // license:BSD-3-Clause
 // copyright-holders:R. Belmont, ElSemi
+/*
+ * Differences from MAME:
+ * - The gear of Final Lap R is drawn on the screen,
+ *   because MAME shows it with layout artwork that is not available here.
+ */
 
 #include "driver.h"
 #include "namconb1.h"
@@ -95,6 +100,12 @@ VIDEO_UPDATE(namcofl)
 	}
 
 } /* namcofl_vh_screenrefresh */
+
+VIDEO_UPDATE(finalapr)
+{
+	video_update_namcofl(screen, bitmap, cliprect);
+	draw_gear_indicator(bitmap, cliprect, (readinputport(2) & 0x10) == 0, get_red_pen(), get_green_pen());
+}
 
 /**
  * NOTE : The two low bits toggle banks (code + 0x4000) for two

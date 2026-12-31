@@ -41,6 +41,7 @@ extern UINT16 system32_tilebank_external;
 VIDEO_START(system32);
 VIDEO_START(multi32);
 VIDEO_UPDATE(system32);
+VIDEO_UPDATE(radr);
 VIDEO_UPDATE(multi32);
 void system32_set_vblank(int state);
 

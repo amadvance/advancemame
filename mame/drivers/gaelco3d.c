@@ -1013,6 +1013,11 @@ MACHINE_DRIVER_START(gaelco3d)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0) /* speedup: seat speaker */
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(speedup)
+	MDRV_IMPORT_FROM(gaelco3d)
+	MDRV_VIDEO_UPDATE(speedup)
+MACHINE_DRIVER_END
+
 MACHINE_DRIVER_START(gaelco3d2)
 	MDRV_IMPORT_FROM(gaelco3d)
 
@@ -1276,8 +1281,8 @@ static DRIVER_INIT(footbpow)
 	rom[0x83e8 / 4] = (rom[0x83e8 / 4] & 0xffff0000) | 0x4e71;
 }
 
-GAME(1996, speedup, 0, gaelco3d, speedup, speedup, ROT0, "Gaelco", "Speed Up (version 2.20, checksum 2037)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAME(1996, speedup12, speedup, gaelco3d, speedup, speedup, ROT0, "Gaelco", "Speed Up (version 1.20, checksum 6851)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, speedup, 0, speedup, speedup, speedup, ROT0, "Gaelco", "Speed Up (version 2.20, checksum 2037)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, speedup12, speedup, speedup, speedup, speedup, ROT0, "Gaelco", "Speed Up (version 1.20, checksum 6851)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1997, surfplnt, 0, gaelco3d, surfplnt, gaelco3d, ROT0, "Gaelco (Atari license)", "Surf Planet (version 4.1)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1998, radikalb, 0, gaelco3d2, radikalb, gaelco3d, ROT0, "Gaelco", "Radikal Bikers (version 2.02)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1998, radikalba, radikalb, gaelco3d2, radikalb, gaelco3d, ROT0, "Gaelco (Atari license)", "Radikal Bikers (version 2.02, Atari license)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)

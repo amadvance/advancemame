@@ -1835,6 +1835,11 @@ static MACHINE_DRIVER_START(system32)
 	MDRV_SOUND_ROUTE(1, "right", 0.55)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(radr)
+	MDRV_IMPORT_FROM(system32)
+	MDRV_VIDEO_UPDATE(radr)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(brival)
 	MDRV_IMPORT_FROM(system32)
 	MDRV_VISIBLE_AREA(0, 415, 0, 223)
@@ -4128,9 +4133,9 @@ GAME(1993, jparkja, jpark, system32, jpark, jpark, ROT0, "Sega", "Jurassic Park 
 GAME(1993, jparkjc, jpark, system32, jpark, jpark, ROT0, "Sega", "Jurassic Park (Japan, Rev A, Conversion)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1990, radm, 0, system32, radm, radm, ROT0, "Sega", "Rad Mobile (World)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1990, radmu, radm, system32, radm, radm, ROT0, "Sega", "Rad Mobile (US)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAME(1991, radr, 0, system32, radr, radr, ROT0, "Sega", "Rad Rally (World)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAME(1991, radru, radr, system32, radr, radr, ROT0, "Sega", "Rad Rally (US)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAME(1991, radrj, radr, system32, radr, radr, ROT0, "Sega", "Rad Rally (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1991, radr, 0, radr, radr, radr, ROT0, "Sega", "Rad Rally (World)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1991, radru, radr, radr, radr, radr, ROT0, "Sega", "Rad Rally (US)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1991, radrj, radr, radr, radr, radr, ROT0, "Sega", "Rad Rally (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1995, slipstrm, 0, system32, slipstrm, slipstrm, ROT0, "Capcom", "Slip Stream (Brazil 950515)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1995, slipstrmh, slipstrm, system32, slipstrm, slipstrm, ROT0, "Capcom", "Slip Stream (Hispanic 950515)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1992, sonic, 0, system32, sonic, sonic, ROT0, "Sega", "SegaSonic The Hedgehog (Japan, rev. C)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)

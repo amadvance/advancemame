@@ -28,6 +28,7 @@ void xboard_set_road_priority(int priority);
 
 VIDEO_START(yboard);
 VIDEO_UPDATE(yboard);
+VIDEO_UPDATE(pdrift);
 
 #define SYS16_SPR_FLIPX 0x01
 #define SYS16_SPR_VISIBLE 0x04

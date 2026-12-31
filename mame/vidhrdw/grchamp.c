@@ -4,6 +4,12 @@
  * Video hardware for Taito Grand Champion
  */
 
+/*
+ * Differences from MAME:
+ * - The gear of Grand Champion is drawn on the screen,
+ *   because MAME shows it with layout artwork that is not available here.
+ */
+
 /* updated by Hans Andersson, dec 2005 */
 #include <math.h>
 #include "driver.h"
@@ -497,5 +503,7 @@ VIDEO_UPDATE(grchamp)
 	if (fog) {
 		draw_fog(bitmap, cliprect, fog);
 	}
+
+	draw_gear_indicator(bitmap, cliprect, readinputport(2) & 0x04, get_red_pen(), get_green_pen());
 }
 

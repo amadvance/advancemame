@@ -1,5 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Ernesto Corvi, Juergen Buchmueller, Alex Pasadyn, Aaron Giles, Nicola Salmoria
+/*
+ * Differences from MAME:
+ * - The gear of Pole Position and Pole Position II is drawn on the screen,
+ *   because MAME shows it with layout artwork that is not available here.
+ */
+
 #include "driver.h"
 
 UINT16* polepos_view16_memory;
@@ -463,18 +469,7 @@ VIDEO_UPDATE(polepos)
 	draw_road(bitmap);
 	draw_sprites(bitmap, cliprect);
 	tilemap_draw(bitmap, cliprect, tx_tilemap, 0, 0);
-/* following code should be enabled only in a debug build */
-/* original arcade doesn't work in this way */
-#ifdef MAME_DEBUG
-	{
-		int in = readinputport(0);
-		static int lastin;
 
-		if ((in ^ lastin) & polepos_gear_bit)
-			ui_popup((in & polepos_gear_bit) ? "LO" : "HI");
-
-		lastin = in;
-	}
-#endif
+	draw_gear_indicator(bitmap, cliprect, (readinputport(0) & polepos_gear_bit) == 0, get_red_pen(), get_green_pen());
 }
 

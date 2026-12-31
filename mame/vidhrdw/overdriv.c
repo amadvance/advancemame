@@ -1,5 +1,11 @@
 // license:BSD-3-Clause
 // copyright-holders:Nicola Salmoria
+/*
+ * Differences from MAME:
+ * - The gear of Over Drive is drawn on the screen,
+ *   because MAME shows it with layout artwork that is not available here.
+ */
+
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
 
@@ -69,5 +75,7 @@ VIDEO_UPDATE(overdriv)
 	K051316_zoom_draw_1(bitmap, cliprect, 0, 1);
 
 	K053247_sprites_draw(bitmap, cliprect);
+
+	draw_gear_indicator(bitmap, cliprect, (readinputport(0) & 0x01) == 0, get_red_pen(), get_green_pen());
 }
 

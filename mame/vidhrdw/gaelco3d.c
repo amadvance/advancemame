@@ -24,6 +24,9 @@
  *
  * With OpenGL the polygons are only decoded here, and drawn by gaelco3dgl.c in
  * the resolution of the output.
+ *
+ * The gear of Speed Up is drawn on the screen, because MAME shows it with
+ * layout artwork that is not available here.
  */
 
 #include "driver.h"
@@ -487,5 +490,11 @@ VIDEO_UPDATE(gaelco3d)
 		copybitmap(bitmap, screenbits, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
 
 	logerror("---update---\n");
+}
+
+VIDEO_UPDATE(speedup)
+{
+	video_update_gaelco3d(screen, bitmap, cliprect);
+	draw_gear_indicator(bitmap, cliprect, (readinputport(0) & 0x40) == 0, get_red_pen(), get_green_pen());
 }
 

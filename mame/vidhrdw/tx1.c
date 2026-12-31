@@ -7,6 +7,8 @@
  * Differences from MAME:
  * - The TX-1 road pixels and layer priorities use lookup tables, for speed.
  * - The TX-1 palette levels are precomputed from the resistor network.
+ * - The gear of these games is drawn on the screen, because MAME shows it with
+ *   layout artwork that is not available here.
  */
 #include "driver.h"
 #include "vidhrdw/res_net.h"
@@ -1060,6 +1062,9 @@ VIDEO_UPDATE(tx1)
 	tx1_combine_layers(bitmap, 0);
 	tx1_combine_layers(bitmap, 1);
 	tx1_combine_layers(bitmap, 2);
+
+	/* in the middle one of the three monitors */
+	draw_gear_indicator_at(bitmap, cliprect, 259, 3, (readinputportbytag("PPI_PORTC") & 0x08) == 0, get_red_pen(), get_green_pen());
 }
 
 #define BB_RDFLAG_WAVE1 7
@@ -2593,6 +2598,9 @@ VIDEO_UPDATE(buggyboy)
 	bb_combine_layers(bitmap, 0);
 	bb_combine_layers(bitmap, 1);
 	bb_combine_layers(bitmap, 2);
+
+	/* in the middle one of the three monitors */
+	draw_gear_indicator_at(bitmap, cliprect, 259, 3, (readinputportbytag("PPI_PORTA") & 0x40) == 0, get_red_pen(), get_green_pen());
 }
 
 VIDEO_UPDATE(buggyb1)
@@ -2604,6 +2612,8 @@ VIDEO_UPDATE(buggyb1)
 	buggyboy_draw_objs(bb_obj_bmp, 0);
 
 	bb_combine_layers(bitmap, -1);
+
+	draw_gear_indicator(bitmap, cliprect, (readinputportbytag("YM2149_IC19_A") & 0x40) == 0, get_red_pen(), get_green_pen());
 }
 
 /**
