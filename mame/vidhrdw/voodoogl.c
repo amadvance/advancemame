@@ -285,6 +285,8 @@ static struct {
 	int screen_width, screen_height;
 	unsigned screen_valid; /* mask of the monitors already drawn */
 	int screen_target[MONITOR_MAX];
+	unsigned displayed; /* mask of the images displayed at least once */
+	int skipped; /* some frames were not displayed after the last one */
 	unsigned screen_clut;
 	GLuint fog, clut;
 	unsigned clut_version;
@@ -2440,6 +2442,7 @@ static void vgl_job_run(const struct vgl_job* job, int visible)
 			break;
 		case VGL_IMAGE :
 			vgl_image_start(c->tmu, c->page, c->count);
+			gpu.displayed &= ~(1U << c->tmu);
 			current = 0xffffffff;
 			break;
 		case VGL_ROWS :
@@ -2486,20 +2489,47 @@ static void vgl_job_run(const struct vgl_job* job, int visible)
 }
 
 /**
- * Check if the following jobs draw again from the start all the images of a job
- * without using them, with the frames skipped or late.
+ * Mask of the images displayed now.
  */
-static int vgl_job_is_replaced(unsigned index)
+static unsigned vgl_screen_mask(void)
 {
-	unsigned targets = jobs[index % JOB_MAX].targets;
+	unsigned mask = 0, i;
 
+	for (i = 0; i < MONITOR_MAX; ++i)
+		if (display.monitor[i].width)
+			mask |= 1U << display.monitor[i].target;
+
+	return mask;
+}
+
+/**
+ * Check if a job can be lost, with the frames skipped or late, because the following ones
+ * draw again from the start all its images without using them.
+ *
+ * With more buffers the game draws them in turn, and the last job draws only one of them.
+ * With the frames skipped the others are lost too if they are not displayed now, assuming
+ * that a game that clears a buffer does it also the next time. It's not always true, so
+ * it's not done for the games that only swap more times in a frame, like calspeed. The
+ * buffers never displayed are excluded, because they can be textures, drawn only once. The
+ * last job is always drawn, as it can be the next one to display.
+ */
+static int vgl_job_is_replaced(unsigned index, unsigned screens)
+{
+	const struct vgl_job* job = &jobs[index % JOB_MAX];
+	unsigned targets = job->targets;
+
+	if (index + 1 == job_published)
+		return !targets;
 	for (++index; index != job_published && targets; ++index) {
 		const struct vgl_job* next = &jobs[index % JOB_MAX];
 		if (next->needed & targets)
 			return 0;
 		targets &= ~next->cleared;
 	}
-	return !targets;
+
+	if (!gpu.skipped)
+		return !targets;
+	return !(targets & ~(job->cleared & gpu.displayed & ~screens));
 }
 
 /**
@@ -2570,6 +2600,7 @@ static void vgl_frame(struct osd_gl_image* image)
 {
 	const struct osd_gl_api* gl = &gpu.api;
 	unsigned head = job_head;
+	unsigned screens = vgl_screen_mask();
 
 	gpu.bound = gpu.bound_aux = -1;
 	if (head != job_published) {
@@ -2578,11 +2609,13 @@ static void vgl_frame(struct osd_gl_image* image)
 		gl->PixelStorei(GL_UNPACK_ALIGNMENT, 1);
 	}
 	for (; head != job_published; ++head) {
-		vgl_job_run(&jobs[head % JOB_MAX], !vgl_job_is_replaced(head));
+		vgl_job_run(&jobs[head % JOB_MAX], !vgl_job_is_replaced(head, screens));
 		/* now the emulation can reuse the job */
 		__atomic_store_n(&job_head, head + 1, __ATOMIC_RELEASE);
 	}
 	vgl_texture_evict();
+	gpu.displayed |= screens;
+	gpu.skipped = 0;
 
 	memset(image, 0, sizeof(*image));
 	if (display.visible && gpu.image[display.monitor[0].target].texture) {
@@ -2710,9 +2743,16 @@ static int vgl_create(const struct osd_gl_api* api)
 	return 0;
 }
 
+static void vgl_skip(void)
+{
+	gpu.skipped = 1;
+}
+
 static const struct osd_gl_renderer vgl_renderer = {
 	vgl_create,
-	vgl_frame
+	vgl_frame,
+	0,
+	vgl_skip
 };
 
 static void voodoo_gl_stop(void)
@@ -2761,6 +2801,8 @@ void voodoo_gl_start(voodoo_state* v, UINT32 tmem0, UINT32 tmem1)
 	vgl_job_reset(vgl_job_open());
 	gpu.is_shared = emu.is_shared;
 	memset(gpu.image, 0, sizeof(gpu.image));
+	gpu.displayed = 0;
+	gpu.skipped = 0;
 	gpu.mask[0] = tmem0 - 1;
 	gpu.mask[1] = (emu.is_shared ? tmem0 : tmem1) - 1;
 	gpu.ram[0] = calloc(1, tmem0);
