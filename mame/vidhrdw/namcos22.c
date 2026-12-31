@@ -2903,6 +2903,16 @@ VIDEO_UPDATE(namcos22s)
 	frame_start(ss22_frame_rows, bitmap, cliprect, fj.layer & 4);
 }
 
+VIDEO_EOF(namcos22)
+{
+	/*
+	 * In the skipped frames VIDEO_UPDATE is not called, and the refresh request
+	 * would remain pending, disabling the 3D in the next displayed frame if the
+	 * game doesn't send a new scene. In the displayed ones it's already cleared.
+	 */
+	render_frame_active();
+}
+
 VIDEO_START(namcos22)
 {
 	if (namcos22_common_video_start())
