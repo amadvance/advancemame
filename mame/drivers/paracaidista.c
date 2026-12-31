@@ -8,11 +8,32 @@
  * Intel 8085, 8155 RAM/I/O/timer and 8257 DMA controller.
  */
 
+/*
+ * Differences from MAME:
+ * - The 8155 and the 8257 are emulated in the driver, limited to what the game uses.
+ *   The 8257 has only its registers, because the game never starts a transfer.
+ * - The sound uses the DAC instead of the speaker device, which filters the ultrasonic
+ *   frequencies. The game silences the sound with a square wave of 102.4 kHz, that
+ *   the DAC would alias to an audible noise. The square waves over the audible range
+ *   are then replaced with their average level, without running the timer, which
+ *   also saves about 200000 timer callbacks per second.
+ * - The fire buttons use the default controls instead of fixed keys, to be usable
+ *   also with a gamepad.
+ */
+
 #include "driver.h"
 #include "cpu/i8085/i8085.h"
 #include "sound/dac.h"
 
 #define TIMER_CLOCK (6553600.0 / 16)
+
+/* square waves over this frequency are not audible */
+#define AUDIBLE_LIMIT 20000
+
+/* levels of the timer output, in halves */
+#define OUTPUT_LOW 0
+#define OUTPUT_AVERAGE 1
+#define OUTPUT_HIGH 2
 
 static UINT8* paraca_vram;
 static UINT8 port_command, port_output[3], timer_status;
@@ -25,7 +46,7 @@ static UINT8 dma_mode, dma_high;
 static void sound_update(void)
 {
 	static const UINT16 levels[4] = { 65535, 32768, 26214, 13107 };
-	DAC_data_16_w(0, timer_output ? levels[(port_output[2] >> 1) & 3] : 0);
+	DAC_data_16_w(0, levels[(port_output[2] >> 1) & 3] * timer_output / 2);
 }
 static void set_timer_output(int state)
 {
@@ -49,7 +70,7 @@ static void stop_count(void)
 	timer_running = 0;
 	timer_adjust(count_timer, TIME_NEVER, 0, 0);
 	timer_adjust(pulse_timer, TIME_NEVER, 0, 0);
-	set_timer_output(1);
+	set_timer_output(OUTPUT_HIGH);
 }
 static void reload_count(void)
 {
@@ -59,14 +80,25 @@ static void reload_count(void)
 		stop_count();
 		return;
 	}
+	if ((count_loaded & 0xc000) == 0x4000 && count * AUDIBLE_LIMIT < TIMER_CLOCK) {
+		/*
+		 * The counter is left stopped, so the next start command loads
+		 * the new length immediately, without waiting for a terminal count
+		 * that never comes.
+		 */
+		timer_running = 0;
+		timer_adjust(count_timer, TIME_NEVER, 0, 0);
+		set_timer_output(OUTPUT_AVERAGE);
+		return;
+	}
 	timer_running = 1;
 	count_phase = 0;
 	timer_adjust(count_timer, ((count + 1) / 2) / TIMER_CLOCK, 0, 0);
-	set_timer_output(1);
+	set_timer_output(OUTPUT_HIGH);
 }
 static void pulse_tick(int param)
 {
-	set_timer_output(0);
+	set_timer_output(OUTPUT_LOW);
 }
 static void count_tick(int param)
 {
@@ -75,12 +107,12 @@ static void count_tick(int param)
 		count_phase = 1;
 		timer_adjust(count_timer, half / TIMER_CLOCK, 0, 0);
 		if (!(count_loaded & 0x8000))
-			set_timer_output(0);
+			set_timer_output(OUTPUT_LOW);
 		else
 			timer_adjust(pulse_timer, (half - 1) / TIMER_CLOCK, 0, 0);
 	} else {
 		timer_status |= 0x40;
-		set_timer_output(1);
+		set_timer_output(OUTPUT_HIGH);
 		if (!(count_loaded & 0x4000) || (port_command & 0xc0) == 0x80)
 			stop_count();
 		else
@@ -244,8 +276,8 @@ ADDRESS_MAP_END
 static INPUT_PORTS_START(paracaidista)
 	PORT_START
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_START1)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2)  PORT_PLAYER(2) PORT_CODE(KEYCODE_S) PORT_NAME("P2 Long Fire")
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON2)  PORT_PLAYER(1) PORT_CODE(KEYCODE_X) PORT_NAME("P1 Long Fire")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2)  PORT_PLAYER(2) PORT_NAME("P2 Long Fire")
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON2)  PORT_PLAYER(1) PORT_NAME("P1 Long Fire")
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_COIN1)
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_G) PORT_NAME("IN1-10")
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_H) PORT_NAME("IN1-20")
@@ -254,8 +286,8 @@ static INPUT_PORTS_START(paracaidista)
 
 	PORT_START
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_START2)
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON1)  PORT_PLAYER(2) PORT_CODE(KEYCODE_A) PORT_NAME("P2 Short Fire")
-	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON1)  PORT_PLAYER(1) PORT_CODE(KEYCODE_Z) PORT_NAME("P1 Short Fire")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON1)  PORT_PLAYER(2) PORT_NAME("P2 Short Fire")
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON1)  PORT_PLAYER(1) PORT_NAME("P1 Short Fire")
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_COIN2)
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_T) PORT_NAME("IN0-10")
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_Y) PORT_NAME("IN0-20")
