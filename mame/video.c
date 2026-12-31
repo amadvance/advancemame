@@ -9,7 +9,8 @@
  * The OSD can display the game bitmap without a copy, while the next frame is
  * emulated, if the game writes it only at the end of the frame, or if the
  * OpenGL rendering is in use (osdgl.h). With OpenGL, the full refresh makes
- * the bitmap transparent, and the bitmap always has 32 bits.
+ * the bitmap transparent, the bitmap always has 32 bits, and the renderer can
+ * do some work also for the frames not displayed.
  * The game can complete the bitmap in a function queued to the asynchronous
  * thread of the OSD, while the next frame is emulated (video_update_async()).
  * The snapshots are saved by the OSD.
@@ -844,6 +845,8 @@ void updatescreen(void)
 		profiler_mark(PROFILER_VIDEO);
 		draw_screen();
 		profiler_mark(PROFILER_END);
+	} else {
+		osd_gl_skip_update();
 	}
 
 	/* check the save states before the user interface draws on the bitmap */

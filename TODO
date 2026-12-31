@@ -132,19 +132,11 @@ In order of gain:
      the alpha from the current framebuffer with a texture barrier, likely
      missing on the Raspberry Pi, or keep the stencil updated by the draws that
      write the alpha, with one more draw where the alpha isn't constant.
-  2. Don't draw the frames never displayed. With the frameskip the commands of
-     the skipped frames are not dropped, they accumulate in the job and the next
-     displayed frame draws all of them. In the information panel "blit" goes to
-     576%, the automatic frameskip goes to 1 frame drawn every 4, and the speed
-     doesn't change. Keep the writes of the memory and drop the draws, but not
-     the ones of the last two frames, as the game seems to use two buffers. A
-     game can use again an old picture: enable it only for rrvac, or drop only
-     the draws completely covered before being read.
-  3. Skip the OpenGL calls that set again the same state and uniforms. Measured
+  2. Skip the OpenGL calls that set again the same state and uniforms. Measured
      with a prototype, it gains 5-7%.
-  4. Group the opaque draws with the same texture, as in powervr2gl.c. First
+  3. Group the opaque draws with the same texture, as in powervr2gl.c. First
      count how many textures are repeated in a frame.
-The points 1, 3 and 4 are for all the System 246/256 games. The races of the
+These points are for all the System 246/256 games. The races of the
 other driving games (wanganmd, acedriv3, motogp) were not measured. Compare the
 snapshots with the current ones, also in the other games. Measure the frameskip
 at normal speed, because -debug_exit, -debug_snap_step and -debug_state disable

@@ -1771,18 +1771,34 @@ static void display_execute(void* arg)
 	crosshair_draw();
 }
 
-void ps2_gs_update(mame_bitmap* bitmap, const rectangle* cliprect, const struct ps2_gs_crosshair* crosshair)
+static void display_wait(void)
 {
 	stream_submit();
 
 	/* the registers are in use until the previous image is complete */
 	osd_async_wait(gs_display.id);
+}
+
+static void display_submit(void)
+{
 	memcpy(gs_display.priv, gs_priv, sizeof(gs_display.priv));
+	gs_display.id = osd_async_run(display_execute, 0);
+	video_update_async(gs_display.id);
+}
+
+void gs_display_skip(void)
+{
+	display_wait();
+	display_submit();
+}
+
+void ps2_gs_update(mame_bitmap* bitmap, const rectangle* cliprect, const struct ps2_gs_crosshair* crosshair)
+{
+	display_wait();
 	gs_display.bitmap = bitmap;
 	gs_display.clip = *cliprect;
 	gs_display.crosshair = *crosshair;
-	gs_display.id = osd_async_run(display_execute, 0);
-	video_update_async(gs_display.id);
+	display_submit();
 
 	/* with OpenGL the bitmap is a layer over the image, not used by the display */
 	if (gs_gl_active)

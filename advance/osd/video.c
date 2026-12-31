@@ -775,9 +775,10 @@ static void video_frame_update_now(struct advance_video_context* context, struct
 	/*
 	 * The emulation can have queued the completion of the bitmap to the async
 	 * thread. The wait is part of the time to produce a frame, and the
-	 * skipped frames save it, so it's inside the estimation.
+	 * skipped frames save it, so it's inside the estimation. With OpenGL
+	 * it can queue also the work of a skipped frame.
 	 */
-	if (!skip_flag)
+	if (!skip_flag || advance_gl_is_active())
 		advance_async_join(context->state.thread_state_game_async);
 #endif
 

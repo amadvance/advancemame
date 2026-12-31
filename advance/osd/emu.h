@@ -1048,6 +1048,7 @@ adv_bool advance_gl_is_active(void);
 adv_bool advance_gl_mode_is_active(void);
 adv_error advance_gl_frame(struct advance_video_context* context, struct advance_ui_context* ui_context, const struct osd_bitmap* bitmap);
 const struct osd_bitmap* advance_gl_capture(const struct osd_bitmap* bitmap);
+void advance_gl_skip(void);
 void advance_gl_layer_take(struct osd_bitmap* bitmap);
 void advance_gl_layer_clear(const struct osd_bitmap* bitmap, adv_bool skip_flag);
 adv_error advance_async_init(void);

@@ -219,6 +219,15 @@ struct osd_gl_renderer {
 
 	/* draw the queued work, and get the image to display */
 	void (*render)(struct osd_gl_image* image);
+
+	/*
+	 * For the frames not displayed, or 0 if nothing is needed. The first is called in the
+	 * emulation thread in place of VIDEO_UPDATE, and it can use video_update_async(). The
+	 * second in place of render(). If the work of these frames is not lost, do it here,
+	 * because the frameskip measures the time of each frame.
+	 */
+	void (*skip_update)(void);
+	void (*skip)(void);
 };
 
 /*
@@ -239,6 +248,9 @@ void osd_gl_renderer_set(const struct osd_gl_renderer* renderer);
  */
 int osd_gl_is_active(void);
 #define OSD_GL_TRANSPARENT 0xff000000U
+
+/* call the function skip_update of the renderer in use, if any */
+void osd_gl_skip_update(void);
 
 /*
  * Declare the rows, limits included, written in the bitmap of the layer.

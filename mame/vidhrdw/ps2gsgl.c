@@ -7,6 +7,10 @@
  * and the changes of the local memory. The graphic thread draws the job with its own copy
  * of the memory. The two threads never use the same job.
  *
+ * In the frames not displayed the primitives are lost if their buffer is drawn in all the
+ * frames, assuming that the next one draws it again from the start. The other buffers, like
+ * the textures drawn only once, and the changes of the memory are always updated.
+ *
  * The buffers drawn are kept in the GPU, with the resolution of the output. The local
  * memory is divided in pages, and for each page it's known where the last content is, in
  * the memory or in a buffer of the GPU. The content is moved only when it's needed
@@ -58,7 +62,11 @@
 #define JOB_VERTEX_MAX 0x200000
 #define JOB_DATA_MAX 0x4000000
 
-#define TARGET_MAX 48
+/*
+ * Buffers in the GPU. The content of the ones removed is lost, so they must be enough for a
+ * whole frame. A post processing of motogp uses each page of the screen as a different buffer.
+ */
+#define TARGET_MAX 192
 #define TEXTURE_HASH 1024
 #define TEXTURE_BYTES_MAX (96 * 1024 * 1024)
 #define TEXTURE_COUNT_MAX 8192
@@ -118,6 +126,7 @@ struct gl_job {
 	struct gl_array command, state, clut, vertex, copy, data;
 	int display; /* if there is an image to show */
 	struct gs_screen screen;
+	struct gs_pages redrawn; /* first page of the buffers drawn in all the last frames */
 };
 
 /* the first is of the asynchronous thread, and the other one of the graphic thread */
@@ -125,6 +134,7 @@ static struct gl_job jobs[2];
 static struct gl_job* job_write;
 static struct gl_job* job_read;
 static int job_ready; /* the read job was not drawn yet */
+static int job_lost; /* the last job was not displayed, and some primitives were lost */
 
 /**
  * State of the asynchronous thread.
@@ -141,6 +151,11 @@ static struct {
 	int planes; /* parts of the pixels written by the state */
 	int opaque; /* the state replaces all the pixels */
 	struct gs_pages written; /* by the state */
+	struct gs_pages buffer; /* first page of the buffers drawn after the last display */
+	struct gs_pages source; /* first page of the textures used */
+	struct gs_pages sent; /* pages sent */
+	struct gs_pages history[2]; /* buffers drawn from the start in the previous displays */
+	struct gs_screen screen; /* last display */
 } emu;
 
 static void* array_add(struct gl_array* array, UINT32 size, UINT32 count)
@@ -198,6 +213,19 @@ static int psm_planes(UINT32 psm)
 }
 
 /**
+ * First page of a buffer.
+ */
+static UINT32 surface_page(const struct gs_surface* s)
+{
+	return (s->base >> s->layout->page_size) % GS_PAGE_COUNT;
+}
+
+static inline void page_add(struct gs_pages* pages, UINT32 page)
+{
+	pages->bit[page / 64] |= 1ULL << (page % 64);
+}
+
+/**
  * Send the changes of the memory in the specified pages.
  */
 static void pages_send(const struct gs_pages* pages, int planes)
@@ -213,6 +241,7 @@ static void pages_send(const struct gs_pages* pages, int planes)
 			continue;
 		emu.dirty[0].bit[i] &= ~color;
 		emu.dirty[1].bit[i] &= ~alpha;
+		emu.sent.bit[i] |= bits;
 		while (bits) {
 			int n = __builtin_ctzll(bits);
 			UINT64 mask = 1ULL << n;
@@ -313,6 +342,11 @@ static void state_open(void)
 		emu.planes = (d->frame_mask & 0xffffff ? PLANE_COLOR : 0) | (d->frame_mask >> 24 ? PLANE_ALPHA : 0);
 	emu.opaque = d->depth_test == 1 && d->alpha_test == 1 && !d->date
 		&& (!d->blend || (d->blend_a == d->blend_b && d->blend_d == 0));
+
+	if (d->frame_mask)
+		page_add(&emu.buffer, surface_page(&d->frame));
+	if (d->texture_mode != TEX_NONE)
+		page_add(&emu.source, surface_page(&d->texture.level[0]));
 
 	memset(&emu.written, 0, sizeof(emu.written));
 	if (d->scissor_x1 > d->scissor_x0 && d->scissor_y1 > d->scissor_y0) {
@@ -1138,11 +1172,6 @@ static void target_free(struct gl_target* t)
 	}
 	gpu.api.DeleteTextures(1, &t->name);
 	t->name = 0;
-}
-
-static UINT32 surface_page(const struct gs_surface* s)
-{
-	return (s->base >> s->layout->page_size) % GS_PAGE_COUNT;
 }
 
 /**
@@ -2796,14 +2825,57 @@ static void target_reset(void)
 }
 
 /**
- * Draw a job, and empty it.
+ * Check if a command of a frame not displayed can be lost.
  */
-static void job_run(struct gl_job* job)
+static int command_is_lost(const struct gl_job* job, const struct gl_command* c)
+{
+	const struct gs_surface* s;
+	UINT32 page;
+
+	if (c->type == COMMAND_PAGE)
+		return 0;
+
+	if (c->type == COMMAND_DRAW) {
+		const struct gs_state* d = (const struct gs_state*)job->state.data + c->state;
+		s = d->frame_mask ? &d->frame : &d->depth;
+	} else {
+		s = &((const struct gl_copy*)job->copy.data + c->state)->target;
+	}
+	page = surface_page(s);
+
+	return (job->redrawn.bit[page / 64] >> (page % 64)) & 1;
+}
+
+/**
+ * Draw a job, and empty it.
+ *
+ * \param skip The frame is not displayed.
+ * \return The number of commands lost.
+ */
+static UINT32 job_run(struct gl_job* job, int skip)
 {
 	const struct osd_gl_api* gl = &gpu.api;
 	const struct gl_command* c = job->command.data;
 	float scale_x, scale_y;
+	UINT32 lost = 0;
+	UINT32 pages = 0;
 	UINT32 i;
+
+	if (skip) {
+		for (i = 0; i < job->command.count; ++i) {
+			lost += command_is_lost(job, &c[i]);
+			pages += c[i].type == COMMAND_PAGE;
+		}
+		/* usually there is nothing to draw */
+		if (lost + pages == job->command.count) {
+			gpu.current = job;
+			for (i = 0; i < job->command.count; ++i)
+				if (c[i].type == COMMAND_PAGE)
+					page_run(&c[i]);
+			job_clear(job);
+			return lost;
+		}
+	}
 
 	/*
 	 * In the interlaced modes the games draw only half of the lines of the screen, but here
@@ -2837,6 +2909,8 @@ static void job_run(struct gl_job* job)
 
 	gl->Enable(GL_SCISSOR_TEST);
 	for (i = 0; i < job->command.count; ++i, ++c) {
+		if (skip && command_is_lost(job, c))
+			continue;
 		switch (c->type) {
 		case COMMAND_DRAW :
 			draw_run(c);
@@ -2849,7 +2923,7 @@ static void job_run(struct gl_job* job)
 			break;
 		}
 	}
-	if (job->display)
+	if (job->display && !skip)
 		display_run(&job->screen);
 	texture_evict();
 
@@ -2862,16 +2936,31 @@ static void job_run(struct gl_job* job)
 	gl->BlendEquationSeparate(GL_FUNC_ADD, GL_FUNC_ADD);
 	gl->BindSampler(0, 0);
 	job_clear(job);
+
+	return lost;
 }
 
 static void renderer_render(struct osd_gl_image* image)
 {
 	if (job_ready) {
-		job_run(job_read);
+		job_run(job_read, 0);
 		job_ready = 0;
+		job_lost = 0;
 	}
 
 	*image = gpu.image;
+}
+
+/**
+ * Complete a frame not displayed. Leaving the job to the next frame displayed would give to
+ * it the cost of all of them, and the frameskip would increase for nothing.
+ */
+static void renderer_skip(void)
+{
+	if (job_ready) {
+		job_lost = job_run(job_read, 1) != 0;
+		job_ready = 0;
+	}
 }
 
 /**
@@ -2883,10 +2972,10 @@ static void read_run(void* arg)
 	int page;
 
 	if (job_ready) {
-		job_run(job_read);
+		job_run(job_read, 0);
 		job_ready = 0;
 	}
-	job_run(job_write);
+	job_run(job_write, 0);
 	memory_fetch(pages, PLANE_ALL);
 	for (page = 0; page < GS_PAGE_COUNT; ++page)
 		if ((pages->bit[page / 64] >> (page % 64)) & 1)
@@ -2983,14 +3072,104 @@ static int renderer_start(const struct osd_gl_api* api)
 
 static const struct osd_gl_renderer renderer = {
 	renderer_start,
-	renderer_render
+	renderer_render,
+	gs_display_skip,
+	renderer_skip
 };
+
+/**
+ * Add the first page of the buffers displayed.
+ */
+static void screen_add(struct gs_pages* pages, const struct gs_screen* screen)
+{
+	int n;
+
+	for (n = 0; n < 2; ++n) {
+		if (screen->enable & (1 << n))
+			page_add(pages, surface_page(&screen->circuit[n].surface));
+	}
+}
+
+/**
+ * Add the pages displayed. In the interlaced modes the buffers have half of the lines, and
+ * counting all of them the next buffer would be included.
+ */
+static void screen_pages_add(struct gs_pages* pages, const struct gs_screen* screen)
+{
+	int n;
+
+	for (n = 0; n < 2; ++n) {
+		const struct gs_circuit* c = &screen->circuit[n];
+		if (screen->enable & (1 << n)) {
+			int height = (c->bottom - c->top) / c->zoom_y;
+			if (screen->frame_mode)
+				height = (height + 1) / 2;
+			gs_pages_add(pages, &c->surface, c->x, c->y, c->x + (c->right - c->left) / c->zoom_x - 1, c->y + height - 1);
+		}
+	}
+}
+
+/**
+ * Check if the last frame was drawn where the previous display was. The two images can be
+ * also in the same buffer, at different lines.
+ */
+static int screen_is_drawn(const struct gs_screen* screen)
+{
+	const struct gl_command* c = job_write->command.data;
+	struct gs_pages pages, shown;
+	UINT32 i;
+
+	memset(&pages, 0, sizeof(pages));
+	memset(&shown, 0, sizeof(shown));
+	screen_pages_add(&pages, &emu.screen);
+	screen_pages_add(&shown, screen);
+	for (i = 0; i < GS_PAGE_COUNT / 64; ++i)
+		pages.bit[i] &= ~shown.bit[i];
+
+	for (i = 0; i < job_write->command.count; ++i, ++c) {
+		if (c->type == COMMAND_DRAW) {
+			const struct gs_state* d = (const struct gs_state*)job_write->state.data + c->state;
+			struct gs_pages written;
+			memset(&written, 0, sizeof(written));
+			if (d->frame_mask)
+				gs_pages_add(&written, &d->frame, c->x0, c->y0, c->x1, c->y1);
+			if (pages_overlap(&pages, &written))
+				return 1;
+		}
+	}
+
+	return 0;
+}
+
+/**
+ * Get the buffers that the last frame has drawn from the start.
+ *
+ * \param shown Buffers displayed. They count as only one, because the games draw them in turn.
+ */
+static void redrawn_get(struct gs_pages* redrawn, const struct gs_pages* shown)
+{
+	struct gs_pages previous; /* buffers with the previous image, used by this one */
+	int i;
+
+	for (i = 0; i < GS_PAGE_COUNT / 64; ++i) {
+		previous.bit[i] = emu.source.bit[i] & shown->bit[i] & ~emu.buffer.bit[i];
+		/* over an image written by the CPU, like a movie, the primitives can't be lost alone */
+		redrawn->bit[i] = emu.buffer.bit[i] & ~emu.sent.bit[i];
+	}
+	if (pages_overlap(shown, &previous) || pages_overlap(shown, &emu.sent)) {
+		for (i = 0; i < GS_PAGE_COUNT / 64; ++i)
+			redrawn->bit[i] &= ~shown->bit[i];
+	} else if (pages_overlap(shown, &emu.buffer)) {
+		pages_merge(redrawn, shown);
+	}
+}
 
 /**
  * Give the job to the graphic thread, that is waiting for it.
  */
 void gs_gl_display(const struct gs_screen* screen)
 {
+	struct gs_pages shown, redrawn;
 	int n;
 
 	/* the memory shown can be written by the CPU */
@@ -3004,7 +3183,26 @@ void gs_gl_display(const struct gs_screen* screen)
 		}
 	}
 	job_write->display = 1;
-	job_write->screen = *screen;
+	/*
+	 * With two buffers, the one displayed was drawn in the previous frame, and if this was
+	 * lost the image is old. Displaying one frame every two it would never change, because
+	 * the game always draws in the other one. Then show the buffer just drawn, that is the
+	 * one of the previous display.
+	 */
+	job_write->screen = job_lost && screen_is_drawn(screen) ? emu.screen : *screen;
+
+	memset(&shown, 0, sizeof(shown));
+	screen_add(&shown, &emu.screen);
+	screen_add(&shown, screen);
+	redrawn_get(&redrawn, &shown);
+	for (n = 0; n < GS_PAGE_COUNT / 64; ++n)
+		job_write->redrawn.bit[n] = redrawn.bit[n] & emu.history[0].bit[n] & emu.history[1].bit[n];
+	emu.history[1] = emu.history[0];
+	emu.history[0] = redrawn;
+	memset(&emu.buffer, 0, sizeof(emu.buffer));
+	memset(&emu.source, 0, sizeof(emu.source));
+	memset(&emu.sent, 0, sizeof(emu.sent));
+	emu.screen = *screen;
 
 	/* if the previous one was not drawn, this one continues to grow */
 	if (!job_ready) {
@@ -3021,6 +3219,7 @@ void gs_gl_start(void)
 	job_write = &jobs[0];
 	job_read = &jobs[1];
 	job_ready = 0;
+	job_lost = 0;
 	memset(&emu, 0, sizeof(emu));
 	job_clear(job_write);
 	job_clear(job_read);

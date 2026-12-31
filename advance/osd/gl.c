@@ -244,6 +244,22 @@ int osd_gl_is_active(void)
 	return GL.output != 0;
 }
 
+void osd_gl_skip_update(void)
+{
+	if (GL.output && GL.renderer && GL.renderer->skip_update)
+		GL.renderer->skip_update();
+}
+
+/**
+ * Do the work of a frame not displayed.
+ */
+void advance_gl_skip(void)
+{
+	/* before the start of the renderer there is no context */
+	if (GL.renderer && GL.renderer_started && GL.renderer->skip)
+		GL.renderer->skip();
+}
+
 /**
  * Extend a range of rows, empty if the limits are equal.
  */

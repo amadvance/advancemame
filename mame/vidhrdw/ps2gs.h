@@ -382,9 +382,15 @@ void gs_gl_read(const struct gs_pages* pages);
 void gs_gl_reset(void);
 
 /**
- * Show an image. The graphic thread must be idle.
+ * Show an image. It must be called at every vertical blank, also if the image is not
+ * displayed. The graphic thread must be idle.
  */
 void gs_gl_display(const struct gs_screen* screen);
+
+/**
+ * Replace ps2_gs_update() when the image is not displayed.
+ */
+void gs_display_skip(void);
 
 #endif /* _PS2GS_H */
 
