@@ -89,6 +89,7 @@ static struct {
 	UINT16 color[PALETTE_HEIGHT][PALETTE_WIDTH];
 	UINT8 dirty[PALETTE_HEIGHT]; /* rows changed after the last polygon */
 	int dirty_any;
+	int skipped; /* the last polygons queued are of a skipped frame */
 	int width, height;
 } work;
 
@@ -158,6 +159,20 @@ void gaelco3d_gl_palette(offs_t offset, UINT16 color)
 }
 
 /**
+ * Lose the polygons of the skipped frames, but not their changes of the palette.
+ */
+static void queue_drop(struct gl_queue* queue)
+{
+	unsigned i;
+
+	for (i = 0; i < queue->palette_count; ++i) {
+		work.dirty[queue->palette[i].row] = 1;
+		work.dirty_any = 1;
+	}
+	queue_empty(queue);
+}
+
+/**
  * Get the draw call for a polygon, a new one if the state changes.
  */
 static struct gl_draw* draw_get(struct gl_queue* queue, int blend, int always)
@@ -201,6 +216,14 @@ void gaelco3d_gl_polygon(const struct gaelco3d_polydata* extra, int count, const
 	struct gl_draw* draw;
 	UINT32* index;
 	int i;
+
+	/*
+	 * The games draw the whole image in a single frame, so the one of the skipped frame
+	 * is replaced.
+	 */
+	if (work.skipped)
+		queue_drop(queue);
+	work.skipped = 0;
 
 	if (queue->vertex_count + count > VERTEX_MAX) {
 		/* nothing is drawing, keep only the last polygons, and send again all the palette */
@@ -252,6 +275,16 @@ void gaelco3d_gl_update(void)
 		return;
 	work.ready = work.current;
 	work.current = ready;
+	work.skipped = 0;
+}
+
+/**
+ * Keep the polygons of a skipped frame, to draw them later if the game doesn't draw
+ * another image before.
+ */
+static void gaelco3d_gl_skip(void)
+{
+	work.skipped = 1;
 }
 
 /*
@@ -511,7 +544,9 @@ static int renderer_start(const struct osd_gl_api* api)
 
 static const struct osd_gl_renderer renderer = {
 	renderer_start,
-	renderer_render
+	renderer_render,
+	gaelco3d_gl_skip,
+	0
 };
 
 static void gaelco3d_gl_stop(void)

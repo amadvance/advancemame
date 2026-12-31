@@ -170,6 +170,7 @@ struct hikaru_scene {
 	HIKARU_VECTOR(UINT32, index);
 	UINT32 blend, combiner; /* commands of the mix with the previous picture */
 	UINT8 clear[4]; /* RGBA */
+	UINT8 lost; /* mask of the buffers with a picture not drawn, that can't be mixed */
 };
 
 /* vidhrdw/hikarugp.c */

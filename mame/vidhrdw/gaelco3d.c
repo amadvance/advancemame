@@ -22,8 +22,8 @@
  * bilinear filtered. The mode changes only at VBLANK, after the rendering
  * of the frame has finished.
  *
- * With OpenGL the polygons are only decoded here, and drawn by gaelco3dgl.c in
- * the resolution of the output.
+ * With OpenGL the polygons are only decoded here, also in the skipped frames,
+ * and drawn by gaelco3dgl.c in the resolution of the output.
  *
  * The gear of Speed Up is drawn on the screen, because MAME shows it with
  * layout artwork that is not available here.
@@ -404,7 +404,8 @@ WRITE32_HANDLER(gaelco3d_render_w)
 
 	/* The queue owns the decoded parameters, so the DSP can reuse this packet. */
 	if (polydata_count >= 19 && (polydata_count & 1) && IS_POLYEND(polydata_buffer[polydata_count - 2])) {
-		if (!skip_this_frame()) {
+		/* with OpenGL the image is kept also if completed in a skipped frame, else a game at 30 FPS may never show one */
+		if (gl_active || !skip_this_frame()) {
 			render_poly(polydata_buffer, polydata_count);
 			render_pending = !gl_active;
 		}

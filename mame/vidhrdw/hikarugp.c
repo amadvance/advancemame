@@ -87,6 +87,7 @@ unsigned hikaru_tile_version[HIKARU_TEXTURE_BANKS][HIKARU_TEXTURE_HEIGHT / HIKAR
  */
 static struct hikaru_scene scenes[4];
 static UINT8 scene_next, scene_last, scene_latched, scene_taken;
+static UINT8 scene_lost; /* mask of the buffers with a picture never drawn, with the frames skipped */
 static unsigned scene_serial; /* of the last list, always different in this process */
 
 struct matrix {
@@ -1375,18 +1376,34 @@ static void list_start(void)
 
 void hikaru_scene_latch(void)
 {
+	unsigned buffer, kept;
+
+	if (scene_latched == scene_last)
+		return;
+	if (scene_latched != scene_taken) {
+		hikaru_scene_blend(&scenes[scene_latched], &buffer, &kept);
+		scene_lost |= 1 << buffer;
+	}
 	scene_latched = scene_last;
 }
 
 const struct hikaru_scene* hikaru_scene_take(void)
 {
-	scene_taken = scene_latched;
+	unsigned buffer, kept;
+
+	if (scene_taken != scene_latched) {
+		scene_taken = scene_latched;
+		scenes[scene_taken].lost = scene_lost;
+		hikaru_scene_blend(&scenes[scene_taken], &buffer, &kept);
+		scene_lost &= ~(1 << buffer);
+	}
 	return &scenes[scene_taken];
 }
 
 /**
  * The hardware has two buffers for the 3D pictures, and a picture can be mixed
- * with the previous one or with the one before it.
+ * with the previous one or with the one before it. If that one was not drawn, because its
+ * frame was skipped, there is no mix, else a much older picture would be shown.
  */
 unsigned hikaru_scene_blend(const struct hikaru_scene* scene, unsigned* buffer, unsigned* kept)
 {
@@ -1396,7 +1413,7 @@ unsigned hikaru_scene_blend(const struct hikaru_scene* scene, unsigned* buffer, 
 
 	*buffer = first < 2 ? first : second < 2 ? second : 0;
 	*kept = second & 1;
-	return first < 2 && second < 2 ? factor + (factor >> 7) : 0;
+	return first < 2 && second < 2 && !BIT(scene->lost, *kept) ? factor + (factor >> 7) : 0;
 }
 
 UINT32 hikaru_antarctic_r(UINT32 offset, UINT32 mem_mask)
@@ -1605,8 +1622,10 @@ static void antarctic_postload(void)
 		memcpy(scene->clear, &state_mix[i][2], sizeof(scene->clear));
 		/* the renderers must not reuse what they prepared for the replaced scenes */
 		scene->serial = ++scene_serial;
+		scene->lost = 0;
 	}
 	scene_taken = scene_latched;
+	scene_lost = 0;
 	for (i = 0; i < HIKARU_TEXTURE_BANKS; ++i)
 		texture_changed(i, 0, 0, HIKARU_TEXTURE_WIDTH, HIKARU_TEXTURE_HEIGHT);
 }
