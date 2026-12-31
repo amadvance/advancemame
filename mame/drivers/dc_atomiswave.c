@@ -43,6 +43,9 @@
  * sequences with a native division for supported operands when a full
  * sequence fits in the timeslice. Clear it to execute the individual steps.
  *
+ * The Net@Select games have the Elo touch screen on the serial port of the SH-4,
+ * that MAME does not emulate. They have no other control.
+ *
  * The patches that bypass the network board of xtrmhnt2 discard the code
  * recompiled by the JIT, that otherwise continues to run without them.
  */
@@ -279,6 +282,141 @@ static void aw_mouse_move(unsigned port, int* x, int* y)
 	*y = delta[1];
 }
 
+/* size of the packets of the Elo SmartSet protocol */
+#define AW_TOUCH_PACKET 10
+
+/* status of the touch packets */
+#define AW_TOUCH_INITIAL 0x01
+#define AW_TOUCH_STREAM 0x02
+#define AW_TOUCH_UNTOUCH 0x04
+
+static mame_timer* aw_touch_timer;
+static unsigned aw_touch_in_count; /* received bytes of the command */
+static UINT8 aw_touch_out[AW_TOUCH_PACKET * 8]; /* bytes to send to the SH-4 */
+static unsigned aw_touch_out_count;
+static UINT8 aw_touch_down;
+
+static UINT8 aw_touch_checksum(const UINT8* data)
+{
+	UINT8 sum = 0xaa + 'U';
+	int i;
+
+	for (i = 0; i < AW_TOUCH_PACKET - 2; ++i)
+		sum += data[i];
+	return sum;
+}
+
+/**
+ * Send a packet, adding the lead-in and the checksum
+ */
+static void aw_touch_send(const UINT8* data)
+{
+	UINT8* packet = aw_touch_out + aw_touch_out_count;
+
+	/* drop only whole packets, otherwise the game loses the synchronization */
+	if (aw_touch_out_count + AW_TOUCH_PACKET > sizeof(aw_touch_out))
+		return;
+	packet[0] = 'U';
+	memcpy(packet + 1, data, AW_TOUCH_PACKET - 2);
+	packet[AW_TOUCH_PACKET - 1] = aw_touch_checksum(data);
+	aw_touch_out_count += AW_TOUCH_PACKET;
+}
+
+/**
+ * Send the position while the screen is touched, and once when it is released
+ */
+static void aw_touch_report(int param)
+{
+	/* the raw values expected at the borders of the screen are fixed in the games */
+	int is_full = strcmp(Machine->gamedrv->name, "vfurlong") == 0;
+	int min = is_full ? 0 : 64;
+	int range = is_full ? 4096 : 4000;
+	int down = readinputportbytag("TOUCH") & 1;
+	UINT8 data[AW_TOUCH_PACKET - 2];
+	int x, y;
+
+	if (!down && !aw_touch_down)
+		return;
+
+	/* rounded up, because the games truncate, and with the origin at the bottom */
+	x = min + (readinputportbytag("TOUCHX") * range + 639) / 640;
+	y = min + ((480 - readinputportbytag("TOUCHY")) * range + 479) / 480;
+
+	/*
+	 * Never send a 0xff byte. The games handle it as the end of the received
+	 * data, and lose the packet. Without the untouch packet, the screen remains
+	 * touched, and the next touch is ignored.
+	 */
+	if ((x & 0xff) == 0xff)
+		--x;
+	if ((y & 0xff) == 0xff)
+		--y;
+
+	data[0] = 'T';
+	data[1] = !down ? AW_TOUCH_UNTOUCH : aw_touch_down ? AW_TOUCH_STREAM : AW_TOUCH_INITIAL;
+	data[2] = x & 0xff;
+	data[3] = x >> 8;
+	data[4] = y & 0xff;
+	data[5] = y >> 8;
+	data[6] = down ? 0x80 : 0; /* pressure, ignored by the games */
+	data[7] = 0;
+	if (aw_touch_checksum(data) == 0xff)
+		++data[6];
+	aw_touch_send(data);
+	aw_touch_down = down;
+}
+
+/**
+ * Receive the commands. The games send only the reset, the request of the last
+ * error, and the setup of the report delays, and they need only the acknowledge.
+ */
+static void aw_touch_write(UINT8 data)
+{
+	static const UINT8 ack[AW_TOUCH_PACKET - 2] = { 'A', '0', '0', '0', '0', 0, 0, 0 };
+
+	if (aw_touch_in_count == 0 && data != 'U')
+		return;
+	++aw_touch_in_count;
+	if (aw_touch_in_count == AW_TOUCH_PACKET) {
+		aw_touch_in_count = 0;
+		aw_touch_send(ack);
+	}
+}
+
+static int aw_touch_available(void)
+{
+	return aw_touch_out_count;
+}
+
+static UINT8 aw_touch_read(void)
+{
+	UINT8 data = aw_touch_out[0];
+	memmove(aw_touch_out, aw_touch_out + 1, --aw_touch_out_count);
+	return data;
+}
+
+static const struct sh4_scif_pipe aw_touch_pipe = {
+	aw_touch_write, 0, aw_touch_available, aw_touch_read
+};
+
+static void aw_touch_start(void)
+{
+	aw_touch_timer = timer_alloc(aw_touch_report);
+	sh4_scif_set_pipe(0, &aw_touch_pipe);
+	state_save_register_global(aw_touch_in_count);
+	state_save_register_global_array(aw_touch_out);
+	state_save_register_global(aw_touch_out_count);
+	state_save_register_global(aw_touch_down);
+}
+
+static void aw_touch_reset(void)
+{
+	aw_touch_in_count = 0;
+	aw_touch_out_count = 0;
+	aw_touch_down = 0;
+	timer_adjust(aw_touch_timer, TIME_IN_HZ(60), 0, TIME_IN_HZ(60));
+}
+
 static MACHINE_START(atomiswave)
 {
 	UINT8* bios = memory_region(REGION_USER1);
@@ -299,6 +437,9 @@ static MACHINE_START(atomiswave)
 		maple_set_lightguns(aw_gun_aim);
 	if (readinputportbytag_safe("TRACK1X", (UINT32)-1) != (UINT32)-1)
 		maple_set_mice(aw_mouse_move);
+	aw_touch_timer = 0;
+	if (readinputportbytag_safe("TOUCH", (UINT32)-1) != (UINT32)-1)
+		aw_touch_start();
 	memset(aw_mouse_last, 0, sizeof(aw_mouse_last));
 	state_save_register_global(aw_ctrl_type);
 	state_save_register_global_2d_array(aw_mouse_last);
@@ -311,6 +452,8 @@ static MACHINE_RESET(atomiswave)
 	intelflash_reset(0);
 	aw_board_reset();
 	dc_reset();
+	if (aw_touch_timer)
+		aw_touch_reset();
 }
 
 static NVRAM_HANDLER(atomiswave)
@@ -618,6 +761,43 @@ INPUT_PORTS_START(atomiswave_ftspeed)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Boost")
 INPUT_PORTS_END
 
+/* only the touch screen, in the pixels of the 640x480 framebuffer */
+INPUT_PORTS_START(atomiswave_touch)
+	PORT_START_TAG("COINS")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x0e, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("P1.0")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("P1.1")
+	PORT_SERVICE_NO_TOGGLE(0x40, IP_ACTIVE_LOW)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x9f, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("P2.0")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("P2.1")
+	PORT_BIT(0xff, IP_ACTIVE_LOW, IPT_UNUSED)
+
+	PORT_START_TAG("TOUCHX")
+	PORT_BIT(0x3ff, 320, IPT_LIGHTGUN_X) PORT_MINMAX(0, 639) PORT_SENSITIVITY(50) PORT_KEYDELTA(10)
+	PORT_START_TAG("TOUCHY")
+	PORT_BIT(0x3ff, 240, IPT_LIGHTGUN_Y) PORT_MINMAX(0, 479) PORT_SENSITIVITY(50) PORT_KEYDELTA(10)
+	PORT_START_TAG("TOUCH")
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Touch")
+INPUT_PORTS_END
+
+static VIDEO_UPDATE(atomiswave_touch)
+{
+	video_update_powervr2(screen, bitmap, cliprect);
+	draw_crosshair(bitmap,
+		Machine->visible_area.min_x + readinputportbytag("TOUCHX"),
+		Machine->visible_area.min_y + readinputportbytag("TOUCHY"),
+		cliprect, 0);
+}
+
 static VIDEO_UPDATE(atomiswave_gun)
 {
 	int player;
@@ -642,6 +822,11 @@ MACHINE_DRIVER_END
 static MACHINE_DRIVER_START(atomiswave_gun)
 	MDRV_IMPORT_FROM(atomiswave)
 	MDRV_VIDEO_UPDATE(atomiswave_gun)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(atomiswave_touch)
+	MDRV_IMPORT_FROM(atomiswave)
+	MDRV_VIDEO_UPDATE(atomiswave_touch)
 MACHINE_DRIVER_END
 
 /* mslug6 draws only the central 448 lines */
@@ -1361,7 +1546,7 @@ GAMEB(2004, ggisuka, awbios, awbios, atomiswave, atomiswave4, ggisuka, ROT0, "Ar
 GAMEB(2004, rumblefp, rumblef, awbios, atomiswave, atomiswave_b5, rumblefp, ROT0, "Sammy / Dimps", "The Rumble Fish (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Feb 20 2004 09:15:34 */
 GAMEB(2004, rangrmsn, awbios, awbios, atomiswave_gun, atomiswave_gun, rangrmsn, ROT0, "RIZ Inc./ Sammy", "Ranger Mission", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Mar 01 2004 19:08:15 */
 GAMEB(2004, rumblef, awbios, awbios, atomiswave, atomiswave_b5, rumblef, ROT0, "Sammy / Dimps", "The Rumble Fish", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Mar 10 2004 19:07:43 */
-GAMEB(2004, salmankt, awbios, awbios, atomiswave, atomiswave, salmankt, ROT0, "Yuki Enterprise / Sammy", "Net@Select: Salaryman Kintaro", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jun 14 2004 22:50:03 */
+GAMEB(2004, salmankt, awbios, awbios, atomiswave_touch, atomiswave_touch, salmankt, ROT0, "Yuki Enterprise / Sammy", "Net@Select: Salaryman Kintaro", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jun 14 2004 22:50:03 */
 GAMEB(2004, kofnw, awbios, awbios, atomiswave, atomiswave_b5, kofnw, ROT0, "Sammy / SNK Playmore", "The King of Fighters Neowave", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jul 09 2004 15:05:53 */
 GAMEB(2004, kofnwj, kofnw, awbios, atomiswave, atomiswave_b5, kofnwj, ROT0, "Sammy / SNK Playmore", "The King of Fighters Neowave (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jul 09 2004 15:05:53 */
 GAMEB(2004, ftspeed, awbios, awbios, atomiswave, atomiswave_ftspeed, ftspeed, ROT0, "Sammy", "Faster Than Speed", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Aug 24 2004 18:40:24 */
@@ -1371,7 +1556,7 @@ GAMEB(2005, rumblf2p, rumblef2, awbios, atomiswave, atomiswave_b5, rumblf2p, ROT
 GAMEB(2005, anmlbskta, anmlbskt, awbios, atomiswave, atomiswave, anmlbskta, ROT270, "MOSS / Sammy", "Animal Basket / Hustle Tamaire Kyousou (19 Jan 2005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jan 19 2005 13:09:07 */
 GAMEB(2005, anmlbskt, awbios, awbios, atomiswave, atomiswave, anmlbskt, ROT270, "MOSS / Sammy", "Animal Basket / Hustle Tamaire Kyousou (24 Jan 2005)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jan 24 2005 14:12:29 */
 GAMEB(2005, waidrive, awbios, awbios, atomiswave, atomiswave_drive, waidrive, ROT270, "MOSS / Sammy", "WaiWai Drive", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jan 27 2005 16:21:21 */
-GAMEB(2005, vfurlong, awbios, awbios, atomiswave, atomiswave, vfurlong, ROT0, "Progress / Sammy", "Net@Select: Horse Racing - Victory Furlong", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Mar 02 2005 22:10:33 */
+GAMEB(2005, vfurlong, awbios, awbios, atomiswave_touch, atomiswave_touch, vfurlong, ROT0, "Progress / Sammy", "Net@Select: Horse Racing - Victory Furlong", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Mar 02 2005 22:10:33 */
 GAMEB(2004, mirstad, awbios, awbios, atomiswave, atomiswave, mirstad, ROT0, "MOSS / Sammy", "Miracle Stadium", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* dumped from AM3AHC-01 / WA01-7009-0 board */
 GAMEB(2005, rumblef2, awbios, awbios, atomiswave, atomiswave_b5, rumblef2, ROT0, "Sammy / Dimps", "The Rumble Fish 2", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Mar 04 2005 19:26:32 */
 GAMEB(2005, ngbc, awbios, awbios, atomiswave, atomiswave_b5, ngbc, ROT0, "Sammy / SNK Playmore", "NeoGeo Battle Coliseum", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* Jun 25 2005 17:00:38 */
