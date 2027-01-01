@@ -74,6 +74,10 @@
  * The buttons of Virtual-On have the types of the buttons on the levers, that
  * are on the triggers and shoulders of the gamepad.
  *
+ * In Sega Ski Super G the swing is reversed, otherwise the skier turns to the
+ * side opposite to the stick, and the names of the two analog controls are
+ * exchanged, to match the input test of the game.
+ *
  * The texture sheets are also kept with one byte per texel for the renderer,
  * with a map of the parts written for the OpenGL one (vidhrdw/model2gl.c).
  */
@@ -1246,7 +1250,8 @@ INPUT_PORTS_START(topskatr)
 INPUT_PORTS_END
 
 /*
- * Sega Ski Super G: swing on analog 0, inclining on analog 1; port D is
+ * Sega Ski Super G: inclining on analog 0, swing on analog 1, as named by
+ * the input test. Both turn the skier, the swing with 0xff to the left; port D is
  * the drive board (MAME has foot sensors there, the game reads the board)
  */
 INPUT_PORTS_START(skisuprg)
@@ -1266,10 +1271,10 @@ INPUT_PORTS_START(skisuprg)
 
 	MODEL2_SW_PORT
 
-	PORT_START /* analog 0: swing */
-	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(20) PORT_NAME("Swing")
-	PORT_START /* analog 1: inclining */
-	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(20) PORT_NAME("Inclining")
+	PORT_START /* analog 0: inclining */
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(20) PORT_NAME("Inclining")
+	PORT_START /* analog 1: swing */
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(20) PORT_REVERSE PORT_NAME("Swing")
 INPUT_PORTS_END
 
 INPUT_PORTS_START(vcop2)
