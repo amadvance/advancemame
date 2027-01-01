@@ -4,11 +4,19 @@
  * Williams/Midway Y/Z-unit system
  */
 
-/* these are accurate for MK Rev 5 according to measurements done by Bryan on a real board */
-/* due to the way the TMS34010 core operates, however, we need to use 0 for our VBLANK */
-/* duration (263ms is the measured value) */
-#define MKLA5_VBLANK_DURATION 0
-#define MKLA5_FPS 53.204950
+/*
+ * Pixel clock divided by the total pixels and lines set by the games in the
+ * registers of the TMS34010 and TMS34020, as MAME does. All the Y, T, W and X
+ * unit games use the same values, only Narc on the Z unit is different.
+ */
+#define MIDYUNIT_VTOTAL 289
+#define MIDYUNIT_FPS (8000000.0 / (506 * MIDYUNIT_VTOTAL)) /* 54.71 Hz */
+#define MIDZUNIT_VTOTAL 433
+#define MIDZUNIT_FPS (16000000.0 / (674 * MIDZUNIT_VTOTAL)) /* 54.82 Hz */
+
+/* duration in microseconds of the lines not visible */
+#define MIDYUNIT_VBLANK(yvis) ((1000000 * (MIDYUNIT_VTOTAL - (yvis))) / (MIDYUNIT_FPS * MIDYUNIT_VTOTAL))
+#define MIDZUNIT_VBLANK(yvis) ((1000000 * (MIDZUNIT_VTOTAL - (yvis))) / (MIDZUNIT_FPS * MIDZUNIT_VTOTAL))
 
 extern UINT16* midyunit_cmos_ram;
 extern UINT32 midyunit_cmos_page;
