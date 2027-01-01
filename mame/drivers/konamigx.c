@@ -100,11 +100,10 @@
  *   in sound020_r(), also for Soccer Superstars and Versus Net Soccer, instead
  *   of emulating it.
  * - The type 3 and type 4 dual monitor games show only the main monitor, with
- *   the one monitor setting as default. The sub monitor frames are discarded.
- * - Run and Gun 2, Slam Dunk 2 and Rushing Heroes get the VBLANK and object DMA
- *   interrupts only in the frames of the main monitor. They run a separate game
- *   for each monitor in alternate frames, and the one of the sub monitor, that
- *   is not visible, is not emulated to save CPU time.
+ *   the one monitor setting as default. They run a separate game for each
+ *   monitor in alternate frames, and the one of the sub monitor is not emulated
+ *   to save CPU time: the VBLANK and object DMA interrupts are generated only
+ *   in the frames of the main monitor.
  * - Soccer Superstars and Racin' Force have a VBLANK of 40 lines, so the screen
  *   is drawn after the game has rebuilt the ROZ line parameters. The golf
  *   games keep the shorter VBLANK of the other GX games, as their recorded
@@ -135,7 +134,6 @@ VIDEO_START(konamigx_type3);
 VIDEO_START(konamigx_type4);
 VIDEO_START(konamigx_type4_vsn);
 extern int gx_dualscreen;
-extern int gx_main_monitor_only;
 VIDEO_START(le2);
 VIDEO_START(dragoonj);
 VIDEO_START(winspike);
@@ -700,7 +698,7 @@ static INTERRUPT_GEN(konamigx_vbinterrupt_type4)
 	 * Without the interrupts the sub monitor frames are idle, and type3_sync_r()
 	 * is never read in them.
 	 */
-	if (gx_main_monitor_only && !(cpu_getcurrentframe() & 1))
+	if (gx_dualscreen && !(cpu_getcurrentframe() & 1))
 		return;
 
 	/* lift idle suspension */

@@ -32,13 +32,11 @@ extern UINT32* gx_psacram, * gx_subpaletteram32;
 /*
  * Type 3 and 4 boards drive two monitors with frames alternated by the
  * demultiplexer on the JAMMA connector: only the main monitor is shown, and
- * the frames prepared for the sub monitor repeat the last main frame.
+ * the frames of the sub monitor, whose game is not emulated, repeat the last
+ * main frame.
  */
 int gx_dualscreen;
 static mame_bitmap* gx_dualscreen_bitmap;
-
-/* the game of the sub monitor is not emulated, and its frames are idle */
-int gx_main_monitor_only;
 /* frame number of the last image drawn in gx_dualscreen_bitmap */
 static int gx_dualscreen_frame;
 static int gx_type3_roz_bank;
@@ -456,6 +454,7 @@ VIDEO_START(konamigx_type3)
 	gx_dualscreen_bitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 	if (!gx_dualscreen_bitmap) return 1;
 	gx_dualscreen = 1;
+	gx_dualscreen_frame = -1;
 
 	gx_type3_roz_bank = 0;
 	state_save_register_global(gx_type3_roz_bank);
@@ -466,6 +465,7 @@ VIDEO_START(konamigx_type3)
 
 	konamigx_video_state_save_register();
 	state_save_register_global_bitmap(gx_dualscreen_bitmap);
+	state_save_register_global(gx_dualscreen_frame);
 
 	return 0;
 }
@@ -506,7 +506,6 @@ VIDEO_START(konamigx_type4)
 	gx_dualscreen_bitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 	if (!gx_dualscreen_bitmap) return 1;
 	gx_dualscreen = 1;
-	gx_main_monitor_only = 1;
 	gx_dualscreen_frame = -1;
 
 	konamigx_video_state_save_register();
@@ -537,6 +536,7 @@ VIDEO_START(konamigx_type4_vsn)
 	gx_dualscreen_bitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 	if (!gx_dualscreen_bitmap) return 1;
 	gx_dualscreen = 1;
+	gx_dualscreen_frame = -1;
 
 	gx_psac_tilemap = tilemap_create(get_gx_psac_tile_info, tilemap_scan_cols, TILEMAP_TRANSPARENT, 16, 16, 128, 128);
 	gx_rozenable = 0;
@@ -548,6 +548,7 @@ VIDEO_START(konamigx_type4_vsn)
 
 	konamigx_video_state_save_register();
 	state_save_register_global_bitmap(gx_dualscreen_bitmap);
+	state_save_register_global(gx_dualscreen_frame);
 
 	return 0;
 }
@@ -876,10 +877,10 @@ VIDEO_UPDATE(konamigx)
 
 		/*
 		 * The frames of the sub monitor repeat the main one, as the game can be in the middle of
-		 * its update. If the main frame was skipped by the frameskip, draw it now when nothing of
-		 * the sub monitor has replaced it, otherwise skipping always the odd frames stops the image.
+		 * its update. If the main frame was skipped by the frameskip, draw it now, otherwise
+		 * skipping always the odd frames stops the image.
 		 */
-		if (!(frame & 1) && !(gx_main_monitor_only && gx_dualscreen_frame != frame - 1)) {
+		if (!(frame & 1) && gx_dualscreen_frame == frame - 1) {
 			copybitmap(realbitmap, gx_dualscreen_bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
 			return;
 		}
