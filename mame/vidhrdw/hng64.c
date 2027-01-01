@@ -1,6 +1,18 @@
 // license:LGPL-2.1+
 // copyright-holders:David Haywood, Angelo Salese, ElSemi, Andrew Gardner
 
+/*
+ * Hyper NeoGeo 64 video
+ */
+
+/*
+ * Differences from MAME:
+ *
+ * - The 3D lists are queued and drawn at the screen update, instead of when the
+ *   game sends them, to skip the drawing in the skipped frames. As in MAME, the
+ *   image is cleared only after the swap requested by the game.
+ */
+
 #include "driver.h"
 #include "includes/hng64.h"
 #include "polylgcy.h"
@@ -38,6 +50,7 @@ static struct polygon* polys;
 
 static mame_bitmap* hng64_sprite_bitmap, * hng64_sprite_depth;
 static unsigned hng64_sprite_groups;
+static int hng64_3d_clear;
 
 static int hng64_sprite_position(UINT32 raw)
 {
@@ -258,6 +271,7 @@ void hng64_video_reset(void)
 	paletteState = textureScrollX = textureScrollY = 0;
 	modelScale[0] = modelScale[1] = modelScale[2] = 1.0f;
 	hng64_packet_count = 0;
+	hng64_3d_clear = 1;
 }
 
 static unsigned hng64_decode_triangle(struct polygon* poly, const struct polygon* last,
@@ -576,9 +590,16 @@ static void draw3d(mame_bitmap* bitmap, const rectangle* cliprect)
 		}
 	}
 
-	memset(hng64_3d_buffer, 0, 512 * 512 * sizeof(*hng64_3d_buffer));
-	for (i = 0; i < 512 * 512; ++i)
-		depthBuffer[i] = 100.0f;
+	/*
+	 * Without a swap the image must be kept, because the Samurai Shodown 64
+	 * games send a new list only every two frames.
+	 */
+	if (hng64_3d_clear) {
+		hng64_3d_clear = 0;
+		memset(hng64_3d_buffer, 0, 512 * 512 * sizeof(*hng64_3d_buffer));
+		for (i = 0; i < 512 * 512; ++i)
+			depthBuffer[i] = 100.0f;
+	}
 
 	for (i = 0; i < numPolys; ++i)
 		if (polys[i].visible)
@@ -771,6 +792,19 @@ VIDEO_UPDATE(hng64)
 	transition_control(bitmap);
 }
 
+VIDEO_EOF(hng64)
+{
+	/*
+	 * The game requests the swap of the 3D buffers at the vblank. This is called
+	 * also for the skipped frames, and then the list not drawn is already old,
+	 * and must not be mixed with the next one.
+	 */
+	if (hng64_tcram[0x50 / 4] & 0x10000) {
+		hng64_3d_clear = 1;
+		hng64_packet_count = 0;
+	}
+}
+
 VIDEO_START(hng64)
 {
 	static void(*const small[4])(int) =
@@ -807,6 +841,7 @@ VIDEO_START(hng64)
 
 	state_save_register_global_2d_array(hng64_packets);
 	state_save_register_global(hng64_packet_count);
+	state_save_register_global(hng64_3d_clear);
 	state_save_register_global_array(hng64_texture_wrap);
 	state_save_register_global(hng64_sprite_groups);
 	state_save_register_global_array(projectionMatrix);

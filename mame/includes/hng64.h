@@ -17,6 +17,7 @@ void hng64_tile_dirty(unsigned offset);
 
 VIDEO_START(hng64);
 VIDEO_UPDATE(hng64);
+VIDEO_EOF(hng64);
 
 READ8_HANDLER(hng64_dsp_r);
 WRITE8_HANDLER(hng64_dsp_w);
