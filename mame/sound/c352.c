@@ -320,8 +320,6 @@ static void* c352_start(int sndindex, int clock, const void* config)
 	info->c352_region = intf->region;
 
 	info->divider = 288;
-	if (clock == 25401600 / 288 * 192)
-		info->divider = 192;
 
 	info->sample_rate_base = clock / info->divider;
 

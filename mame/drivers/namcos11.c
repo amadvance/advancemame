@@ -786,7 +786,7 @@ static DRIVER_INIT(namcos11)
 
 	psx_driver_init();
 	namcoc7x_on_driver_init();
-	namcoc7x_set_host_ram(namcos11_sharedram);
+	namcoc7x_set_host_ram(namcos11_sharedram, 0);
 
 	n_game = 0;
 	while (namcos11_config_table[ n_game ].s_name != NULL) {
@@ -871,8 +871,8 @@ MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(coh100)
 	MDRV_IMPORT_FROM(coh100ns)
-	NAMCO_C7X_MCU_SHARED(16384000)
-	NAMCO_C7X_SOUND(16384000)
+	NAMCO_C7X_MCU_SHARED(16384000 / 2)
+	NAMCO_C7X_SOUND(25401600)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(coh110ns)
@@ -895,8 +895,8 @@ static MACHINE_DRIVER_START(pocketrc)
 	MDRV_IMPORT_FROM(coh110ns)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_VBLANK_INT(pocketrc_vblank, 1)
-	NAMCO_C7X_MCU_SHARED(16934400)
-	NAMCO_C7X_SOUND(16934400)
+	NAMCO_C7X_MCU_SHARED(16934400 / 2)
+	NAMCO_C7X_SOUND(25401600)
 	MDRV_VISIBLE_AREA(0, 319, 0, 239)
 MACHINE_DRIVER_END
 

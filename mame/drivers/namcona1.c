@@ -1311,7 +1311,7 @@ static MACHINE_DRIVER_START(namcona1)
 	MDRV_CPU_PROGRAM_MAP(namcona1_mcu_readmem, namcona1_mcu_writemem)
 	MDRV_CPU_VBLANK_INT(namcona1_interrupt, 5)
 
-	MDRV_CPU_ADD(M37710, 50113000 / 4)
+	MDRV_CPU_ADD(M37710, 50113000 / 4 / 2)
 	MDRV_CPU_PROGRAM_MAP(namcona1_mcu_map, 0)
 	MDRV_CPU_IO_MAP(namcona1_mcu_io_map, 0)
 	MDRV_CPU_VBLANK_INT(mcu_interrupt, 2);
@@ -1336,7 +1336,7 @@ static MACHINE_DRIVER_START(namcona1)
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
 
-	MDRV_SOUND_ADD(C140, 42667)
+	MDRV_SOUND_ADD(C140, 50113000 / 4 / 288)
 	MDRV_SOUND_CONFIG(C140_interface_typeA)
 	MDRV_SOUND_ROUTE(0, "right", 1.00)
 	MDRV_SOUND_ROUTE(1, "left", 1.00)

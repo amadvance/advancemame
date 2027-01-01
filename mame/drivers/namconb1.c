@@ -407,42 +407,49 @@ static DRIVER_INIT(nebulray)
 	namcos2_gametype = NAMCONB1_NEBULRAY;
 
 	namcoc7x_on_driver_init();
+	namcoc7x_set_host_ram(namconb1_workram32, 1);
 } /* nebulray */
 
 static DRIVER_INIT(gslgr94u)
 {
 	namcos2_gametype = NAMCONB1_GSLGR94U;
 	namcoc7x_on_driver_init();
+	namcoc7x_set_host_ram(namconb1_workram32, 1);
 } /* gslgr94u */
 
 static DRIVER_INIT(sws95)
 {
 	namcos2_gametype = NAMCONB1_SWS95;
 	namcoc7x_on_driver_init();
+	namcoc7x_set_host_ram(namconb1_workram32, 1);
 } /* sws95 */
 
 static DRIVER_INIT(sws96)
 {
 	namcos2_gametype = NAMCONB1_SWS96;
 	namcoc7x_on_driver_init();
+	namcoc7x_set_host_ram(namconb1_workram32, 1);
 } /* sws96 */
 
 static DRIVER_INIT(sws97)
 {
 	namcos2_gametype = NAMCONB1_SWS97;
 	namcoc7x_on_driver_init();
+	namcoc7x_set_host_ram(namconb1_workram32, 1);
 } /* sws97 */
 
 static DRIVER_INIT(gunbulet)
 {
 	namcos2_gametype = NAMCONB1_GUNBULET;
 	namcoc7x_on_driver_init();
+	namcoc7x_set_host_ram(namconb1_workram32, 1);
 } /* gunbulet */
 
 static DRIVER_INIT(vshoot)
 {
 	namcos2_gametype = NAMCONB1_VSHOOT;
 	namcoc7x_on_driver_init();
+	namcoc7x_set_host_ram(namconb1_workram32, 1);
 } /* vshoot */
 
 static void
@@ -465,6 +472,7 @@ static DRIVER_INIT(machbrkr)
 	namcos2_gametype = NAMCONB2_MACH_BREAKERS;
 	ShuffleDataROMs();
 	namcoc7x_on_driver_init();
+	namcoc7x_set_host_ram(namconb1_workram32, 1);
 }
 
 static DRIVER_INIT(outfxies)
@@ -472,6 +480,7 @@ static DRIVER_INIT(outfxies)
 	namcos2_gametype = NAMCONB2_OUTFOXIES;
 	ShuffleDataROMs();
 	namcoc7x_on_driver_init();
+	namcoc7x_set_host_ram(namconb1_workram32, 1);
 }
 
 static READ32_HANDLER(custom_key_r)
@@ -632,25 +641,12 @@ WRITE32_HANDLER(srand_w)
 	 */
 } /* srand_w */
 
-static WRITE32_HANDLER(sharedram_w)
-{
-	if (offset < 0xb0) {
-		if (mem_mask == 0x0000ffff) {
-			namcoc7x_sound_write16((data >> 16), offset * 2);
-		} else if (mem_mask == 0xffff0000) {
-			namcoc7x_sound_write16((data & 0xffff), (offset * 2) + 1);
-		}
-	}
-
-	COMBINE_DATA(&namconb1_workram32[offset]);
-}
-
 static ADDRESS_MAP_START(namconb1_am, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA32_ROM) AM_WRITE(MWA32_ROM)
 	AM_RANGE(0x100000, 0x10001f) AM_READ(gunbulet_gun_r)
 	AM_RANGE(0x1c0000, 0x1cffff) AM_READ(MRA32_RAM) AM_WRITE(MWA32_RAM)
 	AM_RANGE(0x1e4000, 0x1e4003) AM_READWRITE(randgen_r, srand_w)
-	AM_RANGE(0x200000, 0x2fffff) AM_READ(MRA32_RAM) AM_WRITE(sharedram_w) AM_BASE(&namconb1_workram32) /* shared with MCU) */
+	AM_RANGE(0x200000, 0x2fffff) AM_READ(MRA32_RAM) AM_WRITE(MWA32_RAM) AM_BASE(&namconb1_workram32) /* shared with MCU) */
 	AM_RANGE(0x400000, 0x40001f) AM_READ(MRA32_RAM) AM_WRITE(namconb_cpureg_w) AM_BASE(&namconb_cpureg32)
 	AM_RANGE(0x580000, 0x5807ff) AM_READ(MRA32_RAM) AM_WRITE(MWA32_RAM) AM_BASE(&nvmem32)
 	AM_RANGE(0x600000, 0x61ffff) AM_READWRITE(namco_obj32_r, namco_obj32_w)
@@ -666,7 +662,7 @@ static ADDRESS_MAP_START(namconb2_am, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x000000, 0x0fffff) AM_READ(MRA32_ROM) AM_WRITE(MWA32_ROM)
 	AM_RANGE(0x1c0000, 0x1cffff) AM_READ(MRA32_RAM) AM_WRITE(MWA32_RAM)
 	AM_RANGE(0x1e4000, 0x1e4003) AM_READWRITE(randgen_r, srand_w)
-	AM_RANGE(0x200000, 0x2fffff) AM_READ(MRA32_RAM) AM_WRITE(sharedram_w) AM_BASE(&namconb1_workram32) /* shared with MCU */
+	AM_RANGE(0x200000, 0x2fffff) AM_READ(MRA32_RAM) AM_WRITE(MWA32_RAM) AM_BASE(&namconb1_workram32) /* shared with MCU */
 	AM_RANGE(0x400000, 0x4fffff) AM_READ(MRA32_BANK1) /* data ROMs */
 	AM_RANGE(0x600000, 0x61ffff) AM_READWRITE(namco_obj32_r, namco_obj32_w)
 	AM_RANGE(0x620000, 0x620007) AM_READWRITE(namco_spritepos32_r, namco_spritepos32_w)
@@ -705,7 +701,7 @@ static MACHINE_DRIVER_START(namconb1)
 	MDRV_CPU_PROGRAM_MAP(namconb1_am, 0)
 	MDRV_CPU_VBLANK_INT(namconb1_interrupt, 1)
 
-	NAMCO_C7X_MCU(MASTER_CLOCK_HZ / 3)
+	NAMCO_C7X_MCU_SHARED(MASTER_CLOCK_HZ / 3 / 2)
 
 	MDRV_FRAMES_PER_SECOND(59.7)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -719,7 +715,7 @@ static MACHINE_DRIVER_START(namconb1)
 	MDRV_VIDEO_START(namconb1)
 	MDRV_VIDEO_UPDATE(namconb1)
 
-	NAMCO_C7X_SOUND(MASTER_CLOCK_HZ / 3)
+	NAMCO_C7X_SOUND(MASTER_CLOCK_HZ / 2)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(namconb2)
@@ -727,7 +723,7 @@ static MACHINE_DRIVER_START(namconb2)
 	MDRV_CPU_PROGRAM_MAP(namconb2_am, 0)
 	MDRV_CPU_VBLANK_INT(namconb2_interrupt, 1)
 
-	NAMCO_C7X_MCU(MASTER_CLOCK_HZ / 3)
+	NAMCO_C7X_MCU_SHARED(MASTER_CLOCK_HZ / 3 / 2)
 
 	MDRV_FRAMES_PER_SECOND(59.7)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -741,7 +737,7 @@ static MACHINE_DRIVER_START(namconb2)
 	MDRV_VIDEO_START(namconb2)
 	MDRV_VIDEO_UPDATE(namconb2)
 
-	NAMCO_C7X_SOUND(MASTER_CLOCK_HZ / 3)
+	NAMCO_C7X_SOUND(MASTER_CLOCK_HZ / 2)
 MACHINE_DRIVER_END
 
 ROM_START(ptblank)
