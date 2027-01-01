@@ -702,6 +702,7 @@ int os_main(int argc, char* argv[])
 		goto err_os;
 	if (advance_record_init(&context->record, context->cfg) != 0)
 		goto err_os;
+	advance_remote_init(context->cfg);
 	if (advance_fileio_init(&context->fileio, context->cfg) != 0)
 		goto err_os;
 	if (advance_safequit_init(&context->safequit, context->cfg) != 0)
@@ -983,6 +984,8 @@ int os_main(int argc, char* argv[])
 	if (advance_ui_config_load(&context->ui, context->cfg, &option) != 0)
 		goto err_os;
 	if (advance_record_config_load(&context->record, context->cfg) != 0)
+		goto err_os;
+	if (advance_remote_config_load(context->cfg) != 0)
 		goto err_os;
 	if (advance_fileio_config_load(&context->fileio, context->cfg, &option) != 0)
 		goto err_os;

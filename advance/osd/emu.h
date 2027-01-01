@@ -446,6 +446,7 @@ struct advance_record_state_context {
 
 	struct advance_record_sound_state sound;
 	struct advance_record_sound_state debug_sound;
+	adv_bool free_flag; /**< Recording of the remote control, without time limits and kept also if short. */
 	adv_bool debug_sound_failed; /**< Avoid retrying failed debug recordings every frame. */
 	adv_bool video_active_flag; /**< Main activation flag for video recording. */
 	adv_bool snapshot_active_flag; /**< Main activatio flag for snapshot recording. */
@@ -485,8 +486,27 @@ adv_error advance_record_debug_snapshot_update(struct advance_record_context* co
 adv_bool advance_record_sound_is_active(struct advance_record_context* context);
 adv_bool advance_record_video_is_active(struct advance_record_context* context);
 adv_bool advance_record_snapshot_is_active(struct advance_record_context* context);
+adv_error advance_record_free_start(struct advance_record_context* context, const char* path_mng, const char* path_wav);
+void advance_record_free_stop(struct advance_record_context* context);
 
 adv_error advance_record_png_write(adv_fz* f, const void* video_buffer, unsigned video_width, unsigned video_height, unsigned video_bytes_per_pixel, unsigned video_bytes_per_scanline, adv_color_def color_def, adv_color_rgb* palette_map, unsigned palette_max, unsigned orientation);
+
+/***************************************************************************/
+/* Remote */
+
+void advance_remote_init(adv_conf* cfg_context);
+adv_error advance_remote_config_load(adv_conf* cfg_context);
+adv_error advance_remote_start(void);
+void advance_remote_stop(void);
+adv_bool advance_remote_is_active(void);
+adv_bool advance_remote_is_free(void);
+adv_bool advance_remote_input(unsigned port);
+int advance_remote_analog(unsigned type, unsigned player, int* analog_type);
+void advance_remote_popup(void);
+void advance_remote_frame(void);
+adv_bool advance_remote_is_hidden(void);
+adv_bool advance_remote_capture_is_active(void);
+void advance_remote_capture(const void* ptr, unsigned size_x, unsigned size_y, unsigned bytes_per_pixel, unsigned bytes_per_scanline, adv_color_def color_def, const adv_color_rgb* palette_map, unsigned palette_max, unsigned orientation);
 
 /***************************************************************************/
 /* Estimate */
@@ -1064,6 +1084,7 @@ void advance_video_reconfigure(struct advance_video_context* context, struct adv
 
 void advance_video_vsync_update(struct advance_video_context* context, const struct advance_estimate_context* estimate_context);
 void advance_video_time(const struct advance_estimate_context* estimate_context, double* full, double* skip);
+int advance_video_startup_save(struct advance_video_context* context, adv_conf* cfg_context);
 void advance_video_skip(struct advance_video_context* context, struct advance_estimate_context* estimate_context, struct advance_record_context* record_context);
 void advance_video_sync(struct advance_video_context* context, struct advance_sound_context* sound_context, struct advance_estimate_context* estimate_context, adv_bool skip_flag);
 void advance_video_frame(struct advance_video_context* context, struct advance_record_context* record_context, struct advance_ui_context* ui_context, const struct osd_bitmap* game, const struct osd_bitmap* debug, const osd_rgb_t* debug_palette, unsigned debug_palette_size, adv_bool skip_flag);

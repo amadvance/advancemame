@@ -337,6 +337,9 @@ void osd_config_save(input_port_entry* backup, input_port_entry* list);
 /* debug check of the save states, called for each frame before the user interface */
 void osd_debug_state(mame_bitmap* bitmap);
 
+/* wait for the commands of the remote control, called before each timeslice. If it returns !=0 the timeslice must be skipped */
+int osd_debug_remote(void);
+
 /* handle the specific user interface */
 int osd_handle_user_interface(mame_bitmap* bitmap, int is_menu_active);
 

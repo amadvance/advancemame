@@ -3,7 +3,7 @@
 **AdvanceMAME** is an arcade emulator by Andrea Mazzoleni built on the MAME 0.106 core (C-based drivers, before MAME moved to C++ devices and modern memory systems). It focuses on advanced video output (CRT modelines, scale effects like xBR/ScaleHQ), audio synchronization and portability (Linux x86_64/ARM/Raspberry Pi, DOS, Windows), built with GCC.
 
 > [!IMPORTANT]
-> Before backporting code from modern MAME or debugging a driver (comparison with official MAME, known emulation pitfalls), read [BACKPORT.md](BACKPORT.md). Before using the `-debug_*` options (CPU traces, memory watches, snapshots, check of the save states), read [DEBUG.md](DEBUG.md).
+> Before backporting code from modern MAME or debugging a driver (comparison with official MAME, known emulation pitfalls), read [BACKPORT.md](BACKPORT.md). Before using the `-debug_*` options (interactive control, CPU traces, memory watches, snapshots, check of the save states), read [DEBUG.md](DEBUG.md).
 
 ---
 
@@ -37,6 +37,12 @@ The debugger build defines `MAME_DEBUG`, uses a separate output directory and is
 ./obj/mame/linux/blend/advmame <driver_name> -output window -debug_snap_step 10 -debug_exit 200
 # Insert coin after 5s, press start 1s later, capture every 20 frames, exit at frame 600
 ./obj/mame/linux/blend/advmame <driver_name> -output window -script_play '{ delay(5000); simulate_event(coin1, 100); delay(1000); simulate_event(start1, 100); }' -debug_snap_step 20 -debug_exit 600
+```
+To explore a game deciding each step after looking at the previous one, prefer `-debug_remote` to a script written in advance: the game waits stopped for commands to run frames, press inputs, take snapshots, save and load states, and read the memory (see "Interactive control" in DEBUG.md):
+```bash
+./obj/mame/linux/blend/advmame <driver_name> -output window -debug_remote /tmp/advancemame/sock &
+./support/remote.py /tmp/advancemame/sock "run 300" "press coin1 5" "run 60" snap
+./support/remote.py /tmp/advancemame/sock quit
 ```
 Common `simulate_event` identifiers: `coin1`, `coin2`, `start1`, `start2`, `p1_button1`, `p1_up`, `p1_down`, `p1_left`, `p1_right`.
 

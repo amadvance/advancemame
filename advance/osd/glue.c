@@ -872,6 +872,8 @@ void osd_debug_state(mame_bitmap* bitmap)
 	char name[256];
 	int y;
 
+	advance_remote_popup();
+
 	if (config->debug_state == 0)
 		return;
 
@@ -1044,8 +1046,8 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 
 	options.record = 0;
 	options.playback = 0;
-	/* the check of the save states compares repeated runs */
-	options.fixed_time = context->record.config.debug_state != 0;
+	/* the check of the save states compares repeated runs, and the remote control stops the emulation */
+	options.fixed_time = context->record.config.debug_state != 0 || advance_remote_is_active();
 	options.language_file = 0;
 	options.logfile = 0; /* use internal logging */
 	options.mame_debug = advance->debug_flag;
@@ -1061,7 +1063,7 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 #endif
 	options.gui_host = 1; /* this prevents text mode messages that may stop the execution */
 	/* Startup prompts need a visible display. */
-	options.skip_disclaimer = context->global.config.quiet_flag || context->video.config.bench_emu_flag;
+	options.skip_disclaimer = context->global.config.quiet_flag || context->video.config.bench_emu_flag || advance_remote_is_active();
 	options.skip_gameinfo = options.skip_disclaimer;
 	options.skip_warnings = options.skip_disclaimer;
 	options.samplerate = advance->samplerate;
@@ -1164,7 +1166,12 @@ int mame_game_run(struct advance_context* context, const struct mame_option* adv
 	}
 #endif
 
-	r = run_game(game_index);
+	if (advance_remote_start() != 0) {
+		r = -OS_EXIT_COMMAND_LINE;
+	} else {
+		r = run_game(game_index);
+		advance_remote_stop();
+	}
 
 #ifdef MAME_DEBUG
 	goto trace_done;
@@ -3687,12 +3694,16 @@ int osd_input_exit_filter(int result)
  */
 int osd_input_port_filter(int result, unsigned type, unsigned player, int seqtype)
 {
+	/* only the inputs of the remote control, to get always the same result */
+	if (advance_remote_is_free())
+		result = 0;
+
 	if (!result) {
 		unsigned port;
 
 		port = glue_port_convert(type, player, seqtype, 0);
 
-		result = hardware_is_input_simulated(SIMULATE_EVENT, port);
+		result = hardware_is_input_simulated(SIMULATE_EVENT, port) || advance_remote_input(port);
 	}
 
 	return result;

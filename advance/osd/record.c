@@ -326,7 +326,7 @@ static adv_error video_update(struct advance_record_context* context, const void
 	if (context->state.video_stopped_flag)
 		return 0;
 
-	if (context->state.video_sample_counter / context->state.video_frequency >= context->config.video_time) {
+	if (!context->state.free_flag && context->state.video_sample_counter / context->state.video_frequency >= context->config.video_time) {
 		advance_global_message(&CONTEXT.global, "Video recording full");
 		context->state.video_stopped_flag = 1;
 		return 0;
@@ -481,7 +481,7 @@ static void advance_record_terminate(struct advance_record_context* context, uns
 {
 	if (context->config.sound_flag && context->state.sound.active_flag) {
 		/* save only if at least 1 second of data is available */
-		if (context->state.sound.sample_counter / context->state.sound.frequency > 1.0) {
+		if (context->state.free_flag || context->state.sound.sample_counter / context->state.sound.frequency > 1.0) {
 			if (sound_stop(&context->state.sound, sound_time) != 0) {
 				*sound_time = 0;
 			}
@@ -495,7 +495,7 @@ static void advance_record_terminate(struct advance_record_context* context, uns
 
 	if (context->config.video_flag) {
 		/* save only if at least 1 second of data is available */
-		if (context->state.video_sample_counter / context->state.video_frequency > 1.0) {
+		if (context->state.free_flag || context->state.video_sample_counter / context->state.video_frequency > 1.0) {
 			if (video_stop(context, video_time) != 0) {
 				*video_time = 0;
 			}
@@ -506,16 +506,58 @@ static void advance_record_terminate(struct advance_record_context* context, uns
 	} else {
 		*video_time = 0;
 	}
+
+	context->state.free_flag = 0;
+}
+
+/**
+ * Start the recordings enabled in the configuration.
+ * \return -1 if one of them cannot start.
+ */
+static adv_error advance_record_begin(struct advance_record_context* context, const char* path_wav, const char* path_mng)
+{
+	struct advance_sound_context* sound_context = &CONTEXT.sound;
+	struct advance_video_context* video_context = &CONTEXT.video;
+	adv_error r = 0;
+
+	if (context->config.sound_flag && sound_context->state.rate) {
+		if (sound_start(&context->state.sound, path_wav, sound_context->state.rate, sound_context->state.input_mode != SOUND_MODE_MONO) != 0)
+			r = -1;
+	}
+
+	if (context->config.video_flag) {
+		unsigned size_x = video_context->state.game_used_size_x;
+		unsigned size_y = video_context->state.game_used_size_y;
+		double mng_fps;
+
+		/* restore the original orientation */
+		if ((video_context->config.blit_orientation & OSD_ORIENTATION_SWAP_XY) != 0) {
+			SWAP(unsigned, size_x, size_y);
+		}
+
+		if (video_context->config.record_speed_flag)
+			mng_fps = video_context->state.game_native_fps;
+		else
+			mng_fps = video_context->state.game_fps;
+
+		if (video_start(context, path_mng, mng_fps, size_x, size_y, video_context->config.game_orientation) != 0)
+			r = -1;
+	}
+
+	return r;
 }
 
 void osd_record_start(void)
 {
 	struct advance_record_context* context = &CONTEXT.record;
 	struct advance_sound_context* sound_context = &CONTEXT.sound;
-	struct advance_video_context* video_context = &CONTEXT.video;
 	const mame_game* game = CONTEXT.game;
 	char path_wav[FILE_MAXPATH];
 	char path_mng[FILE_MAXPATH];
+
+	/* a new recording deletes the one in progress, but the one of the remote control is ended only by a stop */
+	if (context->state.free_flag)
+		return;
 
 	advance_global_message(&CONTEXT.global, "Start recording");
 
@@ -535,27 +577,7 @@ void osd_record_start(void)
 
 	log_std(("osd: osd_record_start()\n"));
 
-	if (context->config.sound_flag && sound_context->state.rate) {
-		sound_start(&context->state.sound, path_wav, sound_context->state.rate, sound_context->state.input_mode != SOUND_MODE_MONO);
-	}
-
-	if (context->config.video_flag) {
-		unsigned size_x = video_context->state.game_used_size_x;
-		unsigned size_y = video_context->state.game_used_size_y;
-		double mng_fps;
-
-		/* restore the original orientation */
-		if ((video_context->config.blit_orientation & OSD_ORIENTATION_SWAP_XY) != 0) {
-			SWAP(unsigned, size_x, size_y);
-		}
-
-		if (video_context->config.record_speed_flag)
-			mng_fps = video_context->state.game_native_fps;
-		else
-			mng_fps = video_context->state.game_fps;
-
-		video_start(context, path_mng, mng_fps, size_x, size_y, video_context->config.game_orientation);
-	}
+	advance_record_begin(context, path_wav, path_mng); /* ignore error */
 
 #ifdef USE_SMP
 	pthread_mutex_unlock(&context->state.access_mutex);
@@ -583,6 +605,50 @@ void osd_record_stop(void)
 
 	if (sound_time != 0 || video_time != 0)
 		advance_global_message(&CONTEXT.global, "Stop recording %d/%d [s]", sound_time, video_time);
+}
+
+/**
+ * Start a recording for the remote control.
+ * It has no time limits, and it's saved also if short.
+ * Like the manual ones, it's deleted if the game exits before the stop.
+ */
+adv_error advance_record_free_start(struct advance_record_context* context, const char* path_mng, const char* path_wav)
+{
+	adv_error r;
+
+#ifdef USE_SMP
+	pthread_mutex_lock(&context->state.access_mutex);
+#endif
+
+	r = advance_record_begin(context, path_wav, path_mng);
+	if (r != 0) {
+		sound_cancel(&context->state.sound);
+		video_cancel(context);
+	} else {
+		context->state.free_flag = 1;
+	}
+
+#ifdef USE_SMP
+	pthread_mutex_unlock(&context->state.access_mutex);
+#endif
+
+	return r;
+}
+
+void advance_record_free_stop(struct advance_record_context* context)
+{
+	unsigned sound_time;
+	unsigned video_time;
+
+#ifdef USE_SMP
+	pthread_mutex_lock(&context->state.access_mutex);
+#endif
+
+	advance_record_terminate(context, &sound_time, &video_time);
+
+#ifdef USE_SMP
+	pthread_mutex_unlock(&context->state.access_mutex);
+#endif
 }
 
 static void advance_snapshot_next(struct advance_record_context* context, const mame_game* game, char* path_png, unsigned size)
@@ -648,7 +714,7 @@ void advance_record_sound_update(struct advance_record_context* context, const s
 	pthread_mutex_lock(&context->state.access_mutex);
 #endif
 
-	sound_update(&context->state.sound, sample_buffer, sample_count, context->config.sound_time, !context->state.video_active_flag);
+	sound_update(&context->state.sound, sample_buffer, sample_count, context->state.free_flag ? 0 : context->config.sound_time, !context->state.video_active_flag);
 
 	if (context->config.debug_sound && !context->state.debug_sound_failed
 		&& context->state.debug_frame_counter >= context->config.debug_start) {

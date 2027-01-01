@@ -68,6 +68,8 @@
  * Differences from MAME:
  * - The errors saving and loading a state are reported by state.c, that knows the
  *   reason, and a failed save doesn't report success.
+ * - The remote control can stop the emulation between two timeslices, where a state
+ *   can be saved or loaded, and it's informed if the save or load failed.
  */
 
 #include "osdepend.h"
@@ -122,6 +124,7 @@ static UINT8 mame_paused;
 static UINT8 hard_reset_pending;
 static UINT8 exit_pending;
 static char* saveload_pending_file;
+static int saveload_failed;
 static mame_timer* soft_reset_timer;
 
 /* load/save statics */
@@ -308,14 +311,17 @@ int run_game(int game)
 			while ((!hard_reset_pending && !exit_pending) || saveload_pending_file != NULL) {
 				profiler_mark(PROFILER_EXTRA);
 
-				/* execute CPUs if not paused */
-				if (!mame_paused)
-					cpuexec_timeslice();
+				/* the remote control can request a save, a load or the exit, to do before continuing */
+				if (!osd_debug_remote()) {
+					/* execute CPUs if not paused */
+					if (!mame_paused)
+						cpuexec_timeslice();
 
-				/* otherwise, just pump video updates through */
-				else {
-					updatescreen();
-					reset_partial_updates();
+					/* otherwise, just pump video updates through */
+					else {
+						updatescreen();
+						reset_partial_updates();
+					}
 				}
 
 				/* handle save/load */
@@ -459,6 +465,7 @@ void mame_schedule_save(const char* filename)
 	if (saveload_pending_file != NULL)
 		free(saveload_pending_file);
 	saveload_pending_file = mame_strdup(filename);
+	saveload_failed = TRUE;
 
 	/* note the start time and set a timer for the next timeslice to actually schedule it */
 	saveload_schedule_callback = handle_save;
@@ -477,6 +484,7 @@ void mame_schedule_load(const char* filename)
 	if (saveload_pending_file != NULL)
 		free(saveload_pending_file);
 	saveload_pending_file = mame_strdup(filename);
+	saveload_failed = TRUE;
 
 	/* note the start time and set a timer for the next timeslice to actually schedule it */
 	saveload_schedule_callback = handle_load;
@@ -492,6 +500,14 @@ void mame_schedule_load(const char* filename)
 int mame_is_saveload_pending(void)
 {
 	return saveload_pending_file != NULL;
+}
+
+/**
+ * Did the last save or load fail?
+ */
+int mame_is_saveload_failed(void)
+{
+	return saveload_failed;
 }
 
 /**
@@ -1343,6 +1359,7 @@ static void handle_save(void)
 		/* finish and close */
 		if (state_save_save_finish() != 0)
 			goto cancel;
+		saveload_failed = FALSE;
 
 		/* pop a warning if the game doesn't support saves */
 		if (!(Machine->gamedrv->flags & GAME_SUPPORTS_SAVE))
@@ -1412,6 +1429,7 @@ static void handle_load(void)
 
 		/* finish and close */
 		state_save_load_finish();
+		saveload_failed = FALSE;
 		ui_popup("State successfully loaded.");
 	}
 

@@ -62,6 +62,7 @@ static adv_bool video_is_normal_speed(struct advance_video_context* context)
 		&& !context->state.fastest_flag
 		&& !context->state.measure_flag
 		&& CONTEXT.record.config.debug_exit == 0
+		&& !advance_remote_is_free()
 		&& context->state.sync_throttle_flag;
 
 	return normal_speed;
@@ -438,6 +439,31 @@ static void video_bench_step(struct advance_video_context* context, double emula
 	context->state.measure_step_clock = now;
 }
 
+/**
+ * Save the current time as the startup time of the game, that is skipped at high speed.
+ * \return The saved time in seconds, 0 if it's too short and then cleared, -1 if it's too long.
+ */
+int advance_video_startup_save(struct advance_video_context* context, adv_conf* cfg_context)
+{
+	int time = context->state.frame_counter / context->state.game_fps;
+	char buffer[32];
+
+	if (time > 180)
+		return -1;
+
+	if (time < 2) {
+		context->config.fastest_time = 0;
+		conf_remove(cfg_context, context->config.section_name_buffer, "sync_startuptime");
+		return 0;
+	}
+
+	context->config.fastest_time = time;
+	snprintf(buffer, sizeof(buffer), "%d", time);
+	conf_string_set(cfg_context, context->config.section_name_buffer, "sync_startuptime", buffer);
+
+	return time;
+}
+
 static void video_command(struct advance_video_context* context, struct advance_estimate_context* estimate_context, struct advance_safequit_context* safequit_context, struct advance_ui_context* ui_context, adv_conf* cfg_context, int leds_status, unsigned input, adv_bool skip_flag, int knocker_status)
 {
 	/* increment the number of frames */
@@ -569,22 +595,14 @@ static void video_command(struct advance_video_context* context, struct advance_
 	}
 
 	if ((input & OSD_INPUT_STARTUP_END) != 0) {
-		double time = floor(context->state.frame_counter / context->state.game_fps);
+		int time = advance_video_startup_save(context, cfg_context);
 
-		if (time >= 2 && time <= 180) {
-			char buffer[32];
-			int time_int = time;
-			context->config.fastest_time = time_int;
-			snprintf(buffer, sizeof(buffer), "%d", time_int);
-			conf_string_set(cfg_context, context->config.section_name_buffer, "sync_startuptime", buffer);
-			advance_global_message(&CONTEXT.global, "Startup time of %d seconds saved", time_int);
-		} else if (time > 180) {
+		if (time > 0)
+			advance_global_message(&CONTEXT.global, "Startup time of %d seconds saved", time);
+		else if (time < 0)
 			advance_global_message(&CONTEXT.global, "Startup time TOO LONG");
-		} else if (time < 2) {
-			context->config.fastest_time = 0;
-			conf_remove(cfg_context, context->config.section_name_buffer, "sync_startuptime");
+		else
 			advance_global_message(&CONTEXT.global, "Startup time cleared");
-		}
 	}
 
 	if (context->state.fastest_flag || context->state.turbo_flag) {
@@ -1838,7 +1856,8 @@ void osd_reset(void)
 
 	/* initialize the fastest state */
 	context->state.fastest_limit = context->config.fastest_time * context->state.game_fps;
-	context->state.fastest_flag = context->state.fastest_limit != 0;
+	/* with the remote control the speed depends only on its commands */
+	context->state.fastest_flag = context->state.fastest_limit != 0 && !advance_remote_is_active();
 
 	/* initialize the measure state */
 	context->state.measure_flag = context->config.measure_time != 0;
@@ -2075,11 +2094,17 @@ int osd2_frame(const struct osd_bitmap* game, adv_bool game_shared, unsigned gam
 	int latency_diff = 0;
 	int sample_recount = sample_count;
 
+	if (advance_remote_is_active()) {
+		advance_video_thread_wait(context);
+		advance_remote_frame();
+	}
+
 	/*
 	 * Keep emulation and input running while bypassing output and its synchronization.
 	 * The check of the save states reads the bitmap of the game before the output.
 	 */
 	if (context->config.bench_emu_flag
+		|| advance_remote_is_hidden()
 		|| (CONTEXT.record.config.debug_state != 0 && CONTEXT.record.config.debug_snap_step == 0)) {
 		video_command(context, &CONTEXT.estimate, &CONTEXT.safequit, &CONTEXT.ui, CONTEXT.cfg, led, input, skip_flag, knocker);
 		advance_input_update(&CONTEXT.input, &CONTEXT.safequit, context->state.pause_flag);
@@ -2549,7 +2574,8 @@ adv_error advance_video_config_load(struct advance_video_context* context, adv_c
 	i = conf_int_get_default(cfg_context, "sync_resample");
 	/* the debug recording forces the internal resampling, otherwise the emulation */
 	/* resampling keeps the sound, and then the whole emulation, locked to real time */
-	if (i == 1 || conf_bool_get_default(cfg_context, "debug_sound") || conf_int_get_default(cfg_context, "debug_state") != 0) {
+	if (i == 1 || conf_bool_get_default(cfg_context, "debug_sound") || conf_int_get_default(cfg_context, "debug_state") != 0
+		|| *conf_string_get_default(cfg_context, "debug_remote")) {
 		context->config.internalresample_flag = 1; /* internal resampling */
 	} else {
 		context->config.internalresample_flag = 0; /* emulation resampling */

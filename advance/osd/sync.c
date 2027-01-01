@@ -161,7 +161,7 @@ void advance_video_update_sync(struct advance_video_context* context)
 		}
 
 		/* disable if measure active */
-		if (context->state.measure_flag || CONTEXT.record.config.debug_exit != 0) {
+		if (context->state.measure_flag || CONTEXT.record.config.debug_exit != 0 || advance_remote_is_active()) {
 			log_std(("emu:video: vsync disabled because performance measurement active\n"));
 			context->state.vsync_flag = 0;
 		}
@@ -613,6 +613,7 @@ void advance_video_sync(struct advance_video_context* context, struct advance_so
 		if (!context->state.fastest_flag
 			&& !context->state.measure_flag
 			&& CONTEXT.record.config.debug_exit == 0
+			&& !advance_remote_is_free()
 			&& context->state.sync_throttle_flag)
 			video_frame_sync(context);
 		else
@@ -721,6 +722,7 @@ void advance_video_skip(struct advance_video_context* context, struct advance_es
 		|| advance_record_snapshot_is_active(record_context)
 		|| record_context->config.debug_snap_step != 0
 		|| record_context->config.debug_exit != 0
+		|| advance_remote_is_active()
 	) {
 		video_frame_skip_none(context, estimate_context);
 	} else {

@@ -2104,6 +2104,9 @@ static void video_frame_game(struct advance_video_context* context, struct advan
 	if (record_context->config.debug_state != 0 && record_context->config.debug_snap_step == 0)
 		return;
 
+	if (advance_remote_is_hidden())
+		return;
+
 	if (skip_flag && advance_gl_is_active()) {
 		advance_gl_skip();
 		/* the user interface was drawn on a bitmap that is not displayed */
@@ -2131,6 +2134,7 @@ static void video_frame_game(struct advance_video_context* context, struct advan
 				&& (advance_record_video_is_active(record_context)
 				|| advance_record_snapshot_is_active(record_context)
 				|| record_context->state.debug_break_pending
+				|| advance_remote_capture_is_active()
 				|| (record_context->config.debug_snap_step != 0
 				&& record_context->state.debug_frame_counter % record_context->config.debug_snap_step == 0)))
 				bitmap = advance_gl_capture(bitmap);
@@ -2187,6 +2191,24 @@ static void video_frame_game(struct advance_video_context* context, struct advan
 			} else {
 				advance_record_snapshot_update(record_context, (unsigned char*)bitmap->ptr + offset, size_x, size_y, dp, dw, context->state.game_color_def, context->state.palette_map, context->state.palette_total, context->config.game_orientation);
 			}
+		}
+
+		if (advance_remote_capture_is_active()) {
+			unsigned pos_x = context->state.game_used_pos_x;
+			unsigned pos_y = context->state.game_used_pos_y;
+			unsigned size_x = context->state.game_used_size_x;
+			unsigned size_y = context->state.game_used_size_y;
+			int dp = context->state.game_bytes_per_pixel;
+			int dw = bitmap->bytes_per_scanline;
+			adv_bool rgb_flag = context->state.game_rgb_flag;
+
+			/* restore the original orientation */
+			if ((context->config.blit_orientation & OSD_ORIENTATION_SWAP_XY) != 0) {
+				SWAP(unsigned, pos_x, pos_y);
+				SWAP(unsigned, size_x, size_y);
+			}
+
+			advance_remote_capture((unsigned char*)bitmap->ptr + pos_x * dp + pos_y * dw, size_x, size_y, dp, dw, context->state.game_color_def, rgb_flag ? 0 : context->state.palette_map, rgb_flag ? 0 : context->state.palette_total, context->config.game_orientation);
 		}
 
 		if (record_context->state.debug_break_pending

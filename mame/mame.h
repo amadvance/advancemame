@@ -270,6 +270,9 @@ void mame_schedule_load(const char* filename);
 /* is a scheduled save or load still to do? */
 int mame_is_saveload_pending(void);
 
+/* did the last save or load fail? */
+int mame_is_saveload_failed(void);
+
 /* is a scheduled event pending? */
 int mame_is_scheduled_event_pending(void);
 

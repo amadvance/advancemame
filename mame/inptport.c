@@ -92,6 +92,8 @@
  * on the trigger and shoulder of the same hand. The buttons of the panels with
  * two rows of three buttons have also their types, to keep the two rows on the
  * gamepad. There is also a second analog stick for the same player.
+ * The sampled inputs can be saved and restored, to let the remote control repeat
+ * exactly the same frames after loading a state.
  */
 
 #include "osdepend.h"
@@ -2766,6 +2768,68 @@ int input_port_analog_state_get(input_port_analog_state* map, int max)
 	}
 
 	return mac;
+}
+
+struct _input_port_sample {
+	UINT32 digital[MAX_INPUT_PORTS];
+	struct {
+		UINT8 impulse;
+		UINT8 last;
+	} bit[MAX_INPUT_PORTS][MAX_BITS_PER_PORT];
+	struct {
+		INT32 accum;
+		INT32 previous;
+		UINT8 lastdigital;
+	} analog[MAX_INPUT_PORTS][MAX_BITS_PER_PORT];
+	digital_joystick_info joystick[MAX_PLAYERS][DIGITAL_JOYSTICKS_PER_PLAYER];
+};
+
+input_port_sample* input_port_sample_save(void)
+{
+	input_port_sample* sample = malloc(sizeof(*sample));
+	int portnum, i;
+
+	memset(sample, 0, sizeof(*sample));
+	for (portnum = 0; portnum < MAX_INPUT_PORTS; portnum++) {
+		const input_port_info* portinfo = &port_info[portnum];
+		const analog_port_info* info;
+
+		sample->digital[portnum] = portinfo->digital;
+		for (i = 0; i < MAX_BITS_PER_PORT; i++) {
+			sample->bit[portnum][i].impulse = portinfo->bit[i].impulse;
+			sample->bit[portnum][i].last = portinfo->bit[i].last;
+		}
+		for (i = 0, info = portinfo->analoginfo; info != NULL; i++, info = info->next) {
+			sample->analog[portnum][i].accum = info->accum;
+			sample->analog[portnum][i].previous = info->previous;
+			sample->analog[portnum][i].lastdigital = info->lastdigital;
+		}
+	}
+	memcpy(sample->joystick, joystick_info, sizeof(joystick_info));
+
+	return sample;
+}
+
+void input_port_sample_load(const input_port_sample* sample)
+{
+	int portnum, i;
+
+	for (portnum = 0; portnum < MAX_INPUT_PORTS; portnum++) {
+		input_port_info* portinfo = &port_info[portnum];
+		analog_port_info* info;
+
+		portinfo->digital = sample->digital[portnum];
+		for (i = 0; i < MAX_BITS_PER_PORT; i++) {
+			portinfo->bit[i].impulse = sample->bit[portnum][i].impulse;
+			portinfo->bit[i].last = sample->bit[portnum][i].last;
+		}
+		for (i = 0, info = portinfo->analoginfo; info != NULL; i++, info = info->next) {
+			info->accum = sample->analog[portnum][i].accum;
+			info->previous = sample->analog[portnum][i].previous;
+			info->lastdigital = sample->analog[portnum][i].lastdigital;
+		}
+	}
+	memcpy(joystick_info, sample->joystick, sizeof(joystick_info));
 }
 
 void input_port_set_digital_value(int portnum, UINT32 value, UINT32 mask)

@@ -415,6 +415,7 @@ ADVANCEOBJS += \
 	$(OBJ)/advance/osd/menu.o \
 	$(OBJ)/advance/osd/estimate.o \
 	$(OBJ)/advance/osd/record.o \
+	$(OBJ)/advance/osd/remote.o \
 	$(OBJ)/advance/osd/sound.o \
 	$(OBJ)/advance/osd/input.o \
 	$(OBJ)/advance/osd/lexyy.o \

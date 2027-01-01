@@ -2846,7 +2846,8 @@ void advance_input_update(struct advance_input_context* context, struct advance_
 	advance_safequit_update(safequit_context);
 
 	/* forced exit due idle timeout */
-	if (context->config.input_idle_limit && (context->state.input_current_clock - context->state.input_idle_clock) > context->config.input_idle_limit * TARGET_CLOCKS_PER_SEC) {
+	/* the remote control can wait for a command for a long time */
+	if (context->config.input_idle_limit && !advance_remote_is_active() && (context->state.input_current_clock - context->state.input_idle_clock) > context->config.input_idle_limit * TARGET_CLOCKS_PER_SEC) {
 		context->state.input_forced_exit_flag = 1;
 	}
 
@@ -3156,6 +3157,9 @@ INT32 osd_get_analog_value(unsigned type, unsigned player, int* analog_type)
 	int value;
 
 	log_debug(("emu:input: osd_get_analog_value(type:%d, player:%d)\n", type, player));
+
+	if (advance_remote_is_free())
+		return advance_remote_analog(type, player, analog_type);
 
 	switch (type) {
 	case IPT_PADDLE :
