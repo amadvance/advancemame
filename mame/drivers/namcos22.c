@@ -29,6 +29,8 @@
  * - The buttons of the driving games start from the first one, instead of
  *   skipping the ones that in MAME have the same default keys of the
  *   pedals, because here the pedals are on the triggers of the gamepad.
+ * - The pedal of Prop Cycle is a real pedal that only goes forward, instead
+ *   of a stick that can also pedal backwards.
  */
 
 #include <math.h>
@@ -978,6 +980,9 @@ static struct C352interface namcos22_c352_interface =
  * The pedal has a 1-bit "light interrupted" sensor: the faster you pedal, the
  * faster it pulses. It clocks the MCU timer A3 (event counter), the program
  * counts the pulses in a frame. The timings (usec) are MAME's.
+ *
+ * The timer output pin is the direction. It has to count up, because the game
+ * takes a negative count as pedaling backwards, and it gives no speed at all.
  */
 #define PORT_PEDAL (PORT_ADC0 + 2)
 static mame_timer* pedal_update_timer;
@@ -985,7 +990,7 @@ static mame_timer* pedal_pulse_timer;
 
 static void pedal_pulse(int param)
 {
-	m37710_set_timer_output(CPU_MCU, 3, param ? ASSERT_LINE : CLEAR_LINE);
+	m37710_set_timer_output(CPU_MCU, 3, ASSERT_LINE);
 	cpunum_set_input_line(CPU_MCU, M37710_LINE_TIMERA3TICK, PULSE_LINE);
 }
 
@@ -994,9 +999,9 @@ static void pedal_update(int param)
 	int pedal = readinputport(PORT_PEDAL) & 0x7f;
 
 	if (pedal != 0) {
-		double period = TIME_IN_USEC(750 + 100000.0 / abs(pedal));
+		double period = TIME_IN_USEC(750 + 100000.0 / pedal);
 		double left = timer_timeleft(pedal_pulse_timer);
-		timer_adjust(pedal_pulse_timer, (left < period) ? left : period, pedal < 0, period);
+		timer_adjust(pedal_pulse_timer, (left < period) ? left : period, 0, period);
 	} else
 		timer_adjust(pedal_pulse_timer, TIME_NEVER, 0, 0);
 }
@@ -1625,7 +1630,7 @@ INPUT_PORTS_START(propcycl)
 	PORT_BIT(0x3ff, 0x1ff, IPT_AD_STICK_X) PORT_REVERSE PORT_MINMAX(0x0bf, 0x33f) PORT_SENSITIVITY(100) PORT_KEYDELTA(40)
 	PORT_START /* ADC.1: stick Y */
 	PORT_BIT(0x3ff, 0x1ff, IPT_AD_STICK_Y) PORT_MINMAX(0x0bf, 0x33f) PORT_SENSITIVITY(100) PORT_KEYDELTA(40)
-	PORT_START /* OPT.0: cycle pedal (forward speed; MAME's 0x80-0xff range) */
+	PORT_START /* OPT.0: cycle pedal (only the forward direction) */
 	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0x7f) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_NAME("Cycle Pedal")
 INPUT_PORTS_END
 
