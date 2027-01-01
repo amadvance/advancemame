@@ -305,7 +305,7 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		wcombat - World Combat (3 sets) (2002, Konami) - Shooter
 		xtrial - Xtrial Racing (2002, Konami) - Driving
 	Midway T-Unit, not in MAME (5 games, 5 sets):
-		mk2s03 - Mortal Kombat II (2.8.0 plus beta 1, 2017-09-24) (2017, mortalkombatplus.com) - Fighter
+		mk2s04 - Mortal Kombat II (2.8.5 plus beta 2, 2018-12-23) (2018, mortalkombatplus.com) - Fighter
 		mk07 - Mortal Kombat Plus (v5.0.0741) (2020, Zpaul2fresh8) - Fighter
 		nbajam04 - NBA Jam Rewind (rev 1.2) (2023, Asure) - Sports
 		nbajam03 - NBA Jam Tournament Edition SE (rev 5.0) (2023, Asure) - Sports

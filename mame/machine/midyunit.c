@@ -345,6 +345,45 @@ DRIVER_INIT(mkyunit)
 	init_generic(6, SOUND_ADPCM, 0xfb9c, 0xfbc6);
 }
 
+static READ16_HANDLER(mkturbo_prot_r)
+{
+	/*
+	 * The security GAL overlays a counter of some sort at 0xfffff400 in ROM space.
+	 * A startup protection check expects to read back two different values in succession.
+	 */
+	return mame_rand();
+}
+
+DRIVER_INIT(mkyturbo)
+{
+	/* protection */
+	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xfffff400, 0xfffff40f, 0, 0, mkturbo_prot_r);
+
+	init_mkyunit();
+}
+
+DRIVER_INIT(mkrep)
+{
+	/* HACK: patch out protection */
+	UINT16* rom = (UINT16*)memory_region(REGION_USER1);
+
+	rom[0x94234 / 2] = 0x05a0;
+	rom[0x94236 / 2] = 0xe660;
+	rom[0x94238 / 2] = 0x0104;
+
+	rom[0x9637c / 2] = 0x0d3f;
+	rom[0x9637e / 2] = 0xf343;
+	rom[0x96380 / 2] = 0x4c00;
+
+	rom[0x9c476 / 2] = 0xb5a0;
+	rom[0x9c478 / 2] = 0x0030;
+	rom[0x9c47a / 2] = 0x1420;
+	rom[0x9c47c / 2] = 0xb00d;
+	rom[0x9c47e / 2] = 0x0030;
+
+	init_mkyunit();
+}
+
 DRIVER_INIT(mkyawdim)
 {
 	/* common init */

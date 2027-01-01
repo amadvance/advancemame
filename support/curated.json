@@ -2584,34 +2584,46 @@
     },
     {
       "shortnames": [
-        "mk2s03"
+        "mk2s04"
       ],
       "title": "Mortal Kombat II Plus",
-      "year": 2017,
+      "year": 2018,
       "developer": "Midway",
       "category": "hack",
       "genre": "Fighter",
       "release_status": "beta",
-      "version": "2.8.0 beta 1",
+      "version": "2.8.50 beta 2",
       "original_game": "mk2",
       "series": "Mortal Kombat",
       "hack_author": "mortalkombatplus.com",
       "modifications": [
         {
+          "type": "characters",
+          "description": "Makes the secret fighters Jade, Smoke and Noob Saibot playable once unlocked."
+        },
+        {
+          "type": "gameplay",
+          "description": "Adds two-on-two tag matches, endurance and survival modes, and an in-game cheat system."
+        },
+        {
+          "type": "gameplay",
+          "description": "Adds new and restored moves, which can be disabled, new fatalities and an improved computer opponent."
+        },
+        {
           "type": "graphics",
-          "description": "Displays combo hit counts and damage during combos."
+          "description": "Adds a second style of character selection screen, new stages and the display of the hit count and damage of the combos."
         }
       ],
-      "description": "Mortal Kombat II Plus is an expanded version of Midway's one-on-one arcade fighter. The beta 1 release displays hit counts and damage during combos while preserving the five-button controls and the tournament through Outworld.",
+      "description": "Mortal Kombat II Plus is an expanded version of Midway's one-on-one arcade fighter. The beta 2 release makes the secret fighters Jade, Smoke and Noob Saibot playable once unlocked, and adds two-on-two tag matches, endurance and survival modes, extra moves, fatalities and stages, a combo display, an improved computer opponent and a cheat system. Many additions can be changed in the MK2+ settings menu.",
       "websites": [
         {
           "type": "project",
-          "url": "https://www.mortalkombatplus.com/"
+          "url": "https://www.mortalkombatplus.com/game-hacks/mk"
         }
       ],
-      "confidence": "uncertain",
+      "confidence": "verified",
       "research_notes": [
-        "A complete feature list specific to beta 1 has not been confirmed; changes documented only for beta 2 are excluded."
+        "The features come from the change log linked by the project page, which names this release \"V2.8.50 Public Beta 2\"; HBMAME calls it 2.8.5 and dates it 2018-12-23."
       ]
     },
     {

@@ -666,6 +666,38 @@ ROM_START(mkr4)
 	ROM_LOAD("mkt-uj22.bin", 0xa00000, 0x80000, CRC(5e12523b) SHA1(468f93ef9bb6addb45c1c939d24b6511f255426a))
 ROM_END
 
+ROM_START(mktturbo)
+	ROM_REGION(0x50000, REGION_CPU2, 0) /* sound CPU */
+	ROM_LOAD("sl1_mortal_kombat_u3_sound_rom.u3", 0x10000, 0x40000, CRC(c615844c) SHA1(5732f9053a5f73b0cc3b0166d7dc4430829d5bc7))
+
+	ROM_REGION(0x200000, REGION_SOUND1, 0) /* ADPCM */
+	ROM_LOAD("sl1_mortal_kombat_u12_sound_rom.u12", 0x00000, 0x40000, CRC(258bd7f9) SHA1(463890b23f17350fb9b8a85897b0777c45bc2d54))
+	ROM_RELOAD(0x40000, 0x40000)
+	ROM_LOAD("sl1_mortal_kombat_u13_sound_rom.u13", 0x80000, 0x40000, CRC(7b7ec3b6) SHA1(6eec1b90d4a4855f34a7ebfbf93f3358d5627db4))
+	ROM_RELOAD(0xc0000, 0x40000)
+
+	ROM_REGION16_LE(0x100000, REGION_USER1, 0) /* 34010 code */
+	ROM_LOAD16_BYTE("kombo-rom-uj-12.bin", 0x00000, 0x80000, CRC(7a441f2d) SHA1(3b731bcbd73721ea0cc20157ec5181d25922523c))
+	ROM_LOAD16_BYTE("kombo-rom-ug-12.bin", 0x00001, 0x80000, CRC(45bed5a1) SHA1(dba2c21878925afdcaf61520c18ebefd5e9617db))
+
+	ROM_REGION(0xc00000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("l1_mortal_kombat_t-unit_ug14_game_rom.ug14", 0x000000, 0x80000, CRC(9e00834e) SHA1(2b97b63f52ba1dba6af6ae56c223519a52b2ab9d))
+	ROM_LOAD("l1_mortal_kombat_t-unit_ug16_game_rom.ug16", 0x080000, 0x80000, CRC(52c9d1e5) SHA1(7b1880fca0a11544782b70365c7dd96381ac48e7))
+	ROM_LOAD("l1_mortal_kombat_t-unit_ug17_game_rom.ug17", 0x100000, 0x80000, CRC(e34fe253) SHA1(6b010bee795c1770297c9557ded1fe83425857f2))
+
+	ROM_LOAD("l1_mortal_kombat_t-unit_uj14_game_rom.uj14", 0x300000, 0x80000, CRC(f4b0aaa7) SHA1(4cc6ee34c89e3cde325ad24b29511f70ae6a5a72))
+	ROM_LOAD("l1_mortal_kombat_t-unit_uj16_game_rom.uj16", 0x380000, 0x80000, CRC(c94c58cf) SHA1(974d75667eee779497325d5be8df937f15417edf))
+	ROM_LOAD("l1_mortal_kombat_t-unit_uj17_game_rom.uj17", 0x400000, 0x80000, CRC(a56e12f5) SHA1(5db637c4710990cd06bb0069714b19621532e431))
+
+	ROM_LOAD("l1_mortal_kombat_t-unit_ug19_game_rom.ug19", 0x600000, 0x80000, CRC(2d8c7ba1) SHA1(f891d6eb618dbf3e77f02e0f93da216e20571905))
+	ROM_LOAD("l1_mortal_kombat_t-unit_ug20_game_rom.ug20", 0x680000, 0x80000, CRC(2f7e55d3) SHA1(bda6892ee6fcb46959e4d0892bbe7d9fc6072dd3))
+	ROM_LOAD("l1_mortal_kombat_t-unit_ug22_game_rom.ug22", 0x700000, 0x80000, CRC(b537bb4e) SHA1(05a447deee2e89b49bdb3ca2161a021d7ec5f11e))
+
+	ROM_LOAD("l1_mortal_kombat_t-unit_uj19_game_rom.uj19", 0x900000, 0x80000, CRC(33b9b7a4) SHA1(e8ceca4c049e1f55d480a03ff793b595bd04d344))
+	ROM_LOAD("l1_mortal_kombat_t-unit_uj20_game_rom.uj20", 0x980000, 0x80000, CRC(eae96df0) SHA1(b40532312ba61e4065abfd733dd0c93eecad48e9))
+	ROM_LOAD("l1_mortal_kombat_t-unit_uj22_game_rom.uj22", 0xa00000, 0x80000, CRC(5e12523b) SHA1(468f93ef9bb6addb45c1c939d24b6511f255426a))
+ROM_END
+
 ROM_START(mk2)
 	ROM_REGION16_LE(0xc00000, REGION_SOUND1, ROMREGION_ERASEFF) /* sound data */
 	ROM_LOAD16_BYTE("l1_mortal_kombat_ii_sound_rom_u2.u2", 0x000000, 0x80000, CRC(5f23d71d) SHA1(54c2afef243759e0f3dbe2907edbc4302f5c8bad))
@@ -1240,9 +1272,9 @@ ROM_START(mk07)
 	ROM_LOAD("mk07.uj22", 0xa00000, 0x80000, CRC(34110899) SHA1(84139426caf0c89b921ba74638ae8a6564616f9f))
 ROM_END
 
-ROM_START(mk2s03)
+ROM_START(mk2s04)
 	ROM_REGION16_LE(0xc00000, REGION_SOUND1, ROMREGION_ERASEFF)
-	ROM_LOAD16_BYTE("l1_mortal_kombat_ii_sound_rom_u2.u2", 0x000000, 0x80000, CRC(5f23d71d) SHA1(54c2afef243759e0f3dbe2907edbc4302f5c8bad))
+	ROM_LOAD16_BYTE("mk2pb2.u2", 0x000000, 0x80000, CRC(65d11dd7) SHA1(bb94cca5a35f8f285d32314f8762c3c52ec48f5b))
 	ROM_RELOAD(0x100000, 0x80000)
 	ROM_LOAD16_BYTE("l1_mortal_kombat_ii_sound_rom_u3.u3", 0x200000, 0x80000, CRC(d6d92bf9) SHA1(397351c6b707f2595e36360471015f9fa494e894))
 	ROM_RELOAD(0x300000, 0x80000)
@@ -1256,8 +1288,8 @@ ROM_START(mk2s03)
 	ROM_RELOAD(0xb00000, 0x80000)
 
 	ROM_REGION16_LE(0x100000, REGION_USER1, 0)
-	ROM_LOAD16_BYTE("mk2s03.uj12", 0x00000, 0x80000, CRC(87a755b5) SHA1(d1796dfae89ca1163cb3db3638066d4bd54d32a8))
-	ROM_LOAD16_BYTE("mk2s03.ug12", 0x00001, 0x80000, CRC(b59368c4) SHA1(987ff2ee0944955289b6b156c375b183819072bd))
+	ROM_LOAD16_BYTE("mk2s04.uj12", 0x00000, 0x80000, CRC(05ff15a9) SHA1(23e9c47644c756d7568b6e5122801b19cf594e9b))
+	ROM_LOAD16_BYTE("mk2s04.ug12", 0x00001, 0x80000, CRC(b6d8ff5c) SHA1(ad974cc0dcdf35c7175f7cb8c620b58b82843523))
 
 	ROM_REGION(0xc00000, REGION_GFX1, ROMREGION_DISPOSE)
 	ROM_LOAD("l1_mortal_kombat_ii_game_rom_ug14.ug14", 0x000000, 0x100000, CRC(01e73af6) SHA1(6598cfd704cc92a7f358a0e1f1c973ab79dcc493))
@@ -1265,10 +1297,10 @@ ROM_START(mk2s03)
 	ROM_LOAD("l1_mortal_kombat_ii_game_rom_ug19.ug19", 0x600000, 0x100000, CRC(fec137be) SHA1(f11ecb8a7993f5c4f4449564b4911f69bd6e9bf8))
 	ROM_LOAD("l1_mortal_kombat_ii_game_rom_uj19.uj19", 0x900000, 0x100000, CRC(2d763156) SHA1(06536006da49ab5fb6b75b25f801b83fad000ff5))
 
-	ROM_LOAD("l1_mortal_kombat_ii_game_rom_ug16.ug16", 0x100000, 0x100000, CRC(8ba6ae18) SHA1(465fe907de4a1e502180c4e41642998dd3abc8e6))
-	ROM_LOAD("l1_mortal_kombat_ii_game_rom_uj16.uj16", 0x400000, 0x100000, CRC(39d885b4) SHA1(2251826d247c3c6df421124718401fb35a672f83))
-	ROM_LOAD("l1_mortal_kombat_ii_game_rom_ug20.ug20", 0x700000, 0x100000, CRC(809118c1) SHA1(86153e648834c749e34573151cd4fee403a81962))
-	ROM_LOAD("l1_mortal_kombat_ii_game_rom_uj20.uj20", 0xa00000, 0x100000, CRC(b96824f0) SHA1(d42b122f9a57da330192abc7e5f97abc4065d718))
+	ROM_LOAD("mk2s04.ug16", 0x100000, 0x100000, CRC(b2af2798) SHA1(3d679fb59753b72f961fe60a65e4e03a76b64266))
+	ROM_LOAD("mk2s04.uj16", 0x400000, 0x100000, CRC(d70dd149) SHA1(1add61f22a68c0bd8dba3fa0da18f5ecc7f51c6f))
+	ROM_LOAD("mk2s04.ug20", 0x700000, 0x100000, CRC(d05e970a) SHA1(0f07d72c0ae9ed77c79b4a39abbc047df68a6b1d))
+	ROM_LOAD("mk2s04.uj20", 0xa00000, 0x100000, CRC(0f9c9a12) SHA1(6c593ab037f9e203e50a13bef1cdbba765a45845))
 
 	ROM_LOAD("l1_mortal_kombat_ii_game_rom_ug17.ug17", 0x200000, 0x100000, CRC(937d8620) SHA1(8b9f80a460b124a747a6d1495b53f01f580e28f1))
 	ROM_LOAD("l1_mortal_kombat_ii_game_rom_uj17.uj17", 0x500000, 0x100000, CRC(218de160) SHA1(87aea173720d2a33d8183903f4fe8ba1d47e3348))
@@ -1386,6 +1418,7 @@ ROM_END
 
 GAME(1992, mk, 0, tunit_adpcm, mk, mktunit, ROT0, "Midway", "Mortal Kombat (rev 5.0 T-Unit 03/19/93)", GAME_SUPPORTS_SAVE)
 GAME(1992, mkr4, mk, tunit_adpcm, mk, mktunit, ROT0, "Midway", "Mortal Kombat (rev 4.0 T-Unit 02/11/93)", GAME_SUPPORTS_SAVE)
+GAME(1992, mktturbo, mk, tunit_adpcm, mk, mkturbo, ROT0, "hack", "Mortal Kombat (Turbo Ninja T-Unit 03/19/93, hack)", GAME_SUPPORTS_SAVE)
 
 GAME(1993, mk2, 0, tunit_dcs, mk2, mk2, ROT0, "Midway", "Mortal Kombat II (rev L3.1)", GAME_SUPPORTS_SAVE)
 GAME(1993, mk2r32e, mk2, tunit_dcs, mk2, mk2, ROT0, "Midway", "Mortal Kombat II (rev L3.2, European)", GAME_SUPPORTS_SAVE)
@@ -1407,7 +1440,7 @@ GAME(1994, nbajamte3, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Midway",
 /* In HBMAME 0.289.4, not in MAME 0.287. */
 
 GAME(2020, mk07, mk, tunit_adpcm, mk, mktunit, ROT0, "Zpaul2fresh8", "Mortal Kombat Plus (v5.0.0741)", GAME_SUPPORTS_SAVE)
-GAME(2017, mk2s03, mk2, tunit_dcs, mk2, mk2, ROT0, "mortalkombatplus.com", "Mortal Kombat II (2.8.0 plus beta 1, 2017-09-24)", GAME_SUPPORTS_SAVE)
+GAME(2018, mk2s04, mk2, tunit_dcs, mk2, mk2, ROT0, "mortalkombatplus.com", "Mortal Kombat II (2.8.5 plus beta 2, 2018-12-23)", GAME_SUPPORTS_SAVE)
 GAME(2014, umk2s01, mk2, tunit_dcs, mk2, mk2, ROT0, "SK", "Ultimate Mortal Kombat II (Tournament Edition 5.0.050)", GAME_SUPPORTS_SAVE)
 GAME(2023, nbajam03, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Asure", "NBA Jam Tournament Edition SE (rev 5.0)", GAME_SUPPORTS_SAVE)
 GAME(2023, nbajam04, nbajamte, tunit_adpcm, nbajamte, nbajamte, ROT0, "Asure", "NBA Jam Rewind (rev 1.2)", GAME_SUPPORTS_SAVE)

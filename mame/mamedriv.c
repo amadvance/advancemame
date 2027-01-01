@@ -7020,6 +7020,12 @@ const game_driver * const drivers[] =
 	DRIVER( mkla2 )		/* (c) 1992 Midway */
 	DRIVER( mkla3 )		/* (c) 1992 Midway */
 	DRIVER( mkla4 )		/* (c) 1992 Midway */
+	DRIVER( mktturbo )	/* hack */
+	DRIVER( mkyturbo )	/* hack */
+	DRIVER( mkyturboe )	/* hack */
+	DRIVER( mknifty )	/* hack */
+	DRIVER( mknifty666 )	/* hack */
+	DRIVER( mkrep )		/* hack */
 	DRIVER( mkyawdim )
 	DRIVER( term2 )		/* (c) 1992 Midway */
 	DRIVER( term2la3 )	/* (c) 1992 Midway */
@@ -7042,7 +7048,7 @@ const game_driver * const drivers[] =
 	DRIVER( nbajamte2a )	/* (c) 1994 Midway */
 	DRIVER( nbajamte3 )	/* (c) 1994 Midway */
 	DRIVER( mk07 )
-	DRIVER( mk2s03 )
+	DRIVER( mk2s04 )
 	DRIVER( umk2s01 )
 	DRIVER( nbajam03 )
 	DRIVER( nbajam04 )

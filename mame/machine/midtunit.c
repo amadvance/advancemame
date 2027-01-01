@@ -350,6 +350,23 @@ DRIVER_INIT(mktunit)
 	memory_install_write8_handler(1, ADDRESS_SPACE_PROGRAM, 0xfb9c, 0xfbc6, 0, 0, MWA8_RAM);
 }
 
+static READ16_HANDLER(mkturbo_prot_r)
+{
+	/*
+	 * The security GAL overlays a counter of some sort at 0xfffff400 in ROM space.
+	 * A startup protection check expects to read back two different values in succession.
+	 */
+	return mame_rand();
+}
+
+DRIVER_INIT(mkturbo)
+{
+	/* protection */
+	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xfffff400, 0xfffff40f, 0, 0, mkturbo_prot_r);
+
+	init_mktunit();
+}
+
 static void init_nbajam_common(int te_protection)
 {
 	/* common init */
