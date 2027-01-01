@@ -1188,7 +1188,7 @@ INLINE uint EA_SIY(void)   { return MAKE_UINT_16(read_16_SIY(REG_S + OPER_8_IMM(
 #define OP_BBS(MODE) \
 	CLK(CLK_OP + CLK_R8 + CLK_ ## MODE); \
 	REG_IM2 = read_8_NORM(EA_ ## MODE()); \
-	REG_IM = read_8_NORM(REG_PC); \
+	REG_IM = read_8_IMM(REG_PB | REG_PC); \
 	REG_PC++; \
 	DST = OPER_8_IMM(); \
 	if ((REG_IM2 & REG_IM) == REG_IM) \
@@ -1201,7 +1201,7 @@ INLINE uint EA_SIY(void)   { return MAKE_UINT_16(read_16_SIY(REG_S + OPER_8_IMM(
 #define OP_BBS(MODE) \
 	CLK(CLK_OP + CLK_R16 + CLK_ ## MODE); \
 	REG_IM2 = read_16_NORM(EA_ ## MODE()); \
-	REG_IM = read_16_NORM(REG_PC); \
+	REG_IM = read_16_IMM(REG_PB | REG_PC); \
 	REG_PC++; \
 	REG_PC++; \
 	DST = OPER_8_IMM(); \
@@ -1219,7 +1219,7 @@ INLINE uint EA_SIY(void)   { return MAKE_UINT_16(read_16_SIY(REG_S + OPER_8_IMM(
 #define OP_BBC(MODE) \
 	CLK(CLK_OP + CLK_R8 + CLK_ ## MODE); \
 	REG_IM2 = read_8_NORM(EA_ ## MODE()); \
-	REG_IM = read_8_NORM(REG_PC); \
+	REG_IM = read_8_IMM(REG_PB | REG_PC); \
 	REG_PC++; \
 	DST = OPER_8_IMM(); \
 	if ((REG_IM2 & REG_IM) == 0) \
@@ -1232,7 +1232,7 @@ INLINE uint EA_SIY(void)   { return MAKE_UINT_16(read_16_SIY(REG_S + OPER_8_IMM(
 #define OP_BBC(MODE) \
 	CLK(CLK_OP + CLK_R16 + CLK_ ## MODE); \
 	REG_IM2 = read_16_NORM(EA_ ## MODE()); \
-	REG_IM = read_16_NORM(REG_PC); \
+	REG_IM = read_16_IMM(REG_PB | REG_PC); \
 	REG_PC++; \
 	REG_PC++; \
 	DST = OPER_8_IMM(); \
@@ -2134,7 +2134,7 @@ INLINE uint EA_SIY(void)   { return MAKE_UINT_16(read_16_SIY(REG_S + OPER_8_IMM(
 	CLK(CLK_OP + CLK_RMW8 + CLK_W_ ## MODE); \
 	DST = EA_ ## MODE(); \
 	REG_IM = read_8_ ## MODE(DST); \
-	REG_IM2 = read_8_NORM(REG_PC); \
+	REG_IM2 = read_8_IMM(REG_PB | REG_PC); \
 	REG_PC++; \
 	write_8_ ## MODE(DST, REG_IM & ~REG_IM2);
 #else
@@ -2142,7 +2142,7 @@ INLINE uint EA_SIY(void)   { return MAKE_UINT_16(read_16_SIY(REG_S + OPER_8_IMM(
 	CLK(CLK_OP + CLK_RMW16 + CLK_W_ ## MODE); \
 	DST = EA_ ## MODE(); \
 	REG_IM = read_16_ ## MODE(DST); \
-	REG_IM2 = read_16_NORM(REG_PC); \
+	REG_IM2 = read_16_IMM(REG_PB | REG_PC); \
 	REG_PC += 2; \
 	write_16_ ## MODE(DST, REG_IM & ~REG_IM2);
 #endif
@@ -2154,7 +2154,7 @@ INLINE uint EA_SIY(void)   { return MAKE_UINT_16(read_16_SIY(REG_S + OPER_8_IMM(
 	CLK(CLK_OP + CLK_RMW8 + CLK_W_ ## MODE); \
 	DST = EA_ ## MODE(); \
 	REG_IM = read_8_ ## MODE(DST); \
-	REG_IM2 = read_8_NORM(REG_PC); \
+	REG_IM2 = read_8_IMM(REG_PB | REG_PC); \
 	REG_PC++; \
 	write_8_ ## MODE(DST, REG_IM | REG_IM2);
 #else
@@ -2162,7 +2162,7 @@ INLINE uint EA_SIY(void)   { return MAKE_UINT_16(read_16_SIY(REG_S + OPER_8_IMM(
 	CLK(CLK_OP + CLK_RMW16 + CLK_W_ ## MODE); \
 	DST = EA_ ## MODE(); \
 	REG_IM = read_16_ ## MODE(DST); \
-	REG_IM2 = read_16_NORM(REG_PC); \
+	REG_IM2 = read_16_IMM(REG_PB | REG_PC); \
 	REG_PC += 2; \
 	write_16_ ## MODE(DST, REG_IM | REG_IM2);
 #endif
