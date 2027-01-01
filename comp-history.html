@@ -66,6 +66,150 @@ The WIP version is available in <a href="https://github.com/amadvance/advancecom
 </p>
 
 <h2> 
+AdvanceCOMP Version 3.0 2027/01
+</h2>
+<ul>
+<li>
+The compression now uses zmash, in a C port optimized with SSE4.1
+and NEON, that replaces zlib, libdeflate and 7z. Compared with
+version 2.6, using the geometric mean of the speedups measured on
+the Silesia corpus for ZIP, and on a sample of the QOI benchmark
+images for PNG:
+-1 is 4.3 times faster for ZIP and 2.7 times faster for PNG.
+-2, the default, is 3.8 times faster for ZIP and 3 times faster
+for PNG, with about the same size.
+-3 is 2 times faster for ZIP and 1.4 times faster for PNG, with
+smaller files. On average they are smaller also than the ones of
+the old -4, that was 4 times slower for ZIP and 6.5 times slower
+for PNG.
+-4 now uses zopfli with 15 iterations instead of 5, and also tries
+zmash, keeping the smaller result.
+The -i option now applies only to -4.
+</li>
+<li>
+Faster advmng recompression. A fast compression test chooses between
+the delta and the replacement image of each frame. In most cases
+each frame is now compressed only once instead of twice, almost
+halving the compression time.
+</li>
+<li>
+Faster advmng scroll detection using SSE2 and NEON.
+</li>
+<li>
+Fixed advmng scroll detection for RGBA images.
+</li>
+<li>
+Fixed reading of MNG files with a scrolling area larger than the
+frame, rejected with an "Invalid move" error since version 2.4.
+</li>
+<li>
+Added a new advdef --keep-timestamp option [squeeze69].
+</li>
+<li>
+Added support for grayscale PNG images, with and without
+alpha [Wolf].
+</li>
+<li>
+Preserve the palette and color key transparency of the PNG images
+when creating MNG files with advmng -a.
+</li>
+<li>
+Store the non-ASCII names in advzip archives as UTF-8, and convert
+them to the local encoding when listing and extracting.
+</li>
+<li>
+Removed the experimental -N option of advzip. The archives created
+with it can be converted with version 2.6, recompressing
+them without the -N option.
+</li>
+<li>
+Updated zopfli to 1.0.3 and to its most recent commit ccf9f05.
+</li>
+<li>
+Fixed a misaligned memory access in zopfli.
+</li>
+<li>
+Fixed out of bounds memory accesses in advpng, advmng and advzip
+with invalid PNG, MNG and ZIP files [Anuragh K.P].
+</li>
+<li>
+Fixed other out of bounds memory reads in advpng and advmng with
+invalid filter types, that could copy unrelated memory in the
+output, and in the advmng scroll detection.
+</li>
+<li>
+Fixed advzip -x to never write files outside the current directory.
+Absolute paths are extracted as relative ones, and archives with
+".." in the paths are refused.
+</li>
+<li>
+Fixed advzip -a to never store absolute paths when a directory is
+specified with an ending slash, and to not create an empty archive
+when the directory is "." or "..".
+</li>
+<li>
+Fixed the temporary files to never overwrite existing files or follow
+symbolic links created by other users in the same directory.
+</li>
+<li>
+Fixed advdef to never drop data from .gz files with more than one
+member. They are now joined in a single member.
+</li>
+<li>
+Fixed advdef to never recompress .gz files with an extra field, like
+the dictzip ones, because it may contain an index of the compressed
+data. They are now left unchanged.
+</li>
+<li>
+Fixed all the tools to never replace the original file with a truncated
+one if the disk is full, and to report the error.
+</li>
+<li>
+Fixed all the tools to recompress the file pointed to by a symbolic
+link, instead of replacing the link with a new file.
+</li>
+<li>
+Fixed advmng -x and advzip -x to never write through an existing
+symbolic link with the name of an extracted file. Now they fail.
+</li>
+<li>
+Keep the permissions, and if possible the owner, of the recompressed
+files. On Windows keep the access control list.
+</li>
+<li>
+Refuse files bigger than 4GB, ZIP archives with more than 65535
+files, and PNG chunks bigger than 2GB, as they are not supported.
+The original file is not changed.
+</li>
+<li>
+Print the control characters present in file names and chunk types in a
+readable form, instead of sending them to the terminal.
+</li>
+<li>
+Fixed advzip to not delete archives containing only empty files or
+directories, to create them with the -a option [bug #234], and to
+extract empty files with the -x option.
+</li>
+<li>
+Fixed advzip to store the local time in the archives, as expected by
+the other programs, and not the UTC one. Fixed also the listed and
+extracted times, wrong by one hour with the daylight saving time.
+</li>
+<li>
+Fixed the RGB images written by advmng with the --lc and --vlc
+options. All the frames after the first had a wrong color type.
+</li>
+<li>
+Check the CRC of the chunks read from PNG and MNG files, and of the
+files extracted with advzip -x.
+</li>
+<li>
+Fixed SourceForge bugs #258, #259, #271, #272, #277, #278, #280,
+#283, #284, #285, #293, #294, #295, #296, #297, #298, #299,
+#311, #312.
+</li>
+</ul>
+<h2> 
 AdvanceCOMP Version 2.6 2023/10
 </h2>
 <ul>
@@ -132,7 +276,7 @@ Added 64 bits binary for Windows.
 </li>
 <li>
 Updated to libdeflate 29-May-2017.
-From https://github.com/ebiggers/libdeflate
+From <a href="https://github.com/ebiggers/libdeflate">https://github.com/ebiggers/libdeflate</a>
 at commit 1726e9e87fb6f98682dfdea2356d5ee58881fe7b.
 </li>
 </ul>
@@ -160,12 +304,12 @@ AdvanceCOMP Version 1.21 2016/11
 <li>
 Added libdeflate support. It's the new default because it provides
 better performance and compression than 7z.
-From https://github.com/ebiggers/libdeflate
+From <a href="https://github.com/ebiggers/libdeflate">https://github.com/ebiggers/libdeflate</a>
 at commit 28cc14994b8b57f590d31a7340c8fffc5cc37d88.
 </li>
 <li>
 Update to the latest zopfli library.
-From https://github.com/google/zopfli
+From <a href="https://github.com/google/zopfli">https://github.com/google/zopfli</a>
 at commit 6818a0859063b946094fb6f94732836404a0d89a.
 </li>
 <li>
@@ -175,7 +319,7 @@ i686-w64-mingw32 and x86_64-w64-mingw32.
 </li>
 <li>
 DOS binaries built with DJGPP 4.8.5 from
-https://github.com/andrewwutw/build-djgpp
+<a href="https://github.com/andrewwutw/build-djgpp">https://github.com/andrewwutw/build-djgpp</a>
 </li>
 </ul>
 <h2> 

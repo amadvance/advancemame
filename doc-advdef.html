@@ -68,19 +68,22 @@ Synopsis
 advdef [-z, --recompress] [-0, --shrink-store]
 &nbsp;&nbsp;&nbsp;&nbsp;[-1, --shrink-fast] [-2, --shrink-normal] [-3, --shrink-extra]
 &nbsp;&nbsp;&nbsp;&nbsp;[-4, --shrink-insane] [-i, --iter N]
-&nbsp;&nbsp;&nbsp;&nbsp;[-f, --force] [-q, --quiet]
+&nbsp;&nbsp;&nbsp;&nbsp;[-f, --force] [-k, --keep-timestamp] [-q, --quiet]
 &nbsp;&nbsp;&nbsp;&nbsp;[-h, --help] [-V, --version] FILES...
 </pre>
 <h2><a name="2">2</a> 
 Description
 </h2>
-The main purpose of this utility is to recompress the
+<p>The main purpose of this utility is to recompress the
 data present in the .png, .mng, .gz, .tgz and .svgz
 files.
-<p>
-The internal structure of the files isn't changed.
+</p><p>The internal structure of the files isn't changed.
 Only the compressed data is modified.
-<h2><a name="3">3</a> 
+</p><p>The .gz files with more than one member are converted to a
+single member, keeping only the name and the time of the first.
+The .gz files with an extra field are not supported, and they
+are left unchanged.
+</p><h2><a name="3">3</a> 
 Options
 </h2>
 <table width="100%" border="0" cellspacing="0" cellpadding="2">
@@ -107,16 +110,14 @@ rewritten also if it's bigger.
 <tr valign="top" align="left"><td><strong>
 -1, --shrink-fast
 </strong></td></tr><tr><td>
-Set the compression level to "fast" using the zlib
-compressor.
+Set the compression level to "fast" using zmash at level 4.
 </td></tr>
 </table>
 <table width="100%" border="0" cellspacing="0" cellpadding="2">
 <tr valign="top" align="left"><td><strong>
 -2, --shrink-normal
 </strong></td></tr><tr><td>
-Set the compression level to "normal" using the libdeflate
-compressor.
+Set the compression level to "normal" using zmash at level 9.
 This is the default level of compression.
 </td></tr>
 </table>
@@ -124,31 +125,28 @@ This is the default level of compression.
 <tr valign="top" align="left"><td><strong>
 -3, --shrink-extra
 </strong></td></tr><tr><td>
-Set the compression level to "extra" using the 7z
-compressor.
-You can define the compressor iterations with
-the -i, --iter option.
+Set the compression level to "extra" using zmash at level 10.
 </td></tr>
 </table>
 <table width="100%" border="0" cellspacing="0" cellpadding="2">
 <tr valign="top" align="left"><td><strong>
 -4, --shrink-insane
 </strong></td></tr><tr><td>
-Set the compression level to "insane" using the zopfli
-compressor.
-You can define the compressor iterations with
-the -i, --iter option.
+Set the compression level to "insane". Try zopfli with
+15 iterations and zmash at level 10 and keep the smaller
+result.
 </td></tr>
 </table>
 <table width="100%" border="0" cellspacing="0" cellpadding="2">
 <tr valign="top" align="left"><td><strong>
 -i, --iter N
 </strong></td></tr><tr><td>
-Define an additional numer of iterations for the 7z and zopfli
-compressors for modes -3 and -4.
+Set the number of zopfli iterations for -4 only.
+N must be a non-negative decimal integer. Values below
+the default of 15 are ignored.
 More iterations usually give a better compression, but may
 require a lot more time.
-Try for example with 10, 15, 20, and so on.
+Try for example with 20, 30, 50, and so on.
 </td></tr>
 </table>
 <table width="100%" border="0" cellspacing="0" cellpadding="2">
@@ -158,13 +156,20 @@ Try for example with 10, 15, 20, and so on.
 Force the use of the new file also if it's bigger.
 </td></tr>
 </table>
+<table width="100%" border="0" cellspacing="0" cellpadding="2">
+<tr valign="top" align="left"><td><strong>
+-k, --keep-timestamp
+</strong></td></tr><tr><td>
+Keep the original timestamp of the recompressed files.
+</td></tr>
+</table>
 <h2><a name="4">4</a> 
 Limitations
 </h2>
-The advdef program cannot be used to recompress huge files
+<p>The advdef program cannot be used to recompress huge files
 because it needs to allocate memory for both the complete
 compressed and uncompressed data.
-
+</p>
 
 <p>
 </p>
