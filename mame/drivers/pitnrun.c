@@ -153,6 +153,40 @@ static ADDRESS_MAP_START(writemem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xc807, 0xc807) AM_WRITE(pitnrun_ha_w)
 ADDRESS_MAP_END
 
+/* Jump Kun has no MCU */
+static ADDRESS_MAP_START(jumpkun_readmem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)
+	AM_RANGE(0x8000, 0x87ff) AM_READ(MRA8_RAM)
+	AM_RANGE(0x8800, 0x8fff) AM_READ(pitnrun_videoram_r)
+	AM_RANGE(0x9000, 0x9fff) AM_READ(pitnrun_videoram2_r)
+	AM_RANGE(0xa000, 0xa0ff) AM_READ(spriteram_r)
+	AM_RANGE(0xa800, 0xa800) AM_READ(input_port_0_r)
+	AM_RANGE(0xb000, 0xb000) AM_READ(input_port_1_r)
+	AM_RANGE(0xb800, 0xb800) AM_READ(input_port_2_r)
+	AM_RANGE(0xf000, 0xf000) AM_READ(watchdog_reset_r)
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(jumpkun_writemem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
+	AM_RANGE(0x8000, 0x87ff) AM_WRITE(MWA8_RAM)
+	AM_RANGE(0x8800, 0x8fff) AM_WRITE(pitnrun_videoram_w) AM_BASE(&videoram) AM_SIZE(&videoram_size)
+	AM_RANGE(0x9000, 0x9fff) AM_WRITE(pitnrun_videoram2_w) AM_BASE(&pitnrun_videoram2)
+	AM_RANGE(0xa000, 0xa0ff) AM_WRITE(spriteram_w) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
+	AM_RANGE(0xa800, 0xa807) AM_WRITE(MWA8_NOP) /* Analog Sound */
+	AM_RANGE(0xb000, 0xb000) AM_WRITE(nmi_enable_w)
+	AM_RANGE(0xb001, 0xb001) AM_WRITE(pitnrun_color_select_w)
+	AM_RANGE(0xb004, 0xb004) AM_WRITE(MWA8_NOP) /* COLOR SEL 2 - not used ?*/
+	AM_RANGE(0xb005, 0xb005) AM_WRITE(pitnrun_char_bank_select)
+	AM_RANGE(0xb006, 0xb006) AM_WRITE(pitnrun_hflip_w)
+	AM_RANGE(0xb007, 0xb007) AM_WRITE(pitnrun_vflip_w)
+	AM_RANGE(0xb800, 0xb800) AM_WRITE(soundlatch_w)
+	AM_RANGE(0xc800, 0xc801) AM_WRITE(pitnrun_scroll_w)
+	AM_RANGE(0xc802, 0xc802) AM_WRITE(pitnrun_scroll_y_w)
+	AM_RANGE(0xc805, 0xc805) AM_WRITE(pitnrun_h_heed_w)
+	AM_RANGE(0xc806, 0xc806) AM_WRITE(pitnrun_v_heed_w)
+	AM_RANGE(0xc807, 0xc807) AM_WRITE(pitnrun_ha_w)
+ADDRESS_MAP_END
+
 static ADDRESS_MAP_START(sound_writeport, ADDRESS_SPACE_IO, 8)
 	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
 	AM_RANGE(0x00, 0x00) AM_WRITE(soundlatch_clear_w)
@@ -329,20 +363,26 @@ static const gfx_decode gfxdecodeinfo[] =
 
 void pitnrun_machine_state_save_register(void);
 
-static MACHINE_START(pitnrun)
+static MACHINE_START(jumpkun)
 {
 	state_save_register_global(pitnrun_nmi);
-	pitnrun_machine_state_save_register();
 
 	return 0;
 }
 
-static MACHINE_DRIVER_START(pitnrun)
-	MDRV_CPU_ADD(Z80, 8000000 / 2) /* ? MHz */
-	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
+static MACHINE_START(pitnrun)
+{
+	pitnrun_machine_state_save_register();
+
+	return machine_start_jumpkun();
+}
+
+static MACHINE_DRIVER_START(jumpkun)
+	MDRV_CPU_ADD_TAG("main", Z80, 18432000 / 6)
+	MDRV_CPU_PROGRAM_MAP(jumpkun_readmem, jumpkun_writemem)
 	MDRV_CPU_VBLANK_INT(pitnrun_nmi_source, 1)
 
-	MDRV_FRAMES_PER_SECOND(60)
+	MDRV_FRAMES_PER_SECOND(18432000.0 / 3 / (384 * 264))
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_CPU_ADD(Z80, 10000000 / 4) /* 2.5 MHz */
@@ -352,11 +392,7 @@ static MACHINE_DRIVER_START(pitnrun)
 	MDRV_CPU_IO_MAP(sound_readport, sound_writeport)
 	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
-	MDRV_CPU_ADD(M68705, 2000000)
-	MDRV_CPU_PROGRAM_MAP(mcu_readmem, mcu_writemem)
-
-	MDRV_MACHINE_START(pitnrun)
-	MDRV_MACHINE_RESET(pitnrun)
+	MDRV_MACHINE_START(jumpkun)
 
 	MDRV_INTERLEAVE(100)
 
@@ -381,6 +417,19 @@ static MACHINE_DRIVER_START(pitnrun)
 	MDRV_SOUND_ADD(AY8910, 18432000 / 12)
 	MDRV_SOUND_CONFIG(ay8910_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(pitnrun)
+	MDRV_IMPORT_FROM(jumpkun)
+
+	MDRV_CPU_MODIFY("main")
+	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
+
+	MDRV_CPU_ADD(M68705, 18432000 / 6 / 4)
+	MDRV_CPU_PROGRAM_MAP(mcu_readmem, mcu_writemem)
+
+	MDRV_MACHINE_START(pitnrun)
+	MDRV_MACHINE_RESET(pitnrun)
 MACHINE_DRIVER_END
 
 ROM_START(pitnruna)
@@ -491,5 +540,5 @@ ROM_END
 
 GAME(1984, pitnrun, 0, pitnrun, pitnrun, 0, ROT90, "Taito", "Pit & Run - F-1 Race (rev 1)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAME(1984, pitnruna, pitnrun, pitnrun, pitnrun, 0, ROT90, "Taito", "Pit & Run - F-1 Race", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAME(1984, jumpkun, 0, pitnrun, jumpkun, 0, ROT90, "Kaneko", "Jump Kun (prototype)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAME(1984, jumpkun, 0, jumpkun, jumpkun, 0, ROT90, "Kaneko", "Jump Kun (prototype)", GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 
