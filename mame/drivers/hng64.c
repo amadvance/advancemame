@@ -5,6 +5,16 @@
  * Hyper NeoGeo 64
  */
 
+/*
+ * Differences from MAME:
+ *
+ * - The buttons of the driving games start from the gears and the views,
+ *   instead of the music selection, that is used only at the start of the race.
+ *
+ * - The I/O MCU is simulated, including the digital state of the steering wheel
+ *   and of the pedals that it reports to the driving games.
+ */
+
 #define MASTER_CLOCK 50000000
 #include "driver.h"
 #include "includes/hng64.h"
@@ -199,6 +209,30 @@ static WRITE32_HANDLER(hng64_dualport_w)
 		hng64_io_test = 2;
 }
 
+/**
+ * Digital state of the analog controls of the driving games.
+ *
+ * The I/O MCU reports the steering wheel and the pedals also as digital inputs,
+ * and the selection screens of the games read only these ones. The thresholds
+ * are the ones of the original firmware.
+ */
+static UINT32 hng64_drive_digital(void)
+{
+	UINT32 wheel = readinputportbytag("AN0");
+	UINT32 result = 0;
+
+	if (wheel < 0x60)
+		result |= 0x0400;
+	if (wheel > 0xa0)
+		result |= 0x0800;
+	if (readinputportbytag("AN1") > 0xa0)
+		result |= 0x1000;
+	if (readinputportbytag("AN2") > 0xa0)
+		result |= 0x2000;
+
+	return result;
+}
+
 static READ32_HANDLER(hng64_dualport_r)
 {
 	if (hng64_mcu_mode == 0x0c)
@@ -223,6 +257,8 @@ static READ32_HANDLER(hng64_dualport_r)
 		}
 		return 0x400;
 	case 0x04 :
+		if (no_machine_error_code == 0x02000000)
+			return readinputportbytag("SYSTEM") | hng64_drive_digital();
 		if (no_machine_error_code != 0x03000000)
 			return readinputportbytag("SYSTEM");
 		break;
@@ -909,21 +945,21 @@ static INPUT_PORTS_START(hng64_drive)
 	PORT_SERVICE_NO_TOGGLE(0x80000000, IP_ACTIVE_HIGH)
 	PORT_START_TAG("P1_P2")
 	PORT_BIT(0x40000000, IP_ACTIVE_HIGH, IPT_START1)
-	PORT_BIT(0x00000010, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("BGM 1")
-	PORT_BIT(0x00000020, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("BGM 2")
-	PORT_BIT(0x00000040, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("BGM 3")
-	PORT_BIT(0x00000080, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_NAME("BGM 4")
+	PORT_BIT(0x00000010, IP_ACTIVE_HIGH, IPT_BUTTON5) PORT_NAME("BGM 1")
+	PORT_BIT(0x00000020, IP_ACTIVE_HIGH, IPT_BUTTON6) PORT_NAME("BGM 2")
+	PORT_BIT(0x00000040, IP_ACTIVE_HIGH, IPT_BUTTON7) PORT_NAME("BGM 3")
+	PORT_BIT(0x00000080, IP_ACTIVE_HIGH, IPT_BUTTON8) PORT_NAME("BGM 4")
 	PORT_START_TAG("DRIVE")
-	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_BUTTON5) PORT_NAME("View 1")
-	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON6) PORT_NAME("View 2")
-	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON7) PORT_NAME("Shift Down")
-	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON8) PORT_NAME("Shift Up")
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("View 1")
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_NAME("View 2")
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Shift Down")
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Shift Up")
 	PORT_START_TAG("AN0")
 	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(30) PORT_KEYDELTA(60) PORT_NAME("Handle")
 	PORT_START_TAG("AN1")
-	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(60) PORT_REVERSE PORT_NAME("Accelerator")
+	PORT_BIT(0xff, 0x00, IPT_PEDAL) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(60) PORT_NAME("Accelerator")
 	PORT_START_TAG("AN2")
-	PORT_BIT(0xff, 0x00, IPT_PEDAL2) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(60) PORT_REVERSE PORT_NAME("Brake")
+	PORT_BIT(0xff, 0x00, IPT_PEDAL2) PORT_MINMAX(0x00, 0xff) PORT_SENSITIVITY(50) PORT_KEYDELTA(60) PORT_NAME("Brake")
 	PORT_START_TAG("AN3")
 	PORT_BIT(0xff, IP_ACTIVE_HIGH, IPT_UNUSED)
 INPUT_PORTS_END
