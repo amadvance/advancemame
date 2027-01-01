@@ -447,7 +447,7 @@ NVRAM_HANDLER(simpl156)
 
 		if (!EEPROM_load(file, "eeprom")) {
 			if (simpl156_default_eeprom) /* Set the EEPROM to Factory Defaults */
-				EEPROM_set_data(simpl156_default_eeprom, 0x100);
+				EEPROM_set_data(simpl156_default_eeprom, 0x80);
 		}
 	}
 }
