@@ -3756,12 +3756,12 @@ DRIVER_INIT(jojoba)
 
 /* In MAME 0.287. */
 
-GAME(1996, redearth, 0, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Europe 961121)", GAME_SUPPORTS_SAVE)
-GAME(1996, redearthn, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Asia 961121, NO CD)", GAME_SUPPORTS_SAVE)
-GAME(1996, redearthnr1, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Asia 961023, NO CD)", GAME_SUPPORTS_SAVE)
-GAME(1996, redearthr1, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Europe 961023)", GAME_SUPPORTS_SAVE)
-GAME(1996, warzard, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Warzard (Japan 961121)", GAME_SUPPORTS_SAVE)
-GAME(1996, warzardr1, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Warzard (Japan 961023)", GAME_SUPPORTS_SAVE)
+GAMEO(1996, redearth, redearthn, 0, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Europe 961121)", GAME_SUPPORTS_SAVE) /* grouped with the NO CD version redearthn */
+GAMEO(1996, redearthn, 0, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Asia 961121, NO CD)", GAME_SUPPORTS_SAVE) /* the NO CD version is the parent, as it does not need to install the game from the CD, with the MAME parent redearth */
+GAMEO(1996, redearthnr1, redearthn, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Asia 961023, NO CD)", GAME_SUPPORTS_SAVE) /* grouped with the NO CD version redearthn */
+GAMEO(1996, redearthr1, redearthn, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Red Earth (Europe 961023)", GAME_SUPPORTS_SAVE) /* grouped with the NO CD version redearthn */
+GAMEO(1996, warzard, redearthn, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Warzard (Japan 961121)", GAME_SUPPORTS_SAVE) /* grouped with the NO CD version redearthn */
+GAMEO(1996, warzardr1, redearthn, redearth, cps3, cps3, redearth, ROT0, "Capcom", "Warzard (Japan 961023)", GAME_SUPPORTS_SAVE) /* grouped with the NO CD version redearthn */
 
 GAME(1997, sfiii, 0, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Europe 970204)", GAME_SUPPORTS_SAVE)
 GAME(1997, sfiiia, sfiii, cps3, cps3, sfiii, ROT0, "Capcom", "Street Fighter III: New Generation (Asia 970204)", GAME_SUPPORTS_SAVE)
