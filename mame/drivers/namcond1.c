@@ -281,8 +281,7 @@ static MACHINE_DRIVER_START(namcond1)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68000, 12288000)
 	MDRV_CPU_PROGRAM_MAP(namcond1_map, 0)
-	MDRV_CPU_VBLANK_INT(irq1_line_hold, 1)
-	MDRV_CPU_PERIODIC_INT(ygv608_timed_interrupt, TIME_IN_HZ(1000))
+	MDRV_CPU_VBLANK_INT(ygv608_vblank_interrupt, 1)
 
 	MDRV_CPU_ADD(H83002, 16384000)
 	MDRV_CPU_PROGRAM_MAP(nd1h8rwmap, 0)

@@ -87,11 +87,10 @@ enum {
 	r14_iep         = 0x02, /* if set, generate IRQ on position detection (?) */
 	r14_iev         = 0x01, /* if set, generate IRQ on vertical border interval draw */
 
-	/* these 4 are currently unimplemented by us */
-	r16_fpm         = 0x80,
-	r16_il8         = 0x40,
+	r16_fpm         = 0x80, /* generate the position IRQ at every line */
+	r16_il8         = 0x40, /* bit 8 of the line of the position IRQ */
 	r16_res16       = 0x20,
-	r16_ih          = 0x1f,
+	r16_ih          = 0x1f, /* horizontal position of the IRQ, in units of 32 dots */
 
 	r17_ba1         = 0x70,
 	r17_ba0         = 0x07,
@@ -324,7 +323,7 @@ typedef struct _ygv608 {
 
 } YGV608, *pYGV608;
 
-INTERRUPT_GEN(ygv608_timed_interrupt);
+INTERRUPT_GEN(ygv608_vblank_interrupt);
 VIDEO_START(ygv608);
 VIDEO_UPDATE(ygv608);
 

@@ -52,7 +52,7 @@ static tilemap* tilemap_B_cache_16[3];
 static tilemap* tilemap_A = NULL;
 static tilemap* tilemap_B = NULL;
 static mame_bitmap* work_bitmap = NULL;
-static int timer_step; /* of the timed interrupt */
+static mame_timer* raster_timer; /* of the display position interrupt */
 
 static void HandleYGV608Reset(void);
 static void HandleRomTransfers(void);
@@ -63,32 +63,80 @@ static void SetPostShortcuts(int reg);
 static void ShowYGV608Registers(void);
 #endif
 
-/**
- * Interrupt generated every 1ms second
- */
-INTERRUPT_GEN(ygv608_timed_interrupt)
-{
 /*
- * this is not quite generic, because we trigger a 68k interrupt
- * - if this chip is ever used by another driver, we should make
- *   this more generic - or move it into the machine driver
+ * The interrupts stay active until the program clears their flag in the
+ * status port. They are wired to the levels 1 and 2 of the 68000 of the
+ * Namco ND-1, the only user of this chip.
  */
+static void ygv608_check_vblank_irq(void)
+{
+	if ((ygv608.regs.s.r14 & r14_iev) && (ygv608.ports.s.p6 & p6_fv))
+		cpunum_set_input_line(0, 1, ASSERT_LINE);
+}
 
-	if (++timer_step == 1000)
-		timer_step = 0;
+static void ygv608_check_raster_irq(void)
+{
+	if ((ygv608.regs.s.r14 & r14_iep) && (ygv608.ports.s.p6 & p6_fp))
+		cpunum_set_input_line(0, 2, ASSERT_LINE);
+}
 
-	/* once every 60Hz, set the vertical border interval start flag */
-	if ((timer_step % (1000 / 60)) == 0) {
-		ygv608.ports.s.p6 |= p6_fv;;
-		if (ygv608.regs.s.r14 & r14_iev)
-			irq2_line_hold();
+/**
+ * Start the timer of the next display position interrupt
+ */
+static void ygv608_adjust_raster_timer(void)
+{
+	int htotal = ((ygv608.regs.s.r40 & r40_htl89) << 3) | (ygv608.regs.s.htl << 1);
+	int vtotal = ((ygv608.regs.s.r45 & r45_vtl8) << 1) | ygv608.regs.s.vtl;
+	int hpos = (ygv608.regs.s.r16 & r16_ih) * 32;
+	int vpos = ((ygv608.regs.s.r16 & r16_il8) << 2) | ygv608.regs.s.il;
+	double duration;
+
+	/*
+	 * A position outside the frame never happens. The games use it to disable
+	 * the interrupt, and an unexpected one at the level 2 exits from the
+	 * GAME OPTIONS of the test mode of ncv2.
+	 */
+	if (hpos > htotal || vpos > vtotal) {
+		timer_adjust(raster_timer, TIME_NEVER, 0, 0);
+		return;
 	}
-	/* once every 60Hz, set the position detection flag (somewhere) */
-	else if ((timer_step % (1000 / 60)) == 7) {
-		ygv608.ports.s.p6 |= p6_fp;
-		if (ygv608.regs.s.r14 & r14_iep)
-			irq2_line_hold();
+
+	/* in this mode the interrupt is generated at every line */
+	if (ygv608.regs.s.r16 & r16_fpm) {
+		vpos = cpu_getscanline() + 1;
+		if (vpos > vtotal)
+			vpos = 0;
 	}
+
+	duration = cpu_getscanlinetime(vpos);
+	if (htotal != 0)
+		duration += cpu_getscanlineperiod() * hpos / htotal;
+
+	timer_adjust(raster_timer, duration, 0, 0);
+}
+
+static void ygv608_raster_callback(int param)
+{
+	if (ygv608.regs.s.r14 & r14_iep) {
+		/* draw the previous lines before the program changes the scroll */
+		int scanline = cpu_getscanline() - 1;
+		if (scanline >= 0 && scanline <= Machine->visible_area.max_y)
+			force_partial_update(scanline);
+	}
+
+	ygv608.ports.s.p6 |= p6_fp;
+	ygv608_check_raster_irq();
+
+	ygv608_adjust_raster_timer();
+}
+
+/**
+ * Called at the start of the vertical border
+ */
+INTERRUPT_GEN(ygv608_vblank_interrupt)
+{
+	ygv608.ports.s.p6 |= p6_fv;
+	ygv608_check_vblank_irq();
 }
 
 static UINT32 get_tile_offset(UINT32 col, UINT32 row,
@@ -445,7 +493,6 @@ static int write_pattern_name_base; /* pattern name table base address */
 
 static void ygv608_register_state_save(void)
 {
-	state_save_register_item("ygv608", 0, timer_step);
 	state_save_register_item_array("ygv608", 0, ygv608.ports.b);
 	state_save_register_item_array("ygv608", 0, ygv608.regs.b);
 	state_save_register_item_array("ygv608", 0, ygv608.pattern_name_table);
@@ -490,6 +537,8 @@ VIDEO_START(ygv608)
 
 	tilemap_A = NULL;
 	tilemap_B = NULL;
+
+	raster_timer = timer_alloc(ygv608_raster_callback);
 
 	ygv608_register_state_save();
 
@@ -1169,6 +1218,17 @@ WRITE16_HANDLER(ygv608_w)
 		SetPreShortcuts(regNum, data);
 		ygv608.regs.b[regNum] = data;
 		SetPostShortcuts(regNum);
+		switch (regNum) {
+		case 14 :
+			/* the flags may be already set */
+			ygv608_check_vblank_irq();
+			ygv608_check_raster_irq();
+			break;
+		case 15 :
+		case 16 :
+			ygv608_adjust_raster_timer();
+			break;
+		}
 		if (ygv608.ports.s.p5 & p5_rwai) {
 			regNum++;
 			if (regNum == 50) {
@@ -1188,6 +1248,10 @@ WRITE16_HANDLER(ygv608_w)
 	case 0x06 : /* P#6 - status port */
 		/* writing a '1' resets that bit */
 		ygv608.ports.b[6] &= ~data;
+		if (data & p6_fv)
+			cpunum_set_input_line(0, 1, CLEAR_LINE);
+		if (data & p6_fp)
+			cpunum_set_input_line(0, 2, CLEAR_LINE);
 		break;
 
 	case 0x07 : /* P#7 - system control port */
@@ -1214,6 +1278,11 @@ void HandleYGV608Reset(void)
 	/* Clear registers #0-38, #47-49 */
 	memset(&ygv608.regs.b[0], 0, 39);
 	memset(&ygv608.regs.b[47], 0, 3);
+
+	/* the interrupts are now disabled and without a request */
+	cpunum_set_input_line(0, 1, CLEAR_LINE);
+	cpunum_set_input_line(0, 2, CLEAR_LINE);
+	timer_adjust(raster_timer, TIME_NEVER, 0, 0);
 
 	/* Clear internal ram */
 	memset(ygv608.pattern_name_table, 0, 4096);
