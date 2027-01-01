@@ -36,6 +36,11 @@ extern UINT32* gx_psacram, * gx_subpaletteram32;
  */
 int gx_dualscreen;
 static mame_bitmap* gx_dualscreen_bitmap;
+
+/* the game of the sub monitor is not emulated, and its frames are idle */
+int gx_main_monitor_only;
+/* frame number of the last image drawn in gx_dualscreen_bitmap */
+static int gx_dualscreen_frame;
 static int gx_type3_roz_bank;
 
 /*
@@ -498,7 +503,15 @@ VIDEO_START(konamigx_type4)
 	else
 		K053936GP_set_offset(0, !strcmp(Machine->gamedrv->name, "rushhero") ? -36 : 0, 0);
 
+	gx_dualscreen_bitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
+	if (!gx_dualscreen_bitmap) return 1;
+	gx_dualscreen = 1;
+	gx_main_monitor_only = 1;
+	gx_dualscreen_frame = -1;
+
 	konamigx_video_state_save_register();
+	state_save_register_global_bitmap(gx_dualscreen_bitmap);
+	state_save_register_global(gx_dualscreen_frame);
 
 	return 0;
 }
@@ -859,10 +872,18 @@ VIDEO_UPDATE(konamigx)
 
 	if (gx_dualscreen) {
 		/* the CPU reads the monitor of the frame from type3_sync_r: the main one on odd frames */
-		if (!(cpu_getcurrentframe() & 1)) {
+		int frame = cpu_getcurrentframe();
+
+		/*
+		 * The frames of the sub monitor repeat the main one, as the game can be in the middle of
+		 * its update. If the main frame was skipped by the frameskip, draw it now when nothing of
+		 * the sub monitor has replaced it, otherwise skipping always the odd frames stops the image.
+		 */
+		if (!(frame & 1) && !(gx_main_monitor_only && gx_dualscreen_frame != frame - 1)) {
 			copybitmap(realbitmap, gx_dualscreen_bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
 			return;
 		}
+		gx_dualscreen_frame = frame;
 		bitmap = gx_dualscreen_bitmap;
 	}
 

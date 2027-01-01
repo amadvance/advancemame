@@ -101,6 +101,10 @@
  *   of emulating it.
  * - The type 3 and type 4 dual monitor games show only the main monitor, with
  *   the one monitor setting as default. The sub monitor frames are discarded.
+ * - Run and Gun 2, Slam Dunk 2 and Rushing Heroes get the VBLANK and object DMA
+ *   interrupts only in the frames of the main monitor. They run a separate game
+ *   for each monitor in alternate frames, and the one of the sub monitor, that
+ *   is not visible, is not emulated to save CPU time.
  * - Soccer Superstars and Racin' Force have a VBLANK of 40 lines, so the screen
  *   is drawn after the game has rebuilt the ROZ line parameters. The golf
  *   games keep the shorter VBLANK of the other GX games, as their recorded
@@ -131,6 +135,7 @@ VIDEO_START(konamigx_type3);
 VIDEO_START(konamigx_type4);
 VIDEO_START(konamigx_type4_vsn);
 extern int gx_dualscreen;
+extern int gx_main_monitor_only;
 VIDEO_START(le2);
 VIDEO_START(dragoonj);
 VIDEO_START(winspike);
@@ -690,6 +695,14 @@ static INTERRUPT_GEN(konamigx_vbinterrupt)
 
 static INTERRUPT_GEN(konamigx_vbinterrupt_type4)
 {
+	/*
+	 * The game of each monitor must advance only in its own frames, at 30 Hz.
+	 * Without the interrupts the sub monitor frames are idle, and type3_sync_r()
+	 * is never read in them.
+	 */
+	if (gx_main_monitor_only && !(cpu_getcurrentframe() & 1))
+		return;
+
 	/* lift idle suspension */
 	if (resume_trigger && suspension_active) {
 		suspension_active = 0; cpu_trigger(resume_trigger);
@@ -1002,9 +1015,6 @@ static int sync_frame = 0;
 
 static READ32_HANDLER(type3_sync_r)
 {
-	if (!strcmp(Machine->gamedrv->name, "rushhero") || !strcmp(Machine->gamedrv->name, "rungun2") || !strcmp(Machine->gamedrv->name, "slamdnk2"))
-		return 0xfffffffe | (cpu_getcurrentframe() & 1);
-
 	/* monitor of the frame, all bits set for the main one: VIDEO_UPDATE(konamigx) shows only these frames */
 	if (gx_dualscreen)
 		return (cpu_getcurrentframe() & 1) ? 0xffffffff : 0;
