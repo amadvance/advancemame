@@ -3303,6 +3303,19 @@
     },
     {
       "shortnames": [
+        "sexyboom",
+        "sprpuzzle"
+      ],
+      "title": "Sexy Boom",
+      "category": "original",
+      "tips": [
+        "The goal is to put the tiles back in their initial order, completing one row at a time from the top, before the time bar runs out. The tiles are face down on purpose: they start in the right order and are shuffled in front of the player, so follow their movements. The joystick slides a tile next to the empty space in the direction pressed.",
+        "After a few seconds the tiles that belong to the row to complete start to flash in blue, wherever they are. The flash does not tell their order inside the row. When the row is right, its tiles turn over and show their part of the picture, and the tiles of the next row start to flash.",
+        "To make the game easier, set the DIP switch \"Display Numbers on Tiles\" to On. Each tile then shows its number, to be arranged in increasing order from left to right and from top to bottom, with the empty space at the end."
+      ]
+    },
+    {
+      "shortnames": [
         "sf2mix"
       ],
       "title": "Street Fighter II: Dream Battle",
