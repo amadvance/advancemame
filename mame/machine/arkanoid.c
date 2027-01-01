@@ -176,6 +176,20 @@ WRITE8_HANDLER(arkanoid_68705_ddrC_w)
 	}
 }
 
+/**
+ * Status register of Puzznic, with the same semaphores of the Arkanoid input port
+ */
+READ8_HANDLER(arkanoid_mcu_status_r)
+{
+	int res = 0;
+
+	/* bit 0 is the host semaphore flag, bit 1 the MCU semaphore flag (both active low) */
+	if (!host_flag) res |= 0x01;
+	if (!mcu_flag) res |= 0x02;
+
+	return res;
+}
+
 READ8_HANDLER(arkanoid_68705_input_0_r)
 {
 	int res = input_port_0_r(offset) & 0x3f;

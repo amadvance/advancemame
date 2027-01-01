@@ -34,8 +34,6 @@
  * - plgirls doesn't work without a kludge because of an interrupt issue. This
  *   happens because the program enables interrupts before setting IM2, so the
  *   interrupt vector is interpreted as IM0, which is obviously bogus.
- * - The  puzznic protection is worked around,  but I'm not happy with it
- *   (the 68705-returned values are wrong, I'm sure of that).
  * - A bunch of control registers are simply ignored
  * - The source of   irqs 0 and  1 is  unknown, while  2 is vblank  (0 is
  *   usually   ignored  by the  program,    1   leads  to  reading    the
@@ -45,12 +43,32 @@
  * - Scrolling in Cuby Bop's Game seems incorrect.
  */
 
+/*
+ * Differences from MAME:
+ * - The Puzznic status register at 0xb801 returns the semaphores of the MCU, and
+ *   not the constant 1, so the game reads a reply only when the MCU has written
+ *   it, without depending on how finely the two CPUs are interleaved.
+ */
+
 #include "driver.h"
 #include "cpu/z80/z80.h"
 #include "sndhrdw/taitosnd.h"
 #include "sound/2203intf.h"
 #include "sound/2610intf.h"
 #include "sound/msm5205.h"
+
+/* the MCU interface of Puzznic is the same of Arkanoid */
+MACHINE_START(arkanoid);
+MACHINE_RESET(arkanoid);
+READ8_HANDLER(arkanoid_Z80_mcu_r);
+WRITE8_HANDLER(arkanoid_Z80_mcu_w);
+READ8_HANDLER(arkanoid_mcu_status_r);
+READ8_HANDLER(arkanoid_68705_portA_r);
+WRITE8_HANDLER(arkanoid_68705_portA_w);
+WRITE8_HANDLER(arkanoid_68705_ddrA_w);
+READ8_HANDLER(arkanoid_68705_portC_r);
+WRITE8_HANDLER(arkanoid_68705_portC_w);
+WRITE8_HANDLER(arkanoid_68705_ddrC_w);
 
 VIDEO_EOF(taitol);
 VIDEO_START(taitol);
@@ -215,6 +233,7 @@ static MACHINE_RESET(evilston)
 static MACHINE_RESET(puzznic)
 {
 	machine_init();
+	machine_reset_arkanoid();
 	porte0_r = input_port_0_r;
 	porte1_r = input_port_1_r;
 	portf0_r = input_port_2_r;
@@ -458,42 +477,6 @@ static READ8_HANDLER(ym2203_data1_r)
 {
 	extport = 1;
 	return YM2203_read_port_0_r(offset);
-}
-
-static int mcu_pos = 0, mcu_reply_len = 0;
-static int last_data_adr, last_data;
-
-static int puzznic_mcu_reply[] = { 0x50, 0x1f, 0xb6, 0xba, 0x06, 0x03, 0x47, 0x05, 0x00 };
-static int* mcu_reply = puzznic_mcu_reply;
-
-static WRITE8_HANDLER(mcu_data_w)
-{
-	last_data = data;
-	last_data_adr = activecpu_get_pc();
-	switch (data) {
-	case 0x43 :
-		mcu_pos = 0;
-		mcu_reply = puzznic_mcu_reply;
-		mcu_reply_len = sizeof(puzznic_mcu_reply);
-		break;
-	}
-}
-
-static WRITE8_HANDLER(mcu_control_w)
-{
-}
-
-static READ8_HANDLER(mcu_data_r)
-{
-	if (mcu_pos == mcu_reply_len)
-		return 0;
-
-	return mcu_reply[mcu_pos++];
-}
-
-static READ8_HANDLER(mcu_control_r)
-{
-	return 0x1;
 }
 
 static READ8_HANDLER(shared_r)
@@ -871,18 +854,28 @@ static ADDRESS_MAP_START(puzznic_readmem, ADDRESS_SPACE_PROGRAM, 8)
 	COMMON_BANKS_READ
 	COMMON_SINGLE_READ
 	AM_RANGE(0xa800, 0xa800) AM_READ(MRA8_NOP) /* Watchdog */
-	AM_RANGE(0xb000, 0xb7ff) AM_READ(MRA8_RAM) /* Wrong, used to overcome protection */
-	AM_RANGE(0xb800, 0xb800) AM_READ(mcu_data_r)
-	AM_RANGE(0xb801, 0xb801) AM_READ(mcu_control_r)
+	AM_RANGE(0xb800, 0xb800) AM_READ(arkanoid_Z80_mcu_r)
+	AM_RANGE(0xb801, 0xb801) AM_READ(arkanoid_mcu_status_r)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(puzznic_writemem, ADDRESS_SPACE_PROGRAM, 8)
 	COMMON_BANKS_WRITE
 	COMMON_SINGLE_WRITE
-	AM_RANGE(0xb000, 0xb7ff) AM_WRITE(MWA8_RAM) /* Wrong, used to overcome protection */
-	AM_RANGE(0xb800, 0xb800) AM_WRITE(mcu_data_w)
-	AM_RANGE(0xb801, 0xb801) AM_WRITE(mcu_control_w)
+	AM_RANGE(0xb800, 0xb800) AM_WRITE(arkanoid_Z80_mcu_w)
+	AM_RANGE(0xb801, 0xb801) AM_WRITE(MWA8_NOP) /* Control register, function unknown */
 	AM_RANGE(0xbc00, 0xbc00) AM_WRITE(MWA8_NOP) /* Control register, function unknown */
+ADDRESS_MAP_END
+
+static ADDRESS_MAP_START(puzznic_mcu_map, ADDRESS_SPACE_PROGRAM, 8)
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(11))
+	AM_RANGE(0x0000, 0x0000) AM_READWRITE(arkanoid_68705_portA_r, arkanoid_68705_portA_w)
+	AM_RANGE(0x0002, 0x0002) AM_READWRITE(arkanoid_68705_portC_r, arkanoid_68705_portC_w)
+	AM_RANGE(0x0004, 0x0004) AM_WRITE(arkanoid_68705_ddrA_w)
+	AM_RANGE(0x0005, 0x0005) AM_WRITE(MWA8_NOP) /* DDR of port B, not connected */
+	AM_RANGE(0x0006, 0x0006) AM_WRITE(arkanoid_68705_ddrC_w)
+	AM_RANGE(0x0009, 0x0009) AM_WRITE(MWA8_NOP) /* timer control, the timer is not used */
+	AM_RANGE(0x0010, 0x007f) AM_RAM
+	AM_RANGE(0x0080, 0x07ff) AM_ROM
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(plotting_readmem, ADDRESS_SPACE_PROGRAM, 8)
@@ -2213,10 +2206,6 @@ static MACHINE_START(taito_l)
 	state_save_register_global(rombankswitch_high);
 	state_save_register_global(rombank2switch_high);
 	state_save_register_global(extport);
-	state_save_register_global(mcu_pos);
-	state_save_register_global(mcu_reply_len);
-	state_save_register_global(last_data_adr);
-	state_save_register_global(last_data);
 	state_save_register_global(mux_ctrl);
 	state_save_register_global(adpcm_pos);
 	state_save_register_global(adpcm_data);
@@ -2227,6 +2216,13 @@ static MACHINE_START(taito_l)
 	state_save_register_func_postload(taito_l_postload);
 
 	return 0;
+}
+
+static MACHINE_START(puzznic)
+{
+	machine_start_taito_l();
+
+	return machine_start_arkanoid();
 }
 
 static MACHINE_DRIVER_START(fhawk)
@@ -2414,6 +2410,12 @@ static MACHINE_DRIVER_START(puzznic)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(puzznic_readmem, puzznic_writemem)
 
+	MDRV_CPU_ADD_TAG("mcu", M68705, 3579545 / 4)
+	MDRV_CPU_PROGRAM_MAP(puzznic_mcu_map, 0)
+
+	MDRV_INTERLEAVE(10) /* the main CPU and the MCU wait for each other only at the startup */
+
+	MDRV_MACHINE_START(puzznic)
 	MDRV_MACHINE_RESET(puzznic)
 MACHINE_DRIVER_END
 
