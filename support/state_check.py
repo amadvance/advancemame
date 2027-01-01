@@ -6,7 +6,7 @@ For each game a first process saves a state, runs some frames, loads the state
 and runs the same frames again. A second process, with a new nvram, loads the
 same state and runs the same frames. The final states are compared record by
 record, and the video and the audio frame by frame. See -debug_state in
-BACKPORT.md.
+DEBUG.md.
 
 Usage: state_check.py [options] <game>...
 """

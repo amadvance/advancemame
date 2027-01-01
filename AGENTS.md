@@ -3,7 +3,7 @@
 **AdvanceMAME** is an arcade emulator by Andrea Mazzoleni built on the MAME 0.106 core (C-based drivers, before MAME moved to C++ devices and modern memory systems). It focuses on advanced video output (CRT modelines, scale effects like xBR/ScaleHQ), audio synchronization and portability (Linux x86_64/ARM/Raspberry Pi, DOS, Windows), built with GCC.
 
 > [!IMPORTANT]
-> Before backporting code from modern MAME or debugging a driver (debug options, CPU traces, memory watches, comparison with official MAME, known emulation pitfalls), read [BACKPORT.md](BACKPORT.md).
+> Before backporting code from modern MAME or debugging a driver (comparison with official MAME, known emulation pitfalls), read [BACKPORT.md](BACKPORT.md). Before using the `-debug_*` options (CPU traces, memory watches, snapshots, check of the save states), read [DEBUG.md](DEBUG.md).
 
 ---
 
@@ -40,7 +40,7 @@ The debugger build defines `MAME_DEBUG`, uses a separate output directory and is
 ```
 Common `simulate_event` identifiers: `coin1`, `coin2`, `start1`, `start2`, `p1_button1`, `p1_up`, `p1_down`, `p1_left`, `p1_right`.
 
-`-debug_exit` disables throttling and prints the average FPS, so it is also used for performance measurements (see BACKPORT.md).
+`-debug_exit` disables throttling and prints the average FPS, so it is also used for performance measurements (see DEBUG.md).
 
 ### 2.1 Remote Test Machines
 
