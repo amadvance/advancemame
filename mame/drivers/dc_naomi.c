@@ -1195,6 +1195,8 @@
  * MAME doesn't map, and the test and service buttons also on the JVS board,
  * because its test menus read only them. The same for the Shootout Pool games,
  * that have a trackball to aim, a roller to push the cue and a stick to move its tip.
+ * Puyo Puyo Fever has the directions of the stick rotated, because in MAME up moves
+ * to the left, only its two buttons, and the test and service buttons on the JVS board.
  * The Mushiking games have only the three buttons of each player, and the sensor of
  * the card dispenser instead of the start button, that MAME doesn't distinguish.
  * The wheel of the first Club Kart, clubkrt and its clones, is reversed,
@@ -3272,6 +3274,41 @@ static INPUT_PORTS_START(kick4csh)
 
 	PORT_START_TAG("HOPPER")
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_COIN1) PORT_NAME("Coin")
+INPUT_PORTS_END
+
+/**
+ * Puyo Puyo Fever, from its input test. The game reads the stick rotated by 90
+ * degrees, whatever the monitor type is. As in Kick '4' Cash the test and service
+ * buttons are on the JVS board.
+ */
+static INPUT_PORTS_START(puyofev)
+	PORT_INCLUDE(naomi)
+
+	PORT_MODIFY("TILT")
+	PORT_SERVICE_NO_TOGGLE(0x80, IP_ACTIVE_HIGH)
+	PORT_BIT(0x7f, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_MODIFY("P1")
+	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_START1)
+	PORT_BIT(0x4000, IP_ACTIVE_HIGH, IPT_SERVICE1)
+	PORT_BIT(0x2000, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_8WAY
+	PORT_BIT(0x1000, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_8WAY
+	PORT_BIT(0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_8WAY
+	PORT_BIT(0x0400, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_8WAY
+	PORT_BIT(0x0200, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("P1 Rotate 1")
+	PORT_BIT(0x0100, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("P1 Rotate 2")
+	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
+
+	PORT_MODIFY("P2")
+	PORT_BIT(0x8000, IP_ACTIVE_HIGH, IPT_START2)
+	PORT_BIT(0x4000, IP_ACTIVE_HIGH, IPT_UNUSED)
+	PORT_BIT(0x2000, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x1000, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x0800, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x0400, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x0200, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(2) PORT_NAME("P2 Rotate 1")
+	PORT_BIT(0x0100, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(2) PORT_NAME("P2 Rotate 2")
+	PORT_BIT(0x00ff, IP_ACTIVE_HIGH, IPT_UNUSED)
 INPUT_PORTS_END
 
 /**
@@ -9664,7 +9701,7 @@ GAMEB(2007, asndynmto, asndynmt, naomi, naomi, naomi, asndynmto, ROT0, "Sega", "
 GAMEB(2007, mushik4e, naomi, naomi, naomi, mushiking, mushik4e, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (World)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions. */
 GAMEB(2007, mushik4t, mushik4e, naomi, naomi, mushiking, mushik4t, ROT0, "Sega", "Mushiking The King Of Beetles - Mushiking IV / V / VI (Taiwan)", GAME_NOT_WORKING | GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND) /* not for Japan or Korea, version can be changed in secret menu, ~equivalent of Japanese 2K6 versions. */
 GAMEB(2001, dygolfp, dygolf, naomigd, naomi, dygolf, dygolfp, ROT0, "Sega", "Virtua Golf / Dynamic Golf (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2003, puyofevp, puyofev, naomigd, naomi_42, naomi, puyofevp, ROT0, "Sega", "Puyo Puyo Fever (prototype ver 0.01)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2003, puyofevp, puyofev, naomigd, naomi_42, puyofev, puyofevp, ROT0, "Sega", "Puyo Puyo Fever (prototype ver 0.01)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2001, vathletep, vathlete, naomigd, naomi, naomi_4p, vathletep, ROT0, "Sega", "Virtua Athletics / Virtua Athlete (prototype)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1999, pstone, naomi, naomi, naomi, naomi, pstone, ROT0, "Capcom", "Power Stone", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(1999, suchie3, naomi, naomi, naomi, suchie3, suchie3, ROT0, "Jaleco", "Idol Janshi Suchie-Pai 3 (Japan)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
@@ -9728,8 +9765,8 @@ GAMEB(2001, lupinsho, naomigd, naomigd, naomi_gun, hotd2, lupinsho, ROT0, "Sega 
 GAMEB(2001, vathlete, naomigd, naomigd, naomi, naomi_4p, vathlete, ROT0, "Sega", "Virtua Athletics / Virtua Athlete (GDS-0019)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2002, luptype, naomigd, naomigd, naomi, naomi_kb, luptype, ROT0, "Sega", "Lupin The Third - The Typing (Rev A) (GDS-0021A)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2002, mok, naomigd, naomigd, naomi_gun, hotd2, mok, ROT0, "Sega", "The Maze of the Kings (GDS-0022)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2003, puyofevj, puyofev, naomigd, naomi, naomi, puyofevj, ROT0, "Sega", "Puyo Puyo Fever (Japan) (GDS-0031)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
-GAMEB(2003, puyofev, naomigd, naomigd, naomi, naomi, puyofev, ROT0, "Sega", "Puyo Pop Fever (World) (GDS-0034)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2003, puyofevj, puyofev, naomigd, naomi, puyofev, puyofevj, ROT0, "Sega", "Puyo Puyo Fever (Japan) (GDS-0031)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
+GAMEB(2003, puyofev, naomigd, naomigd, naomi, puyofev, puyofev, ROT0, "Sega", "Puyo Pop Fever (World) (GDS-0034)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEOB(2001, gundmgd, gundmct, naomigd, naomigd, naomi, naomi, gundmgd, ROT0, "Capcom / Banpresto", "Mobile Suit Gundam: Federation Vs. Zeon (GDL-0001)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE) /* GD-ROM edition of the cartridge gundmct */
 GAMEB(2001, sfz3ugd, naomigd, naomigd, naomi, naomi, sfz3ugd, ROT0, "Capcom", "Street Fighter Zero 3 Upper (Japan) (GDL-0002)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
 GAMEB(2001, cvsgd, naomigd, naomigd, naomi, naomi, cvsgd, ROT0, "Capcom / SNK", "Capcom Vs. SNK: Millennium Fight 2000 Pro (Japan) (GDL-0004)", GAME_IMPERFECT_GRAPHICS | GAME_IMPERFECT_SOUND | GAME_SUPPORTS_SAVE)
