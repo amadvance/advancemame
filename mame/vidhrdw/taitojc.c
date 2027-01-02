@@ -9,6 +9,8 @@
  *   the rendering, instead of rendering each command when it is completed.
  * - A single frame buffer is used, cleared at the start of the rendering, because
  *   the whole frame is always rendered in one step.
+ * - The horizontal scroll of the first bank of objects is emulated, to align the
+ *   objects to the 3D view.
  */
 #include "driver.h"
 #include "vidhrdw/poly.h"
@@ -115,7 +117,7 @@ WRITE32_HANDLER(taitojc_char_w)
 	jc_char_dirty[offset / 32] = 1;
 }
 
-static void draw_object(mame_bitmap* bitmap, const rectangle* cliprect, UINT32 w1, UINT32 w2)
+static void draw_object(mame_bitmap* bitmap, const rectangle* cliprect, UINT32 w1, UINT32 w2, int scroll_x)
 {
 
 	int x, y, width, height, palette;
@@ -135,6 +137,7 @@ static void draw_object(mame_bitmap* bitmap, const rectangle* cliprect, UINT32 w
 	x = ((w1 >> 0) & 0x3ff);
 	if (x & 0x200)
 		x |= ~0x1ff;
+	x += scroll_x;
 
 	y = ((w1 >> 16) & 0x3ff);
 	if (y & 0x200)
@@ -146,7 +149,25 @@ static void draw_object(mame_bitmap* bitmap, const rectangle* cliprect, UINT32 w
 
 	v = (UINT8*)&jc.m_vram[address / 4];
 
-	if (address >= 0xf8000 || width == 0 || height == 0)
+	if (width == 0 || height == 0)
+		return;
+
+	/*
+	 * The objects with this bit are opaque masks, used to hide the left and
+	 * right borders of the screen. They have no graphics data in the VRAM.
+	 */
+	if (w2 & 0x20000) {
+		rectangle mask;
+		mask.min_x = MAX(x, cliprect->min_x);
+		mask.max_x = MIN(x + width - 1, cliprect->max_x);
+		mask.min_y = MAX(y, cliprect->min_y);
+		mask.max_y = MIN(y + height - 1, cliprect->max_y);
+		if (mask.min_x <= mask.max_x && mask.min_y <= mask.max_y)
+			fillbitmap(bitmap, get_black_pen(), &mask);
+		return;
+	}
+
+	if (address >= 0xf8000)
 		return;
 
 	x1 = x;
@@ -165,21 +186,21 @@ static void draw_object(mame_bitmap* bitmap, const rectangle* cliprect, UINT32 w
 		ix = abs(cliprect->min_x - x1);
 		x1 = cliprect->min_x;
 	}
-	if (x2 > cliprect->max_x) {
-		x2 = cliprect->max_x;
+	if (x2 > cliprect->max_x + 1) {
+		x2 = cliprect->max_x + 1;
 	}
 	if (y1 < cliprect->min_y) {
 		iy = abs(cliprect->min_y - y1);
 		y1 = cliprect->min_y;
 	}
-	if (y2 > cliprect->max_y) {
-		y2 = cliprect->max_y;
+	if (y2 > cliprect->max_y + 1) {
+		y2 = cliprect->max_y + 1;
 	}
 
 	if (!color_depth) {
 		for (j = y1; j < y2; j++) {
 			UINT16* d = JC_BITMAP16(bitmap, j, 0);
-			int index = (iy * (width / 2)) + ix;
+			int index = (iy * (width / 2)) + ix / 2;
 
 			for (i = x1; i < x2; i += 2) {
 				UINT8 pen = (v[BYTE4_XOR_BE(index)] & 0xf0) >> 4;
@@ -253,11 +274,20 @@ VIDEO_UPDATE(taitojc)
 {
 
 	int i;
+	int scroll_x;
 	UINT16 start_offs;
 
 	fillbitmap(bitmap, 0, cliprect);
 
 	start_offs = jc.m_objlist[0xfc4 / 4] & 0x2000 ? (0x800 / 4) : (0x400 / 4);
+
+	/*
+	 * Horizontal scroll of the objects of the first bank, in 1/16 of pixel.
+	 * Side by Side and Densha de GO! set -8 pixels to align the objects to the
+	 * 3D view, like the frame of the rear-view mirror. The registers of the other
+	 * banks are not used, because they also enable a zoom that is not emulated.
+	 */
+	scroll_x = start_offs == 0x400 / 4 ? (INT16)(jc.m_objlist[0xd18 / 4] & 0xffff) >> 4 : 0;
 
 	if ((jc.m_objlist[0xfc4 / 4] & 0x0000ffff) != 0x0000 && (jc.m_objlist[0xfc4 / 4] & 0x0000ffff) != 0x2000 && (jc.m_objlist[0xfc4 / 4] & 0x0000ffff) != 0xf000)
 		logerror("%08x, unknown object flags", jc.m_objlist[0xfc4 / 4]);
@@ -267,7 +297,7 @@ VIDEO_UPDATE(taitojc)
 		UINT32 w2 = jc.m_objlist[i + 1];
 
 		if ((w2 & 0x200000) == 0) {
-			draw_object(bitmap, cliprect, w1, w2);
+			draw_object(bitmap, cliprect, w1, w2, scroll_x);
 		}
 	}
 
@@ -278,7 +308,7 @@ VIDEO_UPDATE(taitojc)
 		UINT32 w2 = jc.m_objlist[i + 1];
 
 		if ((w2 & 0x200000) != 0) {
-			draw_object(bitmap, cliprect, w1, w2);
+			draw_object(bitmap, cliprect, w1, w2, scroll_x);
 		}
 	}
 

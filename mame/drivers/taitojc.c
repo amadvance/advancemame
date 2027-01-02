@@ -1215,7 +1215,12 @@ static MACHINE_DRIVER_START(taitojc)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(512, 400)
-	MDRV_VISIBLE_AREA(0, 511, 0, 399)
+
+	/*
+	 * The games hide the columns outside 9-487 with masks, and the 3D view is
+	 * centered at 248x200, without reaching the last lines of the screen.
+	 */
+	MDRV_VISIBLE_AREA(8, 487, 4, 395)
 	MDRV_PALETTE_LENGTH(32768)
 
 	MDRV_VIDEO_START(taitojc)
@@ -1238,8 +1243,19 @@ static MACHINE_DRIVER_START(dangcurv)
 	MDRV_VISIBLE_AREA(0, 495, 8, 391)
 MACHINE_DRIVER_END
 
+static MACHINE_DRIVER_START(landgear)
+	MDRV_IMPORT_FROM(taitojc)
+
+	/* the objects are not scrolled, and the masks hide the columns outside 17-495 */
+	MDRV_VISIBLE_AREA(16, 495, 0, 399)
+MACHINE_DRIVER_END
+
 static MACHINE_DRIVER_START(dendego2)
 	MDRV_IMPORT_FROM(taitojc)
+
+	/* the status at the top of the screen starts from the first line */
+	MDRV_VISIBLE_AREA(8, 487, 0, 399)
+
 	MDRV_SOUND_ADD(OKIM6295, 1056000 / 132)
 	MDRV_SOUND_CONFIG(okim6295_interface_region_2)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.20)
@@ -2297,10 +2313,10 @@ ROM_END
 
 GAME(1995, dangcurv, 0, dangcurv, dangcurv, dangcurv, ROT0, "Taito", "Dangerous Curves (Ver 2.9 O)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1995, dangcurvj, dangcurv, dangcurv, dangcurv, dangcurv, ROT0, "Taito", "Dangerous Curves (Ver 2.2 J)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAME(1995, landgear, 0, taitojc, landgear, taitojc, ROT0, "Taito", "Landing Gear (Ver 4.2 O)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAME(1995, landgearj, landgear, taitojc, landgear, taitojc, ROT0, "Taito", "Landing Gear (Ver 4.2 J)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAME(1995, landgeara, landgear, taitojc, landgear, taitojc, ROT0, "Taito", "Landing Gear (Ver 3.1 O)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAME(1995, landgearja, landgear, taitojc, landgear, taitojc, ROT0, "Taito", "Landing Gear (Ver 3.0 J)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1995, landgear, 0, landgear, landgear, taitojc, ROT0, "Taito", "Landing Gear (Ver 4.2 O)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1995, landgearj, landgear, landgear, landgear, taitojc, ROT0, "Taito", "Landing Gear (Ver 4.2 J)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1995, landgeara, landgear, landgear, landgear, taitojc, ROT0, "Taito", "Landing Gear (Ver 3.1 O)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1995, landgearja, landgear, landgear, landgear, taitojc, ROT0, "Taito", "Landing Gear (Ver 3.0 J)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1996, sidebs, 0, taitojc, sidebs, taitojc, ROT0, "Taito", "Side by Side (Ver 3.0 OK)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1996, sidebsj, sidebs, taitojc, sidebs, taitojc, ROT0, "Taito", "Side by Side (Ver 2.7 J)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1996, sidebsja, sidebs, taitojc, sidebs, taitojc, ROT0, "Taito", "Side by Side (Ver 2.6 J)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
