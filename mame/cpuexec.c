@@ -9,6 +9,9 @@
  *
  * - The interleave computation stops at MAX_CPU, as a machine with MAX_CPU
  *   CPUs has no dummy CPU at the end of the list.
+ * - The time is converted to cycles exactly, with a multiplication by the
+ *   reciprocal of the cycle period, that is faster than a division. MAME
+ *   divides by the period reduced to 32 bits, that is approximated.
  */
 
 #include <math.h>
@@ -84,15 +87,36 @@ static int cycles_running;
 static int cycles_stolen;
 
 /*
- * Approximate time-to-cycle conversion using a cached long double
- * reciprocal. There is deliberately no integer quotient correction, so
- * rounding can move values near a cycle boundary to the adjacent cycle.
+ * Exact time-to-cycle conversion, with a multiplication by the reciprocal of
+ * the CPU period in place of the slower 64-bit division. It uses only
+ * integers, so the result is the same on all the hosts, and it does not
+ * need the long double of ARM, that is emulated in software.
  * Recompute the reciprocal whenever the CPU period changes.
  */
 static struct {
 	subseconds_t divisor;
-	long double reciprocal;
+	UINT64 reciprocal; /* 2^64 / divisor, rounded down */
 } cycle_division[MAX_CPU];
+
+/**
+ * High 64 bits of the product
+ */
+INLINE UINT64 mul_high_u64(UINT64 a, UINT64 b)
+{
+#ifdef __SIZEOF_INT128__
+	return (UINT64)(((unsigned __int128)a * b) >> 64);
+#else
+	UINT64 al = (UINT32)a;
+	UINT64 ah = a >> 32;
+	UINT64 bl = (UINT32)b;
+	UINT64 bh = b >> 32;
+	UINT64 low = al * bl;
+	UINT64 mid = ah * bl + (low >> 32);
+	UINT64 cross = al * bh + (UINT32)mid;
+
+	return ah * bh + (mid >> 32) + (cross >> 32);
+#endif
+}
 
 INLINE int cpu_time_to_cycles(int cpunum, mame_time time)
 {
@@ -100,10 +124,13 @@ INLINE int cpu_time_to_cycles(int cpunum, mame_time time)
 	if (time.subseconds >= 0 && period > 0) {
 		subseconds_t quotient;
 		if (cycle_division[cpunum].divisor != period) {
-			cycle_division[cpunum].reciprocal = 1.0L / (long double)period;
+			cycle_division[cpunum].reciprocal = ~(UINT64)0 / period;
 			cycle_division[cpunum].divisor = period;
 		}
-		quotient = (subseconds_t)((long double)time.subseconds * cycle_division[cpunum].reciprocal);
+		quotient = mul_high_u64(time.subseconds, cycle_division[cpunum].reciprocal);
+		/* less than one second, below 2^60, the quotient is at most one less than the exact one */
+		if (time.subseconds - quotient * period >= period)
+			++quotient;
 		return time.seconds * cycles_per_second[cpunum] + quotient;
 	}
 	return MAME_TIME_TO_CYCLES(cpunum, time);
