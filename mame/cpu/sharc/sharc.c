@@ -329,7 +329,6 @@ typedef struct {
 	UINT8* jit_len; /* the instructions of each block */
 	UINT8* jit_codemap; /* the words of the internal memory with translated instructions */
 	int jit_dirty; /* translated code was written: drop everything at the next dispatch */
-	UINT32 jit_lend; /* LADDR while the loop stack is not empty, else ~0 */
 } sharc_instance;
 
 #define SHARC_MAX_INSTANCES 8
