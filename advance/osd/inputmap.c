@@ -225,6 +225,59 @@ static void inputmap_second_stick_buttons(input_port_entry* list)
 	}
 }
 
+/**
+ * Replace the codes of the gamepad in a default sequence of alternative codes.
+ * The ones of the other devices are kept.
+ * \param code Code of the gamepad to use. CODE_NONE to only remove the old ones.
+ */
+static void inputmap_gamepad_set(input_seq* seq, int player, input_code code)
+{
+	input_code joy_begin = JOYCODE_1_LEFT + player * (JOYCODE_2_LEFT - JOYCODE_1_LEFT);
+	input_code joy_end = joy_begin + (JOYCODE_2_LEFT - JOYCODE_1_LEFT);
+	input_seq src;
+	int mac = 0;
+	int i;
+
+	seq_copy(&src, seq);
+	seq_set_0(seq);
+
+	for (i = 0; i < SEQ_MAX && src.code[i] != CODE_NONE; ++i) {
+		if (src.code[i] == CODE_OR || (src.code[i] >= joy_begin && src.code[i] < joy_end))
+			continue;
+		if (mac != 0)
+			seq->code[mac++] = CODE_OR;
+		seq->code[mac++] = src.code[i];
+	}
+
+	if (code != CODE_NONE) {
+		if (mac != 0)
+			seq->code[mac++] = CODE_OR;
+		seq->code[mac++] = code;
+	}
+}
+
+/**
+ * Add the digital triggers of the gamepad to a vertical dial without a free stick.
+ * The analog triggers are instead read as a speed, and as buttons they would move the dial
+ * at full speed from half of their range.
+ * The dials with the default keys are not changed, as the driver has to set other ones
+ * to not share them with the first stick.
+ */
+static void inputmap_second_stick_dial(input_port_entry* list)
+{
+	input_port_entry* port;
+
+	for (port = list; port->type != IPT_END; ++port) {
+		if (port->type != IPT_DIAL_V || !inputmap_second_stick_get(list, port->player))
+			continue;
+
+		if (seq_get_1(&port->analog.decseq) != CODE_DEFAULT)
+			inputmap_gamepad_set(&port->analog.decseq, port->player, advance_input_pedal_digital_get(port->player, IPT_PEDAL2));
+		if (seq_get_1(&port->analog.incseq) != CODE_DEFAULT)
+			inputmap_gamepad_set(&port->analog.incseq, port->player, advance_input_pedal_digital_get(port->player, IPT_PEDAL));
+	}
+}
+
 #define PEDAL_BUTTON_MAX (IPT_BUTTON10 - IPT_BUTTON1 + 1)
 
 /**
@@ -431,37 +484,6 @@ static void inputmap_pedal_buttons(input_port_entry* list)
 }
 
 /**
- * Replace the codes of the gamepad in a default sequence of alternative codes.
- * The ones of the other devices are kept.
- * \param code Code of the gamepad to use. CODE_NONE to only remove the old ones.
- */
-static void inputmap_gamepad_set(input_seq* seq, int player, input_code code)
-{
-	input_code joy_begin = JOYCODE_1_LEFT + player * (JOYCODE_2_LEFT - JOYCODE_1_LEFT);
-	input_code joy_end = joy_begin + (JOYCODE_2_LEFT - JOYCODE_1_LEFT);
-	input_seq src;
-	int mac = 0;
-	int i;
-
-	seq_copy(&src, seq);
-	seq_set_0(seq);
-
-	for (i = 0; i < SEQ_MAX && src.code[i] != CODE_NONE; ++i) {
-		if (src.code[i] == CODE_OR || (src.code[i] >= joy_begin && src.code[i] < joy_end))
-			continue;
-		if (mac != 0)
-			seq->code[mac++] = CODE_OR;
-		seq->code[mac++] = src.code[i];
-	}
-
-	if (code != CODE_NONE) {
-		if (mac != 0)
-			seq->code[mac++] = CODE_OR;
-		seq->code[mac++] = code;
-	}
-}
-
-/**
  * Setup the default codes of all the types of port from the gamepads present.
  * \param defaults Default codes before any customization of the user. It must remain valid.
  */
@@ -491,6 +513,7 @@ static void inputmap_game_list_setup(input_port_entry* list)
 {
 	inputmap_second_stick_keys(list);
 	inputmap_second_stick_buttons(list);
+	inputmap_second_stick_dial(list);
 	/* the last one, as it keeps the codes added to the buttons by the previous ones */
 	inputmap_pedal_buttons(list);
 }

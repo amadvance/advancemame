@@ -92,6 +92,8 @@
  * on the trigger and shoulder of the same hand. The buttons of the panels with
  * two rows of three buttons have also their types, to keep the two rows on the
  * gamepad. There is also a second analog stick for the same player.
+ * The OSD code can report the speed of a relative control, to move a dial with
+ * the pressure of the analog triggers.
  * The sampled inputs can be saved and restored, to let the remote control repeat
  * exactly the same frames after loading a state.
  */
@@ -2533,6 +2535,12 @@ static void update_analog_port(int portnum)
 		/* also note that the last input was not a digital one */
 		if (analog_type == ANALOG_TYPE_RELATIVE && rawvalue != 0) {
 			delta = rawvalue;
+			info->lastdigital = 0;
+		}
+
+		/* AdvanceMAME: a speed moves like a key held down, but with a variable step */
+		if (analog_type == ANALOG_TYPE_SPEED) {
+			delta = (INT32)((double)port->analog.delta * rawvalue / 65536 * info->keyscale);
 			info->lastdigital = 0;
 		}
 

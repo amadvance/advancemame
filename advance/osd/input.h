@@ -88,7 +88,7 @@
 /* The ANALOG value can be changed without limitation. */
 #define ANALOG_TYPE_SPECIAL DIGITAL_TYPE_SPECIAL
 #define ANALOG_TYPE_MOUSE 5 /* Mouse - NAAAXXXTTT */
-#define ANALOG_TYPE_JOY 6 /* Joy - PNAAASSSXXXTTT */
+#define ANALOG_TYPE_JOY 6 /* Joy - DPNAAASSSXXXTTT */
 #define ANALOG_TYPE_BALL 7 /* Ball - NAAAXXXTTT */
 #define ANALOG_TYPE_GET(i) DIGITAL_TYPE_GET(i)
 
@@ -110,6 +110,12 @@
  * Its full range is remapped to the pedal range, from 0 when released to -65536 when fully pressed.
  */
 #define ANALOG_JOY_PEDAL (1 << 13)
+/**
+ * Flag of a trigger moving a dial in the decrement direction.
+ * It's used only with ANALOG_JOY_PEDAL, by the automatic assignment of the dials.
+ */
+#define ANALOG_JOY_DECREMENT (1 << 14)
+#define ANALOG_JOY_DECREMENT_GET(i) (((i) >> 14) & 0x1)
 
 /* Analog Joy/ball */
 #define ANALOG_BALL_DEV_GET(i) (((i) >> 3) & 0x7)

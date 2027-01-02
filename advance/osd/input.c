@@ -434,6 +434,11 @@ static char input_name_map[INPUT_DIGITAL_MAX][INPUT_NAME_MAX];
 #define INPUT_ANALOG_MOUSE_Y 18
 /*@}*/
 
+/**
+ * Dead zone of the triggers used as the speed of a dial, in the range 0-65536.
+ */
+#define TRIGGER_SPEED_DEAD (65536 / 32)
+
 struct analog_axe_info {
 	const char* control;
 	const char* axe;
@@ -2042,7 +2047,7 @@ static unsigned search_analog_control(unsigned player, const char* stick_name, c
 /**
  * Check if an axe is reserved to another control when the second stick is in use.
  * The analog stick keeps only the first stick, and the paddle only the second one.
- * The vertical dial gets nothing, because its axes are the ones of the trackball used with
+ * The vertical dial gets no stick, because its axes are the ones of the trackball used with
  * the first stick, like in Shootout Pool, and one movement would move both.
  */
 static adv_bool analog_axe_is_reserved(unsigned control, const char* axe_name)
@@ -2061,6 +2066,31 @@ static adv_bool analog_axe_is_reserved(unsigned control, const char* axe_name)
 	}
 
 	return 0;
+}
+
+/**
+ * Assign the analog triggers to a dial, to control its speed with the pressure.
+ * The right trigger increments and the left one decrements.
+ */
+static unsigned input_setup_analog_dial_trigger(unsigned player, unsigned* seq, unsigned mac)
+{
+	static const unsigned CONTROL[2] = { INPUT_ANALOG_PEDAL, INPUT_ANALOG_PEDAL2 };
+	unsigned i, k;
+
+	for (i = 0; i < 2; ++i) {
+		const struct analog_info* info = &ANALOG_INFO[CONTROL[i]];
+		unsigned begin = mac;
+
+		for (k = 0; info->map[k].control; ++k)
+			mac = search_analog_control(player, info->map[k].control, info->map[k].axe, info->map[k].pedal, 0, seq, mac, INPUT_MAP_MAX - 1);
+
+		if (CONTROL[i] == INPUT_ANALOG_PEDAL2) {
+			for (k = begin; k < mac; ++k)
+				seq[k] |= ANALOG_JOY_DECREMENT;
+		}
+	}
+
+	return mac;
 }
 
 /**
@@ -2083,6 +2113,16 @@ static void input_setup_analog_auto(struct advance_input_context* context, unsig
 	/* without a real Z axe use the second stick in vertical, as it's usually a throttle */
 	if (second && control == INPUT_ANALOG_STICK_Z && mac == 0)
 		mac = search_analog_control(player, "stick", "ry", 0, centered, seq, mac, INPUT_MAP_MAX - 1);
+
+	/* use the triggers only if there is no stick, or if all of them are used by other controls */
+	if (control == INPUT_ANALOG_DIAL_Y) {
+		for (k = 0; k < mac; ++k) {
+			if (ANALOG_TYPE_GET(seq[k]) == ANALOG_TYPE_JOY)
+				break;
+		}
+		if (k == mac)
+			mac = input_setup_analog_dial_trigger(player, seq, mac);
+	}
 
 	seq[mac] = ANALOG_SPECIAL_NONE;
 }
@@ -2187,6 +2227,8 @@ static void input_setup_log_analog(struct advance_input_context* context, unsign
 					log_std((" -%s[%d,%d,%d]", name, d, s, a));
 				else
 					log_std((" %s[%d,%d,%d]", name, d, s, a));
+				if (ANALOG_JOY_DECREMENT_GET(v))
+					log_std((" (decrement)"));
 			} else if (ANALOG_TYPE_GET(v) == ANALOG_TYPE_MOUSE) {
 				unsigned d = ANALOG_MOUSE_DEV_GET(v);
 				unsigned a = ANALOG_MOUSE_AXE_GET(v);
@@ -2982,7 +3024,10 @@ adv_bool advance_input_digital_pressed(struct advance_input_context* context, un
  * If absolute is returned, the value is used to scale
  * the digital input in mame/intport.c:update_analog_port().
  *
- * Analog absolute inputs return a value between -65536 and +65536.
+ * The triggers assigned to a dial return a speed, because their position has a limited
+ * range, and a dial can turn forever.
+ *
+ * Analog absolute and speed inputs return a value between -65536 and +65536.
  *
  * \param player Player.
  * \param control Control to read. One of INPUT_ANALOG_*.
@@ -2994,6 +3039,7 @@ static int advance_input_analog_read(struct advance_input_context* context, unsi
 	unsigned n;
 	int absolute = 0;
 	int relative = 0;
+	int speed = 0;
 	unsigned last;
 
 	assert(context->state.active_flag != 0);
@@ -3019,7 +3065,16 @@ static int advance_input_analog_read(struct advance_input_context* context, unsi
 				/* without remapping, the trigger at rest would be a fully pressed pedal */
 				if (ANALOG_JOY_PEDAL_GET(v))
 					z = -(z + 65536) / 2;
-				absolute += z;
+				if (ANALOG_JOY_PEDAL_GET(v) && (control == INPUT_ANALOG_DIAL_X || control == INPUT_ANALOG_DIAL_Y)) {
+					/* a trigger not fully at rest would turn the dial forever */
+					z = -z - TRIGGER_SPEED_DEAD;
+					if (z > 0) {
+						z = (long long)z * 65536 / (65536 - TRIGGER_SPEED_DEAD);
+						speed += ANALOG_JOY_DECREMENT_GET(v) ? -z : z;
+					}
+				} else {
+					absolute += z;
+				}
 			}
 		} else if (ANALOG_TYPE_GET(v) == ANALOG_TYPE_MOUSE) {
 			unsigned m = ANALOG_MOUSE_DEV_GET(v);
@@ -3060,6 +3115,17 @@ static int advance_input_analog_read(struct advance_input_context* context, unsi
 		relative = -65536;
 	if (relative > 65536)
 		relative = 65536;
+
+	if (speed < -65536)
+		speed = -65536;
+	if (speed > 65536)
+		speed = 65536;
+
+	/* when the triggers are released the other devices are used */
+	if (speed != 0) {
+		*value = speed;
+		return ANALOG_TYPE_SPEED;
+	}
 
 	last = context->config.analog_map[player][control].last;
 
@@ -3226,7 +3292,7 @@ INT32 osd_get_analog_value(unsigned type, unsigned player, int* analog_type)
 		break;
 	}
 
-	log_debug(("emu:input: osd_get_analog_value() -> %d, %s\n", value, value_type == ANALOG_TYPE_RELATIVE ? "relative" : value_type == ANALOG_TYPE_ABSOLUTE ? "absolute" : "none"));
+	log_debug(("emu:input: osd_get_analog_value() -> %d, %s\n", value, value_type == ANALOG_TYPE_RELATIVE ? "relative" : value_type == ANALOG_TYPE_ABSOLUTE ? "absolute" : value_type == ANALOG_TYPE_SPEED ? "speed" : "none"));
 
 	*analog_type = value_type;
 	return value;

@@ -32,7 +32,8 @@
 enum {
 	ANALOG_TYPE_NONE = 0,
 	ANALOG_TYPE_ABSOLUTE = 1,
-	ANALOG_TYPE_RELATIVE = 2
+	ANALOG_TYPE_RELATIVE = 2,
+	ANALOG_TYPE_SPEED = 3 /* speed of a relative control, 65536 is one key step for each frame */
 };
 
 enum {
