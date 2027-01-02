@@ -31,6 +31,9 @@
  * PVR_RENDER_SORT_TRANSLUCENT sorts by depth the translucent strips, used by the
  * NAOMI and System SP games, which draw the background after the lights over it.
  * Only the opaque pixels of the sorted strips write the depth.
+ * The background plane is opaque if it does not use the alpha, as in Flycast,
+ * for the sea and the shots of Exzeal in Shooting Love 2007, blended with the
+ * destination alpha.
  * An OpenGL renderer, in powervr2gl.c, can replace the software one. The
  * timing and the interrupts are the same.
  * The save states contain the lists received by the tile accelerator, and they
@@ -1630,6 +1633,13 @@ static WRITE32_HANDLER(startrender_w)
 			/* Read the tile table before the worker writes the framebuffer. */
 			render_job.background = program_read_dword_64le(0x05000000 |
 					((((isp_backgnd_t & 0xfffff8) >> 1) + 24) & PVR_VRAM_MASK));
+			/*
+			 * Without the use alpha bit in the TSP word the plane is opaque, whatever
+			 * the alpha of its color. The games blend with the destination alpha over it.
+			 */
+			if (!(program_read_dword_64le(0x05000000 |
+				((((isp_backgnd_t & 0xfffff8) >> 1) + 4) & PVR_VRAM_MASK)) & 0x100000))
+				render_job.background |= 0xff000000;
 			for (tile = 0; tile < count; tile++, address += stride) {
 				UINT32 entry = program_read_dword_64le(0x05000000 | (address & PVR_VRAM_MASK));
 				render_job.tile[tile] = (entry >> 2) & 0xfff;
