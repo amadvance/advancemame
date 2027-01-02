@@ -39,6 +39,9 @@ $(DOCOBJ)/%.html : $(srcdir)/doc/%.d | $(D2)
 $(DOCOBJ)/%.hh : $(srcdir)/doc/%.d | $(D2)
 	$(D2OBJ)/advd2 frame < $< > $@
 
+$(DOCOBJ)/%.xml : $(srcdir)/doc/%.d | $(D2)
+	$(D2OBJ)/advd2 xml < $< > $@
+
 $(DOCOBJ)/%.1 : $(srcdir)/doc/%.d | $(D2)
 	$(D2OBJ)/advd2 man < $< > $@
 

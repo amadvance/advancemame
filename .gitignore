@@ -61,6 +61,7 @@ doc/*.1
 doc/*.hh
 doc/*.html
 doc/*.txt
+doc/*.xml
 
 # extra dirs
 reference/
