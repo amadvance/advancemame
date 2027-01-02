@@ -21,6 +21,10 @@
  *   instruction's C handler instead. In the same way an operation with an
  *   uncommon result (NaN, infinity, denormal, integer overflow) runs its C
  *   function;
+ * - a delayed branch does not end the block, that goes on with its two
+ *   delay slots. The address after them is in NFADDR, as the interpreter
+ *   keeps it, so the block can leave also between them, with the branch
+ *   pending. The jumps without a compute operation are native code;
  * - any other instruction (jumps, calls, loops, stack and system register
  *   writes, IDLE) ends the block: it runs with the whole state up to date
  *   and the interpreter's steps after it;
@@ -33,10 +37,15 @@
  *   (the cycle count changed) leaves after the instruction.
  *
  * A block only starts with no delayed branch pending, no system register
- * write latency and no DMA running, and only when the whole of it fits in
- * the timeslice, so every instruction runs with the same cycles as in the
- * interpreter. The ASTAT history (astat_old ...) is only read by the loop
- * step, so it is written only where the block leaves.
+ * write latency and no DMA running, so every instruction runs with the same
+ * cycles as in the interpreter. It always runs to its end, also over the
+ * timeslice: the timeslices are often shorter than a few blocks, and the
+ * instructions left at their end are too many for the interpreter. The
+ * cycles in excess, less than SHARC_JIT_MAX_BLOCK, are in the returned
+ * count, and the scheduler takes them from the next timeslice.
+ *
+ * The ASTAT history (astat_old ...) is only read by the loop step, so it
+ * is written only where the block leaves.
  *
  * Writes over translated code (by any instruction, the DMA or the host)
  * drop every translation at the next dispatch; reset and a loaded state
@@ -110,7 +119,8 @@ static int sharc_jit_ureg_ok(int ureg)
 enum {
 	SJ_FULL, /* ends the block, with the whole state up to date */
 	SJ_PURE, /* registers only */
-	SJ_PURE_MEM /* registers and memory: it may reach a driver handler, stall or write code */
+	SJ_PURE_MEM, /* registers and memory: it may reach a driver handler, stall or write code */
+	SJ_BRANCH /* delayed branch, with at least one of its delay slots in the block */
 };
 
 static int sharc_jit_kind(UINT64 op)
@@ -133,6 +143,23 @@ static int sharc_jit_kind(UINT64 op)
 	if (h == sharcop_dm_to_ureg_direct || h == sharcop_pm_to_ureg_direct || h == sharcop_dm_to_ureg_indirect || h == sharcop_pm_to_ureg_indirect)
 		return sharc_jit_ureg_ok((int)((op >> 32) & 0xff)) ? SJ_PURE_MEM : SJ_FULL;
 	return SJ_FULL;
+}
+
+/**
+ * Whether an instruction is a delayed branch that only changes the fetch
+ * address, the PC stack, and the registers of its compute operation. The
+ * loop abort and the clear interrupt also change the state that a block
+ * supposes constant.
+ */
+static int sharc_jit_delayed(UINT64 op)
+{
+	void (*h)(void) = sharc_op[(op >> 39) & 0x1ff];
+
+	if (!op_get_jump_j(op))
+		return 0;
+	if (h == sharcop_direct_jump || h == sharcop_relative_jump || h == sharcop_indirect_jump || h == sharcop_relative_jump_compute)
+		return !op_get_jump_la(op) && !op_get_jump_ci(op);
+	return h == sharcop_direct_call || h == sharcop_relative_call || h == sharcop_indirect_call || h == sharcop_relative_call_compute || h == sharcop_rts;
 }
 
 /**
@@ -228,6 +255,7 @@ typedef struct {
 	sharc_instance* inst;
 	UINT32 pc; /* the first instruction */
 	int n; /* number of instructions */
+	int branch; /* the delayed branch, over the last instruction if there is none */
 	UINT64 ops[SHARC_JIT_MAX_BLOCK];
 	UINT8 kind[SHARC_JIT_MAX_BLOCK];
 
@@ -272,13 +300,45 @@ static void sharc_jit_emit_cycles(struct sljit_compiler* C, int count)
 /**
  * PC = pc and the linear fetch addresses after it
  */
-static void sharc_jit_emit_pipeline(struct sljit_compiler* C, UINT32 pc)
+static void sharc_jit_emit_linear(struct sljit_compiler* C, UINT32 pc)
 {
 	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SLJIT_IMM, pc);
 	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(pc), SLJIT_R0, 0);
 	sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 1);
 	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(daddr), SLJIT_R0, 0);
 	sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 1);
+	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(faddr), SLJIT_R0, 0);
+	sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 1);
+	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(nfaddr), SLJIT_R0, 0);
+}
+
+/**
+ * The pipeline addresses after the instruction 'i' of the block. From the
+ * delayed branch on, NFADDR holds the address after the delay slots.
+ */
+static void sharc_jit_emit_pipeline(sharc_jit_ctx* x, int i)
+{
+	struct sljit_compiler* C = x->C;
+	UINT32 pc = x->pc + i;
+	int slot = i - x->branch;
+
+	if (slot < 0) {
+		sharc_jit_emit_linear(C, pc);
+		return;
+	}
+
+	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(pc), SLJIT_IMM, pc);
+	if (slot < 2)
+		sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(daddr), SLJIT_IMM, pc + 1);
+	if (slot == 0) {
+		sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(faddr), SLJIT_IMM, pc + 2);
+		return;
+	}
+	sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SJ_REG(nfaddr));
+	if (slot == 2) {
+		sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(daddr), SLJIT_R0, 0);
+		sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 1);
+	}
 	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(faddr), SLJIT_R0, 0);
 	sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R0, 0, SLJIT_R0, 0, SLJIT_IMM, 1);
 	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(nfaddr), SLJIT_R0, 0);
@@ -1408,6 +1468,7 @@ static int sharc_jit_sets_astat(UINT64 op)
 	void (*h)(void) = sharc_op[(op >> 39) & 0x1ff];
 
 	if (h == sharcop_nop || h == sharcop_modify || h == sharcop_imm_to_ureg || h == sharcop_imm_to_dmpm ||
+		h == sharcop_direct_jump || h == sharcop_relative_jump || h == sharcop_direct_call || h == sharcop_relative_call ||
 		h == sharcop_dm_to_ureg_direct || h == sharcop_pm_to_ureg_direct || h == sharcop_dm_to_ureg_indirect || h == sharcop_pm_to_ureg_indirect ||
 		h == sharcop_ureg_to_dm_direct || h == sharcop_ureg_to_pm_direct || h == sharcop_ureg_to_dm_indirect || h == sharcop_ureg_to_pm_indirect)
 		return 0;
@@ -1417,13 +1478,57 @@ static int sharc_jit_sets_astat(UINT64 op)
 }
 
 /**
+ * The delayed branch: NFADDR is the address after the two delay slots
+ */
+static void sharc_jit_emit_branch(sharc_jit_ctx* x, int i)
+{
+	struct sljit_compiler* C = x->C;
+	UINT64 op = x->ops[i];
+	UINT32 pc = x->pc + i;
+	void (*h)(void) = sharc_op[(op >> 39) & 0x1ff];
+	int direct = (h == sharcop_direct_jump || h == sharcop_relative_jump);
+
+	if (!direct && ((h != sharcop_indirect_jump && h != sharcop_relative_jump_compute) || op_get_compute(op))) {
+		sharc_jit_emit_opcode(C, op);
+		sharc_jit_emit_linear(C, pc);
+		sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS0V(), SLJIT_IMM, SLJIT_FUNC_ADDR(h));
+		if (x->version[i + 1] != x->version[i])
+			sharc_jit_emit_load_astat(C);
+		return;
+	}
+
+	x->skip = 0;
+	if (op_get_cond(op) != 0x1f) {
+		sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(nfaddr), SLJIT_IMM, pc + 3);
+		sharc_jit_emit_cond(x, op_get_cond(op));
+	}
+	if (h == sharcop_indirect_jump) {
+		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SJ_DAG(1, i, op_get_pmi(op)));
+		sljit_emit_op2(C, SLJIT_ADD32, SLJIT_R0, 0, SLJIT_R0, 0, SJ_DAG(1, m, op_get_pmm(op)));
+		sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(nfaddr), SLJIT_R0, 0);
+	} else {
+		UINT32 address = (UINT32)(op & 0xffffff);
+
+		if (h == sharcop_relative_jump)
+			address = pc + sext32(address, 24);
+		else if (h == sharcop_relative_jump_compute)
+			address = pc + op_get_reladdr(op);
+		sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(nfaddr), SLJIT_IMM, (sljit_s32)address);
+	}
+	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(delay_slot1), SLJIT_IMM, pc);
+	sljit_emit_op1(C, SLJIT_MOV32, SJ_REG(delay_slot2), SLJIT_IMM, pc + 1);
+	if (x->skip)
+		sljit_set_label(x->skip, sljit_emit_label(C));
+}
+
+/**
  * The exit of a stalled instruction: the interpreter's rewind, and the timeslice is over
  */
 static void sharc_jit_emit_stalled(sharc_jit_ctx* x, int i)
 {
 	struct sljit_compiler* C = x->C;
 
-	sharc_jit_emit_pipeline(C, x->pc + i - 1);
+	sharc_jit_emit_pipeline(x, i - 1);
 	if (i == 0) {
 		/* the PC is not always the previous address */
 		sljit_emit_op1(C, SLJIT_MOV32, SLJIT_R0, 0, SJ_LOCAL_PC);
@@ -1451,22 +1556,35 @@ static void* sharc_jit_compile(UINT32 pc, UINT32 lend)
 	memset(x, 0, sizeof(*x));
 	memset(saved, 0, sizeof(saved));
 
-	/* the instructions of the block: the registers and memory ones, and at most one other at the end */
-	for (n = 0; n < SHARC_JIT_MAX_BLOCK && pc + n != lend && sharc_jit_pm_valid(pc + n); ++n) {
+	/*
+	 * The instructions of the block: the registers and memory ones, up to the
+	 * delay slots of a branch, and at most one other at the end.
+	 */
+	x->branch = SHARC_JIT_MAX_BLOCK;
+	for (n = 0; n < SHARC_JIT_MAX_BLOCK && n <= x->branch + 2 && pc + n != lend && sharc_jit_pm_valid(pc + n); ++n) {
 		x->ops[n] = pm_read48(pc + n);
 		x->kind[n] = sharc_jit_kind(x->ops[n]);
 		if (x->kind[n] == SJ_FULL) {
-			++n;
-			break;
+			if (n > x->branch || !sharc_jit_delayed(x->ops[n])) {
+				++n;
+				break;
+			}
+			x->branch = n;
+			x->kind[n] = SJ_BRANCH;
 		}
 		x->version[n + 1] = x->version[n] + sharc_jit_sets_astat(x->ops[n]);
 	}
 	if (n == 0)
 		return NULL;
+	if (x->branch == n - 1) {
+		/* no delay slot in the block */
+		x->kind[n - 1] = SJ_FULL;
+		x->branch = SHARC_JIT_MAX_BLOCK;
+	}
 
 	/* the block may leave at its end, and before or after an instruction reaching a handler */
 	for (i = 0; i < n; ++i) {
-		if (x->kind[i] == SJ_PURE && i != n - 1)
+		if ((x->kind[i] == SJ_PURE || x->kind[i] == SJ_BRANCH) && i != n - 1)
 			continue;
 		/* the last three before, and one more after it */
 		for (k = i - 3; k <= i; ++k)
@@ -1496,7 +1614,7 @@ static void* sharc_jit_compile(UINT32 pc, UINT32 lend)
 		if (x->kind[i] == SJ_FULL) {
 			sharc_jit_emit_opcode(C, x->ops[i]);
 			sharc_jit_emit_cycles(C, i - synced);
-			sharc_jit_emit_pipeline(C, pc + i);
+			sharc_jit_emit_pipeline(x, i);
 			sljit_emit_icall(C, SLJIT_CALL, SLJIT_ARGS0(W), SLJIT_IMM, SLJIT_FUNC_ADDR(sharc_jit_full));
 			full_stall = sljit_emit_cmp(C, SLJIT_NOT_EQUAL, SLJIT_R0, 0, SLJIT_IMM, 0);
 			/* the register still has the value before the instruction */
@@ -1507,6 +1625,11 @@ static void* sharc_jit_compile(UINT32 pc, UINT32 lend)
 
 		if (x->version[i + 1] != x->version[i] && saved[x->version[i]])
 			sljit_emit_op1(C, SLJIT_MOV32, SJ_LOCAL_ASTAT(x->version[i]), SJ_ASTAT, 0);
+
+		if (x->kind[i] == SJ_BRANCH) {
+			sharc_jit_emit_branch(x, i);
+			continue;
+		}
 
 		x->nslow = 0;
 		x->skip = 0;
@@ -1536,7 +1659,7 @@ static void* sharc_jit_compile(UINT32 pc, UINT32 lend)
 	/* the end of a block of registers and memory instructions */
 	if (x->kind[n - 1] != SJ_FULL) {
 		sharc_jit_emit_cycles(C, n - synced);
-		sharc_jit_emit_pipeline(C, pc + n - 1);
+		sharc_jit_emit_pipeline(x, n - 1);
 		sharc_jit_emit_history(x, n, n);
 		sljit_emit_return_void(C);
 	}
@@ -1567,7 +1690,7 @@ static void* sharc_jit_compile(UINT32 pc, UINT32 lend)
 			sljit_set_label(x->exit[i].after[2], l);
 			/* the count was brought up to date before the instruction */
 			sharc_jit_emit_cycles(C, 1);
-			sharc_jit_emit_pipeline(C, pc + i);
+			sharc_jit_emit_pipeline(x, i);
 			/* ASTAT was not loaded again */
 			sharc_jit_emit_history(x, i + 1, i);
 			sljit_emit_return_void(C);
@@ -1580,6 +1703,9 @@ static void* sharc_jit_compile(UINT32 pc, UINT32 lend)
 	}
 	if (full_stall) {
 		sljit_set_label(full_stall, sljit_emit_label(C));
+		/* NFADDR had already moved over the instruction in a delay slot */
+		if (n - 1 > x->branch)
+			sljit_emit_op2(C, SLJIT_SUB32, SJ_REG(nfaddr), SJ_REG(nfaddr), SLJIT_IMM, n - 1 - x->branch);
 		sharc_jit_emit_stalled(x, n - 1);
 	}
 
@@ -1636,9 +1762,6 @@ static int sharc_jit_run(void)
 			return 0;
 		inst->jit_code[a - SHARC_JIT_PM_BASE] = code;
 	}
-
-	if ((int)inst->jit_len[a - SHARC_JIT_PM_BASE] > sharc_icount)
-		return 0;
 
 	((sharc_jit_func)code)(&inst->regs, &sharc_icount, &inst->block[0][0]);
 	return 1;
