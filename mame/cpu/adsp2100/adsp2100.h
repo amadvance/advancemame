@@ -45,8 +45,13 @@ extern void adsp2100_set_nop_loop_skip(int enable);
 /* optional recompiler (adsp2100jit.c): off unless a driver enables it */
 extern int adsp2100_jit_available(void);
 extern void adsp2100_set_jit(int enable);
-/* banked data words must use the live memory map, never cached RAM pointers */
+/*
+ * The data memory map changed: only the words [start, end], none if start > end,
+ * are banked and must use the live map, never cached RAM pointers.
+ */
 extern void adsp2100_jit_banked_data(UINT32 start, UINT32 end);
+/* a handler or another CPU wrote 'data' at the program memory word 'addr' */
+extern void adsp2100_jit_program_changed(UINT32 addr, UINT32 data);
 /* data memory words [start, end] read through a handler with no side effects */
 extern void adsp2100_jit_pure_read(UINT32 start, UINT32 end);
 

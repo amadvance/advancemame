@@ -24,7 +24,7 @@
  * the word written; boot loads, reset and a loaded state drop them all.
  *
  * Off unless a driver enables it with adsp2100_set_jit(); used by
- * Killer Instinct and Denver DCS. The interpreter is unchanged: its code is the
+ * all the DCS boards. The interpreter is unchanged: its code is the
  * same functions with fast = 0.
  */
 
@@ -107,6 +107,7 @@ static UINT8 adsp_dm_banked[0x4000];
 void adsp2100_jit_banked_data(UINT32 start, UINT32 end)
 {
 	UINT32 a;
+	memset(adsp_dm_banked, 0, sizeof(adsp_dm_banked));
 	for (a = start; a <= end && a < 0x4000; a++)
 		adsp_dm_banked[a] = 1;
 	/*
@@ -216,6 +217,12 @@ static void adsp_jit_pgm_write(UINT32 addr, UINT32 data)
 			adsp_jit_code[s] = NULL;
 			adsp2100_pgm_dirty = 1;
 		}
+}
+
+void adsp2100_jit_program_changed(UINT32 addr, UINT32 data)
+{
+	if (adsp_jit_code)
+		adsp_jit_pgm_write(addr, data);
 }
 
 /* one instruction class each: adsp2100_execute_op with a constant class */
@@ -1040,6 +1047,15 @@ static int adsp_jit_emit_jump(struct sljit_compiler* C, UINT32 op, UINT32 pc)
 #define AJ_SUBCOUNT(c) do { if (c) sljit_emit_op2(C, SLJIT_SUB32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, (c)); } while (0)
 #define AJ_ADDCOUNT(c) do { if (c) sljit_emit_op2(C, SLJIT_ADD32, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_MEM1(SLJIT_S1), 0, SLJIT_IMM, (c)); } while (0)
 
+/**
+ * Unconditional jumps, calls and returns, always leaving the block
+ */
+static int adsp_jit_leave(UINT32 op)
+{
+	UINT32 k = op >> 16;
+	return (k == 0x0a || k == 0x0b || (k >= 0x18 && k <= 0x1f)) && (op & 15) == 15;
+}
+
 static void* adsp_jit_compile(UINT32 pc)
 {
 	struct sljit_compiler* C = sljit_create_compiler(NULL);
@@ -1058,6 +1074,15 @@ static void* adsp_jit_compile(UINT32 pc)
 	n = 0x4000 - pc;
 	if (n > ADSP_JIT_MAX_BLOCK)
 		n = ADSP_JIT_MAX_BLOCK;
+
+	/*
+	 * Stop where the execution cannot continue. The next words may be
+	 * variables, like in the boot code of the Seattle games, and each
+	 * write to them would drop the block.
+	 */
+	for (i = 0; i < n; i++)
+		if (adsp_jit_leave(adsp_jit_readop(pc + i)))
+			n = i + 1;
 
 	/* the DO loops whose body and end are both in the block: their end can */
 	/* jump back to the body's start inside the block */
@@ -1335,6 +1360,7 @@ static const int adsp_jit_enabled = 0;
 static void adsp_jit_pgm_write(UINT32 addr, UINT32 data) { }
 void adsp2100_jit_pure_read(UINT32 start, UINT32 end) { }
 void adsp2100_jit_banked_data(UINT32 start, UINT32 end) { }
+void adsp2100_jit_program_changed(UINT32 addr, UINT32 data) { }
 static void adsp_jit_run(void) { }
 static void adsp_jit_exit(void) { }
 

@@ -150,6 +150,9 @@
  *
  * The increment of the autobuffer is signed, and the number of samples is computed from
  * its absolute value.
+ *
+ * All the boards run the ADSP with the recompiler of adsp2100jit.c, for speed, that is
+ * informed of the changes of the memory map and of the program memory it cannot see.
  */
 
 #include "driver.h"
@@ -786,6 +789,13 @@ void dcs_init(void)
 
 	dcs_register_state();
 
+	/*
+	 * The external program RAM and the banked ROM are read by handlers
+	 * without side effects.
+	 */
+	adsp2100_jit_pure_read(0x0000, 0x2fff);
+	adsp2100_set_jit(options.jit);
+
 	/* reset the system */
 	dcs_reset(0);
 }
@@ -856,16 +866,20 @@ void dcs2_init(int dram_in_mb, offs_t polling_offset)
 	if (dcs.rev >= 3)
 		memory_set_opbase_handler(dcs.cpunum, dsio_opbase);
 
-	if (dcs.rev == 4) {
+	if (dcs.rev >= 3) {
 		/*
-		 * DMOVLAY, Denver page writes and IDMA temporarily change this
+		 * DMOVLAY, DSIO/Denver page writes and IDMA temporarily change this
 		 * bank. Keep those accesses on the live map instead of embedding
 		 * RAM pointers in translated instructions. Reads have no side effects.
 		 */
 		adsp2100_jit_banked_data(0x0000, 0x1fff);
 		adsp2100_jit_pure_read(0x0000, 0x1fff);
-		adsp2100_set_jit(options.jit);
+	} else {
+		/* the possible positions of the ROM and DRAM pages of the SDRC */
+		adsp2100_jit_pure_read(0x0000, 0x03ff);
+		adsp2100_jit_pure_read(0x3000, 0x37ff);
 	}
+	adsp2100_set_jit(options.jit);
 
 	/* allocate a watchdog timer for HLE transfers */
 	if (HLE_TRANSFERS && dram_in_mb != 0 && dcs.rev < 3)
@@ -895,8 +909,14 @@ static READ16_HANDLER(dcs_dataram_r)
 static WRITE16_HANDLER(dcs_dataram_w)
 {
 	UINT16 newdata = dcs_external_program_ram[offset] >> 8;
+	UINT32 opcode;
 	COMBINE_DATA(&newdata);
-	dcs_external_program_ram[offset] = (newdata << 8) | (dcs_external_program_ram[offset] & 0xff);
+	opcode = (newdata << 8) | (dcs_external_program_ram[offset] & 0xff);
+	if (dcs_external_program_ram[offset] != opcode) {
+		dcs_external_program_ram[offset] = opcode;
+		/* the same RAM holds code, that the recompiler may have translated */
+		adsp2100_jit_program_changed(0x0800 + offset, opcode);
+	}
 }
 
 static WRITE16_HANDLER(dcs_data_bank_select_w)
@@ -985,6 +1005,16 @@ static void sdrc_remap_memory(void)
 
 	/* update the bank pointers */
 	sdrc_update_bank_pointers();
+
+	/*
+	 * The DRAM page moves too often to drop the translations each time,
+	 * so its RAM pointers are never embedded in them.
+	 */
+	if (SDRC_DM_ST != 0) {
+		int baseaddr = (SDRC_DM_ST == 1) ? 0x0000 : (SDRC_DM_ST == 2) ? 0x3000 : 0x3400;
+		adsp2100_jit_banked_data(baseaddr, baseaddr + 0x3ff);
+	} else
+		adsp2100_jit_banked_data(1, 0);
 }
 
 static void sdrc_reset(void)
@@ -1953,8 +1983,11 @@ static int preprocess_stage_1(UINT16 data)
 			if (transfer.type == 0) {
 				if (transfer.writes_left & 1)
 					transfer.temp = data;
-				else
-					program_write_dword(transfer.start++ * 4, (transfer.temp << 8) | (data & 0xff));
+				else {
+					UINT32 opcode = (transfer.temp << 8) | (data & 0xff);
+					program_write_dword(transfer.start * 4, opcode);
+					adsp2100_jit_program_changed(transfer.start++, opcode);
+				}
 			} else
 				data_write_word(transfer.start++ * 2, data);
 			cpuintrf_pop_context();
