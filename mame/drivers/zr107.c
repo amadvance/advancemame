@@ -43,6 +43,9 @@
  * first one, instead of skipping the ones that in MAME have the same
  * default keys of the pedals, because here the pedals are on the triggers
  * of the gamepad.
+ *
+ * The polling of the empty task queue in the main loop is skipped until the
+ * next interrupt, for speed.
  */
 
 /* Network play, force feedback and cabinet sensors are not emulated. */
@@ -65,6 +68,11 @@
 static UINT8 led_reg0 = 0x7f, led_reg1 = 0x7f;
 
 static UINT32* sharc_dataram;
+static UINT32* work_ram;
+static UINT32 idle_pc;
+static UINT32 idle_lr;
+static UINT32 idle_queue;
+static UINT32 idle_flag;
 static UINT32 lanc_ram[0x800];
 
 static UINT8 lanc_status;
@@ -374,7 +382,7 @@ static WRITE32_HANDLER(lanc_ram_w)
 }
 
 static ADDRESS_MAP_START(midnrun_map, ADDRESS_SPACE_PROGRAM, 32)
-	AM_RANGE(0x00000000, 0x000fffff) AM_MIRROR(0x80000000) AM_RAM /* Work RAM */
+	AM_RANGE(0x00000000, 0x000fffff) AM_MIRROR(0x80000000) AM_RAM AM_BASE(&work_ram) /* Work RAM */
 	AM_RANGE(0x74000000, 0x74001fff) AM_MIRROR(0x80002000) AM_READWRITE(K056832_ram_long_r, K056832_ram_long_w)
 	AM_RANGE(0x74020000, 0x7402003f) AM_MIRROR(0x80000000) AM_READWRITE(K056832_long_r, K056832_long_w)
 	AM_RANGE(0x74060000, 0x7406003f) AM_MIRROR(0x80000000) AM_READWRITE(ccu_r, ccu_w)
@@ -393,7 +401,7 @@ static ADDRESS_MAP_START(midnrun_map, ADDRESS_SPACE_PROGRAM, 32)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START(jetwave_map, ADDRESS_SPACE_PROGRAM, 32)
-	AM_RANGE(0x00000000, 0x000fffff) AM_MIRROR(0x80000000) AM_RAM /* Work RAM */
+	AM_RANGE(0x00000000, 0x000fffff) AM_MIRROR(0x80000000) AM_RAM AM_BASE(&work_ram) /* Work RAM */
 	AM_RANGE(0x74000000, 0x740000ff) AM_MIRROR(0x80000000) AM_READWRITE(k001604_0_reg_r, k001604_0_reg_w)
 	AM_RANGE(0x74010000, 0x7401ffff) AM_MIRROR(0x80000000) AM_READWRITE(paletteram32_r, paletteram32_single_w) AM_BASE(&paletteram32)
 	AM_RANGE(0x74020000, 0x7403ffff) AM_MIRROR(0x80000000) AM_READWRITE(k001604_0_tile_r, k001604_0_tile_w)
@@ -768,6 +776,41 @@ static MACHINE_DRIVER_START(jetwave)
 	MDRV_VIDEO_UPDATE(jetwave)
 MACHINE_DRIVER_END
 
+static READ32_HANDLER(zr107_idle_r)
+{
+	UINT32 tail = work_ram[idle_queue / 4 + 1];
+
+	/*
+	 * The main loop calls a function that compares the head and the tail of
+	 * the task queue, and Jet Wave then checks also a 16 bit flag. They are
+	 * only changed by the interrupt handlers, so when there is nothing to do
+	 * the polling is skipped until the next interrupt. The return address
+	 * selects the call from the main loop.
+	 */
+	if (activecpu_get_pc() == idle_pc && activecpu_get_reg(PPC_LR) == idle_lr
+		&& work_ram[idle_queue / 4] >= tail
+		&& (idle_flag == 0 || (work_ram[idle_flag / 4] >> 16) == 0))
+		cpu_spinuntil_int();
+
+	return tail;
+}
+
+/**
+ * Skip the polling of the main loop.
+ * \param pc Address of the instruction that reads the tail of the queue.
+ * \param lr Return address of the call in the main loop.
+ * \param queue Work RAM offset of the head of the queue, followed by the tail.
+ * \param flag Work RAM offset of the flag, in the high half of the word, or 0.
+ */
+static void zr107_install_idle_skip(UINT32 pc, UINT32 lr, UINT32 queue, UINT32 flag)
+{
+	idle_pc = pc;
+	idle_lr = lr;
+	idle_queue = queue;
+	idle_flag = flag;
+	memory_install_read32_handler(PPC_CPU, ADDRESS_SPACE_PROGRAM, queue + 4, queue + 7, 0, 0x80000000, zr107_idle_r);
+}
+
 static DRIVER_INIT(zr107)
 {
 	init_konami_cgboard(0, CGBOARD_TYPE_ZR107);
@@ -780,6 +823,24 @@ static DRIVER_INIT(zr107)
 	state_save_register_global_pointer(sharc_dataram, 0x100000);
 }
 
+static DRIVER_INIT(midnrun)
+{
+	init_zr107();
+	zr107_install_idle_skip(0xff809ec8, 0xff802384, 0x10b4, 0);
+}
+
+static DRIVER_INIT(windheat)
+{
+	init_zr107();
+	zr107_install_idle_skip(0xff809410, 0xff802380, 0x10b0, 0);
+}
+
+static DRIVER_INIT(windheatu)
+{
+	init_zr107();
+	zr107_install_idle_skip(0xff8094e0, 0xff802388, 0x10b0, 0);
+}
+
 static DRIVER_INIT(jetwave)
 {
 	init_konami_cgboard(0, CGBOARD_TYPE_GTICLUB);
@@ -790,6 +851,8 @@ static DRIVER_INIT(jetwave)
 	adc083x_init(0, ADC0838, adc0838_callback);
 
 	state_save_register_global_pointer(sharc_dataram, 0x100000);
+
+	zr107_install_idle_skip(0xffe02998, 0xffe02678, 0x00ac, 0x00c0);
 }
 
 #define ROM_LOAD64_WORD(name, offset, length, hash) ROMX_LOAD(name, offset, length, hash, ROM_GROUPWORD | ROM_SKIP(6))
@@ -898,8 +961,8 @@ ROM_START(jetwave)
 	ROM_LOAD("678a10.5n", 0x400000, 0x200000, CRC(0508280e) SHA1(a36c5dc377b0ba597f131bd9dfc6019e7fc2d243))
 ROM_END
 
-GAME(1995, midnrun, 0, zr107, midnrun, zr107, ROT0, "Konami", "Midnight Run: Road Fighter 2 (EAA, Euro v1.11)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAME(1996, windheat, 0, zr107, midnrun, zr107, ROT0, "Konami", "Winding Heat (EAA, Euro v2.11)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
-GAME(1996, windheatu, windheat, zr107, midnrun, zr107, ROT0, "Konami", "Winding Heat (UBC, USA v2.22)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1995, midnrun, 0, zr107, midnrun, midnrun, ROT0, "Konami", "Midnight Run: Road Fighter 2 (EAA, Euro v1.11)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, windheat, 0, zr107, midnrun, windheat, ROT0, "Konami", "Winding Heat (EAA, Euro v2.11)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
+GAME(1996, windheatu, windheat, zr107, midnrun, windheatu, ROT0, "Konami", "Winding Heat (UBC, USA v2.22)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 GAME(1996, jetwave, 0, jetwave, jetwave, jetwave, ROT0, "Konami", "Jet Wave (EAB, Euro v1.04)", GAME_IMPERFECT_GRAPHICS | GAME_SUPPORTS_SAVE)
 
