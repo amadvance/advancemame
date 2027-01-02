@@ -758,6 +758,10 @@ string convert_man::mask(string s)
 {
 	string r;
 
+	/* roff treats a leading period as a control character */
+	if (!s.empty() && s[0] == '.')
+		r += "\\&";
+
 	for (size_t i = 0; i < s.length(); ++i) {
 		switch (s[i]) {
 		case '"':
