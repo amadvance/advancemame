@@ -774,7 +774,8 @@ string convert_man::mask(string s)
 			r += "\\`";
 			break;
 		case '\\':
-			r += "\\\\";
+			/* roff can consume a doubled backslash when expanding a heading */
+			r += "\\e";
 			break;
 		case '-':
 			r += "\\-";
