@@ -1660,6 +1660,8 @@ Configuration
 	A trigger or shoulder already used by another button of the game
 	is not changed. The joystick driver must report them as the `tl`, `tr`,
 	`tl2` and `tr2` buttons.
+	The same is done in the games with a light gun, to shoot with the right
+	trigger. In the Silent Scope games the left trigger looks in the scope.
 
 	The buttons of the games are assigned in order to the `a`, `b`, `x`, `y`,
 	`tl`, `tr`, `thumbl`, `thumbr`, `c` and `z` buttons of the gamepad, and

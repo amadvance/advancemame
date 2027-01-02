@@ -172,8 +172,10 @@ static int inputmap_type_is_used(const input_port_entry* list, int player, int t
 /**
  * Add the triggers and the shoulders of the gamepad to the first four buttons.
  * With the thumbs on the two sticks the buttons at the front cannot be reached.
+ * With a light gun the trigger is the natural control to shoot, and another button
+ * can be held at the same time, like to look in the scope of Silent Scope.
  */
-static void inputmap_second_stick_buttons(input_port_entry* list)
+static void inputmap_trigger_buttons(input_port_entry* list)
 {
 	static const int CODE_MAP[4] = { JOYCODE_1_TRIGGER_RIGHT, JOYCODE_1_TRIGGER_LEFT, JOYCODE_1_SHOULDER_RIGHT, JOYCODE_1_SHOULDER_LEFT };
 	input_port_entry* port;
@@ -191,7 +193,8 @@ static void inputmap_second_stick_buttons(input_port_entry* list)
 			continue;
 
 		if (!inputmap_second_stick_get(list, port->player)
-			&& !inputmap_type_is_used(list, port->player, IPT_JOYSTICKRIGHT_UP, IPT_JOYSTICKRIGHT_RIGHT))
+			&& !inputmap_type_is_used(list, port->player, IPT_JOYSTICKRIGHT_UP, IPT_JOYSTICKRIGHT_RIGHT)
+			&& !inputmap_type_is_used(list, port->player, IPT_LIGHTGUN_X, IPT_LIGHTGUN_Y))
 			continue;
 
 		/* the triggers are already used by the pedals, start from the shoulders */
@@ -512,7 +515,7 @@ void inputmap_default_setup(struct advance_input_context* context, input_port_de
 static void inputmap_game_list_setup(input_port_entry* list)
 {
 	inputmap_second_stick_keys(list);
-	inputmap_second_stick_buttons(list);
+	inputmap_trigger_buttons(list);
 	inputmap_second_stick_dial(list);
 	/* the last one, as it keeps the codes added to the buttons by the previous ones */
 	inputmap_pedal_buttons(list);
