@@ -244,6 +244,7 @@ static int has_sensor; /* position sensor of the player */
 static int has_pads; /* motorized punch pads */
 static int has_gloves; /* accelerometers in the gloves */
 static int has_scope; /* converter for the rifle of Silent Scope */
+static int has_scope_clock; /* clock of the converter in the same register of the data */
 static int has_sword; /* sensor of the sword */
 static int has_golf; /* accelerometers in the grip */
 
@@ -531,7 +532,8 @@ static void motor_update(void)
  * ADC12138 with the position of the rifle of Silent Scope.
  *
  * The clock is the DTR output of the second channel of the UART, the data input
- * and the chip select are inverted.
+ * and the chip select are inverted. In Fortune Hunter also the clock is in the register
+ * of the data, inverted, in place of the chip select, that is moved to the bit 6.
  */
 static void scope_adc_clock(int clock)
 {
@@ -558,7 +560,7 @@ static void scope_adc_clock(int clock)
 
 static void scope_adc_w(UINT8 value)
 {
-	int select = (value & 0x10) == 0;
+	int select = (value & (has_scope_clock ? 0x40 : 0x10)) == 0;
 
 	scope_adc.data = (value & 0x20) == 0;
 	if (scope_adc.select && !select) {
@@ -567,6 +569,8 @@ static void scope_adc_w(UINT8 value)
 		scope_adc.count = 0;
 	}
 	scope_adc.select = select;
+	if (has_scope_clock)
+		scope_adc_clock((value & 0x10) == 0);
 }
 
 static READ64_HANDLER(viper_scope_r)
@@ -1488,7 +1492,7 @@ static WRITE8_HANDLER(uart_w)
 		break;
 	case 4 :
 		u->mcr = data & 0x1f;
-		if (which == 1 && has_scope)
+		if (which == 1 && has_scope && !has_scope_clock)
 			scope_adc_clock(data & 1);
 		break;
 	case 7 :
@@ -2416,21 +2420,24 @@ static INPUT_PORTS_START(sscopefh)
 	PORT_DIPSETTING(0x00, DEF_STR(Off))
 
 	PORT_MODIFY("IN3")
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_SERVICE2) PORT_NAME("Refill Key")
 	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_SPECIAL) /* hopper */
 
 	PORT_MODIFY("IN4")
-	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN3) PORT_NAME("Credit 2 Pounds")
-	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_COIN4) PORT_NAME("Credit 1 Pound")
-	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_COIN5) PORT_NAME("Credit 0.50 Pounds")
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2) PORT_NAME("Credit 2 Pounds")
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_COIN1) PORT_NAME("Credit 1 Pound")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_COIN3) PORT_NAME("Credit 0.50 Pounds")
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Trigger")
-	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_COIN6) PORT_NAME("Credit 0.20 Pounds")
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_COIN4) PORT_NAME("Credit 0.20 Pounds")
 
+	/* the games ignore a position of 0, keeping the previous one */
 	PORT_MODIFY("GUN0")
-	PORT_BIT(0xfff, 0x800, IPT_LIGHTGUN_X) PORT_MINMAX(0x000, 0xfff) PORT_SENSITIVITY(200) PORT_KEYDELTA(30)
+	PORT_BIT(0xfff, 0x800, IPT_LIGHTGUN_X) PORT_MINMAX(0x001, 0xfff) PORT_SENSITIVITY(200) PORT_KEYDELTA(30)
 
 	PORT_MODIFY("GUN1")
-	PORT_BIT(0xfff, 0x800, IPT_LIGHTGUN_Y) PORT_MINMAX(0x000, 0xfff) PORT_SENSITIVITY(200) PORT_KEYDELTA(30)
+	PORT_BIT(0xfff, 0x800, IPT_LIGHTGUN_Y) PORT_MINMAX(0x001, 0xfff) PORT_SENSITIVITY(200) PORT_KEYDELTA(30) PORT_REVERSE
 
 	PORT_MODIFY("SCOPE")
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Look in the Scope")
@@ -2452,11 +2459,12 @@ static INPUT_PORTS_START(sogeki)
 	PORT_MODIFY("IN4")
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Trigger")
 
+	/* the games ignore a position of 0, keeping the previous one */
 	PORT_MODIFY("GUN0")
-	PORT_BIT(0xfff, 0x800, IPT_LIGHTGUN_X) PORT_MINMAX(0x000, 0xfff) PORT_SENSITIVITY(200) PORT_KEYDELTA(30)
+	PORT_BIT(0xfff, 0x800, IPT_LIGHTGUN_X) PORT_MINMAX(0x001, 0xfff) PORT_SENSITIVITY(200) PORT_KEYDELTA(30)
 
 	PORT_MODIFY("GUN1")
-	PORT_BIT(0xfff, 0x800, IPT_LIGHTGUN_Y) PORT_MINMAX(0x000, 0xfff) PORT_SENSITIVITY(200) PORT_KEYDELTA(30)
+	PORT_BIT(0xfff, 0x800, IPT_LIGHTGUN_Y) PORT_MINMAX(0x001, 0xfff) PORT_SENSITIVITY(200) PORT_KEYDELTA(30) PORT_REVERSE
 
 	PORT_MODIFY("SCOPE")
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Look in the Scope")
@@ -3002,6 +3010,7 @@ static DRIVER_INIT(kviper)
 	has_pads = 0;
 	has_gloves = 0;
 	has_scope = 0;
+	has_scope_clock = 0;
 	memset(&gun, 0, sizeof(gun));
 	has_sword = 0;
 	has_golf = 0;
@@ -3063,10 +3072,14 @@ static const UINT8 sogeki_nvram[] = {
 };
 
 static const UINT8 sscopefh_nvram[] = {
-	0x00, 0x62, 6, 0x53, 0x53, 0x33, 0x00, 0x79, 0xac,
+	0x00, 0x40, 14,
+	0xff, 0xff, 0xf0, 0x01, 0x07, 0xff, 0x00, 0x00, 0x00, 0x00, 0x0f, 0xff, 0x07, 0xff,
+	0x00, 0x62, 6, 0x53, 0x53, 0x33, 0x00, 0x6d, 0xad,
 	0x00, 0x6c, 6, 0x53, 0x53, 0x33, 0x00, 0x79, 0xac,
 	0x00, 0x7b, 7, 0x01, 0x53, 0x53, 0x33, 0x00, 0x79, 0xab,
-	0x08, 0xba, 6, 0x53, 0x53, 0x33, 0x00, 0x79, 0xac,
+	0x08, 0x98, 14,
+	0xff, 0xff, 0xf0, 0x01, 0x07, 0xff, 0x00, 0x00, 0x00, 0x00, 0x0f, 0xff, 0x07, 0xff,
+	0x08, 0xba, 6, 0x53, 0x53, 0x33, 0x00, 0x6d, 0xad,
 	0x08, 0xc4, 6, 0x53, 0x53, 0x33, 0x00, 0x79, 0xac,
 	0x08, 0xd3, 7, 0x01, 0x53, 0x53, 0x33, 0x00, 0x79, 0xab,
 	0xff
@@ -3272,6 +3285,7 @@ static DRIVER_INIT(sscopefh)
 	nvram_patch(sscopefh_nvram, 0);
 	init_viper();
 	has_scope = 1;
+	has_scope_clock = 1;
 }
 
 static DRIVER_INIT(tsurugi)
