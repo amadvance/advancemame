@@ -1179,7 +1179,9 @@
  * type, its key and the I/O boards are set by the init of each game
  * instead of the ROM parameters and the machine configurations. The SH-4
  * JIT ignores the instruction cache invalidations of Shikigami no Shiro II,
- * which invalidates at each thread switch without new code. The games
+ * which invalidates at each thread switch without new code. Only Shin Nihon
+ * Pro Wrestling Toukon Retsuden 4 uses the exact SH-4 FPU, which is slow,
+ * because its poses depend on the last bit. The games
  * that boot and play in the AdvanceMAME tests are marked as working.
  * The rudder pedal of Airline Pilots and Sega Strike Fighter rests at the
  * center and is reversed, because in MAME it rests fully pressed and the
@@ -9452,7 +9454,17 @@ NAOMI_CART(hmgeo, NAOMI_BOARD_M2, 0x00038510, 0x0, io_default)
 NAOMI_CART(wldkicksj, NAOMI_BOARD_M2, 0x052e2901, 0x0, io_wldkicks)
 NAOMI_CART(wldkicks, NAOMI_BOARD_M2, 0x052e2901, 0x0, io_wldkicks)
 NAOMI_CART(wldkicksu, NAOMI_BOARD_M2, 0x052e2901, 0x0, io_wldkicks)
-NAOMI_CART(toukon4, NAOMI_BOARD_M2, 0x052e2901, 0x0, io_default)
+NAOMI_CART(toukon4_cart, NAOMI_BOARD_M2, 0x052e2901, 0x0, io_default)
+
+/**
+ * The poses of the wrestlers are interpolated adding two angles, that change sign over 180
+ * degrees: the last bit of the rotations decides the side where the body turns.
+ */
+static DRIVER_INIT(toukon4)
+{
+	init_toukon4_cart();
+	naomi_jit_flags = SH4_JIT_TOUKON4_EXACT_FPU;
+}
 NAOMI_CART(ninjasltj, NAOMI_BOARD_M2, 0x000ca510, 0x0, io_ninjaslt)
 NAOMI_CART(ninjaslt, NAOMI_BOARD_M2, 0x000ca510, 0x0, io_ninjaslt)
 NAOMI_CART(ninjasltu, NAOMI_BOARD_M2, 0x000ca510, 0x0, io_ninjaslt)

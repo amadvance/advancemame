@@ -45,6 +45,10 @@
  * and FSTS, FLDS, FLDI0 and FLDI1 pick the right half of a double. The
  * rounding mode is always the nearest, and FSRRA, FSCA, FIPR and FTRV use
  * the arithmetic of the host instead of the bit exact one.
+ * Toukon Retsuden 4 depends on the last bit of the rotations, and with
+ * SH4_JIT_TOUKON4_EXACT_FPU the rounding mode is the one of FPSCR, and FSCA
+ * and FTRV are bit exact, except in the loops that project the vertices. It
+ * is not for all the games because the exact FTRV is slow.
  * FTRC and FLOAT in double precision ignore the low bit of the register,
  * instead of stopping the emulation. The interrupt handlers of Planet
  * Harriers use them in single precision, but without clearing the bit PR
@@ -53,6 +57,7 @@
  */
 
 #include <math.h>
+#include <fenv.h>
 #include "driver.h"
 #include "debugger.h"
 #include "state.h"
@@ -401,6 +406,7 @@ static void sh4_scif_timer(int param)
 
 #include "sh4tmu.c"
 #include "sh4dmac.c"
+#include "sh4fpu.c"
 #include "sh4scif.c"
 #include "sh4comn.c"
 
@@ -2565,6 +2571,16 @@ static inline void LDSMFPUL(const UINT16 opcode)
 }
 
 /**
+ * Set the rounding mode of the host as the one of FPSCR, for the games that need it. The JIT
+ * code follows it too.
+ */
+static inline void sh4_update_rounding(void)
+{
+	if (sh4.jit_flags & SH4_JIT_TOUKON4_EXACT_FPU)
+		fesetround((sh4.fpscr & RM) == 1 ? FE_TOWARDZERO : FE_TONEAREST);
+}
+
+/**
  * LDS.L   @Rm+,FPSCR
  */
 static inline void LDSMFPSCR(const UINT16 opcode)
@@ -2584,6 +2600,7 @@ static inline void LDSMFPSCR(const UINT16 opcode)
 #endif
 	sh4.fpu_sz = (sh4.fpscr & SZ) ? 1 : 0;
 	sh4.fpu_pr = (sh4.fpscr & PR) ? 1 : 0;
+	sh4_update_rounding();
 }
 
 /**
@@ -2653,6 +2670,7 @@ static inline void LDSFPSCR(const UINT16 opcode)
 #endif
 	sh4.fpu_sz = (sh4.fpscr & SZ) ? 1 : 0;
 	sh4.fpu_pr = (sh4.fpscr & PR) ? 1 : 0;
+	sh4_update_rounding();
 }
 
 /**
@@ -3354,6 +3372,12 @@ static void FSSCA(const UINT16 opcode)
 
 	float angle;
 
+	if (sh4.jit_flags & SH4_JIT_TOUKON4_EXACT_FPU) {
+		FP_RFS(n) = sh4fpu_fsca(sh4.fpul);
+		FP_RFS(n + 1) = sh4fpu_fsca(sh4.fpul + 0x4000);
+		return;
+	}
+
 	angle = (((float)(sh4.fpul & 0xFFFF)) / 65536.0f) * 2.0f * (float)M_PI;
 	FP_RFS(n) = sinf(angle);
 	FP_RFS(n + 1) = cosf(angle);
@@ -3377,6 +3401,10 @@ static inline void FIPR(const UINT16 opcode)
 	FP_RFS(n + 3) = ml[0] + ml[1] + ml[2] + ml[3];
 }
 
+/** The FTRV instructions of the projection loops of Toukon Retsuden 4, with and without normals. */
+#define TOUKON4_PROJECTION_LIT 0x8c0df166
+#define TOUKON4_PROJECTION_UNLIT 0x8c0df1f6
+
 /**
  * FTRV XMTRX,FVn PR=0 1111nn0111111101
  */
@@ -3388,6 +3416,16 @@ static void FTRV(const UINT16 opcode)
 	float sum[4];
 
 	n = n & 12;
+
+	/*
+	 * Half of the vectors are vertices projected on the screen by two loops, where the last bit
+	 * doesn't matter, and they stay fast. Also infinities and NaN are left to the host.
+	 */
+	if ((sh4.jit_flags & SH4_JIT_TOUKON4_EXACT_FPU)
+		&& sh4.ppc != TOUKON4_PROJECTION_LIT && sh4.ppc != TOUKON4_PROJECTION_UNLIT
+		&& sh4fpu_ftrv(sh4.xf, &sh4.fr[n]))
+		return;
+
 	for (i = 0; i < 4; i++) {
 		sum[i] = 0;
 		for (j = 0; j < 4; j++)
@@ -4201,6 +4239,7 @@ static int sh4_execute(int cycles)
 	}
 
 	sh4_jit_prepare();
+	sh4_update_rounding();
 	while (sh4.sh4_icount > 0) {
 		UINT16 opcode;
 		if (sh4_jit_run())
@@ -4215,6 +4254,10 @@ static int sh4_execute(int cycles)
 
 		sh4_execute_opcode(opcode);
 	}
+
+	/* the rest of the emulator expects the default mode */
+	if (sh4.jit_flags & SH4_JIT_TOUKON4_EXACT_FPU)
+		fesetround(FE_TONEAREST);
 	return cycles - sh4.sh4_icount;
 }
 
