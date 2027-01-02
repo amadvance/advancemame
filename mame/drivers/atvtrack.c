@@ -20,6 +20,7 @@
  * the centered control steers to one side until both ends are reached.
  * The PowerVR 250 renderer uses a separate PMX1 CPU, whose polling loop is
  * fast forwarded. Cabinet link is unimplemented.
+ * The loops where the two SH-4 wait for each other are skipped.
  */
 
 #include "driver.h"
@@ -45,6 +46,13 @@ static UINT64* main_ram;
 static UINT64* sub_ram;
 static UINT32 boot[256];
 
+/* main loop of each CPU, where it waits for the other one */
+struct wait_loop {
+	UINT32 pc; /* instruction reading the mailbox */
+	UINT32 pr; /* return address of the routine reading it, 0 if in the loop */
+};
+
+static const struct wait_loop* wait_loop;
 static int is_smashdrv;
 static int is_football;
 static UINT32 control;
@@ -492,7 +500,22 @@ static READ64_HANDLER(sub_flash_r)
 	return intelflash_read8_64le(0, offset * 8 + 0x8000, mem_mask);
 }
 
+/**
+ * The end of the shared RAM holds the flags of the transfers between the CPUs,
+ * which spend most of the time waiting there. Only the main loops are skipped:
+ * others, as at the boot of Gaelco Football, count the turns in memory for
+ * their timeout, and skipping them makes it longer.
+ */
+static READ64_HANDLER(mailbox_r)
+{
+	const struct wait_loop* loop = &wait_loop[cpu_getactivecpu()];
+
+	sh4_skip_poll(loop->pc, loop->pr);
+	return shared_ram[0x1c0 / 8 + offset];
+}
+
 static ADDRESS_MAP_START(nand_main_map, ADDRESS_SPACE_PROGRAM, 64)
+	AM_RANGE(0x000001c0, 0x000001ff) AM_READ(mailbox_r)
 	AM_RANGE(0x00000000, 0x000003ff) AM_RAM AM_SHARE(1) AM_BASE(&shared_ram)
 	AM_RANGE(0x00020000, 0x00020007) AM_READWRITE(control_r, control_w)
 	AM_RANGE(0x00020040, 0x0002007f) AM_WRITE(audio_w)
@@ -505,6 +528,7 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START(smashdrv_main_map, ADDRESS_SPACE_PROGRAM, 64)
 	AM_RANGE(0x00000000, 0x03ffffff) AM_ROM AM_REGION(REGION_CPU1, 0)
 	AM_RANGE(0x0c000000, 0x0c7fffff) AM_RAM AM_MIRROR(0x03800000) AM_BASE(&main_ram)
+	AM_RANGE(0x100001c0, 0x100001ff) AM_READ(mailbox_r)
 	AM_RANGE(0x10000000, 0x100003ff) AM_RAM AM_SHARE(1) AM_BASE(&shared_ram)
 	AM_RANGE(0x10000400, 0x10000407) AM_READWRITE(control_r, control_w)
 	AM_RANGE(0x10000440, 0x1000047f) AM_WRITE(audio_w)
@@ -512,6 +536,7 @@ static ADDRESS_MAP_START(smashdrv_main_map, ADDRESS_SPACE_PROGRAM, 64)
 ADDRESS_MAP_END
 
 #define SUB_MAP_COMMON \
+	AM_RANGE(0x000001c0, 0x000001ff) AM_READ(mailbox_r) \
 	AM_RANGE(0x00000000, 0x000003ff) AM_RAM AM_SHARE(1) \
 	AM_RANGE(0x0c000000, 0x0cffffff) AM_RAM AM_MIRROR(0x03000000) AM_BASE(&sub_ram) \
 	AM_RANGE(0x14000000, 0x14003fff) AM_READWRITE(gpu_r, gpu_w) \
@@ -683,18 +708,27 @@ static NVRAM_HANDLER(atvtrack)
 
 static DRIVER_INIT(atvtrack)
 {
+	static const struct wait_loop loop[2] = { { 0x8c0738fe, 0x8c0746aa }, { 0x8c0059e8, 0 } };
+
+	wait_loop = loop;
 	is_smashdrv = 0;
 	is_football = 0;
 }
 
 static DRIVER_INIT(gfootbal)
 {
+	static const struct wait_loop loop[2] = { { 0x8c0ae92c, 0x8c0a30c0 }, { 0x8c008810, 0 } };
+
+	wait_loop = loop;
 	is_smashdrv = 0;
 	is_football = 1;
 }
 
 static DRIVER_INIT(smashdrv)
 {
+	static const struct wait_loop loop[2] = { { 0x8c059438, 0x8c05a892 }, { 0x8c001362, 0 } };
+
+	wait_loop = loop;
 	is_smashdrv = 1;
 	is_football = 0;
 }

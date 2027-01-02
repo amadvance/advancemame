@@ -53,6 +53,8 @@
  * instead of stopping the emulation. The interrupt handlers of Planet
  * Harriers use them in single precision, but without clearing the bit PR
  * if the interrupted code was dividing two integers.
+ * The drivers can skip the loops that wait for a change of a shared memory,
+ * with sh4_skip_poll().
  * The save states discard the recompiled code when they are loaded.
  */
 
@@ -4227,11 +4229,49 @@ static inline int sh4_execute_opcode(UINT16 opcode)
 
 #include "sh4jit.c"
 
+/** Integer registers and cycles at the last poll, see sh4_skip_poll(). */
+static struct {
+	int valid;
+	int icount;
+	UINT8 regs[offsetof(struct sh4_state, fr)];
+} sh4_poll;
+
+/**
+ * Skip the turns of a loop that waits for a change of a shared memory. It must
+ * be called at every read of that memory, with the address of the instruction
+ * that reads it in the loop, and the return address, or 0 to accept any.
+ *
+ * Nothing outside the running CPU acts before the end of the timeslice. If two
+ * reads in a row of the same timeslice come from the loop and find the same
+ * registers, all the next turns are equal. They are skipped whole, to keep the
+ * same cycles and the same point of the loop at the end of the timeslice.
+ *
+ * A loop that counts its turns in memory must not be given, because the count
+ * is not seen here. The FPU registers are not compared: a loop can use them for
+ * a timeout on a hardware timer, noticed at most one timeslice later.
+ */
+void sh4_skip_poll(UINT32 pc, UINT32 pr)
+{
+	if (sh4.ppc != pc || (pr && sh4.pr != pr)) {
+		sh4_poll.valid = 0;
+		return;
+	}
+	if (sh4_poll.valid && !memcmp(sh4_poll.regs, &sh4, sizeof(sh4_poll.regs))) {
+		int cycles = sh4_poll.icount - sh4.sh4_icount;
+		if (cycles > 0 && sh4.sh4_icount > cycles)
+			sh4.sh4_icount -= (sh4.sh4_icount - 1) / cycles * cycles;
+	} else
+		memcpy(sh4_poll.regs, &sh4, sizeof(sh4_poll.regs));
+	sh4_poll.icount = sh4.sh4_icount;
+	sh4_poll.valid = 1;
+}
+
 /**
  * Execute cycles - returns number of cycles actually run
  */
 static int sh4_execute(int cycles)
 {
+	sh4_poll.valid = 0;
 	sh4.sh4_icount = cycles;
 	if (sh4.cpu_off) {
 		sh4.sh4_icount = 0;
