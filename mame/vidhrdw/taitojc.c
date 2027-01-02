@@ -12,8 +12,8 @@
  * - The horizontal scroll of the first bank of objects is emulated, to align the
  *   objects to the 3D view.
  */
+#include <math.h>
 #include "driver.h"
-#include "vidhrdw/poly.h"
 #include "taitojc.h"
 
 typedef struct _poly_extra_data poly_extra_data;
@@ -33,41 +33,133 @@ typedef struct { int startx, stopx; struct { float start, dpdx; } param[4]; } po
 static poly_extra_data jc_extra;
 typedef void (*jc_scan_callback)(void*, INT32, const poly_extent*, const void*, int);
 
-static void jc_render_triangle(mame_bitmap* dest, const rectangle* clip, jc_scan_callback scan, int params,
-	const jc_vertex* a, const jc_vertex* b, const jc_vertex* c)
+/**
+ * Round a coordinate like MAME, with a pixel covered if its center is inside
+ */
+INLINE int jc_round(float value)
 {
-	struct poly_vertex vertices[3];
-	const jc_vertex* src[3] = { a, b, c };
-	const struct poly_scanline_data* lines;
-	int i, j, y;
-	for (i = 0; i < 3; i++) {
-		vertices[i].x = src[i]->x;
-		vertices[i].y = src[i]->y;
-		for (j = 0; j < params; j++) vertices[i].p[j] = src[i]->p[j];
-	}
-	lines = params == 4 ? setup_triangle_3(&vertices[0], &vertices[1], &vertices[2], clip)
-		: setup_triangle_1(&vertices[0], &vertices[1], &vertices[2], clip);
-	if (!lines) return;
-	for (y = lines->sy; y <= lines->ey; y++) {
-		const struct poly_scanline* line = &lines->scanline[y - lines->sy];
-		poly_extent extent;
-		extent.startx = line->sx;
-		extent.stopx = line->ex + 1;
-		for (j = 0; j < params; j++) {
-			extent.param[j].start = line->p[j] / 65536.0;
-			extent.param[j].dpdx = lines->dp[j] / 65536.0;
+	return (int)ceilf(value - 0.5f);
+}
+
+typedef struct {
+	const jc_vertex* v1;
+	const jc_vertex* v2;
+	float dxdy;
+	float dpdy[4];
+} jc_edge;
+
+/**
+ * Build the list of the edges from the top vertex to the bottom one, in one of the two directions
+ */
+static void jc_build_edges(jc_edge* edge, const jc_vertex* v, int count, int params, int minv, int maxv, int step)
+{
+	int cur = minv;
+
+	while (cur != maxv) {
+		int next = (cur + step) % count;
+		const jc_vertex* v1 = &v[cur];
+		const jc_vertex* v2 = &v[next];
+
+		/* the horizontal edges never define the limit of a scanline */
+		if (v1->y != v2->y) {
+			float ooy = 1.0f / (v2->y - v1->y);
+			int i;
+			edge->v1 = v1;
+			edge->v2 = v2;
+			edge->dxdy = (v2->x - v1->x) * ooy;
+			for (i = 0; i < params; ++i)
+				edge->dpdy[i] = (v2->p[i] - v1->p[i]) * ooy;
+			++edge;
 		}
-		scan(dest, y, &extent, &jc_extra, 0);
+
+		cur = next;
 	}
 }
 
-static void jc_render_quad(mame_bitmap* dest, const rectangle* clip, jc_scan_callback scan, int params,
-	const jc_vertex* a, const jc_vertex* b, const jc_vertex* c, const jc_vertex* d)
+/**
+ * Render a triangle or a quad.
+ *
+ * The parameters are interpolated first along the left and right edges, and
+ * then along the scanline. A quad cannot be split in two triangles, because
+ * without perspective correction the texture bends at the diagonal, and the
+ * lines of the road become a zigzag.
+ */
+static void jc_render_polygon(mame_bitmap* dest, const rectangle* clip, jc_scan_callback scan, int params, const jc_vertex* v, int count)
 {
-	/* Render synchronously: the texture and depth buffers may change at the next DSP command. */
-	jc_render_triangle(dest, clip, scan, params, a, b, c);
-	jc_render_triangle(dest, clip, scan, params, a, c, d);
+	jc_edge forward[3];
+	jc_edge backward[3];
+	const jc_edge* left;
+	const jc_edge* right;
+	int minv = 0;
+	int maxv = 0;
+	int y, miny, maxy;
+	int i;
+
+	for (i = 1; i < count; ++i) {
+		if (v[i].y < v[minv].y)
+			minv = i;
+		else if (v[i].y > v[maxv].y)
+			maxv = i;
+	}
+
+	/* this also excludes the polygons without height, that have no edges */
+	miny = MAX(jc_round(v[minv].y), clip->min_y);
+	maxy = MIN(jc_round(v[maxv].y), clip->max_y + 1);
+	if (miny >= maxy)
+		return;
+
+	jc_build_edges(forward, v, count, params, minv, maxv, 1);
+	jc_build_edges(backward, v, count, params, minv, maxv, count - 1);
+
+	/* compare the slopes if the first vertex is shared, otherwise the positions */
+	if (forward[0].v1 == backward[0].v1 ? forward[0].dxdy < backward[0].dxdy : forward[0].v1->x < backward[0].v1->x) {
+		left = forward;
+		right = backward;
+	} else {
+		left = backward;
+		right = forward;
+	}
+
+	for (y = miny; y < maxy; ++y) {
+		float center = y + 0.5f;
+		float startx, stopx;
+		poly_extent extent;
+
+		while (center > left->v2->y && center < v[maxv].y)
+			++left;
+		while (center > right->v2->y && center < v[maxv].y)
+			++right;
+
+		startx = left->v1->x + (center - left->v1->y) * left->dxdy;
+		stopx = right->v1->x + (center - right->v1->y) * right->dxdy;
+		extent.startx = jc_round(startx);
+		extent.stopx = jc_round(stopx);
+
+		/* the sides of a crossed quad are exchanged after the crossing */
+		if (extent.startx > extent.stopx) {
+			int swap = extent.startx;
+			extent.startx = extent.stopx;
+			extent.stopx = swap;
+		}
+
+		extent.startx = MAX(extent.startx, clip->min_x);
+		extent.stopx = MIN(extent.stopx, clip->max_x + 1);
+
+		if (extent.startx < extent.stopx) {
+			float oox = 1.0f / (stopx - startx);
+			for (i = 0; i < params; ++i) {
+				float lparam = left->v1->p[i] + (center - left->v1->y) * left->dpdy[i];
+				float rparam = right->v1->p[i] + (center - right->v1->y) * right->dpdy[i];
+				float dpdx = (rparam - lparam) * oox;
+				extent.param[i].start = lparam + (extent.startx + 0.5f - startx) * dpdx;
+				extent.param[i].dpdx = dpdx;
+			}
+			/* render now, because the texture and depth buffers may change at the next DSP command */
+			scan(dest, y, &extent, &jc_extra, 0);
+		}
+	}
 }
+
 #define TAITOJC_NUM_TILES 0x80
 static UINT8 jc_char_dirty[TAITOJC_NUM_TILES];
 
@@ -460,9 +552,9 @@ void taitojc_render_polygons(UINT16* polygon_fifo, int length)
 
 			if (vert[0].p[0] < 0x8000 && vert[1].p[0] < 0x8000 && vert[2].p[0] < 0x8000) {
 				if (vert[0].p[1] == vert[1].p[1] && vert[1].p[1] == vert[2].p[1])
-					jc_render_triangle(jc.m_framebuffer, &Machine->visible_area, render_solid_scan, 2, &vert[0], &vert[1], &vert[2]);
+					jc_render_polygon(jc.m_framebuffer, &Machine->visible_area, render_solid_scan, 2, vert, 3);
 				else
-					jc_render_triangle(jc.m_framebuffer, &Machine->visible_area, render_shade_scan, 2, &vert[0], &vert[1], &vert[2]);
+					jc_render_polygon(jc.m_framebuffer, &Machine->visible_area, render_shade_scan, 2, vert, 3);
 			}
 			break;
 		}
@@ -492,7 +584,7 @@ void taitojc_render_polygons(UINT16* polygon_fifo, int length)
 			}
 
 			if (vert[0].p[0] < 0x8000 && vert[1].p[0] < 0x8000 && vert[2].p[0] < 0x8000) {
-				jc_render_triangle(jc.m_framebuffer, &Machine->visible_area, render_texture_scan, 4, &vert[0], &vert[1], &vert[2]);
+				jc_render_polygon(jc.m_framebuffer, &Machine->visible_area, render_texture_scan, 4, vert, 3);
 			}
 			break;
 		}
@@ -511,9 +603,9 @@ void taitojc_render_polygons(UINT16* polygon_fifo, int length)
 					vert[1].p[1] == vert[2].p[1] &&
 					vert[2].p[1] == vert[3].p[1]) {
 
-					jc_render_quad(jc.m_framebuffer, &Machine->visible_area, render_solid_scan, 2, &vert[0], &vert[1], &vert[2], &vert[3]);
+					jc_render_polygon(jc.m_framebuffer, &Machine->visible_area, render_solid_scan, 2, vert, 4);
 				} else {
-					jc_render_quad(jc.m_framebuffer, &Machine->visible_area, render_shade_scan, 2, &vert[0], &vert[1], &vert[2], &vert[3]);
+					jc_render_polygon(jc.m_framebuffer, &Machine->visible_area, render_shade_scan, 2, vert, 4);
 				}
 			}
 			break;
@@ -544,7 +636,7 @@ void taitojc_render_polygons(UINT16* polygon_fifo, int length)
 			}
 
 			if (vert[0].p[0] < 0xc000 && vert[1].p[0] < 0xc000 && vert[2].p[0] < 0xc000 && vert[3].p[0] < 0xc000) {
-				jc_render_quad(jc.m_framebuffer, &Machine->visible_area, render_texture_scan, 4, &vert[0], &vert[1], &vert[2], &vert[3]);
+				jc_render_polygon(jc.m_framebuffer, &Machine->visible_area, render_texture_scan, 4, vert, 4);
 			}
 			break;
 		}
