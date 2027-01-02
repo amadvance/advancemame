@@ -74,6 +74,9 @@ typedef struct lay_item {
 	lay_matrix mat;
 	lay_box bounds;
 	float color[4];
+	float opacity; /* part of the alpha in color[] that applies to the whole element */
+	size_t element; /* same value for all the components of an element instance */
+	size_t compose; /* components to compose from this one, 0 if already in a previous one */
 	char file[256], alphafile[256];
 	lay_image* img;
 	int px0, py0, width, height;
@@ -608,6 +611,7 @@ static int lay_emit_element(lay_document* doc, lay_view* view, xml_data_node* no
 	 */
 	int blend = lay_blend(node, legacy == LAY_OVERLAY ? LAY_MULTIPLY : env->blend);
 	long state = 0;
+	size_t element = view->count;
 
 	lay_attr(node, legacy ? "element" : "ref", env, ref, sizeof(ref));
 	if (!*ref)
@@ -665,6 +669,8 @@ static int lay_emit_element(lay_document* doc, lay_view* view, xml_data_node* no
 		item.mat = lay_mul(map, lay_rect_mat(norm));
 		item.bounds = lay_mat_box(item.mat);
 		memcpy(item.color, color, sizeof(color));
+		item.opacity = color[3];
+		item.element = element;
 		lay_color(ch, env, item.color);
 		if (primitive == LAY_IMAGE) {
 			lay_attr(ch, "file", env, item.file, sizeof(item.file));
@@ -748,6 +754,7 @@ static int lay_group(lay_document* doc, lay_view* view, xml_data_node* node, lay
 			int k;
 			for (k = 0; k < 4; k++)
 				view->items[i].color[k] *= tint[k];
+			view->items[i].opacity *= tint[3];
 		}
 		return 1;
 	}
@@ -1445,6 +1452,30 @@ static int lay_backdrop_affects_screen(const lay_item* it)
 	return 0;
 }
 
+/**
+ * Count the components, starting from the specified one, to compose in a
+ * single image before blending it on the screen.
+ *
+ * MAME draws all the components of an element in the same texture, where the
+ * last one covers the others, and only then blends it. Blending them one by one
+ * gives the same result only with alpha blending at full opacity. Multiplying
+ * the screen by overlapping colors makes it black instead (e.g. starcas).
+ *
+ * The components controlled by an output are kept apart, because their
+ * visibility changes after the preparation of the images.
+ */
+static size_t lay_compose_count(const lay_view* v, size_t first)
+{
+	const lay_item* it = &v->items[first];
+	size_t end = first + 1;
+
+	if (*it->output || it->opacity <= 0 || (it->blend == LAY_ALPHA && it->opacity >= 1))
+		return 1;
+	while (end < v->count && v->items[end].element == it->element && !*v->items[end].output)
+		++end;
+	return end - first;
+}
+
 static int lay_finalize(int mask)
 {
 	lay_view* v = &L.scene;
@@ -1496,6 +1527,8 @@ static int lay_finalize(int mask)
 	}
 	v->count = write;
 	v->art = (write != 0);
+	for (read = 0; read < v->count; read += v->items[read].compose)
+		v->items[read].compose = lay_compose_count(v, read);
 	return 1;
 }
 
@@ -1729,6 +1762,70 @@ static UINT32 lay_filter_image(const lay_image* img, double u, double v, double 
 	}
 }
 
+/**
+ * Compose the prepared pixels of the components of an element in the first one,
+ * and apply the opacity of the element to the result.
+ */
+static int lay_compose(lay_item* first)
+{
+	int x0 = INT_MAX, y0 = INT_MAX, x1 = 0, y1 = 0;
+	int x, y, width;
+	size_t i, count;
+	UINT32* pixels;
+
+	for (i = 0; i < first->compose; ++i) {
+		const lay_item* it = &first[i];
+		if (!it->pixels)
+			continue;
+		x0 = it->px0 < x0 ? it->px0 : x0;
+		y0 = it->py0 < y0 ? it->py0 : y0;
+		x1 = it->px0 + it->width > x1 ? it->px0 + it->width : x1;
+		y1 = it->py0 + it->height > y1 ? it->py0 + it->height : y1;
+	}
+	if (x1 <= x0 || y1 <= y0)
+		return 1;
+	width = x1 - x0;
+	count = (size_t)width * (y1 - y0);
+	pixels = (UINT32*)calloc(count, sizeof(UINT32));
+	if (!pixels) {
+		printf("artwork: out of memory preparing image\n");
+		return 0;
+	}
+	for (i = 0; i < first->compose; ++i) {
+		lay_item* it = &first[i];
+		if (!it->pixels)
+			continue;
+		for (y = 0; y < it->height; ++y) {
+			const UINT32* src = it->pixels + (size_t)y * it->width;
+			UINT32* dst = pixels + (size_t)(it->py0 - y0 + y) * width + (it->px0 - x0);
+			for (x = 0; x < it->width; ++x) {
+				unsigned sa = (src[x] >> 24) & 255;
+				/* weights of the two colors, and their sum, in units of 1 / (255 * 255) */
+				unsigned sw = sa * 255, dw = ((dst[x] >> 24) & 255) * (255 - sa), w = sw + dw;
+				if (!sa)
+					continue;
+				dst[x] = lay_rgba((w + 127) / 255,
+						(((src[x] >> 16) & 255) * sw + ((dst[x] >> 16) & 255) * dw + w / 2) / w,
+						(((src[x] >> 8) & 255) * sw + ((dst[x] >> 8) & 255) * dw + w / 2) / w,
+						((src[x] & 255) * sw + (dst[x] & 255) * dw + w / 2) / w);
+			}
+		}
+		free(it->pixels);
+		it->pixels = 0;
+		it->width = it->height = 0;
+	}
+	for (i = 0; i < count; ++i) {
+		unsigned a = lay_clamp((int)((pixels[i] >> 24) * first->opacity + 0.5));
+		pixels[i] = (pixels[i] & 0xffffff) | (a << 24);
+	}
+	first->pixels = pixels;
+	first->px0 = x0;
+	first->py0 = y0;
+	first->width = width;
+	first->height = y1 - y0;
+	return 1;
+}
+
 int artwork_lay_prepare(int width, int height, const rectangle* game)
 {
 	size_t i;
@@ -1745,6 +1842,8 @@ int artwork_lay_prepare(int width, int height, const rectangle* game)
 		lay_matrix m = it->mat;
 		lay_box b;
 		double det, inv_a, inv_b, inv_d, inv_e, fu, fv;
+		/* the opacity of a composed element is applied at the end, in lay_compose() */
+		double alpha = it->compose == 1 ? it->color[3] : it->color[3] / it->opacity;
 		int x, y;
 		free(it->pixels);
 		it->pixels = NULL;
@@ -1807,13 +1906,16 @@ int artwork_lay_prepare(int width, int height, const rectangle* game)
 						c = lay_rgba(coverage, 255, 255, 255);
 					}
 				}
-				a = lay_clamp((int)(((c >> 24) & 255) * it->color[3] + 0.5));
+				a = lay_clamp((int)(((c >> 24) & 255) * alpha + 0.5));
 				r = lay_clamp((int)(((c >> 16) & 255) * it->color[0] + 0.5));
 				g = lay_clamp((int)(((c >> 8) & 255) * it->color[1] + 0.5));
 				bb = lay_clamp((int)((c & 255) * it->color[2] + 0.5));
 				it->pixels[(size_t)y * it->width + x] = lay_rgba(a, r, g, bb);
 			}
 	}
+	for (i = 0; i < L.scene.count; i += L.scene.items[i].compose)
+		if (L.scene.items[i].compose > 1 && !lay_compose(&L.scene.items[i]))
+			return 0;
 	return 1;
 }
 
