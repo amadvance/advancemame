@@ -528,17 +528,16 @@ static VIDEO_UPDATE(invasn)
 		{ "GUNX2", "GUNY2" }
 	};
 	const rectangle* visarea = &Machine->visible_area;
+	int gun[2][2];
 	int player;
 
-	video_update_midzeus(screen, bitmap, cliprect);
-
 	for (player = 0; player < 2; ++player) {
-		int x, y;
-
-		x = visarea->min_x + readinputportbytag(names[player][0]) * (visarea->max_x + 1 - visarea->min_x) / 0xff;
-		y = visarea->min_y + readinputportbytag(names[player][1]) * (visarea->max_y + 1 - visarea->min_y) / 0xff;
-		draw_crosshair(bitmap, x, y, cliprect, player);
+		gun[player][0] = visarea->min_x + readinputportbytag(names[player][0]) * (visarea->max_x + 1 - visarea->min_x) / 0xff;
+		gun[player][1] = visarea->min_y + readinputportbytag(names[player][1]) * (visarea->max_y + 1 - visarea->min_y) / 0xff;
 	}
+
+	/* the crosshairs are drawn in the async thread, after the copy of the frame */
+	midzeus_frame(bitmap, cliprect, 2, gun);
 }
 
 /**
@@ -1073,7 +1072,7 @@ static MACHINE_DRIVER_START(midzeus)
 	MDRV_NVRAM_HANDLER(generic_1fill)
 
 	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_AT_FRAME_END_ONLY)
 	MDRV_SCREEN_SIZE(ZEUS_HTOTAL, ZEUS_VTOTAL)
 	MDRV_VISIBLE_AREA(127, 526, 0, ZEUS_VISIBLE_Y - 1)
 	MDRV_PALETTE_LENGTH(32768)

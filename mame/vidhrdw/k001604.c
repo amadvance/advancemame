@@ -50,6 +50,10 @@
  * The characters are decoded to the 0.106 gfx elements when they are
  * drawn and the layers are rendered from the tilemap pixmaps with the
  * palette entries starting at the palette_base of each chip.
+ *
+ * The drawing of a layer is split in k001604_get_layer(), that reads the
+ * registers and updates the pixmap, and k001604_draw_layer(), that reads only
+ * the result, to draw the layer in the OSD async thread.
  */
 
 #include "k001604.h"
@@ -258,19 +262,24 @@ static void update_chars(k001604_state* k)
 	}
 }
 
-static void draw_tilemap(k001604_state* k, mame_bitmap* bitmap, const rectangle* cliprect, int front, tilemap* tmap)
+int k001604_get_layer(int chip, int front, k001604_layer* layer)
 {
 	static const int subtilemap_dimension[4] = { 128, 128, 64, 32 };
+	k001604_state* k = &k001604_chip[chip];
 	INT32 startx, starty, incxx, incyx, incxy, incyy;
 	UINT32 sub_x, sub_y, sub_xmask, sub_ymask;
-	mame_bitmap* pixmap;
-	const pen_t* clut = Machine->pens;
-	int min_x = k->layer_offset_x;
-	int min_y = k->layer_offset_y;
-	int sy;
+	tilemap* tmap;
+
+	if ((k->reg[0x60 / 4] & (front ? 0x80000000 : 0x40000000)) == 0)
+		return 0;
+
+	if (front)
+		tmap = k->fg_tilemap;
+	else
+		tmap = (k->reg[0x18] & 0x400000) ? k->bg_tilemap8 : k->bg_tilemap16;
 
 	update_chars(k);
-	pixmap = tilemap_get_pixmap(tmap);
+	layer->pixmap = tilemap_get_pixmap(tmap);
 
 	if (front) {
 		startx = (INT32)((INT16)(k->reg[0x00] >> 16)) << 13;
@@ -306,6 +315,39 @@ static void draw_tilemap(k001604_state* k, mame_bitmap* bitmap, const rectangle*
 			sub_y = 0;
 		}
 	}
+
+	layer->front = front;
+	layer->min_x = k->layer_offset_x;
+	layer->min_y = k->layer_offset_y;
+	layer->startx = startx;
+	layer->starty = starty;
+	layer->incxx = incxx;
+	layer->incxy = incxy;
+	layer->incyx = incyx;
+	layer->incyy = incyy;
+	layer->sub_x = sub_x;
+	layer->sub_y = sub_y;
+	layer->sub_xmask = sub_xmask;
+	layer->sub_ymask = sub_ymask;
+
+	return 1;
+}
+
+void k001604_draw_layer(const k001604_layer* layer, const pen_t* clut, mame_bitmap* bitmap, const rectangle* cliprect, int first_y)
+{
+	const mame_bitmap* pixmap = layer->pixmap;
+	const UINT32 sub_x = layer->sub_x;
+	const UINT32 sub_y = layer->sub_y;
+	const UINT32 sub_xmask = layer->sub_xmask;
+	const UINT32 sub_ymask = layer->sub_ymask;
+	const INT32 incxx = layer->incxx;
+	const INT32 incxy = layer->incxy;
+	const int min_x = layer->min_x;
+	const int min_y = layer->min_y;
+	const int front = layer->front;
+	UINT32 startx = layer->startx + (UINT32)layer->incyx * (cliprect->min_y - first_y);
+	UINT32 starty = layer->starty + (UINT32)layer->incyy * (cliprect->min_y - first_y);
+	int sy;
 
 	for (sy = cliprect->min_y; sy <= cliprect->max_y; ++sy) {
 		UINT32 cx = startx;
@@ -344,31 +386,27 @@ static void draw_tilemap(k001604_state* k, mame_bitmap* bitmap, const rectangle*
 			}
 		}
 
-		startx += incyx;
-		starty += incyy;
+		startx += layer->incyx;
+		starty += layer->incyy;
 	}
 }
 
 void k001604_draw_back_layer(int chip, mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	k001604_state* k = &k001604_chip[chip];
+	k001604_layer layer;
 
 	fillbitmap(bitmap, 0, cliprect);
 
-	if ((k->reg[0x60 / 4] & 0x40000000) == 0)
-		return;
-
-	draw_tilemap(k, bitmap, cliprect, 0, (k->reg[0x18] & 0x400000) ? k->bg_tilemap8 : k->bg_tilemap16);
+	if (k001604_get_layer(chip, 0, &layer))
+		k001604_draw_layer(&layer, Machine->pens, bitmap, cliprect, cliprect->min_y);
 }
 
 void k001604_draw_front_layer(int chip, mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	k001604_state* k = &k001604_chip[chip];
+	k001604_layer layer;
 
-	if ((k->reg[0x60 / 4] & 0x80000000) == 0)
-		return;
-
-	draw_tilemap(k, bitmap, cliprect, 1, k->fg_tilemap);
+	if (k001604_get_layer(chip, 1, &layer))
+		k001604_draw_layer(&layer, Machine->pens, bitmap, cliprect, cliprect->min_y);
 }
 
 static UINT32 k001604_char_r(k001604_state* k, offs_t offset)

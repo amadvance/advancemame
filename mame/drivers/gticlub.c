@@ -924,12 +924,7 @@ VIDEO_START(gticlub)
 
 VIDEO_UPDATE(gticlub)
 {
-	k001604_draw_back_layer(0, bitmap, cliprect);
-
-	if (cgboard_output_3d_enabled())
-		k001005_draw(bitmap, cliprect);
-
-	k001604_draw_front_layer(0, bitmap, cliprect);
+	k001005_frame_k001604(bitmap, cliprect, cgboard_output_3d_enabled(), 0);
 }
 
 /* the two monitors are stacked in a single screen */
@@ -1093,7 +1088,7 @@ static MACHINE_DRIVER_START(gticlub)
 	MDRV_MACHINE_RESET(gticlub)
 
 	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT | VIDEO_UPDATE_AT_FRAME_END_ONLY)
 	MDRV_SCREEN_SIZE(512, 384)
 	MDRV_VISIBLE_AREA(0, 511, 0, 383)
 	MDRV_PALETTE_LENGTH(16384)

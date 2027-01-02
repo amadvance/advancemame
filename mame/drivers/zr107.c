@@ -156,19 +156,27 @@ VIDEO_START(midnrun)
 	return 0;
 }
 
+/* values of the LEDs for the frame drawn in the async thread */
+static UINT8 led_frame0, led_frame1;
+
+static void led_overlay(mame_bitmap* bitmap)
+{
+	draw_7segment_led(bitmap, 3, 3, led_frame0);
+	draw_7segment_led(bitmap, 9, 3, led_frame1);
+}
+
 VIDEO_UPDATE(midnrun)
 {
 	fillbitmap(bitmap, Machine->remapped_colortable[0], cliprect);
 
 	K056832_tilemap_draw_dj(bitmap, cliprect, 1, 0, 0);
 
-	if (cgboard_output_3d_enabled())
-		k001005_draw(bitmap, cliprect);
+	/* the tilemaps are drawn here, as they read the state changed by the emulation */
+	K056832_tilemap_draw_dj(k001005_get_front_bitmap(cliprect), cliprect, 0, 0, 0);
 
-	K056832_tilemap_draw_dj(bitmap, cliprect, 0, 0, 0);
-
-	draw_7segment_led(bitmap, 3, 3, led_reg0);
-	draw_7segment_led(bitmap, 9, 3, led_reg1);
+	led_frame0 = led_reg0;
+	led_frame1 = led_reg1;
+	k001005_frame_front(bitmap, cliprect, cgboard_output_3d_enabled(), led_overlay);
 }
 
 VIDEO_START(jetwave)
@@ -189,16 +197,9 @@ VIDEO_START(jetwave)
 
 VIDEO_UPDATE(jetwave)
 {
-	fillbitmap(bitmap, Machine->remapped_colortable[0], cliprect);
-
-	k001604_draw_back_layer(0, bitmap, cliprect);
-
-	k001005_draw(bitmap, cliprect);
-
-	k001604_draw_front_layer(0, bitmap, cliprect);
-
-	draw_7segment_led(bitmap, 3, 3, led_reg0);
-	draw_7segment_led(bitmap, 9, 3, led_reg1);
+	led_frame0 = led_reg0;
+	led_frame1 = led_reg1;
+	k001005_frame_k001604(bitmap, cliprect, 1, led_overlay);
 }
 
 static READ32_HANDLER(ccu_r)
@@ -733,7 +734,7 @@ static MACHINE_DRIVER_START(zr107)
 	MDRV_MACHINE_RESET(zr107)
 
 	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT | VIDEO_UPDATE_AT_FRAME_END_ONLY)
 	MDRV_SCREEN_SIZE(64 * 8, 48 * 8)
 	MDRV_VISIBLE_AREA(0 * 8, 64 * 8 - 1, 0 * 8, 48 * 8 - 1)
 	MDRV_PALETTE_LENGTH(65536)

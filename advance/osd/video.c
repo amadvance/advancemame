@@ -1507,13 +1507,13 @@ static const struct {
 	{ "dc_naomi.c", 0, 1 },
 	{ "dc_segasp.c", 0, 1 },
 	{ "gaelco3d.c", 0, 1 },
-	{ "gticlub.c", 1, 1 }, /* K001005 in the emulation, Voodoo in the async thread */
+	{ "gticlub.c", 0, 1 },
 	{ "hikaru.c", 0, 1 },
 	{ "hng64.c", 0, 1 },
 	{ "hornet.c", 0, 1 },
 	{ "iteagle.c", 0, 1 },
 	{ "konamim2.c", 1, 0 },
-	{ "midzeus.c", 1, 0 },
+	{ "midzeus.c", 0, 1 },
 	{ "model2.c", 0, 1 },
 	{ "model3.c", 0, 1 },
 	{ "namcops2.c", 0, 1 },
@@ -1523,7 +1523,7 @@ static const struct {
 	{ "vegas.c", 0, 1 },
 	{ "viper.c", 0, 1 },
 	{ "y2.c", 0, 1 },
-	{ "zr107.c", 1, 0 },
+	{ "zr107.c", 0, 1 },
 	{ 0, 0, 0 }
 };
 

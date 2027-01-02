@@ -17,6 +17,8 @@ extern UINT32* zeusbase;
 
 VIDEO_START(midzeus);
 VIDEO_UPDATE(midzeus);
+/* update the screen in the async thread, with the crosshairs of the guns over it */
+void midzeus_frame(mame_bitmap* bitmap, const rectangle* cliprect, int gun_count, int gun[2][2]);
 
 READ32_HANDLER(zeus_r);
 WRITE32_HANDLER(zeus_w);

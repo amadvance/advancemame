@@ -21,6 +21,11 @@
  * The bilinear filter is the generic rgb_bilinear_filter() of the MAME
  * rgbgen.h of the same period, colors are handled as packed rgb_t values.
  *
+ * The quads and the copy of the frame to the screen run in the OSD async
+ * thread (osd_async_run), in the order of the emulation, that waits for them
+ * only before accessing the waveram that they use. The clear of the screen is
+ * a quad, to be done in the same order.
+ *
  * The debugging keys (waveram viewer and FIFO logging) and the logging are
  * disabled at compile time, as in the current MAME with DEBUG_KEYS false.
  */
@@ -28,6 +33,7 @@
 #include "driver.h"
 #include "includes/midzeus.h"
 #include "vidhrdw/polylgcy.h"
+#include "osdepend.h"
 
 #define DUMP_WAVE_RAM 0
 #define DEBUG_KEYS 0
@@ -88,6 +94,20 @@ static UINT32* waveram[2];
 static int yoffs;
 static int texel_width;
 static int is_mk4b;
+
+/* something was queued after the last wait, and it can be still using the waveram */
+static int zeus_pending;
+
+/* frame to copy in the async thread */
+static struct {
+	mame_bitmap* bitmap;
+	rectangle clip;
+	const void* base;
+	int xoffs;
+	int gun_count;
+	int gun[2][2];
+	unsigned id;
+} frame;
 
 static void exit_handler(void);
 
@@ -160,12 +180,31 @@ INLINE void* waveram0_ptr_from_texture_addr(UINT32 addr, int width)
 	return WAVERAM_BLOCK0(blocknum);
 }
 
-INLINE void waveram_plot_depth(int y, int x, UINT16 color, UINT16 depth)
+/**
+ * Wait for the async thread before accessing the waveram that it uses
+ */
+static void zeus_wait(const char* reason)
 {
-	if (x >= zeus_cliprect.min_x && x <= zeus_cliprect.max_x && y >= zeus_cliprect.min_y && y <= zeus_cliprect.max_y) {
-		WAVERAM_WRITEPIX(zeus_renderbase, y, x, color);
-		WAVERAM_WRITEDEPTH(zeus_renderbase, y, x, depth);
-	}
+	if (!zeus_pending)
+		return;
+
+	poly_wait(poly, reason);
+	osd_async_wait(frame.id);
+	zeus_pending = 0;
+}
+
+/**
+ * Queue a quad that sets the color and the depth
+ */
+static void zeus_fill_quad(const poly_vertex* vert, UINT16 color, UINT16 depth)
+{
+	mz_poly_extra_data* extra = (mz_poly_extra_data*)poly_get_extra_data(poly);
+
+	extra->solidcolor = color;
+	extra->zoffset = depth;
+
+	zeus_pending = 1;
+	poly_render_quad(poly, zeus_renderbase, &zeus_cliprect, render_poly_solid_fixedz, 0, &vert[0], &vert[1], &vert[2], &vert[3]);
 }
 
 /**
@@ -240,7 +279,9 @@ VIDEO_START(midzeus)
 		palette_set_color(i, pal5bit(i >> 10), pal5bit(i >> 5), pal5bit(i >> 0));
 
 	/* initialize polygon engine */
-	poly = poly_alloc(10000, sizeof(mz_poly_extra_data), POLYFLAG_ALLOW_QUADS);
+	poly = poly_alloc(10000, sizeof(mz_poly_extra_data), POLYFLAG_ALLOW_QUADS | POLYFLAG_ASYNC);
+	zeus_pending = 0;
+	frame.id = 0;
 
 	/* we need to cleanup on exit */
 	add_exit_callback(exit_handler);
@@ -302,15 +343,35 @@ static void exit_handler(void)
 	poly_free(poly);
 }
 
-VIDEO_UPDATE(midzeus)
+/**
+ * Copy the frame to the screen, in the async thread
+ */
+static void zeus_frame_async(void* arg)
 {
-	int x, y;
+	int i, y;
 
-	poly_wait(poly, "VIDEO_UPDATE");
+	(void)arg;
 
+#pragma omp parallel for
+	for (y = frame.clip.min_y; y <= frame.clip.max_y; y++) {
+		UINT16* dest = (UINT16*)frame.bitmap->line[y];
+		int x;
+		for (x = frame.clip.min_x; x <= frame.clip.max_x; x++)
+			dest[x] = WAVERAM_READPIX(frame.base, y, x - frame.xoffs) & 0x7fff;
+	}
+
+	for (i = 0; i < frame.gun_count; ++i)
+		draw_crosshair(frame.bitmap, frame.gun[i][0], frame.gun[i][1], &frame.clip, i);
+}
+
+void midzeus_frame(mame_bitmap* bitmap, const rectangle* cliprect, int gun_count, int gun[2][2])
+{
 	/* waveram drawing case */
 	if (DEBUG_KEYS && code_pressed(KEYCODE_V)) {
 		const void* base;
+		int x, y;
+
+		zeus_wait("waveram viewer");
 
 		if (code_pressed(KEYCODE_DOWN)) yoffs += code_pressed(KEYCODE_LSHIFT) ? 0x40 : 1;
 		if (code_pressed(KEYCODE_UP)) yoffs -= code_pressed(KEYCODE_LSHIFT) ? 0x40 : 1;
@@ -335,14 +396,26 @@ VIDEO_UPDATE(midzeus)
 	}
 	/* normal update case */
 	else {
-		const void* base = waveram1_ptr_from_expanded_addr(zeusbase[0xcc]);
-		int xoffs = Machine->visible_area.min_x;
-		for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
-			UINT16* dest = (UINT16*)bitmap->line[y];
-			for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-				dest[x] = WAVERAM_READPIX(base, y, x - xoffs) & 0x7fff;
-		}
+		/* the core already waited for the previous frame */
+		frame.bitmap = bitmap;
+		frame.clip = *cliprect;
+		frame.base = waveram1_ptr_from_expanded_addr(zeusbase[0xcc]);
+		frame.xoffs = Machine->visible_area.min_x;
+		frame.gun_count = gun_count;
+		if (gun_count)
+			memcpy(frame.gun, gun, sizeof(frame.gun));
+
+		/* the copy must follow all the quads queued until now */
+		poly_fence(poly);
+		frame.id = osd_async_run(zeus_frame_async, 0);
+		zeus_pending = 1;
+		video_update_async(frame.id);
 	}
+}
+
+VIDEO_UPDATE(midzeus)
+{
+	midzeus_frame(bitmap, cliprect, 0, 0);
 }
 
 READ32_HANDLER(zeus_r)
@@ -561,7 +634,6 @@ static void zeus_register_update(offs_t offset)
 				/* zeusbase[0x46] = ??? = 0x00000000 */
 				/* zeusbase[0x4c] = ??? = 0x00808080 (brightness?) */
 				/* zeusbase[0x4e] = ??? = 0x00808080 (brightness?) */
-				mz_poly_extra_data* extra = (mz_poly_extra_data*)poly_get_extra_data(poly);
 				poly_vertex vert[4];
 
 				vert[0].x = (INT16)zeusbase[0x08];
@@ -573,11 +645,7 @@ static void zeus_register_update(offs_t offset)
 				vert[3].x = (INT16)zeusbase[0x0e];
 				vert[3].y = (INT16)(zeusbase[0x0e] >> 16);
 
-				extra->solidcolor = zeusbase[0x00];
-				extra->zoffset = 0x7fff;
-
-				poly_render_quad(poly, NULL, &zeus_cliprect, render_poly_solid_fixedz, 0, &vert[0], &vert[1], &vert[2], &vert[3]);
-				poly_wait(poly, "Normal");
+				zeus_fill_quad(vert, zeusbase[0x00], 0x7fff);
 			} else
 				logerror("Execute unknown command\n");
 		}
@@ -625,6 +693,8 @@ static void zeus_register_update(offs_t offset)
 				else
 					dest = waveram0_ptr_from_expanded_addr(zeusbase[0xb4]);
 
+				zeus_wait("vram_write");
+
 				if (zeusbase[0xb6] & 0x00100000)
 					WAVERAM_WRITE16(dest, 0, zeusbase[0xb0]);
 				if (zeusbase[0xb6] & 0x00200000)
@@ -648,7 +718,7 @@ static void zeus_register_update(offs_t offset)
 			else
 				src = (const UINT32*)waveram0_ptr_from_expanded_addr(zeusbase[0xb4]);
 
-			poly_wait(poly, "vram_read");
+			zeus_wait("vram_read");
 			zeusbase[0xb0] = WAVERAM_READ32(src, 0);
 			zeusbase[0xb2] = WAVERAM_READ32(src, 1);
 		}
@@ -871,10 +941,14 @@ static int zeus_fifo_process(const UINT32* data, int numwords)
 
 		if ((numwords < 10) && (data[0] & 0xffff7f) == 0) {
 			/* not right -- just a hack */
-			int x, y;
-			for (y = zeus_cliprect.min_y; y <= zeus_cliprect.max_y; y++)
-				for (x = zeus_cliprect.min_x; x <= zeus_cliprect.max_x; x++)
-					waveram_plot_depth(y, x, 0, 0x7fff);
+			poly_vertex vert[4];
+
+			vert[0].x = vert[3].x = zeus_cliprect.min_x;
+			vert[1].x = vert[2].x = zeus_cliprect.max_x + 1;
+			vert[0].y = vert[1].y = zeus_cliprect.min_y;
+			vert[2].y = vert[3].y = zeus_cliprect.max_y + 1;
+
+			zeus_fill_quad(vert, 0, 0x7fff);
 		} else {
 			UINT32 texdata = (zeusbase[0x06] << 16) | (zeusbase[0x00] >> 16);
 			zeus_draw_quad(FALSE, data, texdata, log_fifo);
@@ -1133,7 +1207,8 @@ static void zeus_draw_quad(int long_fmt, const UINT32* databuffer, UINT32 texdat
 	extra->transcolor = ((ctrl_word >> 16) & 1) ? 0 : 0x100;
 	extra->palbase = waveram0_ptr_from_block_addr(zeus_palbase);
 
-	poly_render_quad_fan(poly, NULL, &zeus_cliprect, callback, 4, numverts, &clipvert[0]);
+	zeus_pending = 1;
+	poly_render_quad_fan(poly, zeus_renderbase, &zeus_cliprect, callback, 4, numverts, &clipvert[0]);
 }
 
 static void render_poly(void* dest, INT32 scanline, const poly_extent* extent, const void* extradata, int threadid)
@@ -1154,7 +1229,7 @@ static void render_poly(void* dest, INT32 scanline, const poly_extent* extent, c
 	INT32 x;
 
 	for (x = extent->startx; x < extent->stopx; x++) {
-		UINT16* depthptr = WAVERAM_PTRDEPTH(zeus_renderbase, scanline, x);
+		UINT16* depthptr = WAVERAM_PTRDEPTH(dest, scanline, x);
 		INT32 depth = (curz >> 16) + extra->zoffset;
 		UINT32 i8;
 		int depth_pass;
@@ -1218,7 +1293,7 @@ static void render_poly(void* dest, INT32 scanline, const poly_extent* extent, c
 
 				/* destination enable? */
 				if (extra->blend & 0x00800000) {
-					UINT16 dst = WAVERAM_READPIX(zeus_renderbase, scanline, x);
+					UINT16 dst = WAVERAM_READPIX(dest, scanline, x);
 
 					dstr = (dst >> 10) & 0x1f;
 					dstg = (dst >> 5) & 0x1f;
@@ -1311,7 +1386,7 @@ static void render_poly(void* dest, INT32 scanline, const poly_extent* extent, c
 				outg >>= 3;
 				outb >>= 3;
 
-				WAVERAM_WRITEPIX(zeus_renderbase, scanline, x, (outr << 10) | (outg << 5) | outb);
+				WAVERAM_WRITEPIX(dest, scanline, x, (outr << 10) | (outg << 5) | outb);
 
 				if (extra->depth_write_enable)
 					*depthptr = depth;
@@ -1332,8 +1407,10 @@ static void render_poly_solid_fixedz(void* dest, INT32 scanline, const poly_exte
 	UINT16 depth = extra->zoffset;
 	int x;
 
-	for (x = extent->startx; x < extent->stopx; x++)
-		waveram_plot_depth(scanline, x, color, depth);
+	for (x = extent->startx; x < extent->stopx; x++) {
+		WAVERAM_WRITEPIX(dest, scanline, x, color);
+		WAVERAM_WRITEDEPTH(dest, scanline, x, depth);
+	}
 }
 
 static void log_fifo_command(const UINT32* data, int numwords, const char* suffix)

@@ -15,11 +15,19 @@
  * The polygons are not rendered at every sync command of the FIFO, but they
  * are accumulated until the buffer swap, or until a change of the K001006
  * state read by the rasterizer, to render them in fewer and larger batches.
+ *
+ * The polygons, the clear of the buffers and the mix of the 3D image with the
+ * tilemaps run in the OSD async thread (osd_async_run), in the order of the
+ * emulation, that continues without waiting for them. The functions
+ * k001005_frame_k001604() and k001005_frame_front() read all the state that
+ * the emulation can change before queuing the mix.
  */
 
 #include "k001005.h"
+#include "k001604.h"
 #include "cpu/sharc/sharc.h"
 #include "polylgcy.h"
+#include "osdepend.h"
 
 #define POLY_Z 0
 #define POLY_FOG 1
@@ -33,6 +41,12 @@
 #define POLY_A 9
 
 #define FIFO_SIZE 0x10000
+
+/* number of bands of rows mixed in parallel */
+#define FRAME_BANDS 8
+
+/* color of the front bitmap where it is transparent, never used by a pen */
+#define FRONT_EMPTY 0xffffffff
 
 typedef struct {
 	int texture_x, texture_y;
@@ -85,6 +99,25 @@ static UINT16 k001005_reg_fog_start;
 static INT16 k001005_viewport_min_x, k001005_viewport_max_x;
 static INT16 k001005_viewport_min_y, k001005_viewport_max_y;
 static INT16 k001005_viewport_center_x, k001005_viewport_center_y;
+
+/**
+ * Frame to mix in the async thread.
+ * It is written only after the completion of the previous one, as the core
+ * waits for it before updating the screen.
+ */
+static struct {
+	mame_bitmap* bitmap;
+	rectangle clip;
+	const UINT32* fb; /* 3D image, 0 if disabled */
+	int tilemap_flag; /* use the layers of the K001604, otherwise the front bitmap */
+	int back_flag, front_flag; /* the layer is enabled */
+	k001604_layer back, front;
+	pen_t pens[K001604_PENS];
+	void (*overlay)(mame_bitmap*);
+} frame;
+
+/* front image of k001005_frame_front(), to mix over the 3D one */
+static mame_bitmap* k001005_front_bitmap;
 
 #define CH_A(c) ((c) >> 24)
 #define CH_R(c) (((c) >> 16) & 0xff)
@@ -306,21 +339,34 @@ INLINE UINT32 k001006_fetch_texel(int page, int pal_index, int u, int v)
 	return (texel == 0) ? 0 : k001006_pens[0][pal_index + texel];
 }
 
-static void k001005_swap_buffers(void)
+static void k001005_clear_buffers(void* arg)
 {
 	int i;
 	float zvalue = 10000000000.0F;
 
-	k001005_fb_page ^= 1;
-
-	memset(k001005_fb[k001005_fb_page], 0, k001005_width * k001005_height * sizeof(UINT32));
+	memset(arg, 0, k001005_width * k001005_height * sizeof(UINT32));
 	for (i = 0; i < k001005_width * k001005_height; ++i)
 		k001005_zb[i] = zvalue;
 }
 
-INLINE void draw_scanline_generic(INT32 scanline, const poly_extent* extent, const k001005_polydata* extra, int use_texture, int use_vertex_color)
+/**
+ * Swap the buffers, and clear the new back one.
+ * The clear is queued after the polygons of the previous back buffer, and
+ * after the mix of the frame that displays the buffer to clear.
+ */
+static void k001005_swap_buffers(void)
 {
-	UINT32* fb = k001005_fb[k001005_fb_page] + scanline * k001005_width;
+	poly_fence(poly);
+
+	k001005_fb_page ^= 1;
+
+	osd_async_run(k001005_clear_buffers, k001005_fb[k001005_fb_page]);
+}
+
+INLINE void draw_scanline_generic(void* dest, INT32 scanline, const poly_extent* extent, const k001005_polydata* extra, int use_texture, int use_vertex_color)
+{
+	/* the page can be already swapped by the emulation */
+	UINT32* fb = (UINT32*)dest + scanline * k001005_width;
 	float* zb = k001005_zb + scanline * k001005_width;
 	float z = extent->param[POLY_Z].start;
 	float dz = extent->param[POLY_Z].dpdx;
@@ -498,22 +544,22 @@ INLINE void draw_scanline_generic(INT32 scanline, const poly_extent* extent, con
 
 static void draw_scanline_tex(void* dest, INT32 scanline, const poly_extent* extent, const void* extradata, int threadid)
 {
-	draw_scanline_generic(scanline, extent, (const k001005_polydata*)extradata, 1, 0);
+	draw_scanline_generic(dest, scanline, extent, (const k001005_polydata*)extradata, 1, 0);
 }
 
 static void draw_scanline_vertex_color(void* dest, INT32 scanline, const poly_extent* extent, const void* extradata, int threadid)
 {
-	draw_scanline_generic(scanline, extent, (const k001005_polydata*)extradata, 0, 1);
+	draw_scanline_generic(dest, scanline, extent, (const k001005_polydata*)extradata, 0, 1);
 }
 
 static void draw_scanline_vertex_color_tex(void* dest, INT32 scanline, const poly_extent* extent, const void* extradata, int threadid)
 {
-	draw_scanline_generic(scanline, extent, (const k001005_polydata*)extradata, 1, 1);
+	draw_scanline_generic(dest, scanline, extent, (const k001005_polydata*)extradata, 1, 1);
 }
 
 static void draw_scanline_color(void* dest, INT32 scanline, const poly_extent* extent, const void* extradata, int threadid)
 {
-	draw_scanline_generic(scanline, extent, (const k001005_polydata*)extradata, 0, 0);
+	draw_scanline_generic(dest, scanline, extent, (const k001005_polydata*)extradata, 0, 0);
 }
 
 INLINE int clamp_int(int v, int lo, int hi)
@@ -552,6 +598,7 @@ static int k001005_parse_polygon(int index, UINT32 cmd)
 	rectangle cliprect;
 	int start_index = index;
 	const UINT32* fifo = k001005_3dfifo;
+	UINT32* fb = k001005_fb[k001005_fb_page];
 	int has_texture = (cmd & 0x18) != 0;
 	int has_vertex_color = (cmd >> 8) & 1;
 	/* command 0x121 breaks the logic here, maybe vertex color enforces vertex z too? */
@@ -755,22 +802,22 @@ static int k001005_parse_polygon(int index, UINT32 cmd)
 		 */
 		if (is_quad) {
 			if (has_vertex_color) {
-				poly_render_triangle(poly, 0, &cliprect, scan_tex_vc, 10, &k001005_vertexb[v0], &k001005_vertexb[v1], &k001005_vertexb[v2]);
-				poly_render_triangle(poly, 0, &cliprect, scan_tex_vc, 10, &k001005_vertexb[v2], &k001005_vertexb[v3], &k001005_vertexb[v0]);
+				poly_render_triangle(poly, fb, &cliprect, scan_tex_vc, 10, &k001005_vertexb[v0], &k001005_vertexb[v1], &k001005_vertexb[v2]);
+				poly_render_triangle(poly, fb, &cliprect, scan_tex_vc, 10, &k001005_vertexb[v2], &k001005_vertexb[v3], &k001005_vertexb[v0]);
 			} else if (has_texture) {
-				poly_render_triangle(poly, 0, &cliprect, draw_scanline_tex, 6, &k001005_vertexb[v0], &k001005_vertexb[v1], &k001005_vertexb[v2]);
-				poly_render_triangle(poly, 0, &cliprect, draw_scanline_tex, 6, &k001005_vertexb[v2], &k001005_vertexb[v3], &k001005_vertexb[v0]);
+				poly_render_triangle(poly, fb, &cliprect, draw_scanline_tex, 6, &k001005_vertexb[v0], &k001005_vertexb[v1], &k001005_vertexb[v2]);
+				poly_render_triangle(poly, fb, &cliprect, draw_scanline_tex, 6, &k001005_vertexb[v2], &k001005_vertexb[v3], &k001005_vertexb[v0]);
 			} else {
-				poly_render_triangle(poly, 0, &cliprect, draw_scanline_color, 3, &k001005_vertexb[v0], &k001005_vertexb[v1], &k001005_vertexb[v2]);
-				poly_render_triangle(poly, 0, &cliprect, draw_scanline_color, 3, &k001005_vertexb[v2], &k001005_vertexb[v3], &k001005_vertexb[v0]);
+				poly_render_triangle(poly, fb, &cliprect, draw_scanline_color, 3, &k001005_vertexb[v0], &k001005_vertexb[v1], &k001005_vertexb[v2]);
+				poly_render_triangle(poly, fb, &cliprect, draw_scanline_color, 3, &k001005_vertexb[v2], &k001005_vertexb[v3], &k001005_vertexb[v0]);
 			}
 		} else {
 			if (has_vertex_color)
-				poly_render_triangle(poly, 0, &cliprect, scan_tex_vc, 10, &k001005_vertexb[v1], &k001005_vertexb[v2], &k001005_vertexb[v3]);
+				poly_render_triangle(poly, fb, &cliprect, scan_tex_vc, 10, &k001005_vertexb[v1], &k001005_vertexb[v2], &k001005_vertexb[v3]);
 			else if (has_texture)
-				poly_render_triangle(poly, 0, &cliprect, draw_scanline_tex, 6, &k001005_vertexb[v1], &k001005_vertexb[v2], &k001005_vertexb[v3]);
+				poly_render_triangle(poly, fb, &cliprect, draw_scanline_tex, 6, &k001005_vertexb[v1], &k001005_vertexb[v2], &k001005_vertexb[v3]);
 			else
-				poly_render_triangle(poly, 0, &cliprect, draw_scanline_color, 3, &k001005_vertexb[v1], &k001005_vertexb[v2], &k001005_vertexb[v3]);
+				poly_render_triangle(poly, fb, &cliprect, draw_scanline_color, 3, &k001005_vertexb[v1], &k001005_vertexb[v2], &k001005_vertexb[v3]);
 		}
 	}
 
@@ -840,7 +887,10 @@ int k001005_start(int dsp_cpunum, int width, int height)
 		}
 	}
 
-	poly = poly_alloc(4000, sizeof(k001005_polydata), 0);
+	poly = poly_alloc(4000, sizeof(k001005_polydata), POLYFLAG_ASYNC);
+
+	/* allocated here and not at the first use, to not be freed by a reset */
+	k001005_front_bitmap = auto_bitmap_alloc_depth(width, height, 32);
 
 	k001005_cliprect.min_x = 0;
 	k001005_cliprect.max_x = width - 1;
@@ -988,8 +1038,6 @@ WRITE32_HANDLER(k001005_w)
 			if (k001005_3dfifo_ptr > 0)
 				k001005_render_polygons();
 
-			/* the queued polygons are rendered in the back buffer, before the swap */
-			poly_wait(poly, "swap");
 			k001005_swap_buffers();
 		}
 		break;
@@ -1012,21 +1060,115 @@ WRITE32_HANDLER(k001005_w)
 	}
 }
 
-void k001005_draw(mame_bitmap* bitmap, const rectangle* cliprect)
+/**
+ * Mix the 3D image in the screen, that has the same size
+ */
+static void k001005_mix_3d(const rectangle* cliprect)
 {
-	int j;
+	int i, j;
 
-	for (j = cliprect->min_y; j <= cliprect->max_y; j++) {
-		UINT32* bmp = (UINT32*)bitmap->line[j];
-		const UINT32* src = k001005_fb[k001005_fb_page ^ 1] + (j - cliprect->min_y) * k001005_width;
-		int i;
+	for (j = cliprect->min_y; j <= cliprect->max_y; ++j) {
+		UINT32* bmp = (UINT32*)frame.bitmap->line[j];
+		const UINT32* src = frame.fb + j * k001005_width;
 
-		for (i = cliprect->min_x; i <= cliprect->max_x; i++) {
-			UINT32 pixel = src[i - cliprect->min_x];
+		for (i = cliprect->min_x; i <= cliprect->max_x; ++i) {
+			UINT32 pixel = src[i];
 			if (pixel & 0xff000000)
 				bmp[i] = pixel & 0x00ffffff;
 		}
 	}
+}
+
+static void k001005_mix_front(const rectangle* cliprect)
+{
+	int i, j;
+
+	for (j = cliprect->min_y; j <= cliprect->max_y; ++j) {
+		UINT32* bmp = (UINT32*)frame.bitmap->line[j];
+		const UINT32* src = (const UINT32*)k001005_front_bitmap->line[j];
+
+		for (i = cliprect->min_x; i <= cliprect->max_x; ++i)
+			if (src[i] != FRONT_EMPTY)
+				bmp[i] = src[i];
+	}
+}
+
+/**
+ * Mix the frame, in the async thread
+ */
+static void k001005_frame_async(void* arg)
+{
+	const int first_y = frame.clip.min_y;
+	const int height = frame.clip.max_y + 1 - first_y;
+	int band;
+
+	(void)arg;
+
+#pragma omp parallel for schedule(dynamic)
+	for (band = 0; band < FRAME_BANDS; ++band) {
+		rectangle clip = frame.clip;
+
+		clip.min_y = first_y + height * band / FRAME_BANDS;
+		clip.max_y = first_y + height * (band + 1) / FRAME_BANDS - 1;
+
+		if (frame.tilemap_flag) {
+			/* an enabled back layer is opaque */
+			if (frame.back_flag)
+				k001604_draw_layer(&frame.back, frame.pens, frame.bitmap, &clip, first_y);
+			else
+				fillbitmap(frame.bitmap, 0, &clip);
+		}
+
+		if (frame.fb)
+			k001005_mix_3d(&clip);
+
+		if (!frame.tilemap_flag)
+			k001005_mix_front(&clip);
+		else if (frame.front_flag)
+			k001604_draw_layer(&frame.front, frame.pens, frame.bitmap, &clip, first_y);
+	}
+
+	if (frame.overlay)
+		frame.overlay(frame.bitmap);
+}
+
+/**
+ * Queue the mix, after the polygons of the displayed buffer, already queued at
+ * its swap, and before the clear done by the next one
+ */
+static void k001005_frame_run(mame_bitmap* bitmap, const rectangle* cliprect, int enable_3d, void (*overlay)(mame_bitmap*))
+{
+	frame.bitmap = bitmap;
+	frame.clip = *cliprect;
+	frame.fb = enable_3d ? k001005_fb[k001005_fb_page ^ 1] : 0;
+	frame.overlay = overlay;
+
+	video_update_async(osd_async_run(k001005_frame_async, 0));
+}
+
+void k001005_frame_k001604(mame_bitmap* bitmap, const rectangle* cliprect, int enable_3d, void (*overlay)(mame_bitmap*))
+{
+	frame.tilemap_flag = 1;
+	/* the pixmaps are updated only here, when the async thread does not read them */
+	frame.back_flag = k001604_get_layer(0, 0, &frame.back);
+	frame.front_flag = k001604_get_layer(0, 1, &frame.front);
+	memcpy(frame.pens, Machine->pens, sizeof(frame.pens));
+
+	k001005_frame_run(bitmap, cliprect, enable_3d, overlay);
+}
+
+mame_bitmap* k001005_get_front_bitmap(const rectangle* cliprect)
+{
+	fillbitmap(k001005_front_bitmap, FRONT_EMPTY, cliprect);
+
+	return k001005_front_bitmap;
+}
+
+void k001005_frame_front(mame_bitmap* bitmap, const rectangle* cliprect, int enable_3d, void (*overlay)(mame_bitmap*))
+{
+	frame.tilemap_flag = 0;
+
+	k001005_frame_run(bitmap, cliprect, enable_3d, overlay);
 }
 
 /**
