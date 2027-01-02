@@ -235,7 +235,7 @@ static READ8_HANDLER(shift_result_r)
 
 static READ8_HANDLER(in1_r)
 {
-	return input_port_2_r(0) | hascollided;
+	return input_port_1_r(0) | hascollided;
 }
 
 static INTERRUPT_GEN(main_irq)
@@ -288,9 +288,9 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START(scyclone_iomap, ADDRESS_SPACE_IO, 8)
 	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
 	AM_RANGE(0x00, 0x00) AM_READWRITE(shift_result_r, shift_count_w)
-	AM_RANGE(0x01, 0x01) AM_READWRITE(input_port_1_r, shift_data_w)
+	AM_RANGE(0x01, 0x01) AM_READWRITE(input_port_0_r, shift_data_w)
 	AM_RANGE(0x02, 0x02) AM_READ(in1_r)
-	AM_RANGE(0x03, 0x03) AM_READ(input_port_3_r)
+	AM_RANGE(0x03, 0x03) AM_READ(input_port_2_r)
 	AM_RANGE(0x04, 0x04) AM_WRITE(sprite_xpos_w)
 	AM_RANGE(0x05, 0x05) AM_WRITE(sprite_ypos_w)
 	AM_RANGE(0x06, 0x06) AM_WRITE(MWA8_NOP)
