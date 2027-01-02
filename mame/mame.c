@@ -70,6 +70,8 @@
  *   reason, and a failed save doesn't report success.
  * - The remote control can stop the emulation between two timeslices, where a state
  *   can be saved or loaded, and it's informed if the save or load failed.
+ * - At exit it waits for the OSD async thread before freeing the memory, because the
+ *   last frame can be still drawing.
  */
 
 #include "osdepend.h"
@@ -342,6 +344,9 @@ int run_game(int game)
 			config_save_settings();
 		}
 		fatal_error_jmpbuf_valid = FALSE;
+
+		/* the last frame can be still drawing in the async thread, from memory freed by the callbacks, like the tilemaps */
+		osd_async_drain();
 
 		/* call all exit callbacks registered */
 		for (cb = exit_callback_list; cb; cb = cb->next)
