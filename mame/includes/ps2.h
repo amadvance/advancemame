@@ -245,6 +245,7 @@ UINT32 ps2_gs_read(UINT32 address);
 void ps2_gs_write(UINT32 address, UINT32 data);
 void ps2_gs_write64(UINT32 address, UINT64 data);
 void ps2_gs_set_crt(int interlace, int mode, int frame);
+UINT32 ps2_gs_line_rate(void);
 
 enum {
 	GS_REG_PRIM = 0x00,

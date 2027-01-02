@@ -128,7 +128,7 @@ static UINT32 counter_divider(unsigned n)
 		if (n == 0)
 			return PS2_IOP_CLOCK / 13500000;
 		if (n == 1 || n == 3)
-			return PS2_IOP_CLOCK / 15734;
+			return PS2_IOP_CLOCK / ps2_gs_line_rate();
 	}
 	if (n == 2 && (mode & 0x200))
 		return 8;

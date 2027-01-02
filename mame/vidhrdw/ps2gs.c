@@ -51,6 +51,15 @@ enum {
 #define CSR_FIELD 0x2000
 #define CSR_FIXED 0x551b4000 /* identification, and empty FIFO */
 
+/* modes of SetGsCrt, the others are progressive */
+#define GS_MODE_NTSC 0x02
+#define GS_MODE_PAL 0x03
+
+#define SMODE1_CMOD 0x6000 /* color system, 0 in the progressive modes */
+#define SMODE1_CMOD_NTSC 0x4000
+#define SMODE1_CMOD_PAL 0x6000
+#define SMODE1_PROGRESSIVE 0x0504 /* divider of the clock, as programmed by the games */
+
 #define FINISH_TIME 20 /* in us */
 
 #define IMR_RESET 0x7f00
@@ -265,10 +274,29 @@ void ps2_gs_write64(UINT32 address, UINT64 data)
 
 void ps2_gs_set_crt(int interlace, int mode, int frame)
 {
-	/* the display circuits are configured only by the kernel */
+	/* some games overwrite the registers with the same configuration */
+	if (mode == GS_MODE_NTSC)
+		gs_priv[GS_SMODE1] = SMODE1_CMOD_NTSC;
+	else if (mode == GS_MODE_PAL)
+		gs_priv[GS_SMODE1] = SMODE1_CMOD_PAL;
+	else
+		gs_priv[GS_SMODE1] = SMODE1_PROGRESSIVE;
 	gs_priv[GS_SMODE2] = (interlace & 1) | ((frame & 1) << 1);
 
 	logerror("gs: SetCrt interlace %d mode %02x frame %d\n", interlace, mode, frame);
+}
+
+/**
+ * Horizontal frequency of the video mode. The games in progressive mode count the
+ * lines to wait for the end of the frame, and with the frequency of the interlaced
+ * mode they wait two frames.
+ */
+UINT32 ps2_gs_line_rate(void)
+{
+	UINT32 smode1 = gs_priv[GS_SMODE1];
+
+	/* it's 0 before the configuration */
+	return smode1 && !(smode1 & SMODE1_CMOD) ? 31469 : 15734;
 }
 
 static inline const struct gs_layout* psm_layout(UINT32 psm)

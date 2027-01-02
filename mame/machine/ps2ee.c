@@ -151,7 +151,7 @@ static mame_timer* timer_event[4];
 static UINT32 timer_divider(const struct ee_timer* t)
 {
 	/* the bus clock is half of the clock of the EE */
-	UINT32 divider[4] = { 2, 32, 512, Machine->drv->cpu[PS2_CPU_EE].cpu_clock / 15734 };
+	UINT32 divider[4] = { 2, 32, 512, Machine->drv->cpu[PS2_CPU_EE].cpu_clock / ps2_gs_line_rate() };
 
 	return divider[t->mode & TIMER_MODE_CLOCK];
 }
