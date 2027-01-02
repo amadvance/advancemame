@@ -15,6 +15,12 @@
  * Memory map (TBA)
  */
 
+/*
+ * Differences from MAME:
+ * The button of Marble Madness II is also on the standard start input,
+ * otherwise it is not obvious how to start the game.
+ */
+
 #include "driver.h"
 #include "machine/atarigen.h"
 #include "sndhrdw/atarijsa.h"
@@ -169,6 +175,7 @@ INPUT_PORTS_START(marblmd2)
 	PORT_START /* 600000 input_port_0_word_r */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(3) /* also acts as START3 */
 	PORT_BIT(0x00fe, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x0100, IP_ACTIVE_LOW, IPT_START1)
 	PORT_BIT(0x0100, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1) /* also acts as START1 */
 	PORT_BIT(0xfe00, IP_ACTIVE_LOW, IPT_UNKNOWN)
 

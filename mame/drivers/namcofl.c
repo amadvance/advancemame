@@ -115,6 +115,8 @@
  * The buttons of these games start from the first one, instead of
  * skipping the ones that in MAME have the same default keys of the
  * pedals, because here the pedals are on the triggers of the gamepad.
+ * The start/jump button of Speed Racer is also on the standard start
+ * input, otherwise it's not obvious how to start the game.
  */
 
 #include "driver.h"
@@ -317,6 +319,7 @@ INPUT_PORTS_START(speedrcr)
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_NAME("Weapon 3 / Test Menu Down")
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Weapon 1 / Test Menu Modify")
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_NAME("Weapon 2 / Test Menu Up")
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START1) /* the same button of the cabinet */
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Start / Jump")
 	PORT_START /* IN3 */
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)

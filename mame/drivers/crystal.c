@@ -126,6 +126,8 @@
  *   resolution per game, not programmed by the CRT controller registers.
  * - The SE3208 executes one instruction per cycle, and the CPU is suspended
  *   while it waits for the frame flip.
+ * - The button 1 of Maldaliza! is also on the standard start input, because
+ *   the game has no start button.
  */
 
 #include "driver.h"
@@ -1268,6 +1270,7 @@ INPUT_PORTS_START(maldaiza)
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SPECIAL) /* prize 1 */
 
 	PORT_START_TAG("P12_DIR")
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_START1)
 	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1)

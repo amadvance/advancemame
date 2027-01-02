@@ -154,6 +154,8 @@
  *
  * - The check of the speed in the title screen of dkremix, a set of HBMAME, is
  *   disabled, because it hangs and resets the game at the end of the demo.
+ * - The start 1/button 1 of Herbie at the Olympics and Special Forces is also
+ *   on the standard start input.
  */
 
 #include "driver.h"
@@ -1478,6 +1480,7 @@ INPUT_PORTS_START(herbiedk)
 	PORT_DIPSETTING(0x00, DEF_STR(Off))
 	PORT_DIPSETTING(0x01, DEF_STR(On))
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_UNKNOWN)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_START1)
 	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Start 1 / P1 Button 1") PORT_PLAYER(1)
 	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Start 2 / P1 Button 2") PORT_PLAYER(1)
 	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN)
@@ -1662,6 +1665,7 @@ INPUT_PORTS_START(spclforc)
 	PORT_START /* IN2 */
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_UNKNOWN)
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_UNKNOWN)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_START1)
 	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Start 1 / P1 Button 1") PORT_PLAYER(1)
 	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Start 2 / P1 Button 2") PORT_PLAYER(1)
 	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_UNKNOWN)

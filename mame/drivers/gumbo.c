@@ -35,6 +35,12 @@
  *    68000P10           U421   U420
  */
 
+/*
+ * Differences from MAME:
+ * The button 1 of Gumbo is also on the standard start input, otherwise it is
+ * not obvious how to start the game.
+ */
+
 #include "driver.h"
 #include "sound/okim6295.h"
 
@@ -111,6 +117,7 @@ INPUT_PORTS_START(gumbo)
 	PORT_START /* DSW */
 	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_COIN1)
 	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_START1)
 	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1) PORT_NAME("P1 Rotate") /* "Rotate" - also IPT_START1 */
 	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1) PORT_NAME("P1 Help")
 	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(1)

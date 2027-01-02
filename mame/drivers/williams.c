@@ -456,6 +456,12 @@
  *  1  1  1  x   x  x  x  x   x  x  x  x   x  x  x  x  E000-FFFF   8K ROM
  */
 
+/*
+ * Differences from MAME:
+ * The start/transform button of Joust 2 is also on the standard start input,
+ * otherwise it is not obvious how to start the game.
+ */
+
 #include "driver.h"
 #include "machine/6821pia.h"
 #include "sndhrdw/williams.h"
@@ -1195,6 +1201,7 @@ INPUT_PORTS_START(joust2)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1) PORT_NAME("P1 Flap")
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2) PORT_NAME("P2 Start/Transform")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_START1)
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1) PORT_NAME("P1 Start/Transform")
 	PORT_BIT(0xc0, IP_ACTIVE_LOW, IPT_UNUSED)
 
@@ -1217,6 +1224,7 @@ INPUT_PORTS_START(joust2)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2) PORT_NAME("P2 Flap")
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNUSED)
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2) PORT_NAME("P2 Start/Transform")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_START1)
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1) PORT_NAME("P1 Start/Transform")
 	PORT_BIT(0xc0, IP_ACTIVE_LOW, IPT_UNUSED)
 INPUT_PORTS_END

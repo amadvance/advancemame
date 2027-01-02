@@ -94,6 +94,12 @@
  *   - scprpng  : fix read/writes at/to unmapped/wrong memory
  */
 
+/*
+ * Differences from MAME:
+ * The start 1/button 1 of Hunchback is also on the standard start input,
+ * otherwise it is not obvious how to start the game.
+ */
+
 #include "driver.h"
 #include "cpu/i8039/i8039.h"
 #include "machine/8255ppi.h"
@@ -3468,6 +3474,7 @@ INPUT_PORTS_START(hunchbkg)
 	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_DOWN) PORT_4WAY PORT_PLAYER(1)
 
 	PORT_START_TAG("IN1")
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_START1)
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Start 1 / P1 Button 1") PORT_PLAYER(1)
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Start 2 / P1 Button 1") PORT_PLAYER(1)
 	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_4WAY PORT_COCKTAIL

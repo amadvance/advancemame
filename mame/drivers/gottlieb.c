@@ -146,6 +146,8 @@
  *   with the MAME definition the movement is upside down.
  * - The start buttons of Cobra Command also work as the fire ones, because the
  *   game ignores them and starts with the fire buttons.
+ * - The start 1 buttons of Insector, Argus and Screw Loose are also on the
+ *   standard start input.
  */
 
 #include "driver.h"
@@ -1305,6 +1307,7 @@ INPUT_PORTS_START(screwloo)
 	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_JOYSTICKRIGHT_DOWN) PORT_8WAY
 	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_JOYSTICKRIGHT_UP) PORT_8WAY
 	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Start 2P") PORT_PLAYER(1)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_START1)
 	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("Start 1P") PORT_PLAYER(1)
 	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN)
 	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN)
@@ -1337,6 +1340,7 @@ INPUT_PORTS_START(insector)
 	PORT_DIPSETTING(0x80, DEF_STR(Cocktail))
 
 	PORT_START_TAG("IN1")
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_START1)
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("P1 Start/Button 1")
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("P2 Start/Button 2")
 	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_COIN1)
@@ -1510,6 +1514,7 @@ INPUT_PORTS_START(argusg)
 /* NOTE: Buttons are shared for both players; are mirrored to each side of the controller */
 	PORT_START_TAG("IN4")
 	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON2)
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_START1)
 	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_NAME("P1 Start/Button 1")
 	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_PLAYER(2) PORT_NAME("P2 Start/Button 2")
 	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(2)

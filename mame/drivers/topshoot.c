@@ -109,6 +109,11 @@
  *    "HK-986 (KINYO)" is written on the PCB, near the slot.
  */
 
+/*
+ * Differences from MAME:
+ * The start button is also on the standard start input.
+ */
+
 #include "driver.h"
 #include "genesis.h"
 
@@ -116,6 +121,7 @@ INPUT_PORTS_START(topshoot) /* Top Shooter Input Ports */
 	PORT_START
 	PORT_BIT(0x4f, IP_ACTIVE_LOW, IPT_UNKNOWN)
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_IMPULSE(1) PORT_NAME("Bet")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_START1) PORT_IMPULSE(1)
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_IMPULSE(1) PORT_NAME("Start")
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_IMPULSE(1) PORT_NAME("Fire")
 

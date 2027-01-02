@@ -314,6 +314,12 @@
  * - Ponpoko uses it's own board.
  */
 
+/*
+ * Differences from MAME:
+ * The start 1/button 1 of Eight Ball Action is also on the standard start
+ * input, otherwise it is not obvious how to start the game.
+ */
+
 #include "driver.h"
 #include "pacman.h"
 #include "cpu/s2650/s2650.h"
@@ -3029,6 +3035,7 @@ INPUT_PORTS_START(8bpm)
 	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_4WAY PORT_COCKTAIL
 	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_4WAY PORT_COCKTAIL
 	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_COCKTAIL
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_START1)
 	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Start 1 / P1 Button 1")
 	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Start 2 / P1 Button 1")
 	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
