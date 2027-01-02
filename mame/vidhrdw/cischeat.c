@@ -424,7 +424,16 @@ READ16_HANDLER(wildplt_vregs_r)
 	switch (offset) {
 	case 0x0000 / 2 : return readinputport(0); /* DSW 1 & 2 */
 
-	case 0x0004 / 2 : return readinputport(1); /* Buttons */
+	case 0x0004 / 2 :
+		/*
+		 * The service and the start inputs share the same bits, and are
+		 * selected by the last value written. The coin is always present.
+		 */
+		switch (megasys1_vregs[offset] & 0x000c) {
+		case 0x0004 : return readinputport(1);
+		case 0x0008 : return readinputport(4) & (readinputport(1) | 0xfffe);
+		}
+		return readinputport(1) | 0xfffe;
 
 	case 0x0008 / 2 : return soundlatch2_r(0); /* From sound cpu */
 
