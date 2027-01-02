@@ -179,6 +179,9 @@
  * The pipelined LFB writes store the depth as written, without the W/Z
  * conversion and the depth bias, else the Golden Tee Fore! golfer fails
  * the depth test and disappears.
+ * On the Banshee and the Voodoo 3 the vertical clip window is applied before the
+ * inversion of the Y origin, else most of the display in the rifle of Silent Scope EX
+ * is missing.
  * On the Banshee and the Voodoo 3 the LOD of the textures with perspective
  * is computed from the texel footprint of each pixel, as the formula with a
  * LOD base for each triangle gives LODs too coarse far from the origin of
@@ -475,12 +478,13 @@ int voodoo_update_skip(int which)
 }
 
 /**
- * Update the image of one of the monitors of a game that alternates them
+ * Update an area of the front buffer
  *
- * With OpenGL it's shown at the row y of the screen, optionally rotated by 180 degrees,
- * and the return value is 1. In software it's drawn in the bitmap like voodoo_update().
+ * With OpenGL it's shown in the specified position of the screen, and the return value
+ * is 1. In software it's drawn in the bitmap at the same coordinates, ignoring the
+ * position.
  */
-int voodoo_update_monitor(int which, mame_bitmap* bitmap, const rectangle* cliprect, int monitor, int row, int flip)
+static int voodoo_update_area(int which, mame_bitmap* bitmap, const rectangle* cliprect, const rectangle* position, int monitor, int flip)
 {
 	voodoo_state* v = voodoo[which];
 	int drawbuf;
@@ -495,7 +499,7 @@ int voodoo_update_monitor(int which, mame_bitmap* bitmap, const rectangle* clipr
 			voodoo_gl_resume(v);
 		}
 		if (v->gl_active) {
-			voodoo_gl_display(v, cliprect, monitor, row, flip);
+			voodoo_gl_display(v, cliprect, position, monitor, flip);
 			return 1;
 		}
 		osd_gl_layer_write(cliprect->min_y, cliprect->max_y);
@@ -623,6 +627,32 @@ int voodoo_update_monitor(int which, mame_bitmap* bitmap, const rectangle* clipr
 		}
 	}
 	return 0;
+}
+
+/**
+ * Update the image of one of the monitors of a game that alternates them
+ *
+ * With OpenGL it's shown at the row y of the screen, optionally rotated by 180 degrees,
+ * and the return value is 1. In software it's drawn in the bitmap like voodoo_update().
+ */
+int voodoo_update_monitor(int which, mame_bitmap* bitmap, const rectangle* cliprect, int monitor, int row, int flip)
+{
+	rectangle position = *cliprect;
+
+	position.min_y = row;
+	position.max_y = row + cliprect->max_y - cliprect->min_y;
+	return voodoo_update_area(which, bitmap, cliprect, &position, monitor, flip);
+}
+
+/**
+ * Update the image with an area of the front buffer, enlarged to fill the position
+ *
+ * It returns 1 if it's shown by OpenGL. In software the area is drawn in the bitmap
+ * with its size, and the caller must enlarge it.
+ */
+int voodoo_update_zoom(int which, mame_bitmap* bitmap, const rectangle* area, const rectangle* position)
+{
+	return voodoo_update_area(which, bitmap, area, position, 0, 0);
 }
 
 void voodoo_reset(int which)
@@ -949,6 +979,27 @@ static void voodoo_wait(voodoo_state* v)
 }
 
 /**
+ * Get the clip window as rows of the frame buffer
+ *
+ * The Banshee and the Voodoo 3 compare the window with the Y of the vertices, before
+ * moving the origin at the bottom. It matters when the window isn't in the center of
+ * the screen, like for the display in the rifle of Silent Scope EX.
+ */
+UINT32 voodoo_get_clip_rows(const voodoo_state* v)
+{
+	UINT32 clip = v->reg[clipLowYHighY].u;
+	int top, bottom;
+
+	if (v->type < VOODOO_BANSHEE || !FBZMODE_Y_ORIGIN(v->reg[fbzMode].u))
+		return clip;
+	top = (int)v->fbi.yorigin + 1 - (int)(clip & 0x3ff);
+	bottom = (int)v->fbi.yorigin + 1 - (int)((clip >> 16) & 0x3ff);
+	top = MAX(top, 0);
+	bottom = MIN(MAX(bottom, 0), 0x3ff);
+	return (top << 16) | bottom;
+}
+
+/**
  * Sample the registers read by the pixel pipeline
  */
 INLINE void setup_extra_regs(voodoo_state* v, poly_extra_data* extra)
@@ -965,7 +1016,7 @@ INLINE void setup_extra_regs(voodoo_state* v, poly_extra_data* extra)
 	extra->fogcolor = v->reg[fogColor].u;
 	extra->zacolor = v->reg[zaColor].u;
 	extra->clipleftright = v->reg[clipLeftRight].u;
-	extra->cliplowyhighy = v->reg[clipLowYHighY].u;
+	extra->cliplowyhighy = voodoo_get_clip_rows(v);
 	extra->reg_stipple = v->reg[stipple].u;
 	extra->aux = v->fbi.aux;
 	extra->rowpixels = v->fbi.rowpixels;
@@ -1167,7 +1218,7 @@ static int target_wait(voodoo_state* v, const UINT16* buffer, UINT32 rows, int k
  */
 static void banshee_target_wait(voodoo_state* v, const UINT16* drawbuf)
 {
-	UINT32 rows = v->reg[clipLowYHighY].u & 0x3ff;
+	UINT32 rows = voodoo_get_clip_rows(v) & 0x3ff;
 	int color = -1;
 	int aux = -1;
 

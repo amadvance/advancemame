@@ -20,6 +20,7 @@ int voodoo_start(int which, int type, int fbmem_in_mb, int tmem0_in_mb, int tmem
 void voodoo_update(int which, mame_bitmap* bitmap, const rectangle* cliprect);
 int voodoo_update_skip(int which);
 int voodoo_update_monitor(int which, mame_bitmap* bitmap, const rectangle* cliprect, int monitor, int row, int flip);
+int voodoo_update_zoom(int which, mame_bitmap* bitmap, const rectangle* area, const rectangle* position);
 void voodoo_reset(int which);
 int voodoo_get_type(int which);
 int voodoo_is_stalled(int which);

@@ -33,13 +33,16 @@ int voodoo_gl_is_ready(voodoo_state* v); /* once for each frame, with the softwa
 void voodoo_gl_resume(voodoo_state* v);
 void voodoo_gl_suspend(voodoo_state* v);
 
+/* defined in voodoo.c, the limits are in the format of clipLowYHighY */
+UINT32 voodoo_get_clip_rows(const voodoo_state* v);
+
 /* with v->gl_active */
 void voodoo_gl_triangle(voodoo_state* v, int target, UINT32 texmode0, UINT32 texmode1);
 void voodoo_gl_fastfill(voodoo_state* v, int target);
 void voodoo_gl_pixel(voodoo_state* v, int target, int x, int y, int present, rgb_t color, UINT16 depth);
 void voodoo_gl_swap(voodoo_state* v);
 void voodoo_gl_publish(voodoo_state* v); /* once for each frame, also if not displayed */
-void voodoo_gl_display(voodoo_state* v, const rectangle* area, int monitor, int y, int flip); /* publish and display */
+void voodoo_gl_display(voodoo_state* v, const rectangle* area, const rectangle* position, int monitor, int flip); /* publish and display */
 void voodoo_gl_overwrite(UINT32 address, UINT32 length);
 int voodoo_gl_copy(voodoo_state* v, UINT32 source_address, UINT32 source_stride, int source_x, int source_y,
 	UINT32 address, UINT32 stride, int x, int y, int width, int height);

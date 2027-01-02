@@ -181,8 +181,8 @@
  * game does not stop asking to set the clock.
  *
  * Silent Scope and Silent Scope 2:
- * - The two monitors are drawn side by side in a single screen, with the one of the scope
- *   scaled to the size of the main one.
+ * - Only the main monitor is shown, and a button not existing in the real machine shows
+ *   instead the one of the scope, scaled to the size of the main one.
  * - The backup memory starts with the default settings and with the rifle calibrated for the
  *   range of the inputs, so the games start without passing from the test menu.
  * - The serial number and the eeprom of the network board of Silent Scope 2, not dumped, are
@@ -487,11 +487,14 @@ static WRITE32_HANDLER(K037122_reg_w)
 
 static int voodoo_version = 0;
 
-/* the two monitors are side by side, the main one and the one in the scope of the rifle */
+/* the main monitor, and the one in the scope of the rifle */
 #define SCREEN_WIDTH 512
 #define SCREEN_HEIGHT 384
 #define SCOPE_WIDTH 768
 #define SCOPE_HEIGHT 236
+
+/* button that shows the scope, after the ones of the game and the two axes of the rifle */
+#define PORT_SCOPE 6
 
 static const K037122_origin main_origin = { 41, 27 };
 static const K037122_origin scope_origin = { 106, 17 };
@@ -613,7 +616,7 @@ VIDEO_UPDATE(hornet)
 }
 
 /**
- * Draw the image of the scope at the right of the main one.
+ * Draw the image of the scope in place of the main one.
  *
  * It has a different resolution, but both the monitors are 4:3, so it's interpolated
  * at the size of the main one.
@@ -627,7 +630,7 @@ static void scope_draw(mame_bitmap* bitmap, const rectangle* cliprect)
 		int fy = sy & 0xff;
 		const UINT32* line0 = (const UINT32*)scope_bitmap->line[sy >> 8];
 		const UINT32* line1 = (const UINT32*)scope_bitmap->line[(sy >> 8) + (fy != 0)];
-		UINT32* dst = (UINT32*)bitmap->line[y] + SCREEN_WIDTH;
+		UINT32* dst = (UINT32*)bitmap->line[y];
 
 		/* every two pixels are made from three ones */
 		for (x = 0; x < SCOPE_WIDTH; x += 3) {
@@ -650,23 +653,18 @@ static void scope_draw(mame_bitmap* bitmap, const rectangle* cliprect)
 
 VIDEO_UPDATE(hornet_2board)
 {
-	rectangle clip;
+	static const rectangle scope_area = { 0, SCOPE_WIDTH - 1, 0, SCOPE_HEIGHT - 1 };
 
-	clip.min_x = 0;
-	clip.max_x = SCREEN_WIDTH - 1;
-	clip.min_y = cliprect->min_y;
-	clip.max_y = cliprect->max_y;
-	voodoo_update(0, bitmap, &clip);
-	K037122_tile_update(0);
-	K037122_tile_draw(0, bitmap, &clip, &main_origin);
-
-	clip.max_x = SCOPE_WIDTH - 1;
-	clip.min_y = 0;
-	clip.max_y = SCOPE_HEIGHT - 1;
-	voodoo_update(1, scope_bitmap, &clip);
-	K037122_tile_update(1);
-	K037122_tile_draw(1, scope_bitmap, &clip, &scope_origin);
-	scope_draw(bitmap, cliprect);
+	if (readinputport(PORT_SCOPE) & 1) {
+		voodoo_update(1, scope_bitmap, &scope_area);
+		K037122_tile_update(1);
+		K037122_tile_draw(1, scope_bitmap, &scope_area, &scope_origin);
+		scope_draw(bitmap, cliprect);
+	} else {
+		voodoo_update(0, bitmap, cliprect);
+		K037122_tile_update(0);
+		K037122_tile_draw(0, bitmap, cliprect, &main_origin);
+	}
 }
 
 /* the boards with the rifle have two converters, both of them connected to it */
@@ -1078,6 +1076,9 @@ INPUT_PORTS_START(sscope)
 
 	PORT_START_TAG("GUNY")
 	PORT_BIT(0x7ff, 1000, IPT_LIGHTGUN_Y) PORT_MINMAX(400, 1600) PORT_SENSITIVITY(60) PORT_KEYDELTA(15) PORT_REVERSE
+
+	PORT_START_TAG("SCOPE")
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Look in the Scope")
 INPUT_PORTS_END
 
 static struct RF5C400interface rf5c400_interface =
@@ -1218,9 +1219,8 @@ static MACHINE_DRIVER_START(hornet_2board)
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT)
-	MDRV_ASPECT_RATIO(8, 3)
-	MDRV_SCREEN_SIZE(SCREEN_WIDTH * 2, SCREEN_HEIGHT)
-	MDRV_VISIBLE_AREA(0, SCREEN_WIDTH * 2 - 1, 0, SCREEN_HEIGHT - 1)
+	MDRV_SCREEN_SIZE(SCREEN_WIDTH, SCREEN_HEIGHT)
+	MDRV_VISIBLE_AREA(0, SCREEN_WIDTH - 1, 0, SCREEN_HEIGHT - 1)
 	MDRV_PALETTE_LENGTH(65536)
 MACHINE_DRIVER_END
 

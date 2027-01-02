@@ -164,7 +164,7 @@ struct vgl_job {
  */
 struct vgl_buffer {
 	UINT32 address, stride; /* in bytes, the stride is 0 if not used */
-	UINT32 end;
+	UINT32 start, end; /* part of the memory used, the first rows may be of another buffer */
 	int kind;
 	int is_tracked; /* forget the image if its memory is overwritten */
 	int height; /* rows of the image */
@@ -206,7 +206,7 @@ static struct {
 	struct vgl_monitor {
 		int target; /* -1 if not shown */
 		int x, y, width, height; /* position in the bitmap */
-		int source_x, source_y;
+		int source_x, source_y, source_width, source_height; /* position in the image */
 		int flip; /* rotated by 180 degrees */
 	} monitor[MONITOR_MAX];
 	int width, height; /* size of the bitmap */
@@ -426,7 +426,7 @@ static void vgl_buffer_drop(int index)
 	UINT32 page;
 
 	if (buffer->is_tracked)
-		for (page = buffer->address >> VOODOO_GL_PAGE_SHIFT; page <= (buffer->end - 1) >> VOODOO_GL_PAGE_SHIFT && page < VOODOO_GL_PAGES; ++page)
+		for (page = buffer->start >> VOODOO_GL_PAGE_SHIFT; page <= (buffer->end - 1) >> VOODOO_GL_PAGE_SHIFT && page < VOODOO_GL_PAGES; ++page)
 			voodoo_gl_drawn[page] &= ~(1U << index);
 	buffer->stride = 0;
 }
@@ -444,10 +444,12 @@ static void vgl_buffer_overwrite(UINT32 start, UINT32 end, int keep)
 	UINT32 page;
 	int i;
 
+	if (start >= end)
+		return;
 	for (page = start >> VOODOO_GL_PAGE_SHIFT; page <= (end - 1) >> VOODOO_GL_PAGE_SHIFT && page < VOODOO_GL_PAGES; ++page)
 		mask |= voodoo_gl_drawn[page];
 	for (i = 0; mask; ++i, mask >>= 1)
-		if ((mask & 1) && i != keep && emu.buffer[i].address < end && emu.buffer[i].end > start)
+		if ((mask & 1) && i != keep && emu.buffer[i].start < end && emu.buffer[i].end > start)
 			vgl_buffer_drop(i);
 }
 
@@ -466,6 +468,29 @@ static int vgl_buffer_find(UINT32 address, UINT32 stride)
 			return i;
 		}
 	return -1;
+}
+
+/**
+ * Find the image that contains a buffer to display, and its first row in the image.
+ *
+ * The address displayed is the one of the first row visible, that can be different from
+ * the one used to draw.
+ */
+static int vgl_buffer_find_row(UINT32 address, UINT32 stride, int* row)
+{
+	int index = vgl_buffer_find(address, stride);
+	int i;
+
+	*row = 0;
+	for (i = 0; i < IMAGE_MAX && index < 0; ++i) {
+		const struct vgl_buffer* buffer = &emu.buffer[i];
+		if (buffer->stride == stride && buffer->kind == IMAGE_COLOR && buffer->address < address && buffer->end > address
+			&& (address - buffer->address) % stride == 0) {
+			*row = (address - buffer->address) / stride;
+			index = vgl_buffer_find(buffer->address, stride);
+		}
+	}
+	return index;
 }
 
 /**
@@ -503,22 +528,36 @@ static void vgl_buffer_load(voodoo_state* v, int index, int first, int last)
 }
 
 /**
- * Register the rows used of a buffer, whose height is known only from its use.
+ * Register the rows used of a buffer, from top to rows excluded, as its height is
+ * known only from its use.
+ *
+ * The rows before the first used must not be registered. With the origin at the bottom
+ * of the screen, a game can draw a buffer smaller than the screen at the end of a bigger
+ * one, that starts inside another buffer, like for the rifle of Silent Scope EX.
  */
-static void vgl_buffer_extend(voodoo_state* v, int index, int rows, int is_load)
+static void vgl_buffer_extend(voodoo_state* v, int index, int top, int rows, int is_load)
 {
 	struct vgl_buffer* buffer = &emu.buffer[index];
-	UINT32 end = buffer->address + rows * buffer->stride;
-	int first = (buffer->end - buffer->address) / buffer->stride;
+	int first = (buffer->start - buffer->address) / buffer->stride;
+	int last = (buffer->end - buffer->address) / buffer->stride;
+	UINT32 start, end;
 	UINT32 page;
 
-	if (rows <= first)
+	if (first == last)
+		first = last = top;
+	top = MIN(top, first);
+	rows = MAX(rows, last);
+	if (top == first && rows == last)
 		return;
+	start = buffer->address + top * buffer->stride;
+	end = buffer->address + rows * buffer->stride;
 	if (buffer->is_tracked) {
-		vgl_buffer_overwrite(buffer->end, end, index);
-		for (page = buffer->address >> VOODOO_GL_PAGE_SHIFT; page <= (end - 1) >> VOODOO_GL_PAGE_SHIFT && page < VOODOO_GL_PAGES; ++page)
+		vgl_buffer_overwrite(start, buffer->address + first * buffer->stride, index);
+		vgl_buffer_overwrite(buffer->address + last * buffer->stride, end, index);
+		for (page = start >> VOODOO_GL_PAGE_SHIFT; page <= (end - 1) >> VOODOO_GL_PAGE_SHIFT && page < VOODOO_GL_PAGES; ++page)
 			voodoo_gl_drawn[page] |= 1U << index;
 	}
+	buffer->start = start;
 	buffer->end = end;
 	if (rows > buffer->height) {
 		struct vgl_command* command = vgl_command_add(VGL_ROWS);
@@ -529,8 +568,10 @@ static void vgl_buffer_extend(voodoo_state* v, int index, int rows, int is_load)
 		command->tmu = index;
 		command->count = buffer->height;
 	}
-	if (is_load)
-		vgl_buffer_load(v, index, first, rows);
+	if (is_load) {
+		vgl_buffer_load(v, index, top, first);
+		vgl_buffer_load(v, index, last, rows);
+	}
 }
 
 /**
@@ -556,7 +597,7 @@ static int vgl_buffer_add(UINT32 address, UINT32 stride, int kind, int is_tracke
 	buffer = &emu.buffer[index];
 	if (buffer->stride)
 		vgl_buffer_drop(index);
-	buffer->address = buffer->end = address;
+	buffer->address = buffer->start = buffer->end = address;
 	buffer->stride = stride;
 	buffer->kind = kind;
 	buffer->is_tracked = is_tracked;
@@ -574,7 +615,7 @@ static int vgl_buffer_add(UINT32 address, UINT32 stride, int kind, int is_tracke
 /**
  * Get the image of a buffer to draw.
  */
-static int vgl_buffer_get(voodoo_state* v, const UINT16* pointer, UINT32 stride, int rows, int kind)
+static int vgl_buffer_get(voodoo_state* v, const UINT16* pointer, UINT32 stride, int top, int rows, int kind)
 {
 	UINT32 address = (UINT8*)pointer - (UINT8*)v->fbi.ram;
 	int index = vgl_buffer_find(address, stride);
@@ -586,7 +627,7 @@ static int vgl_buffer_get(voodoo_state* v, const UINT16* pointer, UINT32 stride,
 	if (index < 0)
 		index = vgl_buffer_add(address, stride, kind, kind != IMAGE_DEPTH);
 	/* the depth is always cleared before using it */
-	vgl_buffer_extend(v, index, rows, kind == IMAGE_COLOR);
+	vgl_buffer_extend(v, index, top, rows, kind == IMAGE_COLOR);
 	return index;
 }
 
@@ -596,7 +637,7 @@ static int vgl_buffer_get(voodoo_state* v, const UINT16* pointer, UINT32 stride,
 static void vgl_state_target(voodoo_state* v, struct vgl_state* state, int target, int is_depth)
 {
 	UINT32 stride = MAX(v->fbi.rowpixels, 1) * 2;
-	int rows;
+	int top, rows;
 
 	if (!emu.is_shared) {
 		state->target = target;
@@ -604,8 +645,9 @@ static void vgl_state_target(voodoo_state* v, struct vgl_state* state, int targe
 		return;
 	}
 	rows = MAX(MIN(state->bottom, emu.height), 1);
-	state->target = vgl_buffer_get(v, v->fbi.rgb[target], stride, rows, IMAGE_COLOR);
-	state->aux = is_depth && v->fbi.aux ? vgl_buffer_get(v, v->fbi.aux, stride, rows, IMAGE_DEPTH) : -1;
+	top = MIN(MAX(state->top, 0), rows - 1);
+	state->target = vgl_buffer_get(v, v->fbi.rgb[target], stride, top, rows, IMAGE_COLOR);
+	state->aux = is_depth && v->fbi.aux ? vgl_buffer_get(v, v->fbi.aux, stride, top, rows, IMAGE_DEPTH) : -1;
 }
 
 /**
@@ -647,7 +689,7 @@ int voodoo_gl_copy(voodoo_state* v, UINT32 source_address, UINT32 source_stride,
 		source = vgl_buffer_add(source_address, source_stride, emu.buffer[target].kind == IMAGE_DEPTH ? IMAGE_RAW : IMAGE_COLOR, 1);
 	}
 	/* load more rows together, as they are usually copied one at a time */
-	vgl_buffer_extend(v, source, (source_y + height + 63) & ~63, emu.buffer[source].kind != IMAGE_DEPTH);
+	vgl_buffer_extend(v, source, source_y & ~63, (source_y + height + 63) & ~63, emu.buffer[source].kind != IMAGE_DEPTH);
 	kind = emu.buffer[source].kind == IMAGE_COLOR ? IMAGE_COLOR : IMAGE_DEPTH;
 	if (target >= 0 && emu.buffer[target].kind != kind) {
 		vgl_buffer_drop(target);
@@ -655,7 +697,7 @@ int voodoo_gl_copy(voodoo_state* v, UINT32 source_address, UINT32 source_stride,
 	}
 	if (target < 0)
 		target = vgl_buffer_add(address, stride, kind, 1);
-	vgl_buffer_extend(v, target, y + height, 0);
+	vgl_buffer_extend(v, target, y, y + height, 0);
 	/* nothing to do if they are the same memory */
 	if (source == target || !emu.buffer[source].stride)
 		return 1;
@@ -720,8 +762,8 @@ static void vgl_state_get(voodoo_state* v, struct vgl_state* state)
 	if (FBZMODE_ENABLE_CLIPPING(state->fbzmode)) {
 		state->left = (v->reg[clipLeftRight].u >> 16) & 0x3ff;
 		state->right = v->reg[clipLeftRight].u & 0x3ff;
-		state->top = (v->reg[clipLowYHighY].u >> 16) & 0x3ff;
-		state->bottom = v->reg[clipLowYHighY].u & 0x3ff;
+		state->top = (voodoo_get_clip_rows(v) >> 16) & 0x3ff;
+		state->bottom = voodoo_get_clip_rows(v) & 0x3ff;
 	} else {
 		state->right = SIZE_MAX_X;
 		state->bottom = SIZE_MAX_Y;
@@ -770,8 +812,11 @@ static void vgl_tmu_get(voodoo_state* v, struct vgl_tmu* state, unsigned tmu, UI
 		state->image = vgl_buffer_find(t->lodoffset[first], 2 * MAX((t->wmask + 1) >> first, 1));
 		if (state->image >= 0 && emu.buffer[state->image].kind != IMAGE_COLOR)
 			state->image = -1;
-		if (state->image >= 0)
+		if (state->image >= 0) {
+			/* a texture always starts from the first row */
+			vgl_buffer_extend(v, state->image, 0, 1, 1);
 			vgl_job_need(1U << state->image);
+		}
 	}
 
 	/* a clear flag means that there is nothing to send for any texture */
@@ -1113,11 +1158,12 @@ void voodoo_gl_publish(voodoo_state* v)
 	job_published = job_tail;
 }
 
-void voodoo_gl_display(voodoo_state* v, const rectangle* area, int monitor, int y, int flip)
+void voodoo_gl_display(voodoo_state* v, const rectangle* area, const rectangle* position, int monitor, int flip)
 {
 	struct vgl_monitor* m = &display.monitor[monitor];
 	rgb_t clut[33];
 	int target = v->fbi.frontbuf;
+	int row = 0;
 	int i;
 
 	if (emu.is_shared) {
@@ -1131,7 +1177,12 @@ void voodoo_gl_display(voodoo_state* v, const rectangle* area, int monitor, int 
 			voodoo_gl_publish(v);
 			return;
 		}
-		target = vgl_buffer_get(v, v->fbi.rgb[target], stride, area->max_y + 1, IMAGE_COLOR);
+		i = vgl_buffer_find_row((UINT8*)v->fbi.rgb[target] - (UINT8*)v->fbi.ram, stride, &row);
+		if (row) {
+			target = i;
+			vgl_buffer_extend(v, target, row, row + area->max_y + 1, 1);
+		} else
+			target = vgl_buffer_get(v, v->fbi.rgb[target], stride, 0, area->max_y + 1, IMAGE_COLOR);
 		/* an image not drawn is loaded now, and it must be published */
 		if (vgl_job_open()->command.count != count)
 			vgl_job_close();
@@ -1150,11 +1201,14 @@ void voodoo_gl_display(voodoo_state* v, const rectangle* area, int monitor, int 
 	}
 	display.visible = v->type >= VOODOO_BANSHEE || !FBIINIT1_SOFTWARE_BLANK(v->reg[fbiInit1].u);
 	m->target = target;
-	m->x = m->source_x = area->min_x;
-	m->y = y;
-	m->source_y = area->min_y;
-	m->width = area->max_x + 1 - area->min_x;
-	m->height = area->max_y + 1 - area->min_y;
+	m->x = position->min_x;
+	m->y = position->min_y;
+	m->width = position->max_x + 1 - position->min_x;
+	m->height = position->max_y + 1 - position->min_y;
+	m->source_x = area->min_x;
+	m->source_y = area->min_y + row;
+	m->source_width = area->max_x + 1 - area->min_x;
+	m->source_height = area->max_y + 1 - area->min_y;
 	m->flip = flip;
 	display.width = display.height = 0;
 	for (i = 0; i < MONITOR_MAX; ++i) {
@@ -2553,6 +2607,11 @@ static void vgl_screen_draw(void)
 		if (gpu.screen)
 			gl->DeleteTextures(1, &gpu.screen);
 		gpu.screen = osd_gl_target_resize(gl, gpu.screen_framebuffer, 0, 0, 0, width, height);
+		/* the monitors may not cover all the screen */
+		gl->Disable(GL_SCISSOR_TEST);
+		gl->ColorMask(1, 1, 1, 1);
+		gl->ClearColor(0, 0, 0, 1);
+		gl->Clear(GL_COLOR_BUFFER_BIT);
 		gpu.screen_width = width;
 		gpu.screen_height = height;
 	}
@@ -2587,10 +2646,10 @@ static void vgl_screen_draw(void)
 		gl->Disable(GL_BLEND);
 		gl->ColorMask(1, 1, 1, 1);
 		gl->UseProgram(gpu.screen_program);
-		u0 = (m->source_x + (m->flip ? m->width : 0)) / (float)image->width;
-		u1 = (m->source_x + (m->flip ? 0 : m->width)) / (float)image->width;
-		v0 = (m->source_y + (m->flip ? m->height : 0)) / (float)image->height;
-		v1 = (m->source_y + (m->flip ? 0 : m->height)) / (float)image->height;
+		u0 = (m->source_x + (m->flip ? m->source_width : 0)) / (float)image->width;
+		u1 = (m->source_x + (m->flip ? 0 : m->source_width)) / (float)image->width;
+		v0 = (m->source_y + (m->flip ? m->source_height : 0)) / (float)image->height;
+		v1 = (m->source_y + (m->flip ? 0 : m->source_height)) / (float)image->height;
 		vgl_quad(2.0f * m->x / display.width - 1, 2.0f * m->y / display.height - 1,
 			2.0f * m->width / display.width, 2.0f * m->height / display.height, u0, v0, u1, v1);
 	}
@@ -2622,15 +2681,17 @@ static void vgl_frame(struct osd_gl_image* image)
 		const struct vgl_monitor* m = &display.monitor[0];
 		const struct vgl_image* source = &gpu.image[m->target];
 		if (display.clut_identity && !display.monitor[1].width) {
+			int source_width = MIN(m->source_width, source->width - m->source_x);
+			int source_height = MIN(m->source_height, source->height - m->source_y);
 			image->texture = source->texture;
 			image->x = m->x;
 			image->y = m->y;
-			image->width = MIN(m->width, source->width - m->source_x);
-			image->height = MIN(m->height, source->height - m->source_y);
+			image->width = m->width * source_width / m->source_width;
+			image->height = m->height * source_height / m->source_height;
 			image->u0 = m->source_x / (float)source->width;
 			image->v0 = m->source_y / (float)source->height;
-			image->u1 = (m->source_x + image->width) / (float)source->width;
-			image->v1 = (m->source_y + image->height) / (float)source->height;
+			image->u1 = (m->source_x + source_width) / (float)source->width;
+			image->v1 = (m->source_y + source_height) / (float)source->height;
 		} else {
 			vgl_screen_draw();
 			image->texture = gpu.screen;

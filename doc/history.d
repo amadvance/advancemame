@@ -79,8 +79,10 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		position sensors, like the one of the sword of Tsurugi, the gloves of Mocap
 		Boxing and the club of Mocap Golf, are controlled with the sticks and the
 		buttons of the gamepad, and the two monitors of Mocap Golf are shown together.
-	) Added the support for Silent Scope and Silent Scope 2, showing the monitor of
-		the scope at the side of the main one. The rifle is already calibrated.
+	) Added the support for Silent Scope and Silent Scope 2. The rifle is already
+		calibrated. In all the Silent Scope games, included Silent Scope EX and
+		Fortune Hunter, the monitor of the scope is shown in place of the main one
+		while the button 2 is pressed.
 	) Added the `misc_render` option to select the rendering quality of the
 		3dfx Voodoo, 3DO M2, Sega Model 3, Namco System 246 and Gaelco 3D graphics. With the
 		`software` value the textures are point sampled only when the emulation

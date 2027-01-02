@@ -42,7 +42,8 @@
  * - the guns are always calibrated, and shooting at the border of the screen reloads.
  * - the two monitors of Mocap Golf are shown side by side, instead of alternating
  *   them in the same screen.
- * - the frames for the display inside the rifle of Silent Scope are not shown.
+ * - the frames for the display inside the rifle of Silent Scope are shown in place of the
+ *   main ones while a button, not existing in the real machine, is pressed.
  * - the loops of the games that only wait for an interrupt are skipped, for speed.
  * - ParaParaParadise 2nd Mix and Mahjong Fight Club are not included.
  */
@@ -79,7 +80,8 @@ enum {
 	PORT_AN0, PORT_AN1, PORT_AN2, PORT_AN3,
 	PORT_POSX, PORT_POSY,
 	PORT_PUNCH,
-	PORT_SWORDX, PORT_SWORDY, PORT_SWORDZ
+	PORT_SWORDX, PORT_SWORDY, PORT_SWORDZ,
+	PORT_SCOPE
 };
 
 /* interrupts of the MPC8240 */
@@ -185,6 +187,19 @@ static struct {
 
 /* stride of the frames for the display in the rifle of Silent Scope */
 #define SCOPE_STRIDE 5
+
+/* size of them */
+#define SCOPE_WIDTH 320
+#define SCOPE_HEIGHT 256
+
+/* part drawn by the games, always with the same position */
+static const rectangle scope_area = { 15, 270, 26, 249 };
+
+/*
+ * Position in the screen. It's a square, as the same scene is also drawn in a square of
+ * the main monitor, in both cases with a circle around it.
+ */
+static const rectangle scope_position = { 64, 447, 0, 383 };
 
 #define GLOVE_TIME 0.1
 #define GLOVE_ACCELERATION 200
@@ -1883,8 +1898,6 @@ static MACHINE_RESET(viper)
 		ds2430a_data_w(1, 1);
 }
 
-static mame_bitmap* scope_bitmap; /* last image without the frames of the rifle */
-
 static VIDEO_START(viper)
 {
 	if (voodoo_start(0, VOODOO_3, 8, 8, 8))
@@ -1893,23 +1906,92 @@ static VIDEO_START(viper)
 	voodoo_set_fixed_screen(0, 1);
 	voodoo_set_vblank_callback(0, viper_voodoo_vblank);
 	voodoo_set_pciint_callback(0, viper_voodoo_pciint);
-	scope_bitmap = has_scope ? auto_bitmap_alloc_depth(512, 384, 32) : 0;
 	return 0;
+}
+
+static mame_bitmap* last_bitmap; /* last image shown, either the main one or the one of the rifle */
+static mame_bitmap* scope_bitmap; /* image of the rifle with its size */
+
+static VIDEO_START(sscope)
+{
+	last_bitmap = auto_bitmap_alloc_depth(512, 384, 32);
+	scope_bitmap = auto_bitmap_alloc_depth(SCOPE_WIDTH, SCOPE_HEIGHT, 32);
+
+	return video_start_viper();
+}
+
+/**
+ * Draw the image of the display in the rifle enlarged to its position in the screen.
+ */
+static void scope_draw(mame_bitmap* bitmap, const rectangle* cliprect)
+{
+	int width = scope_position.max_x - scope_position.min_x;
+	int height = scope_position.max_y - scope_position.min_y;
+	int x, y;
+
+	fillbitmap(bitmap, get_black_pen(), cliprect);
+	for (y = 0; y <= height; ++y) {
+		int sy = y * ((scope_area.max_y - scope_area.min_y) * 256) / height;
+		int fy = sy & 0xff;
+		const UINT32* line0 = (const UINT32*)scope_bitmap->line[scope_area.min_y + (sy >> 8)];
+		const UINT32* line1 = (const UINT32*)scope_bitmap->line[scope_area.min_y + (sy >> 8) + (fy != 0)];
+		UINT32* dst = (UINT32*)bitmap->line[scope_position.min_y + y] + scope_position.min_x;
+
+		for (x = 0; x <= width; ++x) {
+			int sx = x * ((scope_area.max_x - scope_area.min_x) * 256) / width;
+			int fx = sx & 0xff;
+			int x0 = scope_area.min_x + (sx >> 8);
+			int x1 = x0 + (fx != 0);
+			UINT32 w11 = fx * fy >> 8;
+			UINT32 w01 = fx - w11;
+			UINT32 w10 = fy - w11;
+			UINT32 w00 = 256 - fx - w10;
+			UINT32 rb = (line0[x0] & 0xff00ff) * w00 + (line0[x1] & 0xff00ff) * w01
+				+ (line1[x0] & 0xff00ff) * w10 + (line1[x1] & 0xff00ff) * w11;
+			UINT32 g = (line0[x0] & 0x00ff00) * w00 + (line0[x1] & 0x00ff00) * w01
+				+ (line1[x0] & 0x00ff00) * w10 + (line1[x1] & 0x00ff00) * w11;
+
+			dst[x] = ((rb >> 8) & 0xff00ff) | ((g >> 8) & 0x00ff00);
+		}
+	}
+}
+
+/**
+ * Silent Scope alternates the frames of the main monitor with the ones of the display
+ * in the rifle, that are smaller. Only one of the two is shown, the other frames keep
+ * the previous image.
+ */
+static VIDEO_UPDATE(sscope)
+{
+	int is_scope = voodoo_get_overlay_stride(0) == SCOPE_STRIDE;
+	int is_drawn;
+
+	if (is_scope != (readinputport(PORT_SCOPE) & 1)) {
+		/* with OpenGL available the bitmap doesn't keep the previous image */
+		if (voodoo_update_skip(0) || !osd_gl_is_active())
+			return;
+		copybitmap(bitmap, last_bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
+		osd_gl_layer_write(cliprect->min_y, cliprect->max_y);
+		return;
+	}
+
+	if (is_scope) {
+		is_drawn = !voodoo_update_zoom(0, scope_bitmap, &scope_area, &scope_position);
+		if (is_drawn) {
+			scope_draw(bitmap, cliprect);
+			osd_gl_layer_write(cliprect->min_y, cliprect->max_y);
+		}
+	} else
+		is_drawn = !voodoo_update_monitor(0, bitmap, cliprect, 0, cliprect->min_y, 0);
+	if (is_drawn && osd_gl_is_active())
+		copybitmap(last_bitmap, bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
 }
 
 static VIDEO_UPDATE(viper)
 {
 	int player;
 
-	/* the frames for the display inside the rifle are smaller, keep the previous image */
-	if (has_scope && voodoo_get_overlay_stride(0) == SCOPE_STRIDE) {
-		/* with OpenGL available the bitmap doesn't keep the previous image */
-		if (voodoo_update_skip(0) || !osd_gl_is_active())
-			return;
-		copybitmap(bitmap, scope_bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
-		osd_gl_layer_write(cliprect->min_y, cliprect->max_y);
-	} else if (!voodoo_update_monitor(0, bitmap, cliprect, 0, cliprect->min_y, 0) && has_scope && osd_gl_is_active())
-		copybitmap(scope_bitmap, bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
+	voodoo_update(0, bitmap, cliprect);
 
 	for (player = 0; player < gun.count; ++player) {
 		int x = readinputport(PORT_GUN0 + player * 2);
@@ -1986,6 +2068,13 @@ static MACHINE_DRIVER_START(viper)
 	MDRV_SOUND_CONFIG(viper_sound_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
+MACHINE_DRIVER_END
+
+static MACHINE_DRIVER_START(sscope)
+	MDRV_IMPORT_FROM(viper)
+
+	MDRV_VIDEO_START(sscope)
+	MDRV_VIDEO_UPDATE(sscope)
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START(mocapglf)
@@ -2106,6 +2195,9 @@ static INPUT_PORTS_START(viper)
 
 	PORT_START_TAG("SWORDZ")
 	PORT_BIT(0xff, 0x80, IPT_SPECIAL)
+
+	PORT_START_TAG("SCOPE")
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_UNUSED)
 INPUT_PORTS_END
 
 static INPUT_PORTS_START(thrild2)
@@ -2339,6 +2431,9 @@ static INPUT_PORTS_START(sscopefh)
 
 	PORT_MODIFY("GUN1")
 	PORT_BIT(0xfff, 0x800, IPT_LIGHTGUN_Y) PORT_MINMAX(0x000, 0xfff) PORT_SENSITIVITY(200) PORT_KEYDELTA(30)
+
+	PORT_MODIFY("SCOPE")
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Look in the Scope")
 INPUT_PORTS_END
 
 static INPUT_PORTS_START(sogeki)
@@ -2362,6 +2457,9 @@ static INPUT_PORTS_START(sogeki)
 
 	PORT_MODIFY("GUN1")
 	PORT_BIT(0xfff, 0x800, IPT_LIGHTGUN_Y) PORT_MINMAX(0x000, 0xfff) PORT_SENSITIVITY(200) PORT_KEYDELTA(30)
+
+	PORT_MODIFY("SCOPE")
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON2) PORT_NAME("Look in the Scope")
 INPUT_PORTS_END
 
 static INPUT_PORTS_START(sscopex)
@@ -3214,10 +3312,10 @@ GAMEB(2000, p911ud, p911, kviper, viper, p911, p911, ROT90, "Konami", "Police 91
 GAMEB(2000, p911ed, p911, kviper, viper, p911, p911, ROT90, "Konami", "Police 24/7 (ver EAD)", GAME_SUPPORTS_SAVE)
 GAMEB(2000, p911j, p911, kviper, viper, p911, p911j, ROT90, "Konami", "The Keisatsukan: Shinjuku 24-ji (ver JAE)", GAME_SUPPORTS_SAVE)
 GAMEB(2001, p9112, kviper, kviper, viper, p9112, p9112, ROT90, "Konami", "Police 911 2 (VER. UAA:B)", GAME_SUPPORTS_SAVE)
-GAMEB(2001, sscopex, kviper, kviper, viper, sscopex, sscopex, ROT0, "Konami", "Silent Scope EX (ver EAC 1.20)", GAME_SUPPORTS_SAVE)
-GAMEB(2001, sscopexu, sscopex, kviper, viper, sscopex, sscope, ROT0, "Konami", "Silent Scope EX (ver UAC 1.20)", GAME_SUPPORTS_SAVE)
-GAMEB(2001, sogeki, sscopex, kviper, viper, sogeki, sogeki, ROT0, "Konami", "Sogeki (ver JRB 1.01)", GAME_SUPPORTS_SAVE)
-GAMEB(2002, sscopefh, kviper, kviper, viper, sscopefh, sscopefh, ROT0, "Konami", "Silent Scope Fortune Hunter (ver EAA)", GAME_SUPPORTS_SAVE)
+GAMEB(2001, sscopex, kviper, kviper, sscope, sscopex, sscopex, ROT0, "Konami", "Silent Scope EX (ver EAC 1.20)", GAME_SUPPORTS_SAVE)
+GAMEB(2001, sscopexu, sscopex, kviper, sscope, sscopex, sscope, ROT0, "Konami", "Silent Scope EX (ver UAC 1.20)", GAME_SUPPORTS_SAVE)
+GAMEB(2001, sogeki, sscopex, kviper, sscope, sogeki, sogeki, ROT0, "Konami", "Sogeki (ver JRB 1.01)", GAME_SUPPORTS_SAVE)
+GAMEB(2002, sscopefh, kviper, kviper, sscope, sscopefh, sscopefh, ROT0, "Konami", "Silent Scope Fortune Hunter (ver EAA)", GAME_SUPPORTS_SAVE)
 GAMEB(2001, thrild2, kviper, kviper, viper, thrild2, viper, ROT0, "Konami", "Thrill Drive 2 (ver EBB)", GAME_SUPPORTS_SAVE)
 GAMEB(2001, thrild2j, thrild2, kviper, viper, gticlub2, viper, ROT0, "Konami", "Thrill Drive 2 (ver JAA)", GAME_SUPPORTS_SAVE)
 GAMEB(2001, thrild2a, thrild2, kviper, viper, gticlub2, viper, ROT0, "Konami", "Thrill Drive 2 (ver AAA)", GAME_SUPPORTS_SAVE)
