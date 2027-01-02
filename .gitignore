@@ -58,7 +58,6 @@ advblue
 
 # generated doc
 doc/*.1
-doc/*.hh
 doc/*.html
 doc/*.txt
 doc/*.xml

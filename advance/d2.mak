@@ -36,9 +36,6 @@ $(DOCOBJ)/%.txt : $(srcdir)/doc/%.d | $(D2)
 $(DOCOBJ)/%.html : $(srcdir)/doc/%.d | $(D2)
 	$(D2OBJ)/advd2 html < $< > $@
 
-$(DOCOBJ)/%.hh : $(srcdir)/doc/%.d | $(D2)
-	$(D2OBJ)/advd2 frame < $< > $@
-
 $(DOCOBJ)/%.xml : $(srcdir)/doc/%.d | $(D2)
 	$(D2OBJ)/advd2 xml < $< > $@
 
