@@ -769,10 +769,10 @@ static outcome implicit(thread_state* ts, u32 op)
 		const u32 command = reg(unit, s1);
 		const offs_t number = BITS(command, 16, 10);
 		if (BITS(command, 30, 2) == 1) {
-			pvr250_implicit_w(number, (UINT16)(command), 0xffff);
+			pvr250_core_implicit_w(number, (UINT16)(command));
 			poll_effect = true;
 		} else if (!BITS(command, 26, 6))
-			ts->answer = (command & 0xffff0000) | pvr250_implicit_r(number);
+			ts->answer = (command & 0xffff0000) | pvr250_core_implicit_r(number);
 		else
 			return UNKNOWN;
 	}

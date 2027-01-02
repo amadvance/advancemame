@@ -20,6 +20,8 @@ UINT32 pvr250_fb_read(UINT32 address);
 void pvr250_fb_write(UINT32 address, UINT32 data, UINT32 mask);
 UINT16 pvr250_implicit_r(offs_t offset);
 void pvr250_implicit_w(offs_t offset, UINT16 data, UINT16 mask);
+UINT16 pvr250_core_implicit_r(offs_t offset);
+void pvr250_core_implicit_w(offs_t offset, UINT16 data);
 void pvr250_ta_instruction_w(UINT64 data);
 UINT64 pvr250_ta_status_r(void);
 void pvr250_dac_feed_w(UINT64 data);

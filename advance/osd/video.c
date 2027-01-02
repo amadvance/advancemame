@@ -1503,6 +1503,7 @@ static const struct {
 } VIDEO_OPENMP_DRIVER[] = {
 	{ "apple2.c", 1, 0 },
 	{ "apple2gs.c", 1, 0 },
+	{ "atvtrack.c", 0, 1 },
 	{ "dc_atomiswave.c", 0, 1 },
 	{ "dc_naomi.c", 0, 1 },
 	{ "dc_segasp.c", 0, 1 },

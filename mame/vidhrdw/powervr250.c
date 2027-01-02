@@ -7,12 +7,18 @@
 /*
  * Differences from MAME:
  * Use the legacy timer and video interfaces and a separate PMX1 CPU.
- * Run the renderer synchronously and keep decoded textures in a page-
- * invalidated cache. Clear the accumulation buffer at each scene, because
- * its old content is not in the save states.
+ * Read the scene synchronously, and draw it in the OSD async thread
+ * (osd_async_run) with the rows in parallel with OpenMP. It's waited for
+ * before the next scene, and when its pixels are displayed or accessed.
+ * Keep decoded textures in a page-invalidated cache. Clear the accumulation
+ * buffer at each scene, because its old content is not in the save states.
+ * The PMX1 sees the end of a render in the interrupt status until it clears
+ * it, even if the host has already cleared its own, because the delays used by
+ * MAME to let the PMX1 look first are not enough with the legacy scheduler.
  */
 
 #include "driver.h"
+#include "osdepend.h"
 #include "powervr250.h"
 #include <stdbool.h>
 #include <math.h>
@@ -31,6 +37,7 @@ typedef INT32 s32;
 #define CLAMP(x, lo, hi) MIN(MAX(x, lo), hi)
 #define TILE_WIDTH 32
 #define TILE_HEIGHT 16
+#define BAND_HEIGHT 4 /* rows drawn together by a thread, a divisor of TILE_HEIGHT */
 #define TA_STRIP_WORDS (8 * 18)
 #define MAX_SPANS 64
 #define MAX_REGIONS 0x10000
@@ -143,6 +150,12 @@ static const u32 m_mask = 32 * 1024 * 1024 - 1;
 static u32* m_vram;
 static u32* page_written;
 static u32 render_serial;
+static bool draw_pending; /* a scene is queued in the async thread */
+static unsigned draw_id;
+static u32 draw_first; /* memory written by the queued scene */
+static u32 draw_size;
+static u32 draw_read_first; /* memory with the textures read by the queued scene */
+static u32 draw_read_size;
 static mame_timer* m_dac_timer;
 static mame_timer* m_render_timer;
 static u32 m_config[0x40];
@@ -154,6 +167,7 @@ static u32 m_regs3d[0x200];
 static u16 m_index_low;
 static bool m_index_low_held;
 static bool m_irq_level;
+static bool m_render_ended; /* end of the last render, not yet cleared by the PMX1 */
 static u32 m_ta_list_page[4];
 static u64 m_ta_setup;
 static u64 m_ta_clip;
@@ -205,19 +219,39 @@ void pvr250_init(void (*irq)(int))
 	page_written = auto_malloc((m_vram_size >> PAGE_SHIFT) * sizeof(*page_written));
 	memset(page_written, 0, (m_vram_size >> PAGE_SHIFT) * sizeof(*page_written));
 	render_serial = 0;
+	draw_pending = false;
+	draw_size = 0;
+	draw_read_size = 0;
 	memset(m_vram, 0, m_vram_size);
 	m_dac_timer = timer_alloc(dac_span_done);
 	m_render_timer = timer_alloc(render_done);
 	render_init();
 }
 
+/**
+ * Wait for the scene drawn in the async thread.
+ */
+static void draw_wait(void)
+{
+	if (draw_pending) {
+		osd_async_wait(draw_id);
+		draw_pending = false;
+		draw_size = 0;
+		draw_read_size = 0;
+	}
+}
+
 u32 pvr250_fb_read(u32 address)
 {
+	if (address - draw_first < draw_size)
+		draw_wait();
 	return address < m_vram_size ? m_vram[address >> 2] : 0;
 }
 
 void pvr250_fb_write(u32 address, u32 data, u32 mask)
 {
+	if (address - draw_first < draw_size || address - draw_read_first < draw_read_size)
+		draw_wait();
 	if (address < m_vram_size) {
 		u32* dest = &m_vram[address >> 2];
 		*dest = (*dest & ~mask) | (data & mask);
@@ -275,6 +309,7 @@ void pvr250_reset(void)
 	memset(m_regs3d, 0, sizeof(m_regs3d));
 	m_index_low = 0;
 	m_index_low_held = false;
+	m_render_ended = false;
 	update_irq();
 
 	pmx1_set_reset_vector(((u32)(m_implicit[REG_RESET_VECTOR_HI]) << 16) | m_implicit[REG_RESET_VECTOR_LO]);
@@ -513,6 +548,33 @@ void pvr250_implicit_w(offs_t offset, u16 data, u16 mem_mask)
 	}
 }
 
+/**
+ * Read of an implicit register from the PMX1.
+ * Before starting a render, its microcode polls the interrupt status for the
+ * end of the previous one, and gives up only after about 60 ms. The interrupt
+ * handler of the host clears the same bit in about 2 us, and in our scheduler
+ * it normally runs before the PMX1 has the time to look. Then the PMX1 must
+ * see the bit until it clears it, as it does before each render, otherwise
+ * the games draw only about 16 images per second.
+ */
+u16 pvr250_core_implicit_r(offs_t offset)
+{
+	u16 data = pvr250_implicit_r(offset);
+	if ((offset & 0x3ff) == REG_INTERRUPT_STATUS && m_render_ended)
+		data |= IRQ_MASTER | IRQ_PVR;
+	return data;
+}
+
+/**
+ * Write of an implicit register from the PMX1.
+ */
+void pvr250_core_implicit_w(offs_t offset, u16 data)
+{
+	if ((offset & 0x3ff) == REG_INTERRUPT_STATUS && (data & IRQ_PVR))
+		m_render_ended = false;
+	pvr250_implicit_w(offset, data, 0xffff);
+}
+
 static void index_data_w(u16 data)
 {
 
@@ -542,6 +604,7 @@ static void index_data_w(u16 data)
 
 static void render_done(int param)
 {
+	m_render_ended = true;
 	set_irq(IRQ_PVR);
 }
 
@@ -921,6 +984,14 @@ VIDEO_UPDATE(pvr250)
 	fillbitmap(bitmap, 0, cliprect);
 	const u32 stride = BITS(m_dac_reg[3], 7, 15);
 
+	/* normally the scene in progress goes to the buffer not displayed */
+	for (u32 i = 0; i < m_dac_showing_count; i++) {
+		const dac_span span = m_dac_showing[i];
+		const u32 first = span.address & m_mask;
+		if (!span.blank && first < draw_first + draw_size && draw_first < first + span.lines * stride)
+			draw_wait();
+	}
+
 	for (u32 i = 0; i < m_dac_showing_count; i++) {
 		const dac_span span = m_dac_showing[i];
 		if (span.blank)
@@ -1046,6 +1117,7 @@ static size_t m_passes_capacity, m_tris_capacity, m_surfaces_capacity, m_strips_
 static u32* m_accumulation[2];
 static float* m_depth;
 static int m_width, m_height;
+static int draw_height; /* rows of the scene, the buffers can be taller */
 
 struct texture {
 	struct texture* next;
@@ -1310,8 +1382,42 @@ static u32 sample(const surface* surf, float u, float v, u32 level);
 static u32 texel(const surface* surf, u32 level, s32 x, s32 y);
 static const u32* decoded_texture(const surface* surf);
 static u32 decode(u32 format, u32 offset, bool replicate);
+/**
+ * Draw the scene prepared by render(), in the async thread.
+ */
+static void draw_async(void* arg)
+{
+	/*
+	 * In the chip this buffer holds only the tile in progress. Without clearing
+	 * it, the pixels that the scene never draws would show the previous frame,
+	 * that is not in the save states.
+	 */
+	memset(m_accumulation[0], 0, m_width * m_height * sizeof(u32));
+
+	/*
+	 * Each thread draws different rows, and never writes the same words of the
+	 * others. In a row the passes keep their order, because the ones over the
+	 * same tile depend on the previous.
+	 */
+#ifdef _OPENMP
+#pragma omp parallel for schedule(dynamic)
+#endif
+	for (int band = 0; band < draw_height; band += BAND_HEIGHT) {
+		for (size_t i = 0; i < m_passes_count; ++i) {
+			const tile_pass* tile = &m_passes[i];
+			if (band < tile->y || band >= tile->y + TILE_HEIGHT)
+				continue;
+			for (int line = band; line < band + BAND_HEIGHT; ++line)
+				render_row(line, tile);
+		}
+	}
+}
+
 static void render(void)
 {
+	/* the scene in progress uses the data replaced here */
+	draw_wait();
+
 	++render_serial;
 
 	const u32 base = m_implicit[REG_3D_ADDRESS_BASE];
@@ -1437,18 +1543,44 @@ static void render(void)
 		if (!m_accumulation[0] || !m_accumulation[1] || !m_depth) fatalerror("PowerVR 250 renderer allocation failed");
 	}
 
-	/*
-	 * In the chip this buffer holds only the tile in progress. Without clearing
-	 * it, the pixels that the scene never draws would show the previous frame,
-	 * that is not in the save states.
-	 */
-	memset(m_accumulation[0], 0, m_width * m_height * sizeof(u32));
-
-	for (size_t i = 0; i < m_passes_count; ++i) {
-		const tile_pass* tile = &m_passes[i];
-		for (int line = tile->y; line < tile->y + TILE_HEIGHT; ++line)
-			render_row(line, tile);
+	draw_height = height;
+	draw_first = 0;
+	draw_size = 0;
+	if (m_target != ~0U && m_clip_bottom >= m_clip_top) {
+		draw_first = (m_target + m_clip_top * m_target_stride) & m_mask;
+		draw_size = (m_clip_bottom - m_clip_top + 1) * m_target_stride;
+		if (draw_size > m_vram_size - draw_first) {
+			draw_first = 0;
+			draw_size = m_vram_size;
+		}
 	}
+
+	/*
+	 * The textures not decoded are read from the memory while drawing, so it
+	 * must not change meanwhile. A single range for all of them is enough.
+	 */
+	u32 read_first = m_vram_size;
+	u32 read_end = 0;
+	for (size_t i = 0; i < m_surfaces_count; ++i) {
+		const surface* surf = &m_surfaces[i];
+		if (!surf->textured || surf->decoded)
+			continue;
+		u32 bytes = MAX(surf->stride, surf->width) * surf->height;
+		if (surf->indexed) {
+			read_first = MIN(read_first, surf->indexes);
+			read_end = MAX(read_end, surf->indexes + bytes);
+			bytes = 0x800;
+		} else
+			bytes *= (surf->format == 5 || surf->format == 7) ? 4 : 2;
+		read_first = MIN(read_first, surf->texels);
+		read_end = MAX(read_end, surf->texels + bytes);
+	}
+	draw_read_first = read_end > m_vram_size ? 0 : read_first;
+	draw_read_size = read_end ? MIN(read_end, m_vram_size) - draw_read_first : 0;
+
+	draw_pending = true;
+	draw_id = osd_async_run(draw_async, 0);
+
 	texture_cleanup(0);
 }
 
@@ -2268,6 +2400,7 @@ void powervr250_video_state_save_register(void)
 
 	state_save_register_memory("powervr250", 0, "m_index_low_held", &m_index_low_held, sizeof(m_index_low_held), 1);
 	state_save_register_memory("powervr250", 0, "m_irq_level", &m_irq_level, sizeof(m_irq_level), 1);
+	state_save_register_memory("powervr250", 0, "m_render_ended", &m_render_ended, sizeof(m_render_ended), 1);
 	state_save_register_memory("powervr250", 0, "m_ta_tiling", &m_ta_tiling, sizeof(m_ta_tiling), 1);
 	state_save_register_memory("powervr250", 0, "m_dac_busy", &m_dac_busy, sizeof(m_dac_busy), 1);
 	state_save_register_func_postload(powervr250_video_postload);
